@@ -16,6 +16,12 @@ namespace LDY.Hud.HudEditor {
         [MenuItem(Root + "4. Add HUD To Open Scene", priority = 3)]
         private static void AddToScene() => Run("4. Add HUD To Open Scene", HudSceneInstaller.AddToOpenScene);
 
+        [MenuItem(Root + "Build Interaction Hint Prefab", priority = 4)]
+        private static void BuildHint() => Run("Build Interaction Hint Prefab", InteractionHintBuilder.BuildPrefab);
+
+        [MenuItem(Root + "Add Interaction Hint To Open Scene", priority = 5)]
+        private static void AddHint() => Run("Add Interaction Hint To Open Scene", InteractionHintBuilder.AddToOpenScene);
+
         [MenuItem(Root + "Run 1-3", priority = 20)]
         private static void RunAll() {
             var log = new HudLog();

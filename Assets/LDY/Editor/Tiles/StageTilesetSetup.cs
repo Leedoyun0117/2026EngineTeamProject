@@ -18,13 +18,27 @@ namespace LDY.TilesEditor {
         // 새 그림이 있는 곳(차례로 찾는다). 프로젝트 루트 기준.
         static readonly string[] SourceDirs = { "_incoming/tiles/stage_tiles_C", "Assets/LDY/Tiles/stage_tiles_C/stage_tiles_C" };
         const int Cols = 4, Rows = 6, Cell = 40, CanvasW = 160, CanvasH = 240;
-        static readonly string[] SettingRoots = { "textureImporterSettings", "asepriteImporterSettings", "platformSettings" };
+        // SerializedObject 경로는 m_ 접두사가 붙는다 (.meta YAML 에는 접두사 없이 보인다).
+        static readonly string[] SettingRoots = { "m_TextureImporterSettings", "m_AsepriteImporterSettings", "m_PlatformSettings" };
+        const string FileImportModePath = "m_AsepriteImporterSettings.m_FileImportMode";
+        const string MosaicPaddingPath = "m_AsepriteImporterSettings.m_MosaicPadding";
+        const int SpriteSheetMode = 0;   // FileImportModes.SpriteSheet
 
         [MenuItem("LDY/Tiles/Setup Stage Tilesets (2,3)")]
-        public static void Run() {
+        public static void Run() => RunWorlds(2, 3);
+
+        // 2스테이지 시트(.meta)를 건드리지 않고 3스테이지만 처리한다.
+        [MenuItem("LDY/Tiles/Setup Stage Tileset (3 only)")]
+        public static void RunStage3() => RunWorlds(3);
+
+        static void RunWorlds(params int[] worlds) {
             var report = new StringBuilder("[StageTilesetSetup]\n");
             bool ok = true;
-            foreach (int world in new[] { 2, 3 }) ok &= SetupWorld(world, report);
+            foreach (int world in worlds) {
+                bool one = SetupWorld(world, report);
+                report.AppendLine(one ? $"→ Stage{world} 성공" : $"→ Stage{world} 실패 (위 메시지에서 중단)");
+                ok &= one;
+            }
             AssetDatabase.SaveAssets();
             if (ok) Debug.Log(report.ToString()); else Debug.LogError(report + "→ 일부 실패");
         }
@@ -36,11 +50,27 @@ namespace LDY.TilesEditor {
 
             if (!PlaceFile(name, dest, report)) return false;
 
-            var importer = AssetImporter.GetAtPath(dest);
             var reference = AssetImporter.GetAtPath(ReferencePath);
-            if (importer == null || reference == null) { report.AppendLine("임포터를 찾을 수 없음"); return false; }
+            if (reference == null) { report.AppendLine("중단: 기준 임포터를 찾을 수 없음: " + ReferencePath); return false; }
+            var importer = AssetImporter.GetAtPath(dest);
+            if (importer == null) {
+                // 파일은 있는데 아직 임포트되지 않은 경우 (복사 생략 경로 등)
+                AssetDatabase.ImportAsset(dest, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                importer = AssetImporter.GetAtPath(dest);
+            }
+            if (importer == null) { report.AppendLine("중단: 임포터를 찾을 수 없음(임포트 실패?): " + dest); return false; }
+            if (importer.GetType() != reference.GetType()) {
+                report.AppendLine($"중단: 임포터 종류가 기준과 다름: {importer.GetType().Name} (기준 {reference.GetType().Name})");
+                return false;
+            }
 
-            AlignSettings(reference, importer, report);
+            if (!AlignSettings(reference, importer, report)) return false;
+            importer = AssetImporter.GetAtPath(dest);   // 재임포트 후 다시 얻는다
+            int mode = new SerializedObject(importer).FindProperty(FileImportModePath)?.intValue ?? -1;
+            if (mode != SpriteSheetMode) {
+                report.AppendLine($"중단: Import Mode가 Sprite Sheet(0)가 아님: {mode} → 슬라이스를 저장해도 재임포트 때 사라짐");
+                return false;
+            }
             return Slice(importer, name, report);
         }
 
@@ -74,19 +104,21 @@ namespace LDY.TilesEditor {
 
         // ---- 임포트 설정 정렬 (기준 .aseprite → 대상) ----
 
-        static void AlignSettings(AssetImporter reference, AssetImporter target, StringBuilder report) {
+        static bool AlignSettings(AssetImporter reference, AssetImporter target, StringBuilder report) {
             var src = new SerializedObject(reference);
             var dst = new SerializedObject(target);
             int changed = 0;
             foreach (string rootName in SettingRoots) {
                 var s = src.FindProperty(rootName);
-                if (s == null) { report.AppendLine("기준에 속성 없음: " + rootName); continue; }
+                if (s == null) { report.AppendLine("중단: 기준에 속성 없음: " + rootName); return false; }
+                if (dst.FindProperty(rootName) == null) { report.AppendLine("중단: 대상에 속성 없음: " + rootName); return false; }
                 changed += CopyTree(s, dst);
             }
-            if (changed == 0) { report.AppendLine("임포트 설정: 이미 기준과 같음"); return; }
+            if (changed == 0) { report.AppendLine("임포트 설정: 이미 기준과 같음"); return true; }
             dst.ApplyModifiedPropertiesWithoutUndo();
             target.SaveAndReimport();
             report.AppendLine($"임포트 설정 {changed}개 값을 기준과 맞춤");
+            return true;
         }
 
         static int CopyTree(SerializedProperty source, SerializedObject dst) {
@@ -145,9 +177,21 @@ namespace LDY.TilesEditor {
             if (provider == null) { report.AppendLine("ISpriteEditorDataProvider를 얻지 못함"); return false; }
             provider.InitSpriteEditorDataProvider();
 
+            // Sprite Sheet 모드: 캔버스가 (패딩, 패딩) 위치에 놓이고 텍스처는 정사각 POT(예: 256x256)로 커질 수 있다.
+            // 그래서 패딩은 텍스처 크기가 아니라 Mosaic Padding 설정값으로 정한다 (기준 stage1: 4).
             provider.GetDataProvider<ITextureDataProvider>().GetTextureActualWidthAndHeight(out int texW, out int texH);
-            int pad = (texW - CanvasW) / 2;
-            if (pad < 0 || texH - CanvasH != pad * 2) { report.AppendLine($"텍스처 크기 이상: {texW}x{texH} (캔버스 {CanvasW}x{CanvasH})"); return false; }
+            var padProp = new SerializedObject(importer).FindProperty(MosaicPaddingPath);
+            if (padProp == null) { report.AppendLine("중단: Mosaic Padding 속성을 찾을 수 없음: " + MosaicPaddingPath); return false; }
+            int pad = (int)padProp.longValue;
+            var canvas = new SerializedObject(importer).FindProperty("m_CanvasSize");
+            if (canvas != null && canvas.vector2IntValue != new Vector2Int(CanvasW, CanvasH)) {
+                report.AppendLine($"중단: 그림 캔버스가 {CanvasW}x{CanvasH}가 아님: {canvas.vector2IntValue.x}x{canvas.vector2IntValue.y}");
+                return false;
+            }
+            if (texW < pad + CanvasW || texH < pad + CanvasH) {
+                report.AppendLine($"중단: 텍스처가 캔버스보다 작음: {texW}x{texH} (필요 ≥ {pad + CanvasW}x{pad + CanvasH}, 패딩 {pad})");
+                return false;
+            }
 
             var existing = provider.GetSpriteRects().Where(r => r.name.StartsWith(name + "_")).ToDictionary(r => r.name, r => r);
             var wanted = new SpriteRect[Cols * Rows];

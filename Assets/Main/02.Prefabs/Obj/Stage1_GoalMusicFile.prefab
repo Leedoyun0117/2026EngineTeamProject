@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4350489262604678713}
   - component: {fileID: 7914411949975361111}
   - component: {fileID: 5217452358816835660}
+  - component: {fileID: 8380332392373253233}
   m_Layer: 10
   m_Name: Stage1_GoalMusicFile
   m_TagString: Untagged
@@ -161,3 +162,18 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
+--- !u!114 &8380332392373253233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8947606461642742902}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c0a41a20a2d3e24585f283f7b1fe39c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Block2DBrightnessColor_HTY
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295

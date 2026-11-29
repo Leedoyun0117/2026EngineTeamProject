@@ -14,9 +14,27 @@ namespace LDY.Tests.StageSelect {
         }
 
         [Test]
-        public void JustClearedWins() {
+        public void NewlyOpenedAfterClearWins() {
             var statuses = new[] { StageStatus.Cleared, StageStatus.Cleared, StageStatus.Open, StageStatus.Locked };
+            Assert.AreEqual(2, StartSelectionRule.Pick(Ids, statuses, "1-1"));
+        }
+
+        [Test]
+        public void JustClearedWinsWhenNextIsAlreadyCleared() {
+            var statuses = new[] { StageStatus.Open, StageStatus.Cleared, StageStatus.Cleared, StageStatus.Locked };
             Assert.AreEqual(1, StartSelectionRule.Pick(Ids, statuses, "1-1"));
+        }
+
+        [Test]
+        public void NewlyOpenedSkipsHiddenSlot() {
+            var statuses = new[] { StageStatus.Cleared, StageStatus.Hidden, StageStatus.Open, StageStatus.Locked };
+            Assert.AreEqual(2, StartSelectionRule.Pick(Ids, statuses, "1-T"));
+        }
+
+        [Test]
+        public void FallbackSkipsHiddenFirstSlot() {
+            var statuses = new[] { StageStatus.Hidden, StageStatus.Cleared, StageStatus.Cleared, StageStatus.Cleared };
+            Assert.AreEqual(1, StartSelectionRule.Pick(Ids, statuses, null));
         }
 
         [Test]

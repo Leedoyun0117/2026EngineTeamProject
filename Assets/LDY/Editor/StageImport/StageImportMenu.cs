@@ -24,6 +24,9 @@ namespace LDY.StageImportEditor {
             log.Print();
         }
 
+        [MenuItem(Root + "Report Unmapped Blocks", priority = 12)]
+        private static void ReportUnmapped() => UnmappedBlockReport.Run();
+
         [MenuItem(Root + "Disable Unlinked (Open Scene)", priority = 11)]
         private static void DisableUnlinked() {
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();

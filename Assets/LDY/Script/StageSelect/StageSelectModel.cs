@@ -156,7 +156,7 @@ namespace LDY.StageSelect {
 
         private IEnumerable<int> IndicesOf(int world) {
             for (var i = 0; i < _slots.Length; i++)
-                if (_slots[i].World == world)
+                if (_slots[i].World == world && !_slots[i].IsHidden)
                     yield return i;
         }
     }

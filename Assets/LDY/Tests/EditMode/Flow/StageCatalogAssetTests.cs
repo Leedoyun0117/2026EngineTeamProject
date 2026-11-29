@@ -42,6 +42,24 @@ namespace LDY.Tests.Flow {
                 Assert.IsFalse(entry.IsReady, entry.id);
         }
 
+        // 숨기지 않은 칸은 전부 Ready여야 시연 중 사슬이 끊기지 않는다. 실패하면 LDY/Flow/Sync Stage Catalog (Apply) 필요.
+        [Test]
+        public void ShownEntriesFormCompletableChain() {
+            var slots = LoadCatalog().Slots();
+            var progress = new ProgressModel();
+            for (var i = 0; i < slots.Length; i++) {
+                if (slots[i].IsHidden) continue;
+                Assert.AreEqual(StageStatus.Open, UnlockPolicy.StatusOf(slots, i, progress), slots[i].Id);
+                progress.RecordClear(slots[i].Id, 1d);
+            }
+        }
+
+        [Test]
+        public void HiddenEntriesHaveNoScene() {
+            foreach (var entry in LoadCatalog().Entries.Where(e => e.IsHidden))
+                Assert.IsEmpty(entry.scenePath, entry.id);
+        }
+
         [Test]
         public void AbilitiesExistInPickupCatalog() {
             var pickups = AssetDatabase.LoadAssetAtPath<Stage1PickupCatalog>(PickupPath);

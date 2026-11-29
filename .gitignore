@@ -121,3 +121,8 @@ InitTestScene*.unity*
 /dataSources/
 /dataSources.local.xml
 /.idea
+
+# 병합 전 정리
+_incoming/
+Assets/_Recovery/
+Assets/_Recovery.meta
