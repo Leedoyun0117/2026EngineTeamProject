@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 2395378035446282333}
   - component: {fileID: 8082888510830151159}
   - component: {fileID: -4259605860284318015}
+  - component: {fileID: -2620929623762544117}
   m_Layer: 10
   m_Name: ui_copy
   m_TagString: Untagged
@@ -189,3 +190,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.Player.GimmickSkillProvider
   skillData: {fileID: 11400000, guid: 3490dff776d39724a8f0d47d30703e84, type: 2}
+--- !u!114 &-2620929623762544117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5136787852635594930}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c0a41a20a2d3e24585f283f7b1fe39c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Block2DBrightnessColor_HTY
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295

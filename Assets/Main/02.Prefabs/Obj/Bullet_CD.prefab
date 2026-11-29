@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5195039888249291951}
   - component: {fileID: 5918263155983276967}
   - component: {fileID: 6941113482015283638}
+  - component: {fileID: 7509318712880604130}
   m_Layer: 0
   m_Name: Bullet_CD
   m_TagString: Untagged
@@ -170,3 +171,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.Bullet
   speed: 3
+--- !u!114 &7509318712880604130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2311837144848100932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c0a41a20a2d3e24585f283f7b1fe39c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Block2DBrightnessColor_HTY
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295
