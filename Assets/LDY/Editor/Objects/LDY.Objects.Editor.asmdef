@@ -1,0 +1,19 @@
+{
+    "name": "LDY.Objects.Editor",
+    "rootNamespace": "LDY.ObjectsEditor",
+    "references": [
+        "Unity.2D.Aseprite.Editor",
+        "LDY.Objects.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
