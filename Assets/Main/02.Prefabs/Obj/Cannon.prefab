@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4768696450367979186}
   - component: {fileID: 3947652959871531997}
   - component: {fileID: 4407103358488541406}
+  - component: {fileID: -1115977973939448912}
   m_Layer: 0
   m_Name: Cannon
   m_TagString: Untagged
@@ -106,3 +107,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.Cannon
   coolTime: 1
   bulletPrefab: {fileID: 6411742638514301852, guid: bc1b550c36f0a2b4096177a7e02f0c0e, type: 3}
+--- !u!114 &-1115977973939448912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2418249049641788093}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c0a41a20a2d3e24585f283f7b1fe39c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Block2DBrightnessColor_HTY
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295

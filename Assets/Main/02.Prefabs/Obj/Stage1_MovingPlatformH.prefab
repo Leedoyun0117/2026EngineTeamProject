@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 4597888896526201859}
   - component: {fileID: 5120638441260097264}
   - component: {fileID: 6411965524741227506}
+  - component: {fileID: 6713231182895188057}
   m_Layer: 6
   m_Name: Stage1_MovingPlatformH
   m_TagString: MovingBlock
@@ -217,5 +218,20 @@ MonoBehaviour:
   moveDuration: 2
   blockLayer:
     serializedVersion: 2
-    m_Bits: 2112
+    m_Bits: 64
   skinWidth: 0.01
+--- !u!114 &6713231182895188057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3079629876012397091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c0a41a20a2d3e24585f283f7b1fe39c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Block2DBrightnessColor_HTY
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295

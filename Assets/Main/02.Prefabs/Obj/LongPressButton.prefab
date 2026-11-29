@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1430062225067340517}
   - component: {fileID: 7203451307560380818}
   - component: {fileID: 2317688951206747112}
+  - component: {fileID: 3749318471486769434}
   m_Layer: 0
   m_Name: LongPressButton
   m_TagString: Untagged
@@ -152,3 +153,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.NormalButton
   door: {fileID: 0}
+--- !u!114 &3749318471486769434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7579932944574373311}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c0a41a20a2d3e24585f283f7b1fe39c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Block2DBrightnessColor_HTY
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295

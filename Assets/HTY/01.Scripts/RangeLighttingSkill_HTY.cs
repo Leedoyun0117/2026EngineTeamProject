@@ -2,13 +2,13 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 [RequireComponent(typeof(SpriteRenderer))]
-public class Block2DBrightnessColor_HTY : MonoBehaviour//ai 사용,이해 한 내용,답변 가능
+public class RangeLighttingSkill_HTY : MonoBehaviour//ai 사용,이해 한 내용,답변 가능 
 {
     public LayerMask obstacleLayer;
 
     private SpriteRenderer spriteRenderer;
     private Light2D[] sceneLights;
-
+    
     void Start()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
