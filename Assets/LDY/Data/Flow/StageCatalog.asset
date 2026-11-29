@@ -27,13 +27,13 @@ MonoBehaviour:
     world: 1
     number: 0
     fileName: "\uD29C\uD1A0\uB9AC\uC5BC.exe"
-    scenePath: Assets/JJB/JJBLevel.unity
-    sceneAsset: {fileID: 102900000, guid: e90dd3a6bc10a324f954926657e34259, type: 3}
-    subRootName: Stage1-Tutorial
+    scenePath: 
+    sceneAsset: {fileID: 0}
+    subRootName: 
     thumbnail: {fileID: 0}
     abilities:
     - pause
-    state: 1
+    state: 2
   - id: 1-1
     world: 1
     number: 1
@@ -98,14 +98,14 @@ MonoBehaviour:
     world: 1
     number: 6
     fileName: 1-6.exe
-    scenePath: Assets/JJB/JJBLevel.unity
-    sceneAsset: {fileID: 102900000, guid: e90dd3a6bc10a324f954926657e34259, type: 3}
-    subRootName: Stage1-6
+    scenePath: 
+    sceneAsset: {fileID: 0}
+    subRootName: 
     thumbnail: {fileID: 0}
     abilities:
     - pause
     - alpha
-    state: 1
+    state: 2
   - id: 2-T
     world: 2
     number: 0
@@ -117,7 +117,7 @@ MonoBehaviour:
     abilities:
     - zoom
     - drag
-    state: 0
+    state: 2
   - id: 2-1
     world: 2
     number: 1
@@ -204,7 +204,7 @@ MonoBehaviour:
     abilities:
     - light
     - drag
-    state: 0
+    state: 2
   - id: 3-1
     world: 3
     number: 1

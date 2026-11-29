@@ -7,7 +7,8 @@ using Object = UnityEngine.Object;
 namespace LDY.Flow {
     public enum StageReadiness {
         NotReady,
-        Ready
+        Ready,
+        Hidden
     }
 
     [Serializable]
@@ -37,6 +38,7 @@ namespace LDY.Flow {
 
         public bool IsReady => state == StageReadiness.Ready && !string.IsNullOrEmpty(scenePath);
         public bool UsesSubRoot => !string.IsNullOrEmpty(subRootName);
+        public bool IsHidden => state == StageReadiness.Hidden;
     }
 
     // 스테이지 목록의 유일한 출처. 목록 순서가 곧 해금 순서다.
@@ -54,7 +56,8 @@ namespace LDY.Flow {
         public StageSlot[] Slots() {
             var slots = new StageSlot[entries.Count];
             for (var i = 0; i < entries.Count; i++)
-                slots[i] = new StageSlot(entries[i].id, entries[i].world, entries[i].number, entries[i].IsReady);
+                slots[i] = new StageSlot(entries[i].id, entries[i].world, entries[i].number, entries[i].IsReady,
+                    entries[i].IsHidden);
             return slots;
         }
 

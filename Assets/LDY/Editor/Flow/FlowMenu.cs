@@ -24,10 +24,27 @@ namespace LDY.FlowEditor {
             log.Print();
         }
 
-        [MenuItem("LDY/Flow/Sync Build Settings", priority = 1)]
-        private static void SyncBuildSettings() {
-            var log = new FlowLog("[Flow] Sync Build Settings");
-            BuildSettingsSync.Run(AssetDatabase.LoadAssetAtPath<StageCatalog>(FlowPaths.Catalog), log);
+        [MenuItem("LDY/Flow/Sync Stage Catalog (Dry Run)", priority = 3)]
+        private static void SyncCatalogDryRun() => SyncCatalog(false);
+
+        [MenuItem("LDY/Flow/Sync Stage Catalog (Apply)", priority = 4)]
+        private static void SyncCatalogApply() => SyncCatalog(true);
+
+        [MenuItem("LDY/Flow/Sync Build Settings (Dry Run)", priority = 5)]
+        private static void SyncBuildSettingsDryRun() => SyncBuildSettings(false);
+
+        [MenuItem("LDY/Flow/Sync Build Settings (Apply)", priority = 6)]
+        private static void SyncBuildSettingsApply() => SyncBuildSettings(true);
+
+        private static void SyncCatalog(bool apply) {
+            var log = new FlowLog($"[Flow] Sync Stage Catalog ({(apply ? "Apply" : "Dry Run")})");
+            StageCatalogSync.Run(AssetDatabase.LoadAssetAtPath<StageCatalog>(FlowPaths.Catalog), apply, log);
+            log.Print();
+        }
+
+        private static void SyncBuildSettings(bool apply) {
+            var log = new FlowLog($"[Flow] Sync Build Settings ({(apply ? "Apply" : "Dry Run")})");
+            BuildSettingsSync.Run(AssetDatabase.LoadAssetAtPath<StageCatalog>(FlowPaths.Catalog), log, apply);
             log.Print();
         }
 

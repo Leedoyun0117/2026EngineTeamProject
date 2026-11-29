@@ -6,21 +6,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.FlowEditor {
-    // StagePlan으로 카탈로그 에셋을 갱신한다. 손으로 연결한 씬·썸네일·상태는 그대로 둔다.
+    // StagePlan으로 카탈로그 에셋을 갱신하고, 씬 연결·Ready/숨김은 StageCatalogSync 규칙으로 맞춘다. 썸네일은 그대로 둔다.
     internal static class StageCatalogBuilder {
-        private const string JibinLevel = "Assets/JJB/JJBLevel.unity";
-
-        // 조사로 확인된 연결. 루트 이름은 JJBLevel 안의 실제 이름(Level1 아래 형제)이다.
-        private static readonly (string id, string scene, string subRoot)[] ConfirmedLinks = {
-            ("1-T", JibinLevel, "Stage1-Tutorial"),
-            ("1-1", JibinLevel, "Stage1-1"),
-            ("1-2", JibinLevel, "Stage1-2"),
-            ("1-3", JibinLevel, "Stage1-3"),
-            ("1-4", JibinLevel, "Stage1-4"),
-            ("1-5", JibinLevel, "Stage1-5"),
-            ("1-6", JibinLevel, "Stage1-6")
-        };
-
         public static StageCatalog Build(FlowLog log) {
             FlowPaths.EnsureFolder(FlowPaths.Data);
             var catalog = AssetDatabase.LoadAssetAtPath<StageCatalog>(FlowPaths.Catalog);
@@ -32,7 +19,7 @@ namespace LDY.FlowEditor {
 
             SyncWorlds(catalog.EditableWorlds);
             SyncEntries(catalog.EditableEntries, log);
-            ApplyConfirmedLinks(catalog, log);
+            StageCatalogSync.Run(catalog, true, log);
             EditorUtility.SetDirty(catalog);
             log.Info((created ? "만듦 " : "갱신 ") + FlowPaths.Catalog);
             return catalog;
@@ -57,31 +44,8 @@ namespace LDY.FlowEditor {
                 entry.number = plan.Number;
                 entry.fileName = plan.FileName;
                 entry.abilities = plan.Abilities.ToList();
-                if (string.IsNullOrEmpty(entry.scenePath)) entry.state = StageReadiness.NotReady;
+                if (string.IsNullOrEmpty(entry.scenePath) && !entry.IsHidden) entry.state = StageReadiness.NotReady;
                 entries.Add(entry);
-            }
-        }
-
-        // 비어 있거나 같은 씬에 연결된 항목만 채운다. 다른 씬이 손으로 연결돼 있으면 그대로 둔다.
-        private static void ApplyConfirmedLinks(StageCatalog catalog, FlowLog log) {
-            foreach (var (id, scenePath, subRoot) in ConfirmedLinks) {
-                var entry = catalog.Find(id);
-                var scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath);
-                if (entry == null || scene == null) {
-                    log.Warn($"{id}: 연결 대상 없음 ({scenePath})");
-                    continue;
-                }
-
-                if (!string.IsNullOrEmpty(entry.scenePath) && entry.scenePath != scenePath) {
-                    log.Warn($"{id}: 이미 {entry.scenePath}에 연결돼 있어 {subRoot} 연결을 건너뜀");
-                    continue;
-                }
-
-                entry.sceneAsset = scene;
-                entry.scenePath = scenePath;
-                entry.subRootName = subRoot;
-                entry.state = StageReadiness.Ready;
-                log.Info($"{id} -> {scenePath} [{subRoot}] Ready");
             }
         }
 

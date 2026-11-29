@@ -67,7 +67,8 @@ namespace LDY.Flow {
             return true;
         }
 
-        public bool ReturnToSelect() => _loader.Load(_settings.selectScenePath, "스테이지 선택.exe 실행 중...");
+        public bool ReturnToSelect(float delay = 0f) =>
+            _loader.Load(_settings.selectScenePath, "스테이지 선택.exe 실행 중...", delay);
 
         public bool ReturnToTitle() {
             if (!_loader.Load(_settings.titleScenePath, "타이틀.exe 실행 중...")) return false;
@@ -141,7 +142,8 @@ namespace LDY.Flow {
             }
 
             _session.End();
-            if (!ReturnToSelect()) Debug.LogWarning("[Flow] 선택 화면을 열 수 없어 이 씬에 머문다.");
+            if (!ReturnToSelect(_settings.clearReturnDelaySeconds))
+                Debug.LogWarning("[Flow] 선택 화면을 열 수 없어 이 씬에 머문다.");
         }
 
         // 사망 연출이 이미 끝난 뒤의 요청이라 추가 대기 없이 다시 연다.

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
@@ -22,7 +23,11 @@ namespace LDY.TilesEditor {
             }
 
             bool ok = true;
-            foreach (int world in new[] { 2, 3 }) ok &= CreateOne(StageGroundRules.Spec(world), stage1, report);
+            foreach (int world in new[] { 2, 3 }) {
+                bool one = CreateOne(StageGroundRules.Spec(world), stage1, report);
+                report.AppendLine(one ? $"→ Stage{world} 성공" : $"→ Stage{world} 실패 (위 메시지에서 중단, 에셋/폴더 만들지 않음)");
+                ok &= one;
+            }
             if (ok) Debug.Log(report.ToString()); else Debug.LogError(report + "→ 일부 실패");
         }
 
@@ -34,22 +39,39 @@ namespace LDY.TilesEditor {
             }
 
             // 시트 슬라이스가 먼저 있어야 한다 (Setup Stage Tilesets 먼저 실행).
+            if (AssetDatabase.LoadMainAssetAtPath(spec.SheetPath) == null) {
+                report.AppendLine("중단: 타일셋 시트가 없음(또는 임포트 안 됨): " + spec.SheetPath);
+                return false;
+            }
             var sheetReport = new StringBuilder();
             if (!StageGroundRules.LoadSheetSprites(spec, sheetReport, out var sprites)) {
-                report.AppendLine("시트 스프라이트 누락 → 'Setup Stage Tilesets (2,3)'를 먼저 실행:\n" + sheetReport);
+                int sliced = AssetDatabase.LoadAllAssetRepresentationsAtPath(spec.SheetPath).OfType<Sprite>()
+                    .Count(s => s.name.StartsWith(spec.SpritePrefix));
+                report.AppendLine($"중단: 시트 슬라이스 부족 ({spec.SpritePrefix}* {sliced}개, 필요 0~{StageGroundRules.RuleCount - 1}) " +
+                                  "→ 'LDY/Tiles/Setup Stage Tileset (3 only)' 또는 '(2,3)'을 먼저 실행:\n" + sheetReport);
                 return false;
             }
 
             string dir = System.IO.Path.GetDirectoryName(spec.GroundPath).Replace('\\', '/');
-            if (!AssetDatabase.IsValidFolder(dir)) AssetDatabase.CreateFolder("Assets/LDY/Tiles", "Stage" + spec.World);
+            if (!AssetDatabase.IsValidFolder(dir)) {
+                string parent = System.IO.Path.GetDirectoryName(dir).Replace('\\', '/');
+                string guid = AssetDatabase.IsValidFolder(parent) ? AssetDatabase.CreateFolder(parent, System.IO.Path.GetFileName(dir)) : "";
+                if (string.IsNullOrEmpty(guid) || !AssetDatabase.IsValidFolder(dir)) {
+                    report.AppendLine("중단: 폴더를 만들지 못함: " + dir);
+                    return false;
+                }
+                report.AppendLine("폴더 생성: " + dir);
+            }
             if (!AssetDatabase.CopyAsset(stage1.GroundPath, spec.GroundPath)) {
-                report.AppendLine("복사 실패: " + stage1.GroundPath);
+                report.AppendLine("중단: 복사 실패: " + stage1.GroundPath + " → " + spec.GroundPath);
                 return false;
             }
 
             var analysis = new StringBuilder();
             if (!StageGroundRules.Analyze(spec, analysis, out var so, out sprites, out var tile)) {
-                report.AppendLine("복사본 검증 실패(이웃 조건 불일치):\n" + analysis);
+                // 남겨두면 다음 실행 때 '이미 있음'으로 조용히 통과하므로 되돌린다.
+                AssetDatabase.DeleteAsset(spec.GroundPath);
+                report.AppendLine("중단: 복사본 검증 실패(이웃 조건 불일치) → 복사본 삭제함:\n" + analysis);
                 return false;
             }
             StageGroundRules.Reassign(so, sprites, tile);
