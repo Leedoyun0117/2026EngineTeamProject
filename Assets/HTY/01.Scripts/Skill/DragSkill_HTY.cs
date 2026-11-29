@@ -66,7 +66,7 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
 
     public void UpdateState()
     {
-        if(Keyboard.current.yKey.isPressed)
+        if(Keyboard.current.fKey.isPressed)
             UseSkill();
         else
         {

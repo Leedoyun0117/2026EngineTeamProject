@@ -38,7 +38,7 @@ public class CursorLighting_HTY : MonoBehaviour, ISkill_HTY
 
     public void UpdateState()
     {
-        if (Keyboard.current.yKey.wasPressedThisFrame)
+        if (Keyboard.current.fKey.wasPressedThisFrame)
         {
             UseSkill();
         }

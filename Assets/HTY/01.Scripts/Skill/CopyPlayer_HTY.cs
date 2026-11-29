@@ -49,24 +49,6 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
             _canCopy = false;
             _currentState = CopyState.Paste;
         }
-        else if( _currentState == CopyState.Paste) //paste모드
-        {
-            _isPlayerControll = !_isPlayerControll;
-
-            if (_playerObj.TryGetComponent(out JJBPlayerMovement moveCompo))
-            {
-                moveCompo.Rb.simulated = _isPlayerControll;
-                if (!_isPlayerControll) moveCompo.Move(0, true);
-                moveCompo.SetPlay(_isPlayerControll);
-            }
-
-            if (_copyObj.TryGetComponent(out JJBPlayerMovement copyMoveCompo))
-            {
-                copyMoveCompo.Rb.simulated = !_isPlayerControll;
-                if (_isPlayerControll) copyMoveCompo.Move(0, true);
-                copyMoveCompo.SetPlay(!_isPlayerControll);
-            }
-        }
     }
 
     public void Enter()
@@ -79,9 +61,30 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
 
     public void UpdateState()
     {
-        if (Keyboard.current.yKey.wasPressedThisFrame)
+        if (Keyboard.current.fKey.wasPressedThisFrame)
         {
             UseSkill();
+        }
+        else if (Keyboard.current.tabKey.wasPressedThisFrame)
+        {
+            if (_currentState == CopyState.Paste) //paste모드
+            {
+                _isPlayerControll = !_isPlayerControll;
+
+                if (_playerObj.TryGetComponent(out JJBPlayerMovement moveCompo))
+                {
+                    moveCompo.Rb.simulated = _isPlayerControll;
+                    if (!_isPlayerControll) moveCompo.Move(0, true);
+                    moveCompo.SetPlay(_isPlayerControll);
+                }
+
+                if (_copyObj.TryGetComponent(out JJBPlayerMovement copyMoveCompo))
+                {
+                    copyMoveCompo.Rb.simulated = !_isPlayerControll;
+                    if (_isPlayerControll) copyMoveCompo.Move(0, true);
+                    copyMoveCompo.SetPlay(!_isPlayerControll);
+                }
+            }
         }
     }
 
