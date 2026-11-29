@@ -23,6 +23,7 @@ namespace LDY.StageImportEditor {
 
             var entries = new List<StageTileMap.Entry>(map.Entries);
             var added = AddMissing(entries, world, log);
+            added += UpgradePlaceholderGround(entries, world, log);
             if (added > 0) {
                 map.SetEntries(entries);
                 EditorUtility.SetDirty(map);
@@ -60,8 +61,29 @@ namespace LDY.StageImportEditor {
             return entries.Count - before;
         }
 
+        // 월드별 지형 룰타일이 생기기 전에 1월드 지형을 임시로 넣어 둔 항목만 월드 지형으로 바꾼다. 직접 지정한 타일은 건드리지 않는다.
+        private static int UpgradePlaceholderGround(List<StageTileMap.Entry> entries, int world, FlowLog log) {
+            if (world == FirstWorld) return 0;
+            var ground = WorldGroundTile.For(world, log);
+            var placeholder = FirstWorldTile(ToolKeys.Ground, log);
+            if (ground == null || ground == placeholder) return 0;
+
+            for (var i = 0; i < entries.Count; i++) {
+                var entry = entries[i];
+                if (entry.key != ToolKeys.Ground || entry.kind != EntryKind.Tile) continue;
+                if (entry.tile != null && entry.tile != placeholder) return 0;
+                entry.tile = ground;
+                entries[i] = entry;
+                log.Info($"월드 {world} 지형을 {ground.name}로 바꿈");
+                return 1;
+            }
+
+            return 0;
+        }
+
         private static TileBase SeedTile(string key, int world, FlowLog log) {
-            if (world != FirstWorld) return FirstWorldTile(key, log);
+            if (world != FirstWorld)
+                return (key == ToolKeys.Ground ? WorldGroundTile.For(world, log) : null) ?? FirstWorldTile(key, log);
             var legacy = AssetDatabase.LoadAssetAtPath<StageTileMap>(StageImportPaths.LegacyTileMap);
             return legacy != null && legacy.TryGet(key, out var entry) ? entry.tile : null;
         }

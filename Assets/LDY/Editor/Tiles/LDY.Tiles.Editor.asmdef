@@ -1,0 +1,19 @@
+{
+    "name": "LDY.Tiles.Editor",
+    "rootNamespace": "LDY.TilesEditor",
+    "references": [
+        "LDY.StageImport.Core",
+        "Unity.2D.Sprite.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
