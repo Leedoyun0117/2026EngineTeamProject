@@ -215,12 +215,13 @@ namespace LDY.FlowEditor {
                 _log.Info("HUD 배치 " + FlowPaths.HudPrefab);
             }
 
+            // 새 씬 기본 배경은 월드별 Wallpaper. 창 배경(Stage*_BG)은 LDY/Background/Add To Open Scene으로 따로 넣는 옵션.
             public void Background(string stageId) {
-                var prefab = StageBackgroundPlacement.PrefabForStage(stageId);
-                if (StageBackgroundPlacement.AddTo(_scene, prefab) == PlacementResult.Added)
+                var prefab = WallpaperPlacement.PrefabForStage(stageId);
+                if (WallpaperPlacement.AddTo(_scene, prefab) == PlacementResult.Added)
                     _log.Info("배경 배치 " + AssetDatabase.GetAssetPath(prefab));
                 else
-                    _log.Warn($"{stageId}: 월드 배경 프리팹 없음, 건너뜀. LDY/Background/Build Stage Backgrounds 먼저 실행");
+                    _log.Warn($"{stageId}: 월드 Wallpaper 프리팹 없음, 건너뜀. LDY/Background/Build Wallpapers 먼저 실행");
             }
 
             private GameObject Layer(Transform grid, string name, string layerName, int order, bool platform,

@@ -1,0 +1,59 @@
+{
+ "note": "Win95-style tiled wallpaper. pattern: 128x128 seamless XY, p\u22480.95. float: 640x360 seamless XY, p\u22480.7. Both Tiled XY to cover any map size. Optional: old horizon far/near only at map bottom.",
+ "layers": {
+  "w1_pattern": {
+   "size": [
+    128,
+    128
+   ],
+   "ppu": 40,
+   "tile2D": true,
+   "note": "p=0.95, Tiled XY"
+  },
+  "w1_float": {
+   "size": [
+    640,
+    360
+   ],
+   "ppu": 40,
+   "tile2D": true,
+   "note": "p=0.7, Tiled XY"
+  },
+  "w2_pattern": {
+   "size": [
+    128,
+    128
+   ],
+   "ppu": 40,
+   "tile2D": true,
+   "note": "p=0.95, Tiled XY"
+  },
+  "w2_float": {
+   "size": [
+    640,
+    360
+   ],
+   "ppu": 40,
+   "tile2D": true,
+   "note": "p=0.7, Tiled XY"
+  },
+  "w3_pattern": {
+   "size": [
+    128,
+    128
+   ],
+   "ppu": 40,
+   "tile2D": true,
+   "note": "p=0.95, Tiled XY"
+  },
+  "w3_float": {
+   "size": [
+    640,
+    360
+   ],
+   "ppu": 40,
+   "tile2D": true,
+   "note": "p=0.7, Tiled XY"
+  }
+ }
+}
