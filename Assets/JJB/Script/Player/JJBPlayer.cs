@@ -42,6 +42,7 @@ namespace JJB.Script.Player
         private void OnEnable()
         {
             PlayerInput.OnJumpKeyPressed += HandleJumpKeyPress;
+            PlayerInput.OnJumpKeyReleased += HandleJumpKeyRelease;
             PlayerInput.OnInteractPressed += HandleInteractPressed;
             PlayerInput.OnAbsorbPressed += HandleAbsorbPressed;
         }
@@ -49,6 +50,7 @@ namespace JJB.Script.Player
         private void OnDisable()
         {
             PlayerInput.OnJumpKeyPressed -= HandleJumpKeyPress;
+            PlayerInput.OnJumpKeyReleased -= HandleJumpKeyRelease;
             PlayerInput.OnInteractPressed -= HandleInteractPressed;
             PlayerInput.OnAbsorbPressed -= HandleAbsorbPressed;
         }
@@ -56,6 +58,11 @@ namespace JJB.Script.Player
         private void HandleJumpKeyPress()
         {
             PlayerJump.RequestJump();
+        }
+        
+        private void HandleJumpKeyRelease()
+        {
+            PlayerJump.ReleaseJump();
         }
         
         // F키
@@ -78,8 +85,8 @@ namespace JJB.Script.Player
         
         private void FixedUpdate()
         {
-            PlayerMovement.Move(PlayerInput.MoveDir.x);
             PlayerJump.Tick(PlayerInput.IsJumpHold);
+            PlayerMovement.Move(PlayerInput.MoveDir.x, PlayerJump.IsGrounded);
         }
     }
 }

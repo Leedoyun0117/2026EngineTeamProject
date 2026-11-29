@@ -217,5 +217,5 @@ MonoBehaviour:
   moveDuration: 2
   blockLayer:
     serializedVersion: 2
-    m_Bits: 2112
+    m_Bits: 64
   skinWidth: 0.01

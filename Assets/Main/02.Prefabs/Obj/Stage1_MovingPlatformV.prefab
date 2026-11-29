@@ -17,7 +17,7 @@ GameObject:
   - component: {fileID: 7535058295712045647}
   m_Layer: 6
   m_Name: Stage1_MovingPlatformV
-  m_TagString: Untagged
+  m_TagString: MovingBlock
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -212,7 +212,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 09800d4d0897477ca000b84ded270b40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.MovingBlock.MovingBlockMotor
-  moveDirection: {x: 1, y: 0}
+  moveDirection: {x: 0, y: 1}
   moveDistance: 3
   moveDuration: 2
   blockLayer:

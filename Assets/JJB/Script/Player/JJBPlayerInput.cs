@@ -12,6 +12,7 @@ namespace JJB.Script.Player
         public bool IsAbsorb { get; private set; }
         
         public event Action OnJumpKeyPressed;
+        public event Action OnJumpKeyReleased;
         public event Action OnInteractPressed;
         public event Action OnAbsorbPressed;
         
@@ -26,6 +27,10 @@ namespace JJB.Script.Player
             if (value.isPressed)
             {
                 OnJumpKeyPressed?.Invoke();
+            }
+            else
+            {
+                OnJumpKeyReleased?.Invoke();
             }
         }
         
@@ -53,6 +58,8 @@ namespace JJB.Script.Player
         {
             MoveDir = Vector2.zero;
             IsJumpHold = false;
+            IsEating = false;
+            IsAbsorb = false;
         }
     }
 }

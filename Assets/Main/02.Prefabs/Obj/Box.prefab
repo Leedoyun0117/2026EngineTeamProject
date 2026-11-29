@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 3168169969587651213}
   - component: {fileID: 8874535391919352503}
   - component: {fileID: 8914713756329280286}
-  m_Layer: 11
+  m_Layer: 6
   m_Name: Box
   m_TagString: PushBlock
   m_Icon: {fileID: 0}
