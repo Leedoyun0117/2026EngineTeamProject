@@ -25,37 +25,19 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
     public void UseSkill()
     {
         Debug.Log(_canDrag);
+        if (!CanUse()) return;
 
+        Collider2D[] _rbColl = Physics2D.OverlapCircleAll(transform.position, _detectRange);
 
-        if (CanUse())
+        foreach (Collider2D coll in _rbColl)
         {
-            Collider2D[] _rbColl = Physics2D.OverlapCircleAll(transform.position, _detectRange);
-
-            foreach (Collider2D coll in _rbColl)
+            if (coll.TryGetComponent(out DragObj Obj))
             {
-                if (coll.TryGetComponent(out DragObj Obj))
-                {
-
-                    Debug.Log(0101);
-                    _joint.connectedBody = Obj._rb;
-                    _joint.enabled = true;
-                    _dragObj = Obj.gameObject;
-                    _canDrag = false;
-                    Obj._rb.mass = 10;
-                }
-            }
-        }
-        else
-        {
-            if (_dragObj == null) return;
-
-            if (_dragObj.TryGetComponent(out DragObj Obj))
-            {
-                _joint.connectedBody = null;
-                _joint.enabled = false;
-                _dragObj = null;
-                _canDrag = true;
-                Obj._rb.mass = 1000;
+                _joint.connectedBody = Obj._rb;
+                _joint.enabled = true;
+                _dragObj = Obj.gameObject;
+                _canDrag = false;
+                Obj._rb.mass = 10;
             }
         }
     }
@@ -84,11 +66,24 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
 
     public void UpdateState()
     {
-        if(Keyboard.current.yKey.wasPressedThisFrame)
+        if(Keyboard.current.yKey.isPressed)
             UseSkill();
+        else
+        {
+            if (_dragObj == null) return;
+
+            if (_dragObj.TryGetComponent(out DragObj Obj))
+            {
+                _joint.connectedBody = null;
+                _joint.enabled = false;
+                _dragObj = null;
+                _canDrag = true;
+                Obj._rb.mass = 1000;
+            }
+        }
 
 
-        if(_joint.connectedBody != null)
+        /*if (_joint.connectedBody != null)
         {
             float distance = Vector2.Distance(transform.position, _joint.connectedBody.transform.position);
 
@@ -103,7 +98,7 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
                     Obj._rb.mass = 1000;
                 }
             }
-        }
+        }*/
     }
 
     private void OnDrawGizmos()
