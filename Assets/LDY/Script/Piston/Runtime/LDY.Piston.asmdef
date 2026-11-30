@@ -1,0 +1,18 @@
+{
+    "name": "LDY.Piston",
+    "rootNamespace": "LDY.Piston",
+    "references": [
+        "LDY.PistonLogic",
+        "LDY.Death.Core",
+        "LDY.Flow"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -46,6 +46,8 @@ namespace LDY.StageImportEditor {
             yield return new SeedPrefab("mov_v", ClusterMode.StretchHorizontal, MainObj + "Stage1_MovingPlatformV.prefab");
             yield return new SeedPrefab(ToolKeys.Goal, ClusterMode.PerCell, MainObj + "Stage1_GoalMusicFile.prefab",
                 LdyStage1 + "Stage1_GoalMusicFile.prefab");
+            if (world == 2)
+                yield return new SeedPrefab(CustomBlockSeed.PistonName, ClusterMode.Connected4, CustomBlockSeed.PistonPrefab);
         }
 
         public static SeedPrefab Pickup(string ability, string catalogPrefabName) {

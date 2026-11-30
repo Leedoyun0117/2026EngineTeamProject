@@ -3,6 +3,7 @@
     "rootNamespace": "LDY.StageImportEditor",
     "references": [
         "LDY.StageImport.Core",
+        "LDY.Piston",
         "LDY.PlayerMerge",
         "LDY.StageImport",
         "LDY.Stage",

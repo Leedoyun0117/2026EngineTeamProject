@@ -29,6 +29,12 @@ namespace LDY.StageImportEditor {
 
                 var go = Spawn(context, item.Key, Parent(root, item.Key), missing);
                 if (go == null) continue;
+                if (PistonPlacer.Handles(context.Assets.Prefab(item.Key))) {
+                    PistonPlacer.Fit(context, go, CustomPlacer.Cells(item.Rect));
+                    Count(placed, item.Key);
+                    continue;
+                }
+
                 PrefabAligner.Center(go, SceneContext.RectCenter(item.Rect));
                 if (item.Rect.Width > 1) RunWidth.Apply(go, item.Rect.Width);
                 Count(placed, item.Key);
@@ -43,6 +49,14 @@ namespace LDY.StageImportEditor {
 
                 var holder = new GameObject($"{group.Key}_group_{groupIndex++}").transform;
                 holder.SetParent(Parent(root, group.Key), false);
+                if (PistonPlacer.Handles(context.Assets.Prefab(group.Key))) {
+                    var piston = Spawn(context, group.Key, holder, missing);
+                    if (piston == null) continue;
+                    PistonPlacer.Fit(context, piston, group.Cells);
+                    Count(placed, group.Key);
+                    continue;
+                }
+
                 foreach (var cell in group.Cells) {
                     var go = Spawn(context, group.Key, holder, missing);
                     if (go == null) continue;
