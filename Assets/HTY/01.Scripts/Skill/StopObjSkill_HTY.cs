@@ -264,7 +264,7 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
             }
         }
 
-        if (Keyboard.current.fKey.wasPressedThisFrame)
+        if (Keyboard.current.cKey.wasPressedThisFrame)
         {
             UseSkill();
         }

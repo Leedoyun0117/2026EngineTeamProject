@@ -33,7 +33,7 @@ public class CuttingSkill_HTY : MonoBehaviour, ISkill_HTY
 
     public void UpdateState()
     {
-        if (Keyboard.current.fKey.wasPressedThisFrame)
+        if (Keyboard.current.cKey.wasPressedThisFrame)
         {
             UseSkill();
         }
