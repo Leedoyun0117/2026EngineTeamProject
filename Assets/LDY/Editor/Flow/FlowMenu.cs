@@ -30,6 +30,18 @@ namespace LDY.FlowEditor {
         [MenuItem("LDY/Flow/Sync Stage Catalog (Apply)", priority = 4)]
         private static void SyncCatalogApply() => SyncCatalog(true);
 
+        [MenuItem("LDY/Flow/Fill Stage1 Scene Parts (Dry Run)", priority = 7)]
+        private static void FillStage1PartsDryRun() => FillParts(1, false);
+
+        [MenuItem("LDY/Flow/Fill Stage1 Scene Parts (Apply)", priority = 8)]
+        private static void FillStage1PartsApply() => FillParts(1, true);
+
+        private static void FillParts(int world, bool apply) {
+            var log = new FlowLog($"[Flow] Fill Stage{world} Scene Parts ({(apply ? "Apply" : "Dry Run")})");
+            StageScenePartsRunner.Run(world, apply, log);
+            log.Print();
+        }
+
         [MenuItem("LDY/Flow/Sync Build Settings (Dry Run)", priority = 5)]
         private static void SyncBuildSettingsDryRun() => SyncBuildSettings(false);
 
@@ -55,10 +67,16 @@ namespace LDY.FlowEditor {
             log.Print();
         }
 
-        [MenuItem("LDY/Flow/Unlock All", priority = 20)]
-        private static void UnlockAll() => ProgressDebugActions.UnlockAll();
+        [MenuItem("LDY/Flow/Unlock All For Demo", priority = 20)]
+        private static void UnlockAllForDemo() => DemoUnlockActions.UnlockAll();
 
-        [MenuItem("LDY/Flow/Reset Progress", priority = 21)]
+        [MenuItem("LDY/Flow/Undo Unlock All For Demo", priority = 21)]
+        private static void UndoUnlockAllForDemo() => DemoUnlockActions.Undo();
+
+        [MenuItem("LDY/Flow/Undo Unlock All For Demo", true)]
+        private static bool CanUndoUnlockAllForDemo() => DemoUnlockActions.CanUndo();
+
+        [MenuItem("LDY/Flow/Reset Progress", priority = 22)]
         private static void ResetProgress() => ProgressDebugActions.Reset();
     }
 }

@@ -9,12 +9,13 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.FlowEditor {
-    // 월드 1은 JJBLevel 안의 루트, 월드 2·3은 Imported 씬. 실제로 있는 것만 Ready, 나머지는 숨김.
+    // 모든 월드가 Imported 씬(씬 하나 = 스테이지 하나, Stage{id}_*.unity). 실제로 있는 것만 Ready, 나머지는 숨김.
     // id·월드·번호·파일 이름·썸네일·능력은 건드리지 않는다.
+    // 예전 1월드 JJBLevel 하위 루트 방식(SubRootScene·TransformNames·StageLinkRule.ForSubRoot)은 흐름에서 쓰지 않는다. 삭제 후보.
     internal static class StageCatalogSync {
+        // 흐름에서 쓰지 않음(삭제 후보).
         public const string SubRootScene = "Assets/JJB/JJBLevel.unity";
         public const string ImportedFolder = "Assets/LDY/Scenes/Imported";
-        private const int SubRootWorld = 1;
 
         public static void Run(StageCatalog catalog, bool apply, FlowLog log) {
             if (catalog == null) {
@@ -27,13 +28,12 @@ namespace LDY.FlowEditor {
                 return;
             }
 
-            var roots = TransformNames(SubRootScene, log);
             var imported = AssetDatabase.FindAssets("t:Scene", new[] { ImportedFolder })
                 .Select(AssetDatabase.GUIDToAssetPath).ToList();
 
             var changed = 0;
             foreach (var entry in catalog.EditableEntries) {
-                var link = Decide(entry, roots, imported);
+                var link = StageLinkRule.ForImported(entry.id, imported);
                 var state = link.Ready ? StageReadiness.Ready : StageReadiness.Hidden;
                 var same = entry.state == state && (entry.scenePath ?? "") == link.ScenePath &&
                            (entry.subRootName ?? "") == link.SubRootName;
@@ -52,12 +52,6 @@ namespace LDY.FlowEditor {
             log.Info(apply ? $"적용: {changed}개 항목 변경" : $"Dry Run: {changed}개 항목이 바뀔 예정 (Apply로 적용)");
         }
 
-        private static StageLink Decide(StageEntry entry, ICollection<string> roots, IEnumerable<string> imported) =>
-            entry.world == SubRootWorld
-                ? StageLinkRule.ForSubRoot(SubRootScene, roots != null, StageLinkRule.SubRootName(entry.world, entry.number),
-                    roots)
-                : StageLinkRule.ForImported(entry.id, imported);
-
         private static void Assign(StageEntry entry, StageReadiness state, StageLink link) {
             entry.state = state;
             entry.scenePath = link.ScenePath;
@@ -70,7 +64,7 @@ namespace LDY.FlowEditor {
             return string.IsNullOrEmpty(subRoot) ? $"{state} {where}" : $"{state} {where}[{subRoot}]";
         }
 
-        // 씬 안 모든 오브젝트 이름(런타임 SubStageRoots.Find와 같은 범위). 닫혀 있으면 잠깐 추가로 열고 저장 없이 닫는다.
+        // 흐름에서 쓰지 않음(삭제 후보). 씬 안 모든 오브젝트 이름(런타임 SubStageRoots.Find와 같은 범위). 닫혀 있으면 잠깐 추가로 열고 저장 없이 닫는다.
         private static HashSet<string> TransformNames(string scenePath, FlowLog log) {
             if (!File.Exists(scenePath)) {
                 log.Warn("씬 없음 " + scenePath);
