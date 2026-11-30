@@ -40,9 +40,9 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
     public void UseSkill()
     {
         if (!CanUse()) return;
-
+        
         GameObject target = _targetSelector._currentTarget.gameObject;
-
+        Debug.Log(target);
         if (_isStop)
         {
             ReSetObject();
