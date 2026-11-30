@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 4016359490239171725}
   - component: {fileID: 8242025420336002165}
   - component: {fileID: 1694260735311197655}
-  m_Layer: 21
+  m_Layer: 6
   m_Name: OpacityBlock
   m_TagString: Untagged
   m_Icon: {fileID: 0}

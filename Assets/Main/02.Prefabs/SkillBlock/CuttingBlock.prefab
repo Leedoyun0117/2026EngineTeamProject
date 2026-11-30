@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 4999878194322210157}
   - component: {fileID: 6522240094929981605}
   - component: {fileID: -3262637022208931411}
-  m_Layer: 20
+  m_Layer: 6
   m_Name: CuttingBlock
   m_TagString: Untagged
   m_Icon: {fileID: 0}
