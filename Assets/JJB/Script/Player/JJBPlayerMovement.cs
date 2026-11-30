@@ -1,22 +1,22 @@
 ﻿using UnityEngine;
 
 namespace JJB.Script.Player
-{ 
+{
     [RequireComponent(typeof(Rigidbody2D))]
-    public class JJBPlayerMovement : MonoBehaviour 
+    public class JJBPlayerMovement : MonoBehaviour
     {
-        [Header("Move")]
-        [SerializeField] [Min(0f)] private float moveSpeed = 6f;
-        
+        [Header("Move")] [SerializeField] [Min(0f)]
+        private float moveSpeed = 6f;
+
         public bool IsPlayObj { get; private set; } = true;
         public Rigidbody2D Rb { get; private set; }
 
-        private void Awake() 
+        private void Awake()
         {
             Rb = GetComponent<Rigidbody2D>();
         }
 
-        public void Move(float direction) 
+        public void Move(float direction)
         {
             Rb.linearVelocityX = moveSpeed * direction;
         }

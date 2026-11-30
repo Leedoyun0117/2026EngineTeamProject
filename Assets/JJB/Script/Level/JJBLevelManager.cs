@@ -1,20 +1,19 @@
-﻿
-using System;
+﻿using System;
 using UnityEngine;
 
 namespace JJB.Script.Level
 {
     public class JJBLevelManager : MonoSingleton<JJBLevelManager>
     {
-        [Header("Player")]
-        [SerializeField] private Rigidbody2D playerRb;
+        [Header("Player")] [SerializeField] private Rigidbody2D playerRb;
 
-        [Header("Level Groups")]
-        [SerializeField] private Transform[] levelGroups;
+        [Header("Level Groups")] [SerializeField]
+        private Transform[] levelGroups;
 
-        [Header("Start Settings")]
-        [SerializeField, Min(0)] private int startGroupIndex;
-        [SerializeField, Min(0)] private int startStageIndex;
+        [Header("Start Settings")] [SerializeField] [Min(0)]
+        private int startGroupIndex;
+
+        [SerializeField] [Min(0)] private int startStageIndex;
 
         private LevelInstance _currentInstance;
 
@@ -31,11 +30,6 @@ namespace JJB.Script.Level
 
         public event Action<LevelInstance> OnStageLoaded;
         public event Action OnAllStagesCompleted;
-
-        protected override void Awake()
-        {
-            base.Awake();
-        }
 
         private void Start()
         {
@@ -60,7 +54,7 @@ namespace JJB.Script.Level
                 return;
             }
 
-            Transform group = levelGroups[groupIndex];
+            var group = levelGroups[groupIndex];
 
             if (group == null || stageIndex < 0 ||
                 stageIndex >= group.childCount)
@@ -69,9 +63,9 @@ namespace JJB.Script.Level
                 return;
             }
 
-            Transform stage = group.GetChild(stageIndex);
+            var stage = group.GetChild(stageIndex);
 
-            LevelInstance instance =
+            var instance =
                 stage.GetComponent<LevelInstance>();
 
             if (instance == null)
@@ -118,18 +112,18 @@ namespace JJB.Script.Level
             if (_currentGroupIndex < 0)
                 return;
 
-            Transform currentGroup =
+            var currentGroup =
                 levelGroups[_currentGroupIndex];
 
-            int nextStageIndex = _currentStageIndex + 1;
-            
+            var nextStageIndex = _currentStageIndex + 1;
+
             if (nextStageIndex < currentGroup.childCount)
             {
                 LoadStage(_currentGroupIndex, nextStageIndex);
                 return;
             }
-            
-            int nextGroupIndex = _currentGroupIndex + 1;
+
+            var nextGroupIndex = _currentGroupIndex + 1;
 
             if (nextGroupIndex < levelGroups.Length &&
                 levelGroups[nextGroupIndex] != null &&
@@ -142,7 +136,7 @@ namespace JJB.Script.Level
             _isCompleted = true;
             OnAllStagesCompleted?.Invoke();
         }
-        
+
         public void RestartStage()
         {
             if (_currentGroupIndex < 0)
@@ -150,18 +144,15 @@ namespace JJB.Script.Level
 
             LoadStage(_currentGroupIndex, _currentStageIndex);
         }
-        
+
         private void SetAllStagesInactive()
         {
-            foreach (Transform group in levelGroups)
+            foreach (var group in levelGroups)
             {
                 if (group == null)
                     continue;
 
-                for (int i = 0; i < group.childCount; i++)
-                {
-                    group.GetChild(i).gameObject.SetActive(false);
-                }
+                for (var i = 0; i < group.childCount; i++) group.GetChild(i).gameObject.SetActive(false);
 
                 group.gameObject.SetActive(true);
             }

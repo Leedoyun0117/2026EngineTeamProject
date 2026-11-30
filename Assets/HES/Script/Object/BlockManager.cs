@@ -9,16 +9,12 @@ namespace HES.Script.Object {
 
         protected override void Awake() {
             base.Awake();
-            foreach (var block in blocks) {
-                block.OnPressReal += OnRealRun;
-            }
+            foreach (var block in blocks) block.OnPressReal += OnRealRun;
         }
 
         protected override void OnDestroy() {
             base.OnDestroy();
-            foreach (var block in blocks) {
-                block.OnPressReal -= OnRealRun;
-            }
+            foreach (var block in blocks) block.OnPressReal -= OnRealRun;
         }
 
         private void OnRealRun(bool isPressed) {

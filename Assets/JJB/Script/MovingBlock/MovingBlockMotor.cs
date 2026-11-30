@@ -7,13 +7,15 @@ namespace JJB.Script.MovingBlock
     [RequireComponent(typeof(Rigidbody2D))]
     public class MovingBlockMotor : MonoBehaviour
     {
-        [Header("Move Settings")]
-        [SerializeField] private Vector2 moveDirection = Vector2.right;
+        [Header("Move Settings")] [SerializeField]
+        private Vector2 moveDirection = Vector2.right;
+
         [SerializeField] private float moveDistance = 3f;
         [SerializeField] private float moveDuration = 2f;
 
-        [Header("Collision Settings")]
-        [SerializeField] private LayerMask blockLayer = ~0;
+        [Header("Collision Settings")] [SerializeField]
+        private LayerMask blockLayer = ~0;
+
         [SerializeField] private float skinWidth = 0.02f;
 
         private Rigidbody2D _rb;
@@ -23,8 +25,8 @@ namespace JJB.Script.MovingBlock
 
         private ContactFilter2D _filter;
         private readonly RaycastHit2D[] _hits = new RaycastHit2D[16];
-        
-        
+
+
         public Vector2 Dir => _dir;
         public float MoveSpeed => moveDuration > 0f ? moveDistance / moveDuration : 0f;
 
@@ -56,10 +58,10 @@ namespace JJB.Script.MovingBlock
                 moveDuration <= 0f)
                 return;
 
-            Vector2 startPos = _rb.position;
-            Vector2 targetPos = startPos + _dir * moveDistance;
+            var startPos = _rb.position;
+            var targetPos = startPos + _dir * moveDistance;
 
-            float progress = 0f;
+            var progress = 0f;
 
             _moveTween = DOTween.To(
                     () => progress,
@@ -67,7 +69,7 @@ namespace JJB.Script.MovingBlock
                     {
                         progress = value;
 
-                        Vector2 desiredPosition = Vector2.Lerp(
+                        var desiredPosition = Vector2.Lerp(
                             startPos,
                             targetPos,
                             progress
@@ -85,22 +87,22 @@ namespace JJB.Script.MovingBlock
 
         private void MoveSafely(Vector2 desiredPos)
         {
-            Vector2 curPos = _rb.position;
-            Vector2 delta = desiredPos - curPos;
+            var curPos = _rb.position;
+            var delta = desiredPos - curPos;
 
-            float distance = delta.magnitude;
+            var distance = delta.magnitude;
 
             if (distance <= 0.0001f)
                 return;
 
-            Vector2 dir = delta.normalized;
-            int hitCount = _rb.Cast(dir, _filter, _hits, distance + skinWidth);
-            float nearestDistance = distance + skinWidth;
+            var dir = delta.normalized;
+            var hitCount = _rb.Cast(dir, _filter, _hits, distance + skinWidth);
+            var nearestDistance = distance + skinWidth;
             Collider2D nearestCol = null;
 
-            for (int i = 0; i < hitCount; i++)
+            for (var i = 0; i < hitCount; i++)
             {
-                RaycastHit2D hit = _hits[i];
+                var hit = _hits[i];
 
                 if (hit.collider == null || hit.rigidbody == _rb)
                     continue;
@@ -112,16 +114,14 @@ namespace JJB.Script.MovingBlock
                 }
             }
 
-            float allowedDistance = distance;
+            var allowedDistance = distance;
 
             if (nearestCol != null)
-            {
                 allowedDistance = Mathf.Clamp(
                     nearestDistance - skinWidth,
                     0f,
                     distance
                 );
-            }
 
             OnObstacleDetected?.Invoke(nearestCol);
 

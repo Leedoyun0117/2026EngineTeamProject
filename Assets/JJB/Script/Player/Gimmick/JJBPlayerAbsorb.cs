@@ -6,8 +6,7 @@ namespace JJB.Script.Player
 {
     public class JJBPlayerAbsorb : MonoBehaviour
     {
-        [Header("Absorb")]
-        [SerializeField] private Transform absorbPoint;
+        [Header("Absorb")] [SerializeField] private Transform absorbPoint;
         [SerializeField] private LayerMask absorbLayer;
         [SerializeField] private float absorbSize = 0.5f;
 
@@ -22,7 +21,7 @@ namespace JJB.Script.Player
         {
             if (_playerGimmick == null)
                 return;
-            
+
             if (_playerGimmick.HasGimmick)
             {
                 EjectGimmick();
@@ -37,43 +36,41 @@ namespace JJB.Script.Player
             if (absorbPoint == null)
                 return;
 
-            Collider2D[] hits = Physics2D.OverlapCircleAll(
+            var hits = Physics2D.OverlapCircleAll(
                 absorbPoint.position,
                 absorbSize,
                 absorbLayer
             );
 
-            foreach (Collider2D hit in hits)
+            foreach (var hit in hits)
             {
-                MonoBehaviour[] components = hit.GetComponentsInParent<MonoBehaviour>();
+                var components = hit.GetComponentsInParent<MonoBehaviour>();
 
-                bool isAbsorb = false;
+                var isAbsorb = false;
 
-                foreach (MonoBehaviour component in components)
-                {
+                foreach (var component in components)
                     if (component is IAbsorbable)
                     {
                         isAbsorb = true;
                         break;
                     }
-                }
 
                 if (!isAbsorb)
                     continue;
 
-                GimmickSkillProvider provider = hit.GetComponentInParent<GimmickSkillProvider>();
+                var provider = hit.GetComponentInParent<GimmickSkillProvider>();
 
                 if (provider == null || provider.SkillData == null)
                     continue;
 
-                SkillManager_HTY manager = SkillManager_HTY.Instance;
+                var manager = SkillManager_HTY.Instance;
 
                 if (manager == null)
                     return;
-                
+
                 if (!_playerGimmick.TryAbsorb(provider.SkillData))
                     return;
-                
+
                 manager.ChangeSkillState(provider.SkillData);
                 Destroy(provider.gameObject);
                 return;
@@ -82,7 +79,7 @@ namespace JJB.Script.Player
 
         private void EjectGimmick()
         {
-            SkillManager_HTY manager = SkillManager_HTY.Instance;
+            var manager = SkillManager_HTY.Instance;
 
             if (manager == null)
                 return;

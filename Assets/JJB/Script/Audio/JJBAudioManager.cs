@@ -6,12 +6,12 @@ namespace JJB.Script.Audio
     {
         [SerializeField] private AudioSource bgmSource;
         [SerializeField] private AudioSource sfxSource;
-        
+
         public void PlayBGM(AudioClip clip)
         {
             if (clip == null)
                 return;
-            
+
             if (bgmSource.clip == clip && bgmSource.isPlaying)
                 return;
 

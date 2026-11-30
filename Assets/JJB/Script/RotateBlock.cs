@@ -16,9 +16,10 @@ namespace JJB.Script
         {
             rotateSpeed = 0;
         }
+
         public void StartObj()
         {
-            rotateSpeed =2;
+            rotateSpeed = 2;
         }
     }
 }
