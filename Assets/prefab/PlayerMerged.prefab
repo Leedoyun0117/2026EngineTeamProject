@@ -269,9 +269,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbdf0f9e1ac08e64e8c7f77ed28f6f31, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragSkill_HTY
-  _targetLayer:
-    serializedVersion: 2
-    m_Bits: 16777216
 --- !u!114 &7268507122289107248
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -284,9 +281,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9fcec66cf86a884f95831ac87a06077, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OpacitySkill_HTY
-  _targetLayer:
-    serializedVersion: 2
-    m_Bits: 2097152
 --- !u!114 &8587255491208355922
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -299,9 +293,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab52de4707859ff4481aca5b6345cbc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ReScaleObjSkill_HTY
-  _targetLayer:
-    serializedVersion: 2
-    m_Bits: 4194304
 --- !u!114 &3411415342700975381
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -314,9 +305,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ff72872e7cb0f964f8eab89883d8bd63, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StopObjSkill_HTY
-  _targetLayer:
-    serializedVersion: 2
-    m_Bits: 8388608
 --- !u!114 &1460279937737669559
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -586,7 +574,7 @@ Rigidbody2D:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 0
+  m_Interpolate: 2
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 4
@@ -627,6 +615,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.JJBPlayerMovement
   moveSpeed: 5
+  groundAcceleration: 60
+  groundDeceleration: 70
+  airAcceleration: 35
+  airDeceleration: 25
 --- !u!114 &43275021777933603
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -640,14 +632,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.JJBPlayerJump
   jumpSpeed: 11
-  maxJumpHoldTime: 0.5
+  jumpHoldForce: 20
+  jumpHoldTime: 0.15
+  coyoteTime: 0.12
+  jumpBufferTime: 0.12
   groundCheck: {fileID: 6222975266774883053}
   groundCheckSize: {x: 0.5, y: 0.25}
   groundLayer:
     serializedVersion: 2
     m_Bits: 64
-  extraGravity: 30
-  gravityDelay: 0.15
+  riseGravityMultiplier: 1.5
+  jumpCutMultiplier: 2
+  fallGravityMultiplier: 2.5
+  maxFallSpeed: 20
 --- !u!114 &5614085358891622284
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -787,10 +784,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 738b6ba1fda0ae545872505b135d5a64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TargetSelector_HTY
-  _detectRange: 5
-  _targetLayer:
-    serializedVersion: 2
-    m_Bits: 4294967295
+  _detectRange: 10
   _currentTarget: {fileID: 0}
   _originMat: {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
   _outLineMat: {fileID: 2100000, guid: aae700d8cab42f14ba554cd2f8d12da6, type: 2}
