@@ -7,13 +7,13 @@ namespace HES.Script.Object {
 
         private void OnTriggerEnter2D(Collider2D other) {
             if (other.CompareTag("Box"))
-                foreach(var item in receiver)
+                foreach (var item in receiver)
                     item.SetActive(false);
         }
 
         private void OnTriggerExit2D(Collider2D other) {
             if (other.CompareTag("Box"))
-                foreach( var item in receiver)
+                foreach (var item in receiver)
                     item.SetActive(true);
         }
     }
