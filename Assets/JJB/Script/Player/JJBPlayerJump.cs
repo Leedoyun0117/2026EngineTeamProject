@@ -6,9 +6,9 @@ namespace JJB.Script.Player
     public class JJBPlayerJump : MonoBehaviour
     {
         [Header("Jump")]
-        [SerializeField] private float jumpSpeed = 8f;
-        [SerializeField] private float jumpHoldForce = 20f;
-        [SerializeField] private float jumpHoldTime = 0.15f;
+        [SerializeField] private float jumpForce = 6f;
+        
+        [Header("Coyote & Buffer")]
         [SerializeField] private float coyoteTime = 0.12f;
         [SerializeField] private float jumpBufferTime = 0.12f;
         
@@ -16,75 +16,31 @@ namespace JJB.Script.Player
         [SerializeField] private Transform groundCheck;
         [SerializeField] private Vector2 groundCheckSize;
         [SerializeField] private LayerMask groundLayer;
-
-        [Header("Gravity")]
-        [SerializeField] private float riseGravityMultiplier = 1.5f;
-        [SerializeField] [Min(1f)] private float jumpCutMultiplier = 2f;
-        [SerializeField] [Min(1f)] private float fallGravityMultiplier = 2.5f;
-        [SerializeField] [Min(0f)] private float maxFallSpeed = 20f;
-
+        
         private Rigidbody2D _rb;
 
-        private float _baseGravityScale;
         private float _coyoteTimer;
         private float _jumpBufferTimer;
-        private float _jumpHoldTimer;
-        
-        private bool _isJumpHolding;
-        private bool _isJumpCut;
-        private bool _wasJumpHeld;
 
         public bool IsGrounded { get; private set; }
 
         private void Awake()
         {
             _rb = GetComponent<Rigidbody2D>();
-            _baseGravityScale = _rb.gravityScale;
         }
-
-        private void OnDisable()
-        {
-            _coyoteTimer = 0f;
-            _jumpBufferTimer = 0f;
-            _jumpHoldTimer = 0f;
-
-            _isJumpHolding = false;
-            _isJumpCut = false;
-            IsGrounded = false;
-
-            if (_rb != null)
-                _rb.gravityScale = _baseGravityScale;
-        }
-
-
+        
         public void RequestJump()
         {
             _jumpBufferTimer = jumpBufferTime;
         }
 
-        public void ReleaseJump()
-        {
-            _isJumpHolding = false;
-            
-            if (_rb.linearVelocityY > 0f)
-                _isJumpCut = true;
-        }
-
         public void Tick(bool isJumpHeld)
         {
-            float deltaTime = Time.fixedDeltaTime;
+            float dt = Time.fixedDeltaTime;
 
             CheckGround();
-            UpdateTimers(deltaTime);
+            UpdateTimers(dt);
             ProcessJump();
-            if (_wasJumpHeld && !isJumpHeld)
-                ReleaseJump();
-
-            UpdateJumpHold(isJumpHeld);
-
-            ApplyGravity();
-
-            _wasJumpHeld = isJumpHeld;
         }
         
         private void CheckGround()
@@ -105,19 +61,14 @@ namespace JJB.Script.Player
                 ) != null;
         }
 
-        private void UpdateTimers(float deltaTime)
+        private void UpdateTimers(float dt)
         {
             if (IsGrounded)
-            {
                 _coyoteTimer = coyoteTime;
-                _isJumpCut = false;
-            }
             else
-            {
-                _coyoteTimer -= deltaTime;
-            }
+                _coyoteTimer -= dt;
 
-            _jumpBufferTimer -= deltaTime;
+            _jumpBufferTimer -= dt;
         }
 
         private void ProcessJump()
@@ -125,54 +76,16 @@ namespace JJB.Script.Player
             if (_jumpBufferTimer <= 0f || _coyoteTimer <= 0f)
                 return;
 
-            _rb.linearVelocityY = jumpSpeed;
+            _rb.AddForce(
+                Vector2.up * jumpForce,
+                ForceMode2D.Impulse
+            );
 
             _jumpBufferTimer = 0f;
             _coyoteTimer = 0f;
 
-            _jumpHoldTimer = 0f;
-            _isJumpHolding = true;
-            _isJumpCut = false;
-
             IsGrounded = false;
         }
-        
-        private void UpdateJumpHold(bool isJumpHeld)
-        {
-            if (!_isJumpHolding)
-                return;
-
-            if (!isJumpHeld || _jumpHoldTimer >= jumpHoldTime || _rb.linearVelocityY <= 0f)
-            {
-                _isJumpHolding = false;
-                return;
-            }
-
-            _jumpHoldTimer += Time.fixedDeltaTime;
-            _rb.AddForce(Vector2.up * jumpHoldForce, ForceMode2D.Force);
-        }
-
-        private void ApplyGravity()
-        {
-            float velocityY = _rb.linearVelocityY;
-
-            if (velocityY < 0f)
-            {
-                _rb.gravityScale = _baseGravityScale * fallGravityMultiplier;
-
-                if (velocityY < -maxFallSpeed)
-                    _rb.linearVelocityY = -maxFallSpeed;
-            }
-            else if (_isJumpCut && velocityY > 0f)
-            {
-                _rb.gravityScale = _baseGravityScale * jumpCutMultiplier;
-            }
-            else
-            {
-                _rb.gravityScale = _baseGravityScale * riseGravityMultiplier;
-            }
-        }
-
         
         private void OnDrawGizmos()
         {

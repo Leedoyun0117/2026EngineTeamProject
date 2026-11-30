@@ -74,14 +74,14 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
                 if (_playerObj.TryGetComponent(out JJBPlayerMovement moveCompo))
                 {
                     moveCompo.Rb.simulated = _isPlayerControll;
-                    if (!_isPlayerControll) moveCompo.Move(0, true);
+                    if (!_isPlayerControll) moveCompo.Move(0);
                     moveCompo.SetPlay(_isPlayerControll);
                 }
 
                 if (_copyObj.TryGetComponent(out JJBPlayerMovement copyMoveCompo))
                 {
                     copyMoveCompo.Rb.simulated = !_isPlayerControll;
-                    if (_isPlayerControll) copyMoveCompo.Move(0, true);
+                    if (_isPlayerControll) copyMoveCompo.Move(0);
                     copyMoveCompo.SetPlay(!_isPlayerControll);
                 }
             }
