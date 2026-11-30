@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 5690418383834030138}
   - component: {fileID: 7535058295712045647}
   - component: {fileID: 90625317268698286}
+  - component: {fileID: 5435301157637436311}
   m_Layer: 6
   m_Name: Stage1_MovingPlatformV
   m_TagString: MovingBlock
@@ -235,3 +236,16 @@ MonoBehaviour:
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &5435301157637436311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6113718214419631603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bff5de5b5db5c94bb98a65568281d9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Object_HTY
+  _myCan: 1

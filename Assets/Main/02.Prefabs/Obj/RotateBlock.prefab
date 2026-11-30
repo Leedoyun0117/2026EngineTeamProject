@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 80383557987964637}
   - component: {fileID: 7979538456614860295}
   - component: {fileID: 3164542571898205684}
+  - component: {fileID: 1356564587565859416}
   m_Layer: 0
   m_Name: RotateBlock
   m_TagString: Untagged
@@ -168,3 +169,16 @@ MonoBehaviour:
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &1356564587565859416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7009495108906705493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bff5de5b5db5c94bb98a65568281d9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Object_HTY
+  _myCan: 1
