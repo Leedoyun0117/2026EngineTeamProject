@@ -96,5 +96,36 @@ namespace LDY.Tests.Flow {
             Assert.AreEqual(StageStatus.Cleared, UnlockPolicy.StatusOf(_slots, IndexOf(_slots, "1-1"), loaded));
             Assert.AreEqual(StageStatus.Open, UnlockPolicy.StatusOf(_slots, IndexOf(_slots, "1-2"), loaded));
         }
+
+        // 2-2를 숨기기로 정해도 사슬이 이어지는지: 2-1 클리어로 2-3이 열린다.
+        [Test]
+        public void HidingTwoTwoKeepsChainCompletable() {
+            _slots = WithHidden(FromPlan(_ => true), "1-T", "1-6", "2-T", "3-T", "2-2");
+
+            Assert.AreEqual(StageStatus.Hidden, Status("2-2"));
+            Assert.AreEqual("2-1", UnlockPolicy.PrerequisiteOf(_slots, IndexOf(_slots, "2-3")));
+            CollectionAssert.IsEmpty(StageLinkAudit.ChainBreaks(_slots));
+            WholeChainCanBeCompleted();
+        }
+
+        // 2-2가 Normal이지만 준비가 안 되면 2-3부터 막힌다. 이 경우 시연 전에 숨기거나 씬을 연결해야 한다.
+        [Test]
+        public void NotReadyTwoTwoIsReportedAsChainBreak() {
+            _slots = WithHidden(FromPlan(e => e.Id != "2-2"), "1-T", "1-6", "2-T", "3-T");
+
+            var problems = StageLinkAudit.ChainBreaks(_slots);
+
+            Assert.AreEqual(1, problems.Count);
+            StringAssert.StartsWith("2-2:", problems[0]);
+        }
+
+        [Test]
+        public void ForcedUnlockOfEveryIdOpensEveryShownSlot() {
+            foreach (var slot in _slots) _progress.ForceUnlock(slot.Id);
+
+            for (var i = 0; i < _slots.Length; i++)
+                if (!_slots[i].IsHidden)
+                    Assert.AreEqual(StageStatus.Open, UnlockPolicy.StatusOf(_slots, i, _progress), _slots[i].Id);
+        }
     }
 }

@@ -103,8 +103,6 @@ public class TargetSelector_HTY : MonoBehaviour
         _currentTarget.GetComponent<SpriteRenderer>().material = _originMat;
         _currentTarget = _targets[_currentIndex];
         _currentTarget.GetComponent<SpriteRenderer>().material = _outLineMat;
-
-        Debug.Log($"{_currentTarget.name}");
     }
 
     private void OnDrawGizmos()

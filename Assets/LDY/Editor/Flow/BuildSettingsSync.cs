@@ -5,7 +5,8 @@ using LDY.Flow;
 using UnityEditor;
 
 namespace LDY.FlowEditor {
-    // 순서: 타이틀, 선택 화면, 카탈로그 Ready 씬(카탈로그 순서), 그 밖에 원래 있던 씬. 원래 씬은 지우지 않고 체크 상태도 유지한다.
+    // 순서: 타이틀, 선택 화면, 카탈로그 Ready 씬(카탈로그 순서 = 1-N, 2-N, 3-N), 그 밖에 원래 있던 씬.
+    // 원래 씬(JJBLevel·RopeTest 등)은 지우지 않고 체크 상태도 유지한다. 뺄 후보는 로그에만 적는다.
     internal static class BuildSettingsSync {
         public static void Run(StageCatalog catalog, FlowLog log, bool apply = true) {
             var before = EditorBuildSettings.scenes.ToList();
@@ -25,11 +26,16 @@ namespace LDY.FlowEditor {
                 result.Add(new EditorBuildSettingsScene(path, true));
             }
 
-            foreach (var scene in before)
-                if (result.All(r => r.path != scene.path)) {
-                    result.Add(scene);
-                    log.Info("흐름 밖 항목, 그대로 둠: " + scene.path);
-                }
+            var outside = before.Where(scene => result.All(r => r.path != scene.path)).ToList();
+            foreach (var scene in outside) {
+                result.Add(scene);
+                log.Info("흐름 밖 항목, 그대로 둠: " + scene.path);
+            }
+
+            // 빼지는 않는다. 사람이 판단하도록 후보만 보여 준다.
+            if (outside.Count > 0)
+                log.Info("Build Settings에서 뺄지 검토할 흐름 밖 씬(자동으로 빼지 않음): " +
+                         string.Join(", ", outside.Select(s => Path.GetFileNameWithoutExtension(s.path))));
 
             var changed = !before.Select(s => s.path + s.enabled).SequenceEqual(result.Select(s => s.path + s.enabled));
             if (changed && apply) EditorBuildSettings.scenes = result.ToArray();

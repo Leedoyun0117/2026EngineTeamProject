@@ -72,5 +72,63 @@ namespace LDY.Tests.Flow {
             Assert.IsFalse(link.Ready);
             StringAssert.Contains("Stage2-3_a", link.Reason);
         }
+
+        // ---- StageLinkAudit: 시연 흐름이 끊기는 원인 판정 ----
+
+        [Test]
+        public void SceneInBuildPassesAndMissingSceneIsReported() {
+            var build = new[] { Level, Imported[0] };
+            var shown = new[] { ("1-1", Level), ("2-1", Imported[0]), ("2-2", Imported[1]), ("2-4", "") };
+
+            var problems = StageLinkAudit.MissingFromBuild(shown, build);
+
+            Assert.AreEqual(2, problems.Count);
+            StringAssert.StartsWith("2-2:", problems[0]);
+            StringAssert.StartsWith("2-4:", problems[1]);
+        }
+
+        [Test]
+        public void ShownNotReadySlotBreaksChain() {
+            var slots = new[] {
+                new StageSlot("1-1", 1, 1, true),
+                new StageSlot("1-2", 1, 2, false),
+                new StageSlot("1-3", 1, 3, true)
+            };
+
+            var problems = StageLinkAudit.ChainBreaks(slots);
+
+            Assert.AreEqual(1, problems.Count);
+            StringAssert.StartsWith("1-2:", problems[0]);
+        }
+
+        [Test]
+        public void HiddenSlotsAndLastNotReadyDoNotBreakChain() {
+            var slots = new[] {
+                new StageSlot("1-T", 1, 0, false, true),
+                new StageSlot("1-1", 1, 1, true),
+                new StageSlot("1-6", 1, 6, false, true),
+                new StageSlot("2-1", 2, 1, true),
+                new StageSlot("2-2", 2, 2, false)
+            };
+
+            CollectionAssert.IsEmpty(StageLinkAudit.ChainBreaks(slots));
+        }
+
+        [Test]
+        public void MissingGoalStartOrRootIsReported() {
+            var facts = new[] {
+                new StageSceneFacts("1-1", true, 1, true),
+                new StageSceneFacts("1-2", true, 0, true),
+                new StageSceneFacts("1-3", true, 1, false),
+                new StageSceneFacts("1-4", false, 0, false)
+            };
+
+            var problems = StageLinkAudit.MissingMarkers(facts);
+
+            Assert.AreEqual(3, problems.Count);
+            StringAssert.Contains("1-2: Goal", problems[0]);
+            StringAssert.Contains("1-3: Start", problems[1]);
+            StringAssert.Contains("1-4:", problems[2]);
+        }
     }
 }

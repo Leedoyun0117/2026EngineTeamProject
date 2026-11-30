@@ -12,6 +12,7 @@ namespace HES.Script.Object {
             catch (Exception e) {
                 Debug.Log($"{e}");
             }
+
             gameObject.SetActive(false);
         }
     }

@@ -45,7 +45,7 @@ public class ReScaleObjSkill_HTY : MonoBehaviour, ISkill_HTY
 
     public void UpdateState()
     {
-        if(Keyboard.current.fKey.wasPressedThisFrame)
+        if(Keyboard.current.cKey.wasPressedThisFrame)
             UseSkill();
         if (Keyboard.current.rKey.wasPressedThisFrame)
             _targetSelector.TargetDetectAndSelect(CanIf.CanResize);
