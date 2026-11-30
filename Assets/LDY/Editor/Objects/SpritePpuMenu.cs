@@ -48,13 +48,73 @@ namespace LDY.ObjectsEditor {
                 .Select(g => g.Key)
                 .ToList();
 
-        internal static void Reimport(string path) {
+        // ---- 상자 그림 (월드2 document_box, 월드3 trash_box) ----
+        // 경로는 LDY.StageImport.Core의 WorldBoxMap.DocumentArt / TrashArt와 같아야 한다(이 어셈블리는 그쪽을 참조하지 않음).
+        private const string TrashIncoming = "Assets/LDY/Sprites/trash_box.aseprite";
+        internal static readonly string[] BoxArts = {
+            "Assets/LDY/Sprites/stage2_explorer_objects/stage2_explorer_objects/document_box.aseprite",
+            "Assets/LDY/Sprites/stage3_recycle_objects (1)/stage3_recycle_objects/trash_box.aseprite",
+        };
+
+        // 40×40 상자 그림: (처음이면 trash_box를 월드3 폴더로 옮기고) PPU 40, Point, Mip OFF, 압축 없음, 피벗 Center(캔버스 기준).
+        [MenuItem(Root + "Apply Box Art Import Settings", priority = 2)]
+        private static void ApplyBoxArt() {
+            bool move = AssetImporter.GetAtPath(TrashIncoming) != null;
+            if (!EditorUtility.DisplayDialog("Box Art Import Settings",
+                    (move ? $"{TrashIncoming}\n→ {BoxArts[1]} 로 옮긴 뒤 (GUID 유지)\n\n" : "") +
+                    $"다음 그림을 PPU {TargetPpu}, Point, Mip OFF, 압축 없음, 피벗 Center로 바꿉니다:\n\n" + string.Join("\n", BoxArts), "적용", "취소"))
+                return;
+
+            var sb = new StringBuilder("[BoxArt] Apply Box Art Import Settings\n");
+            bool ok = MoveIncomingTrash(sb);
+            foreach (var path in BoxArts) {
+                if (!(AssetImporter.GetAtPath(path) is AsepriteImporter)) { sb.AppendLine($"  ✗ {path}: Aseprite 그림 없음 → 건너뜀"); ok = false; continue; }
+                Reimport(path, SpriteAlignment.Center);
+                var a = (AsepriteImporter)AssetImporter.GetAtPath(path);
+                var platform = a.GetImporterPlatformSettings(EditorUserBuildSettings.activeBuildTarget);
+                sb.AppendLine($"  {path} (GUID {AssetDatabase.AssetPathToGUID(path)})");
+                sb.AppendLine($"    PPU {a.spritePixelsPerUnit}, 필터 {a.filterMode}, 밉맵 {a.mipmapEnabled}, 압축 {platform.textureCompression}({platform.name}), 피벗 {a.pivotSpace}/{a.pivotAlignment}");
+                foreach (var s in AssetDatabase.LoadAllAssetRepresentationsAtPath(path).OfType<Sprite>())
+                    sb.AppendLine($"    스프라이트 {s.name}: {s.rect.width}x{s.rect.height}px → {s.bounds.size.x:0.###}x{s.bounds.size.y:0.###}유닛, 중심 {s.bounds.center.x:0.###},{s.bounds.center.y:0.###}");
+            }
+
+            sb.AppendLine(ok ? "결과: 성공 → 다음은 LDY/Objects/Create World Box Variants" : "결과: 일부 실패 (✗ 참고)");
+            if (ok) Debug.Log(sb.ToString()); else Debug.LogError(sb.ToString());
+        }
+
+        private static bool MoveIncomingTrash(StringBuilder sb) {
+            if (AssetImporter.GetAtPath(TrashIncoming) == null) {
+                sb.AppendLine($"  trash_box 이동: {TrashIncoming} 없음 → 이미 옮겼거나 없음");
+                return true;
+            }
+
+            if (AssetImporter.GetAtPath(BoxArts[1]) != null) {
+                sb.AppendLine($"  ✗ trash_box 이동: 두 곳에 다 있음 → 옮기지 않음 ({TrashIncoming}, {BoxArts[1]})");
+                return false;
+            }
+
+            string guid = AssetDatabase.AssetPathToGUID(TrashIncoming);
+            string error = AssetDatabase.MoveAsset(TrashIncoming, BoxArts[1]);
+            if (!string.IsNullOrEmpty(error)) { sb.AppendLine("  ✗ trash_box 이동 실패: " + error); return false; }
+            string after = AssetDatabase.AssetPathToGUID(BoxArts[1]);
+            sb.AppendLine($"  trash_box 이동: {TrashIncoming} → {BoxArts[1]} (GUID {guid} → {after}{(guid == after ? ", 유지" : ", ✗ 바뀜")})");
+            return guid == after;
+        }
+
+        internal static void Reimport(string path) => Reimport(path, null);
+
+        // pivot을 주면 Aseprite 그림의 기본 피벗을 캔버스 기준 그 정렬로 바꾼다(텍스처는 무시).
+        internal static void Reimport(string path, SpriteAlignment? pivot) {
             var importer = AssetImporter.GetAtPath(path);
             switch (importer) {
                 case AsepriteImporter aseprite:
                     aseprite.spritePixelsPerUnit = TargetPpu;
                     aseprite.filterMode = FilterMode.Point;
                     aseprite.mipmapEnabled = false;
+                    if (pivot.HasValue) {
+                        aseprite.pivotSpace = PivotSpaces.Canvas;
+                        aseprite.pivotAlignment = pivot.Value;
+                    }
                     var platform = aseprite.GetImporterPlatformSettings(EditorUserBuildSettings.activeBuildTarget);
                     platform.overridden = true;
                     platform.textureCompression = TextureImporterCompression.Uncompressed;

@@ -73,7 +73,7 @@ MonoBehaviour:
     kind: 1
     tile: {fileID: 0}
     tileLayer: 0
-    prefab: {fileID: 1285813850388870371, guid: ef3c2068f297e20438aa2667122b6dd4, type: 3}
+    prefab: {fileID: 799561698978953007, guid: 4213025fed26e554884120531001a522, type: 3}
     cluster: 0
     fixedSize: {x: 1, y: 1}
   - key: cut

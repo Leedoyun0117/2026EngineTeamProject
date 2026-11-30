@@ -47,7 +47,7 @@ namespace LDY.StageImportEditor {
             return null;
         }
 
-        public static Vector3 CellCenter(GridPoint p) => new Vector3(p.X + 0.5f, p.Y + 0.5f, 0f);
+        public static Vector3 CellCenter(GridPoint p) => RectCenter(GridRect.Cell(p));
         public static Vector3 RectCenter(GridRect r) => new Vector3(r.CenterX, r.CenterY, 0f);
     }
 }

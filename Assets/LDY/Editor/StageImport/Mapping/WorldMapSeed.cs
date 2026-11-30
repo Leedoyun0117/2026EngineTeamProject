@@ -21,6 +21,7 @@ namespace LDY.StageImportEditor {
         private const string MainSkill = "Assets/Main/02.Prefabs/SkillBlock/";
         private const string MainUi = "Assets/Main/02.Prefabs/UI/";
         private const string LdyStage1 = "Assets/LDY/Prefabs/Stage1/";
+        public const string BoxKey = "box";
 
         public static readonly IReadOnlyList<(string key, TileLayerKind layer)> TileKeys = new[] {
             (ToolKeys.Ground, TileLayerKind.Ground),
@@ -30,9 +31,11 @@ namespace LDY.StageImportEditor {
         };
 
         public static IEnumerable<SeedPrefab> Prefabs(int world) {
+            // 월드별 상자 Variant(WorldBoxMap)를 먼저, 아직 없으면 예전 원본을 쓴다.
+            var box = WorldBoxMap.PathFor(world, out _);
             yield return world == 2
-                ? new SeedPrefab("box", ClusterMode.PerCell, MainObj + "BoxStage2.prefab", MainObj + "Box.prefab")
-                : new SeedPrefab("box", ClusterMode.PerCell, MainObj + "Box.prefab", LdyStage1 + "Stage1_BoxCdCase.prefab");
+                ? new SeedPrefab(BoxKey, ClusterMode.PerCell, box, MainObj + "BoxStage2.prefab", MainObj + "Box.prefab")
+                : new SeedPrefab(BoxKey, ClusterMode.PerCell, box, MainObj + "Box.prefab", LdyStage1 + "Stage1_BoxCdCase.prefab");
             yield return new SeedPrefab("cut", ClusterMode.PerCell, MainSkill + "CuttingBlock.prefab",
                 LdyStage1 + "Stage1_CutBlock.prefab");
             yield return new SeedPrefab("ghost", ClusterMode.Connected4, MainSkill + "OpacityBlock.prefab",
