@@ -17,28 +17,20 @@ namespace JJB.Script
                     return null;
                 }
 
+                if (_instance != null) return _instance;
+                _instance = FindFirstObjectByType<T>();
                 if (_instance == null)
                 {
-                    _instance = FindFirstObjectByType<T>();
-                    if (_instance == null)
-                    {
-                        GameObject obj = new GameObject(typeof(T).Name);
-                        _instance = obj.AddComponent<T>();
+                    var obj = new GameObject(typeof(T).Name);
+                    _instance = obj.AddComponent<T>();
 
-                        var mono = _instance as MonoSingleton<T>;
-                        if (mono != null && mono.isDontDestroy)
-                        {
-                            DontDestroyOnLoad(obj);
-                        }
-                    }
-                    else
-                    {
-                        var mono = _instance as MonoSingleton<T>;
-                        if (mono != null && mono.isDontDestroy)
-                        {
-                            DontDestroyOnLoad(_instance);
-                        }
-                    }
+                    var mono = _instance as MonoSingleton<T>;
+                    if (mono != null && mono.isDontDestroy) DontDestroyOnLoad(obj);
+                }
+                else
+                {
+                    var mono = _instance as MonoSingleton<T>;
+                    if (mono != null && mono.isDontDestroy) DontDestroyOnLoad(_instance);
                 }
 
                 return _instance;
@@ -52,14 +44,11 @@ namespace JJB.Script
             if (_instance == null)
             {
                 _instance = this as T;
-                if (isDontDestroy)
-                {
-                    DontDestroyOnLoad(this.gameObject);
-                }
+                if (isDontDestroy) DontDestroyOnLoad(gameObject);
             }
             else if (_instance != this)
             {
-                Destroy(this.gameObject);
+                Destroy(gameObject);
             }
         }
 
@@ -70,10 +59,7 @@ namespace JJB.Script
 
         protected virtual void OnDestroy()
         {
-            if (_instance == this)
-            {
-                _instance = null;
-            }
+            if (_instance == this) _instance = null;
         }
     }
 }

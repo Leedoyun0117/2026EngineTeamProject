@@ -6,8 +6,9 @@ namespace JJB.Script.MovingBlock
     [RequireComponent(typeof(Rigidbody2D))]
     public class PushableBlock : MonoBehaviour
     {
-        [Header("Push Settings")]
-        [SerializeField] private float push = 40f;
+        [Header("Push Settings")] [SerializeField]
+        private float push = 40f;
+
         [SerializeField] private float blockDuration = 0.15f;
         [SerializeField] private float moveSpeed = 0.03f;
         [SerializeField] private float blockSpeedRatio = 0.1f;
@@ -25,7 +26,7 @@ namespace JJB.Script.MovingBlock
             _rb = GetComponent<Rigidbody2D>();
             _prevPos = _rb.position;
         }
-        
+
         public void ReceivePush(IPushSource source, Vector2 dir, float speed)
         {
             if (source == null || dir.sqrMagnitude < 0.0001f)
@@ -47,7 +48,7 @@ namespace JJB.Script.MovingBlock
             state.Direction = dir;
             state.Speed = Mathf.Max(0f, speed);
         }
-        
+
         public void ReleasePush(IPushSource source)
         {
             if (source == null)
@@ -55,7 +56,7 @@ namespace JJB.Script.MovingBlock
 
             if (!_pushers.Remove(source, out var state))
                 return;
-            
+
             if (_pushers.Count == 0)
             {
                 var currentSpeed = Vector2.Dot(
@@ -63,10 +64,7 @@ namespace JJB.Script.MovingBlock
                     state.Direction
                 );
 
-                if (currentSpeed > 0f)
-                {
-                    _rb.linearVelocity -= state.Direction * currentSpeed;
-                }
+                if (currentSpeed > 0f) _rb.linearVelocity -= state.Direction * currentSpeed;
             }
         }
 
@@ -100,7 +98,7 @@ namespace JJB.Script.MovingBlock
 
                 totalPushVelocity += state.Direction * state.Speed;
                 count++;
-                
+
                 var actualSpeed = Vector2.Dot(
                     actualVelocity,
                     state.Direction
@@ -140,12 +138,8 @@ namespace JJB.Script.MovingBlock
             ApplyPushVelocity(desiredVelocity, deltaTime);
 
             foreach (var source in _notifyList)
-            {
                 if (source != null)
-                {
                     source.OnPushBlocked();
-                }
-            }
         }
 
         private void ApplyPushVelocity(Vector2 desiredVelocity, float deltaTime)

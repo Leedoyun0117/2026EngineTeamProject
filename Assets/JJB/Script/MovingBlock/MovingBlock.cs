@@ -21,16 +21,13 @@ namespace JJB.Script.MovingBlock
 
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (other.CompareTag("Reverse"))
-            {
-                Reverse();
-            }
+            if (other.CompareTag("Reverse")) Reverse();
         }
 
         private void HandleObstacle(Collider2D obstacle)
         {
-            PushableBlock block = obstacle != null
-                ? obstacle.GetComponentInParent<PushableBlock>()
+            var block = obstacle != null
+                ? obstacle.transform.root.GetComponent<PushableBlock>()
                 : null;
 
             if (block == null || !block.CompareTag("PushBlock"))

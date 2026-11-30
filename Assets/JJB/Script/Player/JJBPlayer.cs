@@ -24,10 +24,10 @@ namespace JJB.Script.Player
                 GetComponent<JJBPlayerAbsorb>());
         }
 
-        private void Initialize(JJBPlayerInput playerInput, 
-            JJBPlayerMovement playerMovement, 
-            JJBPlayerJump playerJump, 
-            JJBPlayerInteract playerInteract, 
+        private void Initialize(JJBPlayerInput playerInput,
+            JJBPlayerMovement playerMovement,
+            JJBPlayerJump playerJump,
+            JJBPlayerInteract playerInteract,
             JJBPlayerRenderer playerRenderer,
             JJBPlayerAbsorb playerAbsorb)
         {
@@ -52,19 +52,19 @@ namespace JJB.Script.Player
             PlayerInput.OnInteractPressed -= HandleInteractPressed;
             PlayerInput.OnAbsorbPressed -= HandleAbsorbPressed;
         }
-        
+
         private void HandleJumpKeyPress()
         {
             PlayerJump.RequestJump();
         }
-        
+
         // F키
         private void HandleInteractPressed()
         {
             if (PlayerInteract != null)
                 PlayerInteract.Trigger();
         }
-        
+
         // E키
         private void HandleAbsorbPressed()
         {
@@ -73,9 +73,9 @@ namespace JJB.Script.Player
 
         private void Update()
         {
-            PlayerRenderer.FilpX(PlayerMovement.Rb.linearVelocityX);
+            PlayerRenderer.FlipX(PlayerMovement.Rb.linearVelocityX);
         }
-        
+
         private void FixedUpdate()
         {
             PlayerJump.Tick(PlayerInput.IsJumpHold);

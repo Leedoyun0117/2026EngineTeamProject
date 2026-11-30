@@ -21,25 +21,23 @@ namespace JJB.Script.Player
         {
             if (collision.rigidbody == null)
                 return;
-            
+
             if (!collision.rigidbody.CompareTag("MovingBlock"))
                 return;
 
-            bool isStandingOnTop = false;
+            var isStandingOnTop = false;
 
-            foreach (ContactPoint2D contact in collision.contacts)
-            {
+            foreach (var contact in collision.contacts)
                 if (contact.normal.y > 0.5f)
                 {
                     isStandingOnTop = true;
                     break;
                 }
-            }
 
             if (!isStandingOnTop)
                 return;
 
-            Transform platform = collision.rigidbody.transform;
+            var platform = collision.rigidbody.transform;
 
             if (_movingPlatform == platform)
                 return;
