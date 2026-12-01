@@ -48,6 +48,11 @@ namespace LDY.StageImportEditor {
                 return;
             }
 
+            if (PistonPlacer.Handles(entry.prefab)) {
+                PistonPlacer.Fit(_context, Instantiate(entry, parent), Cells(rect));
+                return;
+            }
+
             if (rect.Width * rect.Height > 1 && entry.sizing == CustomSizing.RepeatPerCell) {
                 var holder = Holder(parent, entry.name);
                 for (var x = rect.X; x < rect.X + rect.Width; x++)
@@ -88,6 +93,11 @@ namespace LDY.StageImportEditor {
 
                 RememberPlaceholder(entry.name, parent, cells);
                 Count(Temp, entry.name, cells.Count);
+                return;
+            }
+
+            if (PistonPlacer.Handles(entry.prefab)) {
+                PistonPlacer.Fit(_context, Instantiate(entry, holder), cells);
                 return;
             }
 
@@ -172,7 +182,7 @@ namespace LDY.StageImportEditor {
             Count(Placed, entry.name + " (장식)", 1);
         }
 
-        private static List<GridPoint> Cells(GridRect rect) {
+        internal static List<GridPoint> Cells(GridRect rect) {
             var cells = new List<GridPoint>();
             for (var x = rect.X; x < rect.X + rect.Width; x++)
             for (var y = rect.Y; y < rect.Y + rect.Height; y++)

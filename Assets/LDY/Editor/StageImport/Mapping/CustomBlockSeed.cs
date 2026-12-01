@@ -53,6 +53,8 @@ namespace LDY.StageImportEditor {
         private const string Ldy2 = "Assets/LDY/Prefabs/Stage2/";
         public const string RopePrefab = "Assets/LDY/Prefab/Rope/Rope.prefab";
         public const string ChainSprite = "Assets/LDY/Sprites/stage1_music_objects/axe_guillotine_chain.aseprite";
+        public const string PistonPrefab = "Assets/LDY/Prefab/Objects/Piston_LDY.prefab";
+        public const string PistonName = "piston";
 
         // L/R 특수 규칙에 쓰는 항목 이름
         public const string LrDoorName = "벽 L이랑 R을 둘다 먹어야지 열리는 벽";
@@ -140,7 +142,10 @@ namespace LDY.StageImportEditor {
                 "지정값: 비워 둠. 이름에 '?'. 2-3(거미 맵)에 1x2"),
             new CustomSeed("좌우 적", PerCell, Stretch, None, NoCandidates,
                 "좌우로 움직이는 적 프리팹 없음 (Main MovingBlock은 발판)"),
-            new CustomSeed("스위치", PerCell, Stretch, Sure, P(Hes + "Switch.prefab"), "HES Switch(닿을 때마다 door 토글)") { LinkFields = L("Switch.door") }
+            new CustomSeed("스위치", PerCell, Stretch, Sure, P(Hes + "Switch.prefab"), "HES Switch(닿을 때마다 door 토글)") { LinkFields = L("Switch.door") },
+            new CustomSeed(PistonName, Group4, One, Sure, P(PistonPrefab),
+                "LDY 피스톤. 붙은 칸 덩어리 하나가 피스톤 하나(덩어리 크기 = 머리 크기), 기둥은 덩어리 위 천장(ground 칸)까지. " +
+                "'LDY/Objects/Create Piston Prefabs'로 프리팹을 먼저 만든다", "피스톤")
         };
 
         private static string[] P(params string[] paths) => paths;

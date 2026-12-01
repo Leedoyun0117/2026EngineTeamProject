@@ -1,0 +1,21 @@
+{
+    "name": "LDY.Piston.Editor",
+    "rootNamespace": "LDY.PistonEditor",
+    "references": [
+        "LDY.Piston",
+        "LDY.PlayerMerge",
+        "LDY.StageImport.Core",
+        "Unity.2D.Sprite.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -49,9 +49,12 @@ namespace LDY.StageImportEditor {
             foreach (var deco in ToolKeys.Decorations)
                 if (keys.Add(deco))
                     entries.Add(TileEntry(deco, null, TileLayerKind.Decoration));
+            var filled = 0;
             foreach (var seed in WorldMapSeed.Prefabs(world))
                 if (keys.Add(seed.Key))
                     entries.Add(PrefabEntry(seed));
+                else if (seed.Key == CustomBlockSeed.PistonName)
+                    filled += FillEmptyPrefab(entries, seed, log);
 
             var pickups = new PickupCatalogLookup();
             foreach (var ability in ToolKeys.Abilities) {
@@ -59,7 +62,23 @@ namespace LDY.StageImportEditor {
                 if (keys.Add(seed.Key)) entries.Add(PrefabEntry(seed));
             }
 
-            return entries.Count - before;
+            return entries.Count - before + filled;
+        }
+
+        // 피스톤 프리팹보다 대응표 항목이 먼저 생겨 비어 있으면 채운다. 직접 지정한 프리팹은 건드리지 않는다.
+        private static int FillEmptyPrefab(List<StageTileMap.Entry> entries, SeedPrefab seed, FlowLog log) {
+            for (var i = 0; i < entries.Count; i++) {
+                var entry = entries[i];
+                if (entry.key != seed.Key || entry.kind != EntryKind.Prefab || entry.prefab != null) continue;
+                var prefab = FirstExisting(seed.Candidates);
+                if (prefab == null) return 0;
+                entry.prefab = prefab;
+                entries[i] = entry;
+                log.Info($"빈 항목 '{seed.Key}'에 {prefab.name} 채움");
+                return 1;
+            }
+
+            return 0;
         }
 
         // 월드별 지형 룰타일이 생기기 전에 1월드 지형을 임시로 넣어 둔 항목만 월드 지형으로 바꾼다. 직접 지정한 타일은 건드리지 않는다.

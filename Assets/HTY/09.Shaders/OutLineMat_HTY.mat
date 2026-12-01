@@ -57,6 +57,6 @@ Material:
     - _Thickness: 0.01
     m_Colors:
     - White: {r: 1, g: 1, b: 1, a: 1}
-    - _Color: {r: 0, g: 965.0261, b: 1023.99994, a: 1}
+    - _Color: {r: 63.999996, g: 55.654438, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
