@@ -56,6 +56,10 @@ namespace LDY.StageImportEditor {
         public const string PistonPrefab = "Assets/LDY/Prefab/Objects/Piston_LDY.prefab";
         public const string PistonName = "piston";
 
+        // 피스톤 기둥 칸. PistonPlacer가 기둥 위치로만 읽고, 칸 자체에는 아무것도 놓지 않는다.
+        public const string PistonPillarName = "피스톤 기둥";
+        public static readonly string[] PistonPillarNames = { PistonPillarName, "기둥", "piston_rod", "piston rod" };
+
         // L/R 특수 규칙에 쓰는 항목 이름
         public const string LrDoorName = "벽 L이랑 R을 둘다 먹어야지 열리는 벽";
         public const string LName = "L";
@@ -145,7 +149,11 @@ namespace LDY.StageImportEditor {
             new CustomSeed("스위치", PerCell, Stretch, Sure, P(Hes + "Switch.prefab"), "HES Switch(닿을 때마다 door 토글)") { LinkFields = L("Switch.door") },
             new CustomSeed(PistonName, Group4, One, Sure, P(PistonPrefab),
                 "LDY 피스톤. 붙은 칸 덩어리 하나가 피스톤 하나(덩어리 크기 = 머리 크기), 기둥은 덩어리 위 천장(ground 칸)까지. " +
-                "'LDY/Objects/Create Piston Prefabs'로 프리팹을 먼저 만든다", "피스톤")
+                "'LDY/Objects/Create Piston Prefabs'로 프리팹을 먼저 만든다", "피스톤"),
+            new CustomSeed(PistonPillarName, Group4, Stretch, Sure, NoCandidates,
+                    "피스톤 머리 위 기둥 위치 표시. 이 칸의 열마다 기둥을 세우고(없으면 가운데 하나), 칸 자체에는 아무것도 놓지 않음",
+                    "기둥", "piston_rod", "piston rod")
+                { SkipIfEmpty = true }
         };
 
         private static string[] P(params string[] paths) => paths;

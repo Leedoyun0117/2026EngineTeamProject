@@ -189,6 +189,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1037266515775396704, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4287135872
+      objectReference: {fileID: 0}
+    - target: {fileID: 1116216970926718164, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
     - target: {fileID: 1355801490659124299, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -229,9 +237,57 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3218852362909098339, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279767056
+      objectReference: {fileID: 0}
+    - target: {fileID: 3218852362909098339, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 3467240893988786351, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279767056
+      objectReference: {fileID: 0}
+    - target: {fileID: 3467240893988786351, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 4357941213888237678, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4287135872
+      objectReference: {fileID: 0}
+    - target: {fileID: 4892854769271754917, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279767056
+      objectReference: {fileID: 0}
+    - target: {fileID: 5547404998374397451, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4287135872
+      objectReference: {fileID: 0}
     - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_Name
       value: HUD
+      objectReference: {fileID: 0}
+    - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7917946741821938371, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279767056
+      objectReference: {fileID: 0}
+    - target: {fileID: 8124274802596954375, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279767056
+      objectReference: {fileID: 0}
+    - target: {fileID: 8354351067230577040, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4287135872
+      objectReference: {fileID: 0}
+    - target: {fileID: 8736212669056048300, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279767056
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1714,7 +1770,7 @@ Tilemap:
     second:
       serializedVersion: 2
       m_TileIndex: 0
-      m_TileSpriteIndex: 1
+      m_TileSpriteIndex: 3
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
@@ -2110,33 +2166,23 @@ Tilemap:
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
       m_AllTileFlags: 2147483650
-  - first: {x: 16, y: 13, z: 0}
-    second:
-      serializedVersion: 2
-      m_TileIndex: 0
-      m_TileSpriteIndex: 3
-      m_TileMatrixIndex: 0
-      m_TileColorIndex: 0
-      m_TileObjectToInstantiateIndex: 65535
-      dummyAlignment: 0
-      m_AllTileFlags: 2147483650
   m_AnimatedTiles: {}
   m_TileAssetArray:
-  - m_RefCount: 41
+  - m_RefCount: 40
     m_Data: {fileID: 11400000, guid: a5d02b0f706a8714cafccdc612d73dcc, type: 2}
   m_TileSpriteArray:
   - m_RefCount: 0
     m_Data: {fileID: 0}
-  - m_RefCount: 1
-    m_Data: {fileID: -3455745443517443969, guid: 2c51bcd1593f9a742bd9f8c25e3560e8, type: 3}
+  - m_RefCount: 0
+    m_Data: {fileID: 0}
   - m_RefCount: 1
     m_Data: {fileID: -1847245587372110203, guid: 2c51bcd1593f9a742bd9f8c25e3560e8, type: 3}
   - m_RefCount: 1
-    m_Data: {fileID: -947793940973275094, guid: 2c51bcd1593f9a742bd9f8c25e3560e8, type: 3}
+    m_Data: {fileID: -3455745443517443969, guid: 2c51bcd1593f9a742bd9f8c25e3560e8, type: 3}
   - m_RefCount: 38
     m_Data: {fileID: 579720659815514773, guid: 2c51bcd1593f9a742bd9f8c25e3560e8, type: 3}
   m_TileMatrixArray:
-  - m_RefCount: 41
+  - m_RefCount: 40
     m_Data:
       e00: 1
       e01: 0
@@ -2155,7 +2201,7 @@ Tilemap:
       e32: 0
       e33: 1
   m_TileColorArray:
-  - m_RefCount: 41
+  - m_RefCount: 40
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1

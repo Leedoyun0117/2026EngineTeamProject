@@ -19,6 +19,9 @@ namespace LDY.StageImportEditor {
         public SortedDictionary<string, int> Missing { get; } = new SortedDictionary<string, int>();
         public SortedDictionary<string, int> Skipped { get; } = new SortedDictionary<string, int>();
 
+        // 월드 오브젝트 표로 바꿔 놓은 것("항목 → Variant 이름").
+        public SortedDictionary<string, int> WorldVariants { get; } = new SortedDictionary<string, int>();
+
         // 이 이름의 칸은 놓지 않는다(L/R 정렬처럼 다른 규칙이 맡을 때).
         public HashSet<string> Skip { get; } = new HashSet<string>();
 
@@ -37,7 +40,8 @@ namespace LDY.StageImportEditor {
                 return;
             }
 
-            if (entry.prefab == null) {
+            var placement = Resolve(entry);
+            if (placement.Prefab == null) {
                 if (entry.decoration != null) Decoration(entry, rect, parent);
                 else {
                     PlaceholderBlock.Create(entry.name, col, ToRect(rect), parent);
@@ -48,8 +52,8 @@ namespace LDY.StageImportEditor {
                 return;
             }
 
-            if (PistonPlacer.Handles(entry.prefab)) {
-                PistonPlacer.Fit(_context, Instantiate(entry, parent), Cells(rect));
+            if (PistonPlacer.Handles(placement.Prefab)) {
+                PistonPlacer.Fit(_context, Instantiate(entry, placement, parent), Cells(rect));
                 return;
             }
 
@@ -57,17 +61,20 @@ namespace LDY.StageImportEditor {
                 var holder = Holder(parent, entry.name);
                 for (var x = rect.X; x < rect.X + rect.Width; x++)
                 for (var y = rect.Y; y < rect.Y + rect.Height; y++)
-                    Spawn(entry, GridRect.Cell(new GridPoint(x, y)), holder, false);
+                    Spawn(entry, placement, GridRect.Cell(new GridPoint(x, y)), holder, false);
                 return;
             }
 
             if (IsOnePerGroup(entry.sizing)) {
-                PlaceOne(entry, Cells(rect), parent);
+                PlaceOne(entry, placement, Cells(rect), parent);
                 return;
             }
 
-            Spawn(entry, rect, parent, entry.sizing == CustomSizing.Stretch);
+            Spawn(entry, placement, rect, parent, entry.sizing == CustomSizing.Stretch);
         }
+
+        // 월드 오브젝트 표에 연결된 칸이 있으면 그 월드 Variant(놓는 기준 포함), 없으면 대응표 프리팹.
+        private WorldPlacement Resolve(CustomBlockMap.Entry entry) => WorldPrefabResolver.For(entry, _context.Job.Assignment.World);
 
         // 4방향 묶음. 늘리기는 묶음을 덮는 사각형마다 하나, 하나 계열은 GroupSpot이 고른 자리에 원래 크기로 하나.
         public void PlaceGroup(string key, IReadOnlyList<GridPoint> cells, Transform parent) {
@@ -82,7 +89,8 @@ namespace LDY.StageImportEditor {
             }
 
             var holder = Holder(parent, entry.name);
-            if (entry.prefab == null) {
+            var placement = Resolve(entry);
+            if (placement.Prefab == null) {
                 if (entry.decoration != null) {
                     foreach (var rect in RectCover.Cover(cells)) Decoration(entry, rect, holder);
                     return;
@@ -96,22 +104,22 @@ namespace LDY.StageImportEditor {
                 return;
             }
 
-            if (PistonPlacer.Handles(entry.prefab)) {
-                PistonPlacer.Fit(_context, Instantiate(entry, holder), cells);
+            if (PistonPlacer.Handles(placement.Prefab)) {
+                PistonPlacer.Fit(_context, Instantiate(entry, placement, holder), cells);
                 return;
             }
 
             if (IsOnePerGroup(entry.sizing)) {
-                PlaceOne(entry, cells, holder);
+                PlaceOne(entry, placement, cells, holder);
                 return;
             }
 
             switch (entry.sizing) {
                 case CustomSizing.Stretch:
-                    foreach (var rect in RectCover.Cover(cells)) Spawn(entry, rect, holder, true);
+                    foreach (var rect in RectCover.Cover(cells)) Spawn(entry, placement, rect, holder, true);
                     break;
                 default:
-                    foreach (var cell in cells) Spawn(entry, GridRect.Cell(cell), holder, false);
+                    foreach (var cell in cells) Spawn(entry, placement, GridRect.Cell(cell), holder, false);
                     break;
             }
         }
@@ -132,29 +140,31 @@ namespace LDY.StageImportEditor {
         private static bool IsOnePerGroup(CustomSizing sizing) =>
             sizing == CustomSizing.OnePerGroup || sizing == CustomSizing.OneAtLeft || sizing == CustomSizing.HangFromTop;
 
-        private void PlaceOne(CustomBlockMap.Entry entry, IReadOnlyList<GridPoint> cells, Transform parent) {
+        private void PlaceOne(CustomBlockMap.Entry entry, WorldPlacement placement, IReadOnlyList<GridPoint> cells, Transform parent) {
             var spot = GroupSpot.Pick(entry.sizing, cells);
             if (entry.sizing != CustomSizing.HangFromTop) {
-                Spawn(entry, spot.Rect, parent, false);
+                Spawn(entry, placement, spot.Rect, parent, false);
                 return;
             }
 
             // 밧줄: 고정점(맨 위 칸 윗변 = 천장 면 가운데)에 피벗을 두고 렌더러 범위로 옮기지 않는다. 길이는 그 열의 칸 수.
-            var go = Instantiate(entry, parent);
+            var go = Instantiate(entry, placement, parent);
             go.transform.position = new Vector3(spot.AnchorX, spot.AnchorY, 0f);
             RopeLength.Apply(go, spot.Length, _context.Log);
         }
 
-        private GameObject Spawn(CustomBlockMap.Entry entry, GridRect rect, Transform parent, bool stretch) {
-            var go = Instantiate(entry, parent);
+        private GameObject Spawn(CustomBlockMap.Entry entry, WorldPlacement placement, GridRect rect, Transform parent, bool stretch) {
+            var go = Instantiate(entry, placement, parent);
             go.transform.position = SceneContext.RectCenter(rect);
             if (stretch && (rect.Width > 1 || rect.Height > 1)) StretchToRect.Apply(go, rect.Width, rect.Height);
-            PrefabAligner.Center(go, SceneContext.RectCenter(rect));
+            if (placement.Anchor == PlaceAnchor.Bottom) PrefabAligner.Bottom(go, rect.CenterX, rect.Y);
+            else PrefabAligner.Center(go, SceneContext.RectCenter(rect));
             return go;
         }
 
-        private GameObject Instantiate(CustomBlockMap.Entry entry, Transform parent) {
-            var go = (GameObject)PrefabUtility.InstantiatePrefab(entry.prefab, _context.Scene);
+        private GameObject Instantiate(CustomBlockMap.Entry entry, WorldPlacement placement, Transform parent) {
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(placement.Prefab, _context.Scene);
+            if (placement.FromWorldMap) Count(WorldVariants, $"{entry.name} → {placement.Prefab.name}", 1);
             go.transform.SetParent(parent, true);
             if (!Spawned.TryGetValue(entry.name, out var list)) Spawned[entry.name] = list = new List<GameObject>();
             list.Add(go);

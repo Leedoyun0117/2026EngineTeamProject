@@ -75,6 +75,7 @@ namespace LDY.StageImportEditor {
             foreach (var pair in missing) context.Log.Warn($"프리팹 없음 '{pair.Key}' {pair.Value}칸 건너뜀");
 
             foreach (var pair in customs.Placed) context.Log.Info($"custom '{pair.Key}' 프리팹 {pair.Value}개");
+            foreach (var pair in customs.WorldVariants) context.Log.Info($"custom 월드 Variant '{pair.Key}' {pair.Value}개");
             foreach (var pair in customs.Temp)
                 context.Log.Warn($"custom '{pair.Key}' {pair.Value}칸: 대응표에 프리팹이 없어 분홍 임시 블록");
             foreach (var pair in customs.Missing)
