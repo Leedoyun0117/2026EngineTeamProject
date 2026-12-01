@@ -15,7 +15,7 @@ MonoBehaviour:
   entries:
   - key: ground
     kind: 0
-    tile: {fileID: 11400000, guid: a5d02b0f706a8714cafccdc612d73dcc, type: 2}
+    tile: {fileID: 11400000, guid: e3251d259b1ea1743a08f2a71014ff2a, type: 2}
     tileLayer: 0
     prefab: {fileID: 0}
     cluster: 0

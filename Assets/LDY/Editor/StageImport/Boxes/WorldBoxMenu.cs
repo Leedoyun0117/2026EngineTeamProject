@@ -141,7 +141,8 @@ namespace LDY.StageImportEditor {
 
     /// <summary>
     /// 씬에서 선택한 BoxStage2_LDY 상자들 → Piston_LDY 하나. 원본 맵에 piston 기호가 칠해지기 전까지 쓰는 임시 변환.
-    /// 상자 칸 = floor(위치). 머리·천장 고정점·기둥 길이는 임포터와 같은 PistonClusterLayout(천장 = 씬 Ground 타일맵).
+    /// 상자 칸 = floor(위치). 머리·고정점·기둥 길이는 임포터와 같은 PistonClusterLayout(천장·바닥 = 씬 Ground 타일맵).
+    /// 방향은 New Piston Direction 선택(기본 Auto)을 따르고 Dry Run에 판단 근거를 보인다.
     /// Apply는 Undo 한 번으로 되돌릴 수 있고 씬을 저장하지 않는다. 원본 맵 JSON은 건드리지 않는다.
     /// </summary>
     public static class BoxClusterToPiston {
@@ -207,19 +208,24 @@ namespace LDY.StageImportEditor {
 
             int minY = cells.Min(c => c.Y), maxY = cells.Max(c => c.Y);
             int mapHeight = Math.Max(ground.cellBounds.yMax, maxY + 1);
-            var layout = PistonClusterLayout.From(cells, (x, y) => ground.HasTile(new Vector3Int(x, y, 0)), mapHeight);
+            bool IsSolid(int x, int y) => ground.HasTile(new Vector3Int(x, y, 0));
+            var direction = PistonDirectionMode.Decide(PistonClusterLayout.Guess(cells, IsSolid, mapHeight, null), out var directionLine);
+            bool fromFloor = direction == PistonDirection.Up;
+            var layout = PistonClusterLayout.From(cells, IsSolid, mapHeight, null, fromFloor);
             var head = layout.Head;
             int missing = head.Width * head.Height - cells.Count;
-            bool noCeiling = Mathf.RoundToInt(layout.AnchorY) >= mapHeight;
+            int stroke = MapPistonApply.StrokeCells(layout, fromFloor, IsSolid, mapHeight);
 
             log.AppendLine($"씬: {scene.path}");
             log.AppendLine($"덩어리: 칸 x {head.X}~{head.X + head.Width - 1}, y {minY}~{maxY} → {head.Width}×{head.Height} (상자 칸 {cells.Count}개)");
             if (duplicates > 0) log.AppendLine($"  ⚠ 같은 칸에 겹친 상자 {duplicates}개 (같이 지운다)");
             if (!layout.IsRectangle) log.AppendLine($"  ⚠ 직사각형이 아니다: 빈 칸 {missing}개. 덮는 사각형 {head.Width}×{head.Height} 크기로 놓는다.");
-            log.AppendLine($"피스톤: 머리 {head.Width}×{head.Height}, 루트(천장 고정점) ({layout.AnchorX:0.##}, {layout.AnchorY:0.##}), 머리 윗변 y {head.Y + head.Height}");
+            log.AppendLine($"방향: {directionLine}");
+            log.AppendLine($"피스톤: 머리 {head.Width}×{head.Height}, 루트({(fromFloor ? "바닥" : "천장")} 고정점) ({layout.AnchorX:0.##}, {layout.AnchorY:0.##}), 찍는 거리 {stroke}칸");
             log.AppendLine($"기둥: 길이 {layout.RodLength:0.##}, x {string.Join(", ", layout.RodXs.Select(x => x.ToString("0.##")))} (기둥 칸 정보가 없으니 가운데 하나)");
-            if (noCeiling) log.AppendLine($"  ⚠ 머리 위 Ground 타일이 없다 → 맵 꼭대기(y {mapHeight})까지 기둥");
-            if (layout.RodLength <= 0f) log.AppendLine("  ⚠ 기둥 길이 0: 머리 바로 위가 천장");
+            if (!fromFloor && Mathf.RoundToInt(layout.AnchorY) >= mapHeight) log.AppendLine($"  ⚠ 머리 위 Ground 타일이 없다 → 맵 꼭대기(y {mapHeight})까지 기둥");
+            if (layout.RodLength <= 0f) log.AppendLine($"  ⚠ 기둥 길이 0: 머리가 {(fromFloor ? "바닥" : "천장")}에 맞닿음");
+            if (stroke == 0) log.AppendLine($"  ⚠ 움직일 거리 0칸: 머리 {(fromFloor ? "위" : "아래")}가 바로 Ground라 피스톤이 움직이지 않는다");
 
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PistonPrefab);
             var parent = boxes[0].transform.parent;
@@ -247,9 +253,9 @@ namespace LDY.StageImportEditor {
 
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
             if (parent != null) go.transform.SetParent(parent, true);
-            go.name = $"Piston_LDY ({head.Width}x{head.Height} @ {head.X},{head.Y})";
+            go.name = $"Piston_LDY {direction} ({head.Width}x{head.Height} @ {head.X},{head.Y})";
             go.transform.position = new Vector3(layout.AnchorX, layout.AnchorY, 0f);
-            go.GetComponent<PistonRig>().Configure(new Vector2(head.Width, head.Height), layout.RodLength);
+            go.GetComponent<PistonRig>().Configure(new Vector2(head.Width, head.Height), layout.RodLength, direction);
             PlaceRod(go, layout);
             foreach (var component in go.GetComponentsInChildren<Component>(true))
                 PrefabUtility.RecordPrefabInstancePropertyModifications(component);

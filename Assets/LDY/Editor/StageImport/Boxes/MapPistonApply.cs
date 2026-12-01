@@ -19,7 +19,8 @@ namespace LDY.StageImportEditor {
     /// 덩어리(상하좌우로 붙은 piston 칸) 하나 → Piston_LDY 하나. 머리·천장 고정점·기둥은 임포터와 같은 PistonClusterLayout.
     /// 천장은 씬의 Ground 타일맵(팀원 수정 반영), 기둥 칸은 JSON의 "피스톤 기둥"(별칭 포함) 칸.
     /// 덩어리 칸에 있는 BoxStage2_LDY 상자와 임시 오브젝트(Temp_*)만 지우고, 그 밖의 오브젝트는 지우지 않고 경고한다.
-    /// 같은 자리·크기의 피스톤이 이미 있으면 건너뛴다. Apply는 Undo 한 번으로 되돌릴 수 있고 씬을 저장하지 않는다.
+    /// 방향은 New Piston Direction 선택(기본 Auto: 머리 위가 천장이면 Down, 아래가 바닥이고 위가 비면 Up)을 따르고 Dry Run에 판단 근거를 보인다.
+    /// 머리 자리가 같은 피스톤이 이미 있으면(방향 무관) 건너뛴다. Apply는 Undo 한 번으로 되돌릴 수 있고 씬을 저장하지 않는다.
     /// stages1.json은 읽지도 바꾸지도 않는다.
     /// </summary>
     public static class MapPistonApply {
@@ -48,7 +49,9 @@ namespace LDY.StageImportEditor {
             public List<GridPoint> Cells;
             public HashSet<GridPoint> CellSet;
             public PistonLayout Layout;
-            public float JsonCeiling;
+            public PistonDirection Direction;
+            public string DirectionLine;
+            public float JsonAnchor;
             public List<GameObject> ToDelete = new List<GameObject>();
             public List<string> DeleteLines = new List<string>();
             public List<string> Warnings = new List<string>();
@@ -128,20 +131,28 @@ namespace LDY.StageImportEditor {
             var clusters = new List<Cluster>();
             foreach (var cells in regions) {
                 var c = new Cluster { Cells = cells, CellSet = new HashSet<GridPoint>(cells) };
-                c.Layout = PistonClusterLayout.From(cells, (x, y) => ground.HasTile(new Vector3Int(x, y, 0)), mapHeight, IsPillar);
-                c.JsonCeiling = PistonClusterLayout.From(cells, IsJsonGround, stage.Height, IsPillar).AnchorY;
+                bool IsSceneSolid(int x, int y) => ground.HasTile(new Vector3Int(x, y, 0));
+                c.Direction = PistonDirectionMode.Decide(PistonClusterLayout.Guess(cells, IsSceneSolid, mapHeight, IsPillar), out c.DirectionLine);
+                var fromFloor = c.Direction == PistonDirection.Up;
+                c.Layout = PistonClusterLayout.From(cells, IsSceneSolid, mapHeight, IsPillar, fromFloor);
+                c.JsonAnchor = PistonClusterLayout.From(cells, IsJsonGround, stage.Height, IsPillar, fromFloor).AnchorY;
                 var head = c.Layout.Head;
+                var headRect = new Rect(head.X, head.Y, head.Width, head.Height);
 
-                // 이미 놓인 피스톤
+                // 이미 놓인 피스톤: 머리 자리(월드 사각형)가 같으면 방향과 상관없이 있는 것으로 본다(방향 메뉴로 바꾼 것을 되돌리지 않게).
                 foreach (var p in pistons) {
-                    var pos = p.transform.position;
                     var rig = p.GetComponent<PistonRig>();
-                    bool samePlace = Mathf.Abs(pos.x - c.Layout.AnchorX) < SameSpotTolerance && Mathf.Abs(pos.y - c.Layout.AnchorY) < SameSpotTolerance;
-                    bool sameSize = rig != null && Vector2.Distance(rig.HeadSize, new Vector2(head.Width, head.Height)) < SameSpotTolerance;
-                    if (samePlace && sameSize) { c.Existing = p; break; }
-                    if (HeadOverlaps(p, rig, head)) {
+                    if (rig == null) continue;
+                    var r = rig.HeadWorldRect();
+                    if (SameRect(r, headRect)) {
+                        c.Existing = p;
+                        if (rig.Direction != c.Direction) c.Warnings.Add($"놓인 피스톤 방향 {rig.Direction} ≠ 이번 판단 {c.Direction} → 놓인 것을 그대로 둠");
+                        break;
+                    }
+
+                    if (r.Overlaps(Shrink(headRect))) {
                         c.Blocked = true;
-                        c.Warnings.Add($"다른 크기·위치의 피스톤 '{p.name}' ({pos.x:0.##},{pos.y:0.##})가 이 범위와 겹친다 → 놓지 않음. 직접 확인할 것.");
+                        c.Warnings.Add($"다른 크기·위치의 피스톤 '{p.name}' (머리 x {r.xMin:0.##}~{r.xMax:0.##}, y {r.yMin:0.##}~{r.yMax:0.##})가 이 범위와 겹친다 → 놓지 않음. 직접 확인할 것.");
                     }
                 }
 
@@ -175,12 +186,16 @@ namespace LDY.StageImportEditor {
                     if (hits.Count > 0) c.Warnings.Add($"타일맵 '{map.name}'에 타일 {hits.Count}칸 겹침 (지우지 않음): {string.Join(" ", hits.Take(10))}{(hits.Count > 10 ? " …" : "")}");
                 }
 
-                if (Mathf.Abs(c.JsonCeiling - c.Layout.AnchorY) > 0.01f)
-                    c.Warnings.Add($"천장이 JSON({c.JsonCeiling:0.##})과 씬 Ground 타일맵({c.Layout.AnchorY:0.##})에서 다르다 → 씬 기준으로 놓음");
+                var surfaceName = fromFloor ? "바닥" : "천장";
+                if (Mathf.Abs(c.JsonAnchor - c.Layout.AnchorY) > 0.01f)
+                    c.Warnings.Add($"{surfaceName}이 JSON({c.JsonAnchor:0.##})과 씬 Ground 타일맵({c.Layout.AnchorY:0.##})에서 다르다 → 씬 기준으로 놓음");
                 if (!c.Layout.IsRectangle)
                     c.Warnings.Add($"직사각형이 아님: 빈 칸 {head.Width * head.Height - cells.Count}개, 덮는 사각형 {head.Width}×{head.Height}로 놓음");
-                if (Mathf.RoundToInt(c.Layout.AnchorY) >= mapHeight)
+                if (!fromFloor && Mathf.RoundToInt(c.Layout.AnchorY) >= mapHeight)
                     c.Warnings.Add($"머리 위 Ground 타일이 없다 → 맵 꼭대기(y {mapHeight})까지 기둥");
+                if (fromFloor && Mathf.RoundToInt(c.Layout.AnchorY) <= 0 && !IsSceneSolid(Mathf.FloorToInt(c.Layout.AnchorX), -1))
+                    c.Warnings.Add("머리 아래 Ground 타일이 없다 → 맵 바닥(y 0)까지 기둥");
+                c.Warnings.AddRange(StrokeWarnings(c.Layout, fromFloor, IsSceneSolid, mapHeight, surfaceName));
                 clusters.Add(c);
             }
 
@@ -191,8 +206,9 @@ namespace LDY.StageImportEditor {
                 var h = c.Layout.Head;
                 int toolTop = stage.Height - 1 - (h.Y + h.Height - 1), toolBottom = stage.Height - 1 - h.Y;
                 log.AppendLine($"#{i + 1} 칸 x {h.X}~{h.X + h.Width - 1}, y {h.Y}~{h.Y + h.Height - 1} (툴 열 {h.X}~{h.X + h.Width - 1}, 행 {toolTop}~{toolBottom}) → {h.Width}×{h.Height}, piston 칸 {c.Cells.Count}개");
-                log.AppendLine($"   피스톤: 루트(천장 고정점) ({c.Layout.AnchorX:0.##}, {c.Layout.AnchorY:0.##}), 머리 {h.Width}×{h.Height}, 기둥 길이 {c.Layout.RodLength:0.##}");
-                log.AppendLine($"   기둥 x: {string.Join(", ", c.Layout.RodXs.Select(x => x.ToString("0.##")))} ({(c.Layout.RodXs.Count > 1 || HasPillarAbove(c, IsPillar, ground, mapHeight) ? "기둥 칸 열마다" : "기둥 칸 없음 → 가운데 하나")})");
+                log.AppendLine($"   방향: {c.DirectionLine}");
+                log.AppendLine($"   피스톤: 루트({(c.Direction == PistonDirection.Up ? "바닥" : "천장")} 고정점) ({c.Layout.AnchorX:0.##}, {c.Layout.AnchorY:0.##}), 머리 {h.Width}×{h.Height}, 기둥 길이 {c.Layout.RodLength:0.##}");
+                log.AppendLine($"   기둥 x: {string.Join(", ", c.Layout.RodXs.Select(x => x.ToString("0.##")))} ({c.Layout.RodXs.Count}개, 기둥 칸이 없으면 가운데 하나)");
                 if (c.Existing != null) log.AppendLine($"   ✓ 이미 있음: '{c.Existing.name}' → 건너뜀");
                 else if (c.Blocked) log.AppendLine("   ✗ 겹치는 피스톤이 있어 건너뜀");
                 else {
@@ -238,9 +254,9 @@ namespace LDY.StageImportEditor {
                 var h = c.Layout.Head;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
                 if (container != null) go.transform.SetParent(container, true);
-                go.name = $"Piston_LDY ({h.Width}x{h.Height} @ {h.X},{h.Y})";
                 go.transform.position = new Vector3(c.Layout.AnchorX, c.Layout.AnchorY, 0f);
-                go.GetComponent<PistonRig>().Configure(new Vector2(h.Width, h.Height), c.Layout.RodLength);
+                go.name = $"Piston_LDY {c.Direction} ({h.Width}x{h.Height} @ {h.X},{h.Y})";
+                go.GetComponent<PistonRig>().Configure(new Vector2(h.Width, h.Height), c.Layout.RodLength, c.Direction);
                 PlaceRods(go, c.Layout);
                 foreach (var component in go.GetComponentsInChildren<Component>(true))
                     PrefabUtility.RecordPrefabInstancePropertyModifications(component);
@@ -297,23 +313,34 @@ namespace LDY.StageImportEditor {
             cells.Contains(new GridPoint(p.X + 1, p.Y)) || cells.Contains(new GridPoint(p.X - 1, p.Y)) ||
             cells.Contains(new GridPoint(p.X, p.Y + 1)) || cells.Contains(new GridPoint(p.X, p.Y - 1));
 
-        // 피스톤 머리는 루트(천장 고정점) 아래 RodLength만큼, 가로 가운데 = 루트 x.
-        private static bool HeadOverlaps(GameObject piston, PistonRig rig, GridRect head) {
-            if (rig == null) return false;
-            var pos = piston.transform.position;
-            var size = rig.HeadSize;
-            float top = pos.y - rig.RodLength, bottom = top - size.y;
-            float left = pos.x - size.x * 0.5f, right = pos.x + size.x * 0.5f;
-            return left < head.X + head.Width - 0.01f && right > head.X + 0.01f &&
-                   bottom < head.Y + head.Height - 0.01f && top > head.Y + 0.01f;
+        private static bool SameRect(Rect a, Rect b) =>
+            Mathf.Abs(a.xMin - b.xMin) < SameSpotTolerance && Mathf.Abs(a.xMax - b.xMax) < SameSpotTolerance &&
+            Mathf.Abs(a.yMin - b.yMin) < SameSpotTolerance && Mathf.Abs(a.yMax - b.yMax) < SameSpotTolerance;
+
+        // 맞닿기만 한 것은 겹침으로 보지 않게 조금 줄인다.
+        private static Rect Shrink(Rect r) => Rect.MinMaxRect(r.xMin + 0.01f, r.yMin + 0.01f, r.xMax - 0.01f, r.yMax - 0.01f);
+
+        // 찍는 쪽으로 움직일 수 있는 칸 수(머리 폭 전체 열 중 가장 가까운 Ground). 0이면 피스톤이 움직이지 않는다.
+        public static int StrokeCells(PistonLayout layout, bool fromFloor, Func<int, int, bool> isSolid, int mapHeight) {
+            var h = layout.Head;
+            var best = int.MaxValue;
+            for (var x = h.X; x < h.X + h.Width; x++) {
+                var n = 0;
+                if (fromFloor) { for (var y = h.Y + h.Height; y < mapHeight && !isSolid(x, y); y++) n++; }
+                else { for (var y = h.Y - 1; y >= 0 && !isSolid(x, y); y--) n++; }
+                best = Math.Min(best, n);
+            }
+
+            return best;
         }
 
-        private static bool HasPillarAbove(Cluster c, Func<int, int, bool> isPillar, Tilemap ground, int mapHeight) {
-            var h = c.Layout.Head;
-            for (var x = h.X; x < h.X + h.Width; x++)
-            for (var y = h.Y + h.Height; y < mapHeight && !ground.HasTile(new Vector3Int(x, y, 0)); y++)
-                if (isPillar(x, y)) return true;
-            return false;
+        private static IEnumerable<string> StrokeWarnings(PistonLayout layout, bool fromFloor, Func<int, int, bool> isSolid, int mapHeight, string anchorName) {
+            var stroke = StrokeCells(layout, fromFloor, isSolid, mapHeight);
+            var target = fromFloor ? "천장" : "바닥";
+            if (stroke == 0)
+                yield return $"움직일 거리 0칸: 머리 {(fromFloor ? "위" : "아래")}가 바로 Ground({target})라 피스톤이 움직이지 않는다. 방향·머리 크기·맵을 확인할 것";
+            else if (layout.RodLength <= 0f)
+                yield return $"기둥 길이 0: 머리가 {anchorName}에 맞닿음 (찍는 거리 {stroke}칸)";
         }
 
         private static string Parent(GameObject go) => go.transform.parent != null ? go.transform.parent.name : "(씬 루트)";

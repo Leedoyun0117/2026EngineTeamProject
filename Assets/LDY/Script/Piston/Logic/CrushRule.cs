@@ -42,5 +42,14 @@ namespace LDY.Piston {
 
             return head.MinY - supportTop.Value < player.Height - tolerance.Squeeze;
         }
+
+        // 방향 포함. Up이면 head.MaxY가 찍는 면, 플레이어는 머리 위, support는 플레이어 머리 위 천장·상자의 아랫면.
+        public static bool IsCrushed(bool movingToward, Span head, Span player, float? support, CrushTolerance tolerance,
+            PistonDirection direction) {
+            if (direction == PistonDirection.Down) return IsCrushed(movingToward, head, player, support, tolerance);
+            float? onAxis = null;
+            if (support.HasValue) onAxis = PistonAxis.ToAxis(support.Value, direction);
+            return IsCrushed(movingToward, PistonAxis.ToAxis(head, direction), PistonAxis.ToAxis(player, direction), onAxis, tolerance);
+        }
     }
 }

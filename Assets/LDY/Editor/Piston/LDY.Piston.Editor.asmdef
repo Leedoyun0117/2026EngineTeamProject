@@ -3,6 +3,7 @@
     "rootNamespace": "LDY.PistonEditor",
     "references": [
         "LDY.Piston",
+        "LDY.PistonLogic",
         "LDY.PlayerMerge",
         "LDY.StageImport.Core",
         "Unity.2D.Sprite.Editor"
