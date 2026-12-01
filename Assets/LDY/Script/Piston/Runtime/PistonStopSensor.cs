@@ -3,7 +3,8 @@ using LDY.Flow;
 using UnityEngine;
 
 namespace LDY.Piston {
-    // 머리 아랫변에서 아래로 BoxCast해 가장 가까운 바닥(레이어) 또는 IPistonStopper의 윗면을 찾는다. 플레이어는 멈춤 대상이 아니다.
+    // 찍는 면에서 찍는 쪽으로 BoxCast해 가장 가까운 바닥(레이어) 또는 IPistonStopper의 면을 찾는다. 플레이어는 멈춤 대상이 아니다.
+    // Down: 머리 아랫변 → 아래, 결과는 윗면. Up: 머리 윗변 → 위, 결과는 아랫면(천장·위쪽 상자).
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody2D))]
     public sealed class PistonStopSensor : MonoBehaviour {
@@ -23,17 +24,21 @@ namespace LDY.Piston {
             _filter = new ContactFilter2D { useTriggers = false };
         }
 
-        public StopSurface? Find(Bounds head, float distance, bool floorOnly) {
-            var origin = new Vector2(head.center.x, head.min.y + Skin);
+        public StopSurface? Find(Bounds head, float distance, bool floorOnly) => Find(head, distance, floorOnly, PistonDirection.Down);
+
+        public StopSurface? Find(Bounds head, float distance, bool floorOnly, PistonDirection direction) {
+            var sign = PistonAxis.Sign(direction);
+            var face = direction == PistonDirection.Up ? head.max.y : head.min.y;
+            var origin = new Vector2(head.center.x, face - sign * Skin);
             var size = new Vector2(head.size.x * WidthRatio, Thickness);
-            Physics2D.BoxCast(origin, size, 0f, Vector2.down, _filter, _hits, distance + Skin);
+            Physics2D.BoxCast(origin, size, 0f, new Vector2(0f, sign), _filter, _hits, distance + Skin);
 
             StopSurface? best = null;
             var bestDistance = float.MaxValue;
             foreach (var hit in _hits) {
                 if (hit.distance >= bestDistance || !Classify(hit.collider, floorOnly, out var kind)) continue;
                 bestDistance = hit.distance;
-                best = new StopSurface(hit.centroid.y - Thickness * 0.5f, kind);
+                best = new StopSurface(hit.centroid.y - sign * Thickness * 0.5f, kind);
             }
 
             return best;

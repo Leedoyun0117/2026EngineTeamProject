@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace JJB.Script.Player
@@ -25,7 +26,7 @@ namespace JJB.Script.Player
             if (!collision.rigidbody.CompareTag("MovingBlock"))
                 return;
 
-            var isStandingOnTop = false;
+            bool isStandingOnTop = false;
 
             foreach (var contact in collision.contacts)
                 if (contact.normal.y > 0.5f)
@@ -66,8 +67,16 @@ namespace JJB.Script.Player
             _movingPlatform = null;
         }
 
-        private void OnDisable()
+        private void OnEnable()
         {
+            if (_movingPlatform != null)
+                StartCoroutine(DetachNextFrame());
+        }
+
+        private IEnumerator DetachNextFrame()
+        {
+            yield return null;
+
             if (_movingPlatform != null)
                 Detach();
         }

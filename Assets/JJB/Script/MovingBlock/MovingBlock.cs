@@ -28,18 +28,18 @@ namespace JJB.Script.MovingBlock
         private void HandleObstacle(Collider2D obstacle)
         {
             var block = obstacle != null
-                ? obstacle.transform.root.GetComponent<PushableBlock>()
+                ? obstacle.GetComponentInParent<PushableBlock>()
                 : null;
 
             if (block == null || !block.CompareTag("PushBlock"))
             {
-                ReleaseCurrentBlock();
+                ReleaseCurBlock();
                 return;
             }
 
             if (_pushBlock != block)
             {
-                ReleaseCurrentBlock();
+                ReleaseCurBlock();
                 _pushBlock = block;
             }
 
@@ -53,11 +53,11 @@ namespace JJB.Script.MovingBlock
 
         private void Reverse()
         {
-            ReleaseCurrentBlock();
+            ReleaseCurBlock();
             _motor.ReverseDirection();
         }
 
-        private void ReleaseCurrentBlock()
+        private void ReleaseCurBlock()
         {
             if (!_pushBlock)
                 return;
@@ -70,7 +70,7 @@ namespace JJB.Script.MovingBlock
         {
             _motor.OnObstacleDetected -= HandleObstacle;
 
-            ReleaseCurrentBlock();
+            ReleaseCurBlock();
             _motor.StopMoving();
         }
     }

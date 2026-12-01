@@ -21,6 +21,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] \uC9C0\uC815\uAC12: LDY Spider(SpiderController), \uBB36\uC74C\uB2F9
       \uD558\uB098\xB7\uBB36\uC74C \uAC00\uC6B4\uB370. 2-3\uC5D0 42\uCE78(7x11) \uD55C
@@ -33,6 +35,8 @@ MonoBehaviour:
     tile: 1
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] \uC9C0\uC815\uAC12: Ground \uD0C0\uC77C\uB85C \uB300\uCCB4.
       1\uC6D4\uB4DC(1-3, 1-4)\xB72\uC6D4\uB4DC(2-2, 2-4)\uC758 id 2\uAC1C \uBAA8\uB450."
@@ -44,6 +48,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uC5C6\uC74C] dark_only_block \uADF8\uB9BC\uC774 \uD504\uB85C\uC81D\uD2B8\uC5D0
       \uC5C6\uC5B4 \uBD84\uD64D \uC720\uC9C0. \uADF8\uB9BC\uC774 \uC0DD\uAE30\uBA74
@@ -57,6 +63,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] \uC774\uB984\xB7\uD0DC\uADF8 Glass \uC77C\uCE58 (Main Glass
       = HES Glass \uC0AC\uBCF8). \uC5EC\uB7EC \uCE78 \uB369\uC5B4\uB9AC\uB294 \uCE78\uB9C8\uB2E4
@@ -70,6 +78,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] Cannon \uC2A4\uD06C\uB9BD\uD2B8. \uC9C0\uC815\uAC12: \uBB36\uC74C\uB2F9
       \uD558\uB098, \uBB36\uC74C\uC758 \uAC00\uC7A5 \uC67C\uCABD \uCE78(1-4\uC758
@@ -83,6 +93,9 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 1
+    linkFields:
+    - Receiver.receivers
     locked: 0
     note: "[\uD655\uC2E4] \uD0DC\uADF8 Invisible: HES Receiver.response\uAC00 \uCF1C\uC9C0\uBA74
       \uAEBC\uC9C4\uB2E4. \uB3D9\uC791\uD558\uB824\uBA74 \uC52C Receiver\uC758 \uBAA9\uB85D\uC5D0
@@ -95,6 +108,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] LDY Stage1_Glass = HES Glass \uBCC0\uD615\uC5D0 breakable_block
       \uC544\uD2B8\uB97C \uC785\uD78C \uAC83. 1-4\uC5D0\uC11C\uB9CC \uC4F0\uC784.
@@ -107,6 +122,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] Elevator + SwitchElevator. 3x4 \uB369\uC5B4\uB9AC\uB9C8\uB2E4
       \uD558\uB098(\uC6D0\uB798 \uD06C\uAE30, \uB369\uC5B4\uB9AC \uAC00\uC6B4\uB370).
@@ -119,6 +136,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uC560\uB9E4] \uC601\uC5ED \uD45C\uC2DC\uB85C \uB460(\uD2B8\uB9AC\uAC70
       \uC0AC\uAC01\uD615). HES Blind(\uB2FF\uC73C\uBA74 \uAC00\uB9BC\uB9C9\uC774
@@ -131,6 +150,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uC5C6\uC74C] col none, \uBB38\uC774 \uC5F4\uB9B0 \uC0C1\uD0DC\uB97C
       \uD45C\uC2DC\uD55C \uCE78\uC73C\uB85C \uBCF4\uC5EC \uC601\uC5ED\uC73C\uB85C
@@ -143,6 +164,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] HES NormalButton.door\uC5D0 \uC5F0\uACB0\uD558\uB294 \uBB38(\uC2A4\uD06C\uB9BD\uD2B8
       \uC5C6\uC74C, 1x1). 9x1 \uB369\uC5B4\uB9AC\uB97C \uD558\uB098\uB85C \uB298\uB9BC.
@@ -155,6 +178,9 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 1
+    linkFields:
+    - Receiver.receivers
     locked: 0
     note: "[\uC560\uB9E4] \uC694\uCCAD\uB300\uB85C \uC601\uC5ED \uD45C\uC2DC\uB85C
       \uB460. \uC2E4\uC81C \uBE14\uB85D\uC774\uBA74 HES SwitchToVisibleDoor(\uD0DC\uADF8
@@ -168,6 +194,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] \uC9C0\uC815\uAC12: LDY Rope \uD504\uB9AC\uD339(RopeTest
       \uC52C \uAD6C\uC131). \uBB36\uC74C \uB9E8 \uC704 \uCE78\uC774 \uACE0\uC815\uC810,
@@ -181,6 +209,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] Guillotine + KillHitbox. 1-2\uC758 5x3 \uB369\uC5B4\uB9AC
       \uD558\uB098\uC5D0 \uD558\uB098. \uD6C4\uBCF4: Assets/Main/02.Prefabs/Obj/Guillotine.prefab,
@@ -194,6 +224,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] RotateBlock \uC2A4\uD06C\uB9BD\uD2B8. \uCF5C\uB77C\uC774\uB354\uAC00
       \uC774\uBBF8 \uAC00\uB85C 3\uCE78\uC774\uB77C \uB298\uB9AC\uC9C0 \uC54A\uACE0
@@ -207,6 +239,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] \uC9C0\uC815\uAC12: JJB\uC5D0 Gear \uC2A4\uD06C\uB9BD\uD2B8\uAC00
       \uBD99\uC740 \uD504\uB9AC\uD339\uC774 \uC5C6\uC5B4 LDY Stage1_Gear(\uD1B1\uB2C8
@@ -221,6 +255,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] LRDoor + LButton + RButton. \uAC19\uC740 \uB9F5\uC5D0 L\xB7R
       \uCE78\uC774 \uD558\uB098\uC529 \uC788\uC73C\uBA74 \uC778\uC2A4\uD134\uC2A4\uC758
@@ -235,6 +271,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] \uBC84\uD2BC\xB7\uC2A4\uC704\uCE58\uC758 door \uB300\uC0C1\uC73C\uB85C
       \uC4F0\uB294 \uBB38(\uC2A4\uD06C\uB9BD\uD2B8 \uC5C6\uC74C). \uC5F0\uACB0\uC740
@@ -247,6 +285,9 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 1
+    linkFields:
+    - NormalButton.door
     locked: 0
     note: "[\uD655\uC2E4] NormalButton \uC2A4\uD06C\uB9BD\uD2B8. col\uC774 none/solid
       \uB450 \uC885\uB958 \u2192 \uAC19\uC740 \uD504\uB9AC\uD339. 2\uC6D4\uB4DC\uC6A9
@@ -260,6 +301,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uC5C6\uC74C] HES ButtonBox.cs(Box \uD0DC\uADF8\uC5D0\uB9CC \uBC18\uC751)\uB294
       \uC788\uC9C0\uB9CC \uD504\uB9AC\uD339 \uC5C6\uC74C."
@@ -272,6 +315,9 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 1
+    linkFields:
+    - LongPressButton.door
     locked: 0
     note: "[\uD655\uC2E4] LongPressButton \uC2A4\uD06C\uB9BD\uD2B8. \uD6C4\uBCF4:
       Assets/Main/02.Prefabs/Obj/LongPressButton.prefab, Assets/HES/prefab/LongPressButton.prefab"
@@ -283,6 +329,9 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 1
+    linkFields:
+    - Switch.door
     locked: 0
     note: "[\uD655\uC2E4] \uC9C0\uC815\uAC12: HES Switch(\uB2FF\uC744 \uB54C\uB9C8\uB2E4
       door \uD1A0\uAE00). door \uC5F0\uACB0\uC740 \uC190\uC73C\uB85C. \uD6C4\uBCF4:
@@ -295,6 +344,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: -8227876202980802945, guid: f9789bcfa1d02ff45946bb1ee10b5be9, type: 3}
     skipIfEmpty: 1
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] \uC9C0\uC815\uAC12: \uCDA9\uB3CC \uC5C6\uB294 \uC7A5\uC2DD,
       axe_guillotine_chain \uADF8\uB9BC\uC744 \uBB36\uC74C \uD06C\uAE30\uB85C \uB298\uB9BC.
@@ -307,6 +358,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] \uC9C0\uC815\uAC12: LDY 2\uC2A4\uD14C\uC774\uC9C0 MouseTrap(MouseTrap
       + DragObj), \uCE78\uB9C8\uB2E4. \uD6C4\uBCF4: Assets/LDY/Prefabs/Stage2/MouseTrap.prefab"
@@ -318,6 +371,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] FallingBlock \uC2A4\uD06C\uB9BD\uD2B8. 2-4\uC758 1x4 \uC138\uB85C
       \uB369\uC5B4\uB9AC\uC5D0 \uD558\uB098\uB9CC \uB193\uC74C(\uB099\uD558 \uACBD\uB85C\uB97C
@@ -331,6 +386,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] Block(isReal=false). \uD6C4\uBCF4: Assets/HES/prefab/FakeBlock.prefab"
   - name: "\uC9C4\uC9DC \uBE14\uB85D"
@@ -341,6 +398,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uD655\uC2E4] Block(isReal=true). \uD6C4\uBCF4: Assets/HES/prefab/RealBlock.prefab"
   - name: R
@@ -351,6 +410,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uC560\uB9E4] LRDoor \uD504\uB9AC\uD339 \uC548\uC758 RButton \uC790\uC2DD.
       LRDoor\uC640 \uC9DD\uC774 \uB9DE\uC73C\uBA74 \uBC84\uD2BC\uC744 \uC774 \uCE78\uC73C\uB85C
@@ -364,6 +425,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uC560\uB9E4] LRDoor \uD504\uB9AC\uD339 \uC548\uC758 LButton \uC790\uC2DD.
       LRDoor\uC640 \uC9DD\uC774 \uB9DE\uC73C\uBA74 \uBC84\uD2BC\uC744 \uC774 \uCE78\uC73C\uB85C
@@ -377,6 +440,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uC5C6\uC74C] \uC9C0\uC815\uAC12: \uBE44\uC6CC \uB460. \uC774\uB984\uC5D0
       '?'. 2-3(\uAC70\uBBF8 \uB9F5)\uC5D0 1x2."
@@ -388,6 +453,8 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
     locked: 0
     note: "[\uC5C6\uC74C] \uC88C\uC6B0\uB85C \uC6C0\uC9C1\uC774\uB294 \uC801 \uD504\uB9AC\uD339
       \uC5C6\uC74C (Main MovingBlock\uC740 \uBC1C\uD310)."
@@ -399,6 +466,44 @@ MonoBehaviour:
     tile: 0
     decoration: {fileID: 0}
     skipIfEmpty: 0
+    needsLink: 1
+    linkFields:
+    - Switch.door
     locked: 0
     note: "[\uD655\uC2E4] HES Switch(\uB2FF\uC744 \uB54C\uB9C8\uB2E4 door \uD1A0\uAE00).
       \uD6C4\uBCF4: Assets/HES/prefab/Switch.prefab"
+  - name: piston
+    aliases:
+    - "\uD53C\uC2A4\uD1A4"
+    prefab: {fileID: 5569497046419635156, guid: fb6c9b99f1ebf964691a86baf493e488, type: 3}
+    binding: 1
+    sizing: 2
+    tile: 0
+    decoration: {fileID: 0}
+    skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
+    locked: 0
+    note: "[\uD655\uC2E4] LDY \uD53C\uC2A4\uD1A4. \uBD99\uC740 \uCE78 \uB369\uC5B4\uB9AC
+      \uD558\uB098\uAC00 \uD53C\uC2A4\uD1A4 \uD558\uB098(\uB369\uC5B4\uB9AC \uD06C\uAE30
+      = \uBA38\uB9AC \uD06C\uAE30), \uAE30\uB465\uC740 \uB369\uC5B4\uB9AC \uC704
+      \uCC9C\uC7A5(ground \uCE78)\uAE4C\uC9C0. 'LDY/Objects/Create Piston Prefabs'\uB85C
+      \uD504\uB9AC\uD339\uC744 \uBA3C\uC800 \uB9CC\uB4E0\uB2E4. \uD6C4\uBCF4: Assets/LDY/Prefab/Objects/Piston_LDY.prefab"
+  - name: "\uD53C\uC2A4\uD1A4 \uAE30\uB465"
+    aliases:
+    - "\uAE30\uB465"
+    - piston_rod
+    - piston rod
+    prefab: {fileID: 0}
+    binding: 1
+    sizing: 0
+    tile: 0
+    decoration: {fileID: 0}
+    skipIfEmpty: 1
+    needsLink: 0
+    linkFields: []
+    locked: 0
+    note: "[\uD655\uC2E4] \uD53C\uC2A4\uD1A4 \uBA38\uB9AC \uC704 \uAE30\uB465 \uC704\uCE58
+      \uD45C\uC2DC. \uC774 \uCE78\uC758 \uC5F4\uB9C8\uB2E4 \uAE30\uB465\uC744 \uC138\uC6B0\uACE0(\uC5C6\uC73C\uBA74
+      \uAC00\uC6B4\uB370 \uD558\uB098), \uCE78 \uC790\uCCB4\uC5D0\uB294 \uC544\uBB34\uAC83\uB3C4
+      \uB193\uC9C0 \uC54A\uC74C."
