@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 7425546527694481037}
   - component: {fileID: 1533121138369304933}
   - component: {fileID: 8291616229380441318}
+  - component: {fileID: 617281351879350249}
   m_Layer: 0
   m_Name: GameObject
   m_TagString: Untagged
@@ -123,7 +124,7 @@ PolygonCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -192,6 +193,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 290cb82f4960496fb2e90d125063dee9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.KillHitbox
+--- !u!114 &617281351879350249
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1585672176992705992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bff5de5b5db5c94bb98a65568281d9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Object_HTY
+  _myCan: 1
 --- !u!1 &3096716076192717684
 GameObject:
   m_ObjectHideFlags: 0
