@@ -1,5 +1,6 @@
 using System.IO;
 using LDY.BackgroundEditor;
+using LDY.CameraFollow;
 using LDY.Death;
 using LDY.Flow;
 using Unity.Cinemachine;
@@ -191,10 +192,11 @@ namespace LDY.FlowEditor {
                 lens.OrthographicSize = OrthoSize;
                 cm.Lens = lens;
                 cm.Follow = target;
-                var follow = rig.AddComponent<CinemachineFollow>();
-                follow.FollowOffset = new Vector3(0f, 0f, -10f);
+                rig.AddComponent<DeadZoneFollow>();
                 var confiner = rig.AddComponent<CinemachineConfiner2D>();
                 confiner.BoundingShape2D = bounds;
+                confiner.Damping = 0f;
+                confiner.SlowingDistance = 0f;
             }
 
             public void Light() {

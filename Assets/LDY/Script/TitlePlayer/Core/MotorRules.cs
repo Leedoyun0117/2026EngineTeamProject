@@ -69,7 +69,7 @@ namespace LDY.TitlePlayer.Core {
         public MotorState State { get; }
     }
 
-    // JJBPlayerMovement/JJBPlayerJump와 같은 규칙(코요테 타임 없음):
+    // 타이틀 전용 규칙(코요테 타임 없음, 스테이지의 PlayerMotion과 다름):
     // 접지 상태에서만 점프, 누르는 동안 maxJumpHoldTime까지 상승, 떼면 상승 속도를 0으로,
     // 공중에 gravityDelay보다 오래 있으면 extraGravity를 아래로 더한다. 잠금·정지 중에는 아무것도 하지 않는다.
     public static class MotorRules {

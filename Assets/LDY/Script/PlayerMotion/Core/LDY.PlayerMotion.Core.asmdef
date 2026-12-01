@@ -1,0 +1,14 @@
+{
+    "name": "LDY.PlayerMotion.Core",
+    "rootNamespace": "LDY.PlayerMotion.Core",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

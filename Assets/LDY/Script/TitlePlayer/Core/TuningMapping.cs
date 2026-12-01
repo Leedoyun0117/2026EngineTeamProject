@@ -1,59 +1,71 @@
 namespace LDY.TitlePlayer.Core {
-    // 지빈 Player.prefab의 JJBPlayerMovement·JJBPlayerJump 직렬화 값.
-    public readonly struct JJBMovementValues {
-        public JJBMovementValues(float moveSpeed, float jumpSpeed, float maxJumpHoldTime, float extraGravity,
-            float gravityDelay, float groundCheckWidth, float groundCheckHeight, float groundCheckOffsetY,
-            int groundLayerMask) {
-            MoveSpeed = moveSpeed;
-            JumpSpeed = jumpSpeed;
-            MaxJumpHoldTime = maxJumpHoldTime;
-            ExtraGravity = extraGravity;
-            GravityDelay = gravityDelay;
-            GroundCheckWidth = groundCheckWidth;
-            GroundCheckHeight = groundCheckHeight;
-            GroundCheckOffsetY = groundCheckOffsetY;
-            GroundLayerMask = groundLayerMask;
+    // 스테이지 PlayerMoveSettings에서 뽑은 값. 상승 구간만 담는다.
+    public readonly struct StageMoveValues {
+        public StageMoveValues(float maxSpeed, float jumpVelocity, float riseGravity, float timeToApex) {
+            MaxSpeed = maxSpeed;
+            JumpVelocity = jumpVelocity;
+            RiseGravity = riseGravity;
+            TimeToApex = timeToApex;
         }
 
-        public float MoveSpeed { get; }
-        public float JumpSpeed { get; }
-        public float MaxJumpHoldTime { get; }
-        public float ExtraGravity { get; }
-        public float GravityDelay { get; }
-        public float GroundCheckWidth { get; }
-        public float GroundCheckHeight { get; }
-        public float GroundCheckOffsetY { get; }
-        public int GroundLayerMask { get; }
+        public float MaxSpeed { get; }
+        public float JumpVelocity { get; }
+        public float RiseGravity { get; }
+        public float TimeToApex { get; }
     }
 
-    public readonly struct TitleTuningValues {
-        public TitleTuningValues(MotorTuning motor, float groundCheckWidth, float groundCheckHeight,
-            float groundCheckOffsetY, int groundLayerMask) {
-            Motor = motor;
-            GroundCheckWidth = groundCheckWidth;
-            GroundCheckHeight = groundCheckHeight;
-            GroundCheckOffsetY = groundCheckOffsetY;
-            GroundLayerMask = groundLayerMask;
-        }
-
-        public MotorTuning Motor { get; }
-        public float GroundCheckWidth { get; }
-        public float GroundCheckHeight { get; }
-        public float GroundCheckOffsetY { get; }
-        public int GroundLayerMask { get; }
-    }
-
-    // JJB 쪽 [Min] 제약(moveSpeed ≥ 1, 나머지 ≥ 0)을 그대로 지켜 옮긴다.
+    // 타이틀 모터(MotorRules)는 기본 중력 + gravityDelay 뒤 extraGravity 힘 + 누르는 시간 상한 모델이다.
+    // 상승 구간이 같아지도록 옮긴다: 지연 0, 추가 중력 = (상승 중력 - 기본 중력) × 질량, 누르는 시간 = 정점 시간 + 한 스텝.
     public static class TuningMapping {
         public const float MinMoveSpeed = 1f;
 
-        public static TitleTuningValues FromJJB(JJBMovementValues jjb) =>
-            new TitleTuningValues(
-                new MotorTuning(Max(jjb.MoveSpeed, MinMoveSpeed), Max(jjb.JumpSpeed, 0f),
-                    Max(jjb.MaxJumpHoldTime, 0f), Max(jjb.ExtraGravity, 0f), Max(jjb.GravityDelay, 0f)),
-                Max(jjb.GroundCheckWidth, 0f), Max(jjb.GroundCheckHeight, 0f), jjb.GroundCheckOffsetY,
-                jjb.GroundLayerMask);
+        public static MotorTuning FromStage(StageMoveValues stage, float baseGravity, float mass, float step) =>
+            new MotorTuning(
+                Max(stage.MaxSpeed, MinMoveSpeed),
+                Max(stage.JumpVelocity, 0f),
+                Max(stage.TimeToApex + step, 0f),
+                Max((stage.RiseGravity - baseGravity) * mass, 0f),
+                0f);
+
+        public static MotorTuning WithMoveSpeed(MotorTuning current, float moveSpeed) =>
+            new MotorTuning(Max(moveSpeed, MinMoveSpeed), current.JumpSpeed, current.MaxJumpHoldTime,
+                current.ExtraGravity, current.GravityDelay);
+
+        // 끝까지 눌렀을 때의 정점 높이(연속 시간).
+        public static float Apex(MotorTuning m, float baseGravity, float mass) {
+            if (m.JumpSpeed <= 0f || baseGravity <= 0f || mass <= 0f)
+                return 0f;
+
+            var extra = baseGravity + m.ExtraGravity / mass;
+            var hold = Max(m.MaxJumpHoldTime, 0f);
+            var h = 0f;
+            var v = m.JumpSpeed;
+            var t = 0f;
+            Rise(ref h, ref v, ref t, baseGravity, Min(Max(m.GravityDelay, 0f), hold));
+            if (v > 0f)
+                Rise(ref h, ref v, ref t, extra, hold);
+            return h;
+        }
+
+        private static void Rise(ref float h, ref float v, ref float t, float g, float until) {
+            var span = until - t;
+            if (span <= 0f || v <= 0f)
+                return;
+
+            var stop = v / g;
+            if (stop <= span) {
+                h += v * v / (2f * g);
+                v = 0f;
+                t += stop;
+                return;
+            }
+
+            h += v * span - 0.5f * g * span * span;
+            v -= g * span;
+            t = until;
+        }
 
         private static float Max(float value, float min) => value < min ? min : value;
+        private static float Min(float a, float b) => a < b ? a : b;
     }
 }

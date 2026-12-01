@@ -10,6 +10,7 @@
         "LDY.Background.Core",
         "LDY.Background.Editor",
         "LDY.TitlePlayer.Core",
+        "LDY.CameraFollow",
         "Unity.Cinemachine",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Universal.2D.Runtime",

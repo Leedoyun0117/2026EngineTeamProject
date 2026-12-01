@@ -79,7 +79,7 @@ namespace JJB.Script.Player
         private void FixedUpdate()
         {
             PlayerJump.Tick(PlayerInput.IsJumpHold);
-            PlayerMovement.Move(PlayerInput.MoveDir.x);
+            PlayerMovement.Drive(PlayerInput.MoveDir.x);
         }
     }
 }

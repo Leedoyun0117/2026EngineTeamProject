@@ -1,0 +1,17 @@
+{
+    "name": "LDY.PlayerMotion",
+    "rootNamespace": "LDY.PlayerMotion",
+    "references": [
+        "LDY.PlayerMotion.Core",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

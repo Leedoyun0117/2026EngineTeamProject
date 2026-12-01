@@ -574,7 +574,7 @@ Rigidbody2D:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 2
+  m_Interpolate: 1
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
@@ -614,7 +614,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8be639fdd2345fa9da09df999dd96f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.JJBPlayerMovement
-  moveSpeed: 5
+  settings: {fileID: 0}
 --- !u!114 &43275021777933603
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -627,14 +627,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a657b57b708441ec96905b6192c54449, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.JJBPlayerJump
-  jumpForce: 12
-  shortJumpThreshold: 0.3
-  shortJumpMultiplier: 0.3
-  baseGravityScale: 3
-  fallGravityMultiplier: 2.5
-  maxFallSpeed: 15
-  coyoteTime: 0.12
-  jumpBufferTime: 0.12
+  settings: {fileID: 0}
   groundCheck: {fileID: 6222975266774883053}
   groundCheckSize: {x: 0.5, y: 0.25}
   groundLayer:
@@ -813,7 +806,7 @@ FixedJoint2D:
   m_BreakAction: 3
   m_AutoConfigureConnectedAnchor: 1
   m_Anchor: {x: 0, y: 0}
-  m_ConnectedAnchor: {x: -0.91, y: 0.24}
+  m_ConnectedAnchor: {x: 0, y: 0}
   m_DampingRatio: 0
   m_Frequency: 0
 --- !u!114 &8826899801805874418
