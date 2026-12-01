@@ -4,6 +4,7 @@
     "references": [
         "LDY.StageImport.Core",
         "LDY.Piston",
+        "LDY.PistonLogic",
         "LDY.PlayerMerge",
         "LDY.StageImport",
         "LDY.Stage",

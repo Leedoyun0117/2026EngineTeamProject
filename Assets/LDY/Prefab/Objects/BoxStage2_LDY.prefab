@@ -71,5 +71,25 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4617095401409104219, guid: 4ff0d7a80df0371418b081415436d300, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 921611228024752480}
   m_SourcePrefab: {fileID: 100100000, guid: 4ff0d7a80df0371418b081415436d300, type: 3}
+--- !u!1 &2104140759700878513 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4617095401409104219, guid: 4ff0d7a80df0371418b081415436d300, type: 3}
+  m_PrefabInstance: {fileID: 6710467973354651114}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &921611228024752480
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2104140759700878513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11e26a59e9d1f4e4fadf2566222dcbf5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LDY.Piston::LDY.Piston.PistonStopper

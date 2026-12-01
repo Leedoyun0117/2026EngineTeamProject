@@ -15,7 +15,7 @@ MonoBehaviour:
   entries:
   - key: ground
     kind: 0
-    tile: {fileID: 11400000, guid: a5d02b0f706a8714cafccdc612d73dcc, type: 2}
+    tile: {fileID: 11400000, guid: 6c4c91a863805c948a122f0491369b16, type: 2}
     tileLayer: 0
     prefab: {fileID: 0}
     cluster: 0
@@ -180,4 +180,11 @@ MonoBehaviour:
     tileLayer: 0
     prefab: {fileID: 3954851874714637466, guid: b22e75498dcf2ea47b76615d6594161b, type: 3}
     cluster: 0
+    fixedSize: {x: 1, y: 1}
+  - key: piston
+    kind: 1
+    tile: {fileID: 0}
+    tileLayer: 0
+    prefab: {fileID: 5569497046419635156, guid: fb6c9b99f1ebf964691a86baf493e488, type: 3}
+    cluster: 4
     fixedSize: {x: 1, y: 1}
