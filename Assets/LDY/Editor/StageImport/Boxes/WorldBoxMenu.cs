@@ -1,10 +1,13 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using LDY.FlowEditor;
+using LDY.Piston;
 using LDY.StageImport.Core;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -133,6 +136,151 @@ namespace LDY.StageImportEditor {
             if (!ImportedScenes.Save(scene)) { error = "SaveScene 실패"; return counts + " ✗ 저장 실패"; }
             moved += toMove;
             return counts + " ✓ 저장";
+        }
+    }
+
+    /// <summary>
+    /// 씬에서 선택한 BoxStage2_LDY 상자들 → Piston_LDY 하나. 원본 맵에 piston 기호가 칠해지기 전까지 쓰는 임시 변환.
+    /// 상자 칸 = floor(위치). 머리·천장 고정점·기둥 길이는 임포터와 같은 PistonClusterLayout(천장 = 씬 Ground 타일맵).
+    /// Apply는 Undo 한 번으로 되돌릴 수 있고 씬을 저장하지 않는다. 원본 맵 JSON은 건드리지 않는다.
+    /// </summary>
+    public static class BoxClusterToPiston {
+        private const string Root = "LDY/Objects/";
+        private const string BoxPrefab = WorldObjectPaths.VariantFolder + "/BoxStage2_LDY.prefab";
+        private const string PistonPrefab = WorldObjectPaths.VariantFolder + "/Piston_LDY.prefab";   // PistonPaths.Prefab 와 같아야 한다
+        private const string GroundName = "Ground";
+        private const string RodName = "Rod";
+        private const string MountName = "Mount";
+
+        [MenuItem(Root + "Convert Box Cluster To Piston (Dry Run)", priority = 85)]
+        public static void DryRun() => Run(apply: false);
+
+        [MenuItem(Root + "Convert Box Cluster To Piston (Apply)", priority = 86)]
+        public static void Apply() => Run(apply: true);
+
+        private static void Run(bool apply) {
+            var log = new StringBuilder(apply ? "[BoxToPiston] Apply (씬 저장 안 함)\n" : "[BoxToPiston] Dry Run (아무것도 바꾸지 않음)\n");
+
+            // ---- 선택 → 상자 인스턴스 ----
+            var boxes = new List<GameObject>();
+            int ignored = 0;
+            foreach (var picked in Selection.gameObjects) {
+                var root = PrefabUtility.GetOutermostPrefabInstanceRoot(picked);
+                if (root != null && root.scene.IsValid() && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(root) == BoxPrefab) {
+                    if (!boxes.Contains(root)) boxes.Add(root);
+                }
+                else ignored++;
+            }
+
+            log.AppendLine($"선택 {Selection.gameObjects.Length}개 → 상자(BoxStage2_LDY) {boxes.Count}개" + (ignored > 0 ? $", 상자 아님 {ignored}개 무시" : ""));
+            if (boxes.Count == 0) {
+                log.AppendLine("중단: 선택에 BoxStage2_LDY 상자가 없다. 하이어라키나 씬 뷰에서 덩어리의 상자들을 선택할 것.");
+                Debug.LogWarning(log.ToString());
+                return;
+            }
+
+            var scene = boxes[0].scene;
+            if (boxes.Any(b => b.scene != scene)) {
+                log.AppendLine("중단: 선택한 상자가 여러 씬에 걸쳐 있다.");
+                Debug.LogError(log.ToString());
+                return;
+            }
+
+            // ---- 칸 ----
+            var cells = new List<GridPoint>();
+            var seen = new HashSet<GridPoint>();
+            int duplicates = 0;
+            foreach (var b in boxes) {
+                var p = b.transform.position;
+                var cell = new GridPoint(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.y));
+                if (seen.Add(cell)) cells.Add(cell);
+                else duplicates++;
+            }
+
+            // ---- 천장(씬 Ground 타일맵) ----
+            var ground = FindGround(scene);
+            if (ground == null) {
+                log.AppendLine($"중단: 씬 '{scene.name}'에서 '{GroundName}' 타일맵을 찾지 못해 천장 고정점을 정할 수 없다.");
+                Debug.LogError(log.ToString());
+                return;
+            }
+
+            int minY = cells.Min(c => c.Y), maxY = cells.Max(c => c.Y);
+            int mapHeight = Math.Max(ground.cellBounds.yMax, maxY + 1);
+            var layout = PistonClusterLayout.From(cells, (x, y) => ground.HasTile(new Vector3Int(x, y, 0)), mapHeight);
+            var head = layout.Head;
+            int missing = head.Width * head.Height - cells.Count;
+            bool noCeiling = Mathf.RoundToInt(layout.AnchorY) >= mapHeight;
+
+            log.AppendLine($"씬: {scene.path}");
+            log.AppendLine($"덩어리: 칸 x {head.X}~{head.X + head.Width - 1}, y {minY}~{maxY} → {head.Width}×{head.Height} (상자 칸 {cells.Count}개)");
+            if (duplicates > 0) log.AppendLine($"  ⚠ 같은 칸에 겹친 상자 {duplicates}개 (같이 지운다)");
+            if (!layout.IsRectangle) log.AppendLine($"  ⚠ 직사각형이 아니다: 빈 칸 {missing}개. 덮는 사각형 {head.Width}×{head.Height} 크기로 놓는다.");
+            log.AppendLine($"피스톤: 머리 {head.Width}×{head.Height}, 루트(천장 고정점) ({layout.AnchorX:0.##}, {layout.AnchorY:0.##}), 머리 윗변 y {head.Y + head.Height}");
+            log.AppendLine($"기둥: 길이 {layout.RodLength:0.##}, x {string.Join(", ", layout.RodXs.Select(x => x.ToString("0.##")))} (기둥 칸 정보가 없으니 가운데 하나)");
+            if (noCeiling) log.AppendLine($"  ⚠ 머리 위 Ground 타일이 없다 → 맵 꼭대기(y {mapHeight})까지 기둥");
+            if (layout.RodLength <= 0f) log.AppendLine("  ⚠ 기둥 길이 0: 머리 바로 위가 천장");
+
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PistonPrefab);
+            var parent = boxes[0].transform.parent;
+            log.AppendLine($"부모: {(parent != null ? parent.name : "(씬 루트)")}, 지울 상자: {boxes.Count}개");
+            if (prefab == null || prefab.GetComponent<PistonRig>() == null) {
+                log.AppendLine($"중단: {PistonPrefab} 가 없다(또는 PistonRig 없음). 먼저 LDY/Objects/Create Piston Prefabs 를 실행할 것.");
+                Debug.LogError(log.ToString());
+                return;
+            }
+
+            if (!apply) {
+                log.AppendLine("\n문제 없으면 같은 선택 상태에서 (Apply) 실행. Apply 후 확인하고 직접 씬 저장(Ctrl+S).");
+                Debug.Log(log.ToString());
+                return;
+            }
+
+            if (!EditorUtility.DisplayDialog("상자 덩어리 → 피스톤",
+                    $"{scene.name}: 상자 {boxes.Count}개를 지우고 Piston_LDY {head.Width}×{head.Height} 하나를 놓습니다.\n" +
+                    "Ctrl+Z 로 되돌릴 수 있고, 씬은 저장하지 않습니다.", "적용", "취소")) return;
+
+            // ---- Apply ----
+            Undo.IncrementCurrentGroup();
+            int group = Undo.GetCurrentGroup();
+            Undo.SetCurrentGroupName("Convert Box Cluster To Piston");
+
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+            if (parent != null) go.transform.SetParent(parent, true);
+            go.name = $"Piston_LDY ({head.Width}x{head.Height} @ {head.X},{head.Y})";
+            go.transform.position = new Vector3(layout.AnchorX, layout.AnchorY, 0f);
+            go.GetComponent<PistonRig>().Configure(new Vector2(head.Width, head.Height), layout.RodLength);
+            PlaceRod(go, layout);
+            foreach (var component in go.GetComponentsInChildren<Component>(true))
+                PrefabUtility.RecordPrefabInstancePropertyModifications(component);
+            Undo.RegisterCreatedObjectUndo(go, "Create Piston");
+
+            foreach (var b in boxes) Undo.DestroyObjectImmediate(b);
+            Undo.CollapseUndoOperations(group);
+            EditorSceneManager.MarkSceneDirty(scene);
+            Selection.activeGameObject = go;
+
+            log.AppendLine($"\n결과: '{go.name}' 놓음, 상자 {boxes.Count}개 지움. 씬은 저장하지 않았다(확인 후 Ctrl+S, 되돌리려면 Ctrl+Z).");
+            Debug.Log(log.ToString());
+        }
+
+        // 임포터(PistonPlacer)와 같게: 첫 기둥 x = RodXs[0] - AnchorX. 기둥 칸이 없으니 하나뿐이다.
+        private static void PlaceRod(GameObject go, PistonLayout layout) {
+            float offset = layout.RodXs[0] - layout.AnchorX;
+            foreach (var name in new[] { RodName, MountName }) {
+                var t = go.transform.Find(name);
+                if (t == null) continue;
+                var p = t.localPosition;
+                t.localPosition = new Vector3(offset, p.y, p.z);
+            }
+        }
+
+        private static UnityEngine.Tilemaps.Tilemap FindGround(Scene scene) {
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var map in root.GetComponentsInChildren<UnityEngine.Tilemaps.Tilemap>(true))
+                if (map.gameObject.name == GroundName)
+                    return map;
+            return null;
         }
     }
 }
