@@ -6,7 +6,7 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
 {
     private FixedJoint2D _joint;
     private bool _canDrag;
-    private float _detectRange = 2.0f;
+    private float _detectRange = 0.7f;
     private GameObject _dragObj;
 
     public SkillSo_HTY _skillSO { get; set; }
@@ -24,7 +24,6 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
 
     public void UseSkill()
     {
-        Debug.Log(_canDrag);
         if (!CanUse()) return;
 
         Collider2D[] _rbColl = Physics2D.OverlapCircleAll(transform.position, _detectRange);
@@ -37,7 +36,7 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
                 _joint.enabled = true;
                 _dragObj = Obj.gameObject;
                 _canDrag = false;
-                Obj._rb.mass = 10;
+                Obj._rb.mass = 25;
             }
         }
     }
@@ -79,6 +78,7 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
                 _dragObj = null;
                 _canDrag = true;
                 Obj._rb.mass = 1000;
+                Obj._rb.linearVelocity = Vector2.zero;
             }
         }
 

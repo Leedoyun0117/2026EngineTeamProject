@@ -342,7 +342,7 @@ Transform:
   m_GameObject: {fileID: 3377227869798771642}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.13, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -522,7 +522,6 @@ GameObject:
   - component: {fileID: 8471688339710713467}
   - component: {fileID: 8767602801121697528}
   - component: {fileID: 154924458138633600}
-  - component: {fileID: -9008464953357682091}
   m_Layer: 3
   m_Name: PlayerMerged
   m_TagString: Player
@@ -575,7 +574,7 @@ Rigidbody2D:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 2
+  m_Interpolate: 1
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
@@ -615,7 +614,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8be639fdd2345fa9da09df999dd96f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.JJBPlayerMovement
-  moveSpeed: 5
+  settings: {fileID: 0}
 --- !u!114 &43275021777933603
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -628,14 +627,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a657b57b708441ec96905b6192c54449, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.JJBPlayerJump
-  jumpForce: 12
-  shortJumpThreshold: 0.3
-  shortJumpMultiplier: 0.3
-  baseGravityScale: 2.5
-  fallGravityMultiplier: 2.5
-  maxFallSpeed: 15
-  coyoteTime: 0.12
-  jumpBufferTime: 0.12
+  settings: {fileID: 0}
   groundCheck: {fileID: 6222975266774883053}
   groundCheckSize: {x: 0.5, y: 0.25}
   groundLayer:
@@ -878,18 +870,6 @@ MonoBehaviour:
     afterimageFadeTime: 0.1
   afterimageTint: {r: 0.78, g: 0.62, b: 0.38, a: 0.75}
   maxDeltaTime: 0.05
---- !u!114 &-9008464953357682091
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6837175431372657125}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2bec26d17f1f4cca9d76bec34c81a516, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.Player.PlayerBlockFollow
 --- !u!1 &6996132834929656087
 GameObject:
   m_ObjectHideFlags: 0

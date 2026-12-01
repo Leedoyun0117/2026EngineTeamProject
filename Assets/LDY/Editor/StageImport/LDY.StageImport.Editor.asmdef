@@ -12,7 +12,9 @@
         "LDY.Flow.Core",
         "LDY.Flow.Editor",
         "LDY.Background.Editor",
-        "Unity.Cinemachine"
+        "Unity.Cinemachine",
+        "Unity.2D.Aseprite.Editor",
+        "Unity.2D.Sprite.Editor"
     ],
     "includePlatforms": [
         "Editor"

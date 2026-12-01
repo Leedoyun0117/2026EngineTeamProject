@@ -18,15 +18,12 @@ namespace LDY.TitlePlayer {
 
         public MotorTuning Motor => new MotorTuning(moveSpeed, jumpSpeed, maxJumpHoldTime, extraGravity, gravityDelay);
 
-        public void Apply(TitleTuningValues values) {
-            moveSpeed = values.Motor.MoveSpeed;
-            jumpSpeed = values.Motor.JumpSpeed;
-            maxJumpHoldTime = values.Motor.MaxJumpHoldTime;
-            extraGravity = values.Motor.ExtraGravity;
-            gravityDelay = values.Motor.GravityDelay;
-            groundCheckSize = new Vector2(values.GroundCheckWidth, values.GroundCheckHeight);
-            groundCheckOffsetY = values.GroundCheckOffsetY;
-            groundLayer = values.GroundLayerMask;
+        public void ApplyMotor(MotorTuning motor) {
+            moveSpeed = motor.MoveSpeed;
+            jumpSpeed = motor.JumpSpeed;
+            maxJumpHoldTime = motor.MaxJumpHoldTime;
+            extraGravity = motor.ExtraGravity;
+            gravityDelay = motor.GravityDelay;
         }
 
         public string Describe() =>
