@@ -21,7 +21,8 @@ namespace JJB.Script.MovingBlock
 
         private void OnTriggerEnter2D(Collider2D other)
         {
-            if (other.CompareTag("Reverse")) Reverse();
+            if (other.CompareTag("Reverse")) 
+                Reverse();
         }
 
         private void HandleObstacle(Collider2D obstacle)
@@ -42,11 +43,7 @@ namespace JJB.Script.MovingBlock
                 _pushBlock = block;
             }
 
-            block.ReceivePush(
-                this,
-                _motor.Dir,
-                _motor.MoveSpeed
-            );
+            block.ReceivePush(this, _motor.Dir, _motor.MoveSpeed);
         }
 
         public void OnPushBlocked()
@@ -62,7 +59,7 @@ namespace JJB.Script.MovingBlock
 
         private void ReleaseCurrentBlock()
         {
-            if (_pushBlock == null)
+            if (!_pushBlock)
                 return;
 
             _pushBlock.ReleasePush(this);
