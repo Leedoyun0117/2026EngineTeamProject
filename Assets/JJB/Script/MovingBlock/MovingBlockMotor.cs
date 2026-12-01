@@ -7,15 +7,13 @@ namespace JJB.Script.MovingBlock
     [RequireComponent(typeof(Rigidbody2D))]
     public class MovingBlockMotor : MonoBehaviour
     {
-        [Header("Move Settings")] [SerializeField]
-        private Vector2 moveDirection = Vector2.right;
-
+        [Header("Move Settings")]
+        [SerializeField] private Vector2 moveDirection = Vector2.right;
         [SerializeField] private float moveDistance = 3f;
         [SerializeField] private float moveDuration = 2f;
 
-        [Header("Collision Settings")] [SerializeField]
-        private LayerMask blockLayer = ~0;
-
+        [Header("Collision Settings")] 
+        [SerializeField] private LayerMask blockLayer = ~0;
         [SerializeField] private float skinWidth = 0.02f;
 
         private Rigidbody2D _rb;
@@ -68,21 +66,22 @@ namespace JJB.Script.MovingBlock
                     value =>
                     {
                         progress = value;
-
-                        var desiredPosition = Vector2.Lerp(
-                            startPos,
-                            targetPos,
-                            progress
-                        );
-
-                        MoveSafely(desiredPosition);
+                        var desiredPos = Vector2.Lerp(startPos, targetPos, progress);
+                        MoveSafely(desiredPos);
                     },
                     1f,
                     moveDuration
                 )
                 .SetEase(Ease.Linear)
                 .SetUpdate(UpdateType.Fixed)
-                .OnComplete(Move);
+                .OnComplete(() =>
+                {
+                    if (!_isMoving)
+                        return;
+
+                    _dir *= -1f;
+                    Move();
+                });
         }
 
         private void MoveSafely(Vector2 desiredPos)
@@ -124,10 +123,7 @@ namespace JJB.Script.MovingBlock
                 );
 
             OnObstacleDetected?.Invoke(nearestCol);
-
-            _rb.MovePosition(
-                curPos + dir * allowedDistance
-            );
+            _rb.MovePosition(curPos + dir * allowedDistance);
         }
 
         public void ReverseDirection()
@@ -138,7 +134,6 @@ namespace JJB.Script.MovingBlock
             _dir *= -1f;
 
             _moveTween?.Kill();
-
             Move();
         }
 

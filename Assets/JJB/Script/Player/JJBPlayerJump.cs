@@ -9,9 +9,8 @@ namespace JJB.Script.Player
     {
         [SerializeField] private PlayerMoveSettings settings;
 
-        [Header("Ground Check")] [SerializeField]
-        private Transform groundCheck;
-
+        [Header("Ground Check")] 
+        [SerializeField] private Transform groundCheck;
         [SerializeField] private Vector2 groundCheckSize;
         [SerializeField] private LayerMask groundLayer;
 
