@@ -2740,24 +2740,6 @@ Transform:
   - {fileID: 1704017820}
   m_Father: {fileID: 278657077}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1727081459 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1585672176992705992, guid: a4c22b95562086b46ad2369df6970af2, type: 3}
-  m_PrefabInstance: {fileID: 2059481026}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1727081464
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1727081459}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3bff5de5b5db5c94bb98a65568281d9f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Object_HTY
-  _myCan: 1
 --- !u!1001 &1788036430
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3207,10 +3189,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 1585672176992705992, guid: a4c22b95562086b46ad2369df6970af2, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1727081464}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a4c22b95562086b46ad2369df6970af2, type: 3}
 --- !u!4 &2059481027 stripped
 Transform:
