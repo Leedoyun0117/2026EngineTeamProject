@@ -25,10 +25,6 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
     private Vector2 _saveDir;
     private float _saveAng;
 
-    [Header("UI 및 월드 좌표 설정")]
-    [SerializeField] private TextMeshProUGUI _countdownText; // 월드 캔버스 내의 텍스트
-    [SerializeField] private Vector3 _textOffset = new Vector3(0f, 1.5f, 0f); // 오브젝트 기준 위쪽 오프셋 좌표
-
     private Coroutine _resetCoroutine;
     private Coroutine _countdownCoroutine;
 
@@ -38,11 +34,6 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
         _targetSelector = GetComponentInParent<TargetSelector_HTY>();
         _skillState = SkillState.TimeStop;
         _skillSO = SkillManager_HTY.Instance._stateToSoDict[_skillState];
-
-        if (_countdownText != null)
-        {
-            _countdownText.gameObject.SetActive(false);
-        }
     }
 
     public bool CanUse()
@@ -65,6 +56,7 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
 
         if (_isStop && _stopObj == target)
         {
+            Debug.Log(111);
             CancelAllCoroutines();
             ReSetObject(_stopObj);
             return;
@@ -75,21 +67,27 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
 
     private void StopObject(GameObject target)
     {
+        // 1. 이미 멈춰둔 다른 오브젝트가 존재할 경우에만 기존 타이머를 취소하고 5초 뒤 해제 코루틴 실행
         if (_stopObj != null && _stopObj != target)
         {
-            CancelAllCoroutines();
+            if (_resetCoroutine != null)
+            {
+                StopCoroutine(_resetCoroutine);
+            }
+            // 기존에 멈춰있던 오브젝트를 5초 뒤에 풀어주도록 예약
+            _resetCoroutine = StartCoroutine(Col(_stopObj));
         }
-
-        _resetCoroutine = StartCoroutine(Col(_stopObj != null ? _stopObj : target));
-        _countdownCoroutine = StartCoroutine(CountdownRoutine());
-
-        // [월드 좌표 계산 및 텍스트 위치 설정]
-        if (_countdownText != null)
+        else
         {
-            // 타겟의 월드 좌표 + 오프셋 좌표를 더해 텍스트 위치 지정
-            _countdownText.transform.position = target.transform.position + _textOffset;
+            // 처음에 아무것도 안 멈춘 상태였다면 기존 코루틴을 확실히 중지
+            if (_resetCoroutine != null)
+            {
+                StopCoroutine(_resetCoroutine);
+                _resetCoroutine = null;
+            }
         }
 
+        // 2. 새로운 타겟을 멈춤 상태로 전환
         Rigidbody2D rb = target.GetComponent<Rigidbody2D>();
 
         if (rb != null)
@@ -176,11 +174,6 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
             _isStop = false;
             _stopObj = null;
             _otherRb = null;
-
-            if (_countdownText != null)
-            {
-                _countdownText.gameObject.SetActive(false);
-            }
         }
     }
 
@@ -200,24 +193,6 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
         _resetCoroutine = null;
     }
 
-    private IEnumerator CountdownRoutine()
-    {
-        if (_countdownText == null) yield break;
-
-        _countdownText.gameObject.SetActive(true);
-        float timeLeft = 5f;
-
-        while (timeLeft > 0f)
-        {
-            _countdownText.text = $"{Mathf.Ceil(timeLeft)}...";
-            yield return null;
-            timeLeft -= Time.deltaTime;
-        }
-
-        _countdownText.gameObject.SetActive(false);
-        _countdownCoroutine = null;
-    }
-
     private void CancelAllCoroutines()
     {
         if (_resetCoroutine != null)
@@ -229,10 +204,6 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
         {
             StopCoroutine(_countdownCoroutine);
             _countdownCoroutine = null;
-        }
-        if (_countdownText != null)
-        {
-            _countdownText.gameObject.SetActive(false);
         }
     }
 
