@@ -15,11 +15,11 @@ namespace HES.Script.Object {
         }
 
         private void OnTriggerEnter2D(Collider2D other) {
-            _renderer.DOColor(_unblind, time).SetEase(Ease.Linear);
+            _renderer.DOColor(_unblind, time).SetEase(ease);
         }
 
         private void OnTriggerExit2D(Collider2D other) {
-            _renderer.DOColor(_blindColor, time).SetEase(Ease.Linear);
+            _renderer.DOColor(_blindColor, time).SetEase(ease);
         }
     }
 }
