@@ -6,12 +6,13 @@ namespace JJB.Script.MovingBlock
     [RequireComponent(typeof(Rigidbody2D))]
     public class PushableBlock : MonoBehaviour
     {
-        [Header("Push Settings")] [SerializeField]
-        private float push = 40f;
-
+        [Header("Push Settings")]
+        [SerializeField] private float push = 40f;
         [SerializeField] private float blockDuration = 0.15f;
-        [SerializeField] private float moveSpeed = 0.03f;
-        [SerializeField] private float blockSpeedRatio = 0.1f;
+
+        [Header("Collision")]
+        [SerializeField] private LayerMask obstacleLayer = ~0;
+        [SerializeField] private float skinWidth = 0.02f;
 
         private Rigidbody2D _rb;
 
@@ -19,12 +20,16 @@ namespace JJB.Script.MovingBlock
         private readonly List<IPushSource> _notifyList = new();
         private readonly List<IPushSource> _removeList = new();
 
-        private Vector2 _prevPos;
+        private ContactFilter2D _filter;
+        private readonly RaycastHit2D[] _hits = new RaycastHit2D[16];
 
         private void Awake()
         {
             _rb = GetComponent<Rigidbody2D>();
-            _prevPos = _rb.position;
+
+            _filter = new ContactFilter2D();
+            _filter.useTriggers = false;
+            _filter.SetLayerMask(obstacleLayer);
         }
 
         public void ReceivePush(IPushSource source, Vector2 dir, float speed)
@@ -34,7 +39,7 @@ namespace JJB.Script.MovingBlock
 
             dir.Normalize();
 
-            if (!_pushers.TryGetValue(source, out var state))
+            if (!_pushers.TryGetValue(source, out PushState state))
             {
                 state = new PushState();
                 _pushers.Add(source, state);
@@ -54,136 +59,186 @@ namespace JJB.Script.MovingBlock
             if (source == null)
                 return;
 
-            if (!_pushers.Remove(source, out var state))
+            if (!_pushers.Remove(source, out PushState state))
                 return;
 
             if (_pushers.Count == 0)
             {
-                var currentSpeed = Vector2.Dot(
-                    _rb.linearVelocity,
-                    state.Direction
-                );
+                float currentSpeed = Vector2.Dot(_rb.linearVelocity, state.Direction);
 
-                if (currentSpeed > 0f) _rb.linearVelocity -= state.Direction * currentSpeed;
+                if (currentSpeed > 0f)
+                {
+                    _rb.linearVelocity -= state.Direction * currentSpeed;
+                }
             }
         }
 
         private void FixedUpdate()
         {
-            var deltaTime = Time.fixedDeltaTime;
-            var actualVelocity = (_rb.position - _prevPos) / deltaTime;
-
-            _prevPos = _rb.position;
-
             if (_pushers.Count == 0)
                 return;
 
             _notifyList.Clear();
             _removeList.Clear();
 
-            var totalPushVelocity = Vector2.zero;
-            var count = 0;
+            Vector2 firstDir = Vector2.zero;
+            Vector2 totalVelocity = Vector2.zero;
+
+            int count = 0;
+            bool hasConflict = false;
 
             foreach (var pair in _pushers)
             {
-                var source = pair.Key;
-                var state = pair.Value;
+                IPushSource source = pair.Key;
+                PushState state = pair.Value;
 
-                if (source is Object unityObject &&
-                    unityObject == null)
+                if (source is Object unityObject && unityObject == null)
                 {
                     _removeList.Add(source);
                     continue;
                 }
 
-                totalPushVelocity += state.Direction * state.Speed;
+                if (count == 0)
+                {
+                    firstDir = state.Direction;
+                }
+                else if (Vector2.Dot(firstDir, state.Direction) < -0.9f)
+                {
+                    hasConflict = true;
+                }
+
+                totalVelocity += state.Direction * state.Speed;
                 count++;
-
-                var actualSpeed = Vector2.Dot(
-                    actualVelocity,
-                    state.Direction
-                );
-
-                var threshold = Mathf.Max(
-                    moveSpeed,
-                    state.Speed * blockSpeedRatio
-                );
-
-                if (actualSpeed < threshold)
-                {
-                    state.BlockedTimer += deltaTime;
-
-                    if (state.BlockedTimer >= blockDuration &&
-                        !state.Notified)
-                    {
-                        state.Notified = true;
-                        _notifyList.Add(source);
-                    }
-                }
-                else
-                {
-                    state.BlockedTimer = 0f;
-                    state.Notified = false;
-                }
             }
 
-            foreach (var source in _removeList) _pushers.Remove(source);
+            foreach (IPushSource source in _removeList)
+                _pushers.Remove(source);
 
             if (count == 0)
                 return;
 
-            var desiredVelocity =
-                totalPushVelocity / count;
-
-            ApplyPushVelocity(desiredVelocity, deltaTime);
-
-            foreach (var source in _notifyList)
-                if (source != null)
-                    source.OnPushBlocked();
-        }
-
-        private void ApplyPushVelocity(Vector2 desiredVelocity, float deltaTime)
-        {
-            if (desiredVelocity.sqrMagnitude < 0.0001f)
+            if (hasConflict)
             {
-                if (_pushers.Count == 0)
-                    return;
-
-                var axis = Vector2.zero;
-
-                foreach (var state in _pushers.Values)
-                {
-                    axis = state.Direction;
-                    break;
-                }
-
-                ApplyVelocityOnAxis(axis, 0f, deltaTime);
+                StopAlongDirection(firstDir);
+                UpdateBlockedTimers();
+                NotifyBlockedSources();
                 return;
             }
 
-            var direction = desiredVelocity.normalized;
+            Vector2 desiredVelocity = totalVelocity / count;
 
-            ApplyVelocityOnAxis(
-                direction,
-                desiredVelocity.magnitude,
-                deltaTime
-            );
+            if (desiredVelocity.sqrMagnitude < 0.0001f)
+                return;
+
+            if (!CanMove(desiredVelocity))
+            {
+                StopAlongDirection(desiredVelocity.normalized);
+                UpdateBlockedTimers();
+                NotifyBlockedSources();
+                return;
+            }
+
+            ResetBlockedTimers();
+
+            ApplyPushVelocity(desiredVelocity);
         }
 
-        private void ApplyVelocityOnAxis(Vector2 dir, float targetSpeed, float deltaTime)
+        private bool CanMove(Vector2 desiredVelocity)
         {
-            var currentSpeed = Vector2.Dot(
-                _rb.linearVelocity,
-                dir
-            );
+            Vector2 dir = desiredVelocity.normalized;
+            float distance = desiredVelocity.magnitude * Time.fixedDeltaTime;
+            int hitCount = _rb.Cast(dir, _filter, _hits, distance + skinWidth);
 
-            var nextSpeed = Mathf.MoveTowards(
+            for (int i = 0; i < hitCount; i++)
+            {
+                RaycastHit2D hit = _hits[i];
+
+                if (hit.collider == null || hit.rigidbody == _rb)
+                    continue;
+
+                if (hit.distance < distance + skinWidth)
+                    return false;
+            }
+
+            return true;
+        }
+
+        private void ApplyPushVelocity(Vector2 desiredVelocity)
+        {
+            Vector2 dir = desiredVelocity.normalized;
+
+            float currentSpeed = Vector2.Dot(_rb.linearVelocity, dir);
+            float targetSpeed = desiredVelocity.magnitude;
+            float nextSpeed = Mathf.MoveTowards(
                 currentSpeed,
                 targetSpeed,
-                push * deltaTime
+                push * Time.fixedDeltaTime
             );
 
             _rb.linearVelocity += dir * (nextSpeed - currentSpeed);
+        }
+
+        private void StopAlongDirection(Vector2 dir)
+        {
+            float currentSpeed = Vector2.Dot(_rb.linearVelocity, dir);
+            _rb.linearVelocity -= dir * currentSpeed;
+        }
+
+        private void UpdateBlockedTimers()
+        {
+            foreach (var pair in _pushers)
+            {
+                PushState state = pair.Value;
+
+                state.BlockedTimer += Time.fixedDeltaTime;
+
+                if (state.BlockedTimer >= blockDuration && !state.Notified)
+                {
+                    state.Notified = true;
+                    _notifyList.Add(pair.Key);
+                }
+            }
+        }
+
+        private void ResetBlockedTimers()
+        {
+            foreach (PushState state in _pushers.Values)
+            {
+                state.BlockedTimer = 0f;
+                state.Notified = false;
+            }
+        }
+
+        private void NotifyBlockedSources()
+        {
+            foreach (IPushSource source in _notifyList)
+            {
+                if (source != null)
+                    source.OnPushBlocked();
+            }
+
+            _notifyList.Clear();
+        }
+
+        private void OnDisable()
+        {
+            _notifyList.Clear();
+
+            foreach (var pair in _pushers)
+            {
+                if (pair.Key != null)
+                    _notifyList.Add(pair.Key);
+            }
+
+            _pushers.Clear();
+
+            foreach (IPushSource source in _notifyList)
+            {
+                if (source != null)
+                    source.OnPushBlocked();
+            }
+
+            _notifyList.Clear();
         }
     }
 }
