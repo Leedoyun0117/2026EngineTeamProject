@@ -327,8 +327,8 @@ GameObject:
   m_Component:
   - component: {fileID: 345170988}
   - component: {fileID: 345170987}
-  - component: {fileID: 345170986}
   - component: {fileID: 345170985}
+  - component: {fileID: 345170989}
   m_Layer: 0
   m_Name: StageCamera
   m_TagString: Untagged
@@ -349,32 +349,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineConfiner2D
   BoundingShape2D: {fileID: 526306985}
-  Damping: 0.5
-  SlowingDistance: 5
+  Damping: 0
+  SlowingDistance: 0
   OversizeWindow:
     Enabled: 0
     MaxWindowSize: 0
     Padding: 0
   m_LegacyMaxWindowSize: -2
---- !u!114 &345170986
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 345170984}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b617507da6d07e749b7efdb34e1173e1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineFollow
-  TrackerSettings:
-    BindingMode: 4
-    PositionDamping: {x: 1, y: 1, z: 1}
-    AngularDampingMode: 0
-    RotationDamping: {x: 1, y: 1, z: 1}
-    QuaternionDamping: 1
-  FollowOffset: {x: 0, y: 0, z: -10}
 --- !u!114 &345170987
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -433,6 +414,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &345170989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 345170984}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 363e13ac3238b6243b95a9c5e3470fc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LDY.CameraFollow::LDY.CameraFollow.DeadZoneFollow
+  settings: {fileID: 11400000, guid: 19d35f954de56644798d135a8f82f9ff, type: 2}
+  depth: -10
 --- !u!1 &372996584
 GameObject:
   m_ObjectHideFlags: 0
@@ -4755,6 +4750,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2067908166}
     m_Modifications:
+    - target: {fileID: 8510999666134130624, guid: d65027e26059c1144899ac2ab0733a5d, type: 3}
+      propertyPath: m_Name
+      value: SignalBlockStage3_LDY
+      objectReference: {fileID: 0}
     - target: {fileID: 8670678578365084571, guid: d65027e26059c1144899ac2ab0733a5d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 14.5
@@ -4794,10 +4793,6 @@ PrefabInstance:
     - target: {fileID: 8670678578365084571, guid: d65027e26059c1144899ac2ab0733a5d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8510999666134130624, guid: d65027e26059c1144899ac2ab0733a5d, type: 3}
-      propertyPath: m_Name
-      value: SignalBlockStage3_LDY
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4911,6 +4906,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2067908166}
     m_Modifications:
+    - target: {fileID: 8510999666134130624, guid: d65027e26059c1144899ac2ab0733a5d, type: 3}
+      propertyPath: m_Name
+      value: SignalBlockStage3_LDY (2)
+      objectReference: {fileID: 0}
     - target: {fileID: 8670678578365084571, guid: d65027e26059c1144899ac2ab0733a5d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 14.5
@@ -4950,10 +4949,6 @@ PrefabInstance:
     - target: {fileID: 8670678578365084571, guid: d65027e26059c1144899ac2ab0733a5d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8510999666134130624, guid: d65027e26059c1144899ac2ab0733a5d, type: 3}
-      propertyPath: m_Name
-      value: SignalBlockStage3_LDY (2)
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5603,6 +5598,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 2067908166}
     m_Modifications:
+    - target: {fileID: 8510999666134130624, guid: d65027e26059c1144899ac2ab0733a5d, type: 3}
+      propertyPath: m_Name
+      value: SignalBlockStage3_LDY (1)
+      objectReference: {fileID: 0}
     - target: {fileID: 8670678578365084571, guid: d65027e26059c1144899ac2ab0733a5d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 14.5
@@ -5642,10 +5641,6 @@ PrefabInstance:
     - target: {fileID: 8670678578365084571, guid: d65027e26059c1144899ac2ab0733a5d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8510999666134130624, guid: d65027e26059c1144899ac2ab0733a5d, type: 3}
-      propertyPath: m_Name
-      value: SignalBlockStage3_LDY (1)
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
