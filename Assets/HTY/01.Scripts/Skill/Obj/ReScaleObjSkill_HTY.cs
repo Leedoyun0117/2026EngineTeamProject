@@ -33,8 +33,39 @@ public class ReScaleObjSkill_HTY : MonoBehaviour, ISkill_HTY
 
         Transform target = _targetSelector._currentTarget;
 
+        
+
+
+
         if (target.TryGetComponent(out ReScaleObject_HTY reScale))
         {
+
+            float size = 1;
+            switch (reScale.CurrentState)
+            {
+                case ReScaleObject_HTY.ScaleState.Small:
+                    size = reScale._smallScale;
+                    break;
+                case ReScaleObject_HTY.ScaleState.Normal:
+                    size = 1;
+                    break;
+                case ReScaleObject_HTY.ScaleState.Large:
+                    size = size = reScale._largeScale;
+                    break;
+            }
+
+            Collider2D[] Coll = Physics2D.OverlapBoxAll(target.transform.position, new Vector2(size,size),0);
+
+            foreach (var item in Coll)
+            {
+                Debug.Log(item.gameObject);
+
+                if (!reScale._canStuck.Contains(item.gameObject))
+                {
+                    Debug.Log("크기조절 불가");
+                }
+            }
+
             reScale.ChangeScale();
         }
     }
