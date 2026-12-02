@@ -2,7 +2,6 @@ using System.Collections;
 using LDY.Death;
 using LDY.Flow.Core;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Flow {
@@ -15,6 +14,7 @@ namespace LDY.Flow {
         private ConflictingManagers _managers;
         private string _pendingStageId;
         private string _loadFailureId;
+        private bool _sceneEventHandled;
 
         public static SceneFlow Instance { get; private set; }
 
@@ -27,6 +27,9 @@ namespace LDY.Flow {
         // 방금 클리어하고 선택 화면으로 돌아온 스테이지. 다른 스테이지에 들어가거나 타이틀로 가면 지운다.
         public string LastClearedId { get; private set; }
         public bool IsBusy => _loader.IsBusy;
+
+        // 스테이지를 플레이 중인가. 일시정지 메뉴가 스테이지 씬에서만 열리는 기준(ESC는 그쪽이 맡는다).
+        public bool InStage => _session.IsActive;
 
         public void Initialize(FlowSettings settings, ProgressService progress, SceneLoadRunner loader) {
             Instance = this;
@@ -44,12 +47,6 @@ namespace LDY.Flow {
             StageSignals.Cleared -= HandleCleared;
             StageSignals.PlayerLost -= HandlePlayerLost;
             if (Instance == this) Instance = null;
-        }
-
-        private void Update() {
-            var keyboard = Keyboard.current;
-            if (_session.IsActive && !IsBusy && keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
-                ReturnToSelect();
         }
 
         public StageStatus StatusOf(string id) {
@@ -86,8 +83,23 @@ namespace LDY.Flow {
             return stageId != null;
         }
 
+        // 에디터에서 스테이지 씬을 바로 열어 Play하면 로드 이벤트를 놓칠 수 있다. 오브젝트가 모두 깨어난 첫 프레임에 한 번 뒤늦게 판정한다.
+        private void Start() {
+            var scene = SceneManager.GetActiveScene();
+            var run = SceneCatchUp.ShouldRun(_sceneEventHandled, _session.IsActive, IsBusy, _pendingStageId != null,
+                scene.path, _settings.selectScenePath, _settings.titleScenePath);
+            Debug.Log($"[PauseDbg] catch-up: 씬={scene.name}, 로드 이벤트 처리됨={_sceneEventHandled}, 실행={run}");
+            if (run) EvaluateScene(scene, "catch-up");
+        }
+
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode) {
             if (mode != LoadSceneMode.Single) return;
+            _sceneEventHandled = true;
+            EvaluateScene(scene, "sceneLoaded");
+        }
+
+        // 새로 열린 씬이 스테이지인지 판정하고 세션을 시작한다. 로드 이벤트와 뒤늦은 판정이 같은 규칙을 쓴다.
+        private void EvaluateScene(Scene scene, string source) {
             _end.Reset();
             var requested = _pendingStageId != null;
             var entry = requested ? Catalog.Find(_pendingStageId) : StandaloneEntry(scene);
@@ -96,15 +108,18 @@ namespace LDY.Flow {
             if (entry != null && entry.UsesSubRoot && !SubStageLoader.Prepare(scene, entry, Catalog, requested, _managers) &&
                 requested) {
                 FailBackToSelect(entry.id);
+                Debug.Log($"[PauseDbg] {source}: 씬={scene.name}, stageId={id ?? "(null)"}, InStage={InStage} (하위 스테이지 준비 실패)");
                 return;
             }
 
             if (string.IsNullOrEmpty(id)) {
                 _session.End();
+                Debug.Log($"[PauseDbg] {source}: 씬={scene.name}, stageId=(없음), InStage={InStage}, requested={requested}");
                 return;
             }
 
             _session.Begin(id);
+            Debug.Log($"[PauseDbg] {source}: 씬={scene.name}, stageId={id}, InStage={InStage}, requested={requested}");
         }
 
         // 다중 스테이지 루트를 못 찾은 경우. 멈추지 않고 선택 화면으로 돌아간다.
