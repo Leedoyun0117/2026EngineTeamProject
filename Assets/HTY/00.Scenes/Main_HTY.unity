@@ -396,6 +396,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6176455509611769856, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
+      propertyPath: _myskill
+      value: 
+      objectReference: {fileID: 11400000, guid: e7e4cf24b22144542ad6addd39fb5c93, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1793,8 +1797,29 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1285813850388870371, guid: ef3c2068f297e20438aa2667122b6dd4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1495283410}
   m_SourcePrefab: {fileID: 100100000, guid: ef3c2068f297e20438aa2667122b6dd4, type: 3}
+--- !u!1 &1495283402 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1285813850388870371, guid: ef3c2068f297e20438aa2667122b6dd4, type: 3}
+  m_PrefabInstance: {fileID: 1432175548}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1495283410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1495283402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bff5de5b5db5c94bb98a65568281d9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Object_HTY
+  _myCan: 2
 --- !u!1 &1896364085
 GameObject:
   m_ObjectHideFlags: 0
