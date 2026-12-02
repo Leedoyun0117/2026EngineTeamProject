@@ -4858,6 +4858,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7203451307560380818, guid: 8240c818878f51f4e85a7217cf3686a3, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7579932944574373311, guid: 8240c818878f51f4e85a7217cf3686a3, type: 3}
       propertyPath: m_Name
       value: LongPressButton
