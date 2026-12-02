@@ -522,6 +522,7 @@ GameObject:
   - component: {fileID: 8471688339710713467}
   - component: {fileID: 8767602801121697528}
   - component: {fileID: 154924458138633600}
+  - component: {fileID: -15906436681248638}
   m_Layer: 3
   m_Name: PlayerMerged
   m_TagString: Player
@@ -870,6 +871,18 @@ MonoBehaviour:
     afterimageFadeTime: 0.1
   afterimageTint: {r: 0.78, g: 0.62, b: 0.38, a: 0.75}
   maxDeltaTime: 0.05
+--- !u!114 &-15906436681248638
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6837175431372657125}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bec26d17f1f4cca9d76bec34c81a516, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.Player.PlayerBlockFollow
 --- !u!1 &6996132834929656087
 GameObject:
   m_ObjectHideFlags: 0

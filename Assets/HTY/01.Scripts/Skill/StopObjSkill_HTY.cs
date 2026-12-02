@@ -67,27 +67,22 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
 
     private void StopObject(GameObject target)
     {
-        // 1. 이미 멈춰둔 다른 오브젝트가 존재할 경우에만 기존 타이머를 취소하고 5초 뒤 해제 코루틴 실행
         if (_stopObj != null && _stopObj != target)
         {
             if (_resetCoroutine != null)
             {
                 StopCoroutine(_resetCoroutine);
             }
-            // 기존에 멈춰있던 오브젝트를 5초 뒤에 풀어주도록 예약
             _resetCoroutine = StartCoroutine(Col(_stopObj));
         }
         else
         {
-            // 처음에 아무것도 안 멈춘 상태였다면 기존 코루틴을 확실히 중지
             if (_resetCoroutine != null)
             {
                 StopCoroutine(_resetCoroutine);
                 _resetCoroutine = null;
             }
         }
-
-        // 2. 새로운 타겟을 멈춤 상태로 전환
         Rigidbody2D rb = target.GetComponent<Rigidbody2D>();
 
         if (rb != null)

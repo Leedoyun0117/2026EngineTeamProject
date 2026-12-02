@@ -12,7 +12,7 @@ namespace JJB.Script.MovingBlock
         [SerializeField] private float moveDistance = 3f;
         [SerializeField] private float moveDuration = 2f;
 
-        [Header("Collision Settings")] 
+        [Header("Collision Settings")]
         [SerializeField] private LayerMask blockLayer = ~0;
         [SerializeField] private float skinWidth = 0.02f;
 
@@ -24,9 +24,10 @@ namespace JJB.Script.MovingBlock
         private ContactFilter2D _filter;
         private readonly RaycastHit2D[] _hits = new RaycastHit2D[16];
 
-
         public Vector2 Dir => _dir;
-        public float MoveSpeed => moveDuration > 0f ? moveDistance / moveDuration : 0f;
+        public float MoveSpeed => moveDuration > 0f
+            ? moveDistance / moveDuration
+            : 0f;
 
         public event Action<Collider2D> OnObstacleDetected;
 
@@ -41,7 +42,16 @@ namespace JJB.Script.MovingBlock
 
         public void StartMoving()
         {
+            if (_rb == null)
+                return;
+
+            if (moveDirection == Vector2.zero ||
+                moveDistance <= 0f ||
+                moveDuration <= 0f)
+                return;
+
             _moveTween?.Kill();
+
             _dir = moveDirection.normalized;
             _isMoving = true;
 
@@ -50,58 +60,76 @@ namespace JJB.Script.MovingBlock
 
         private void Move()
         {
-            if (!_isMoving ||
-                _dir == Vector2.zero ||
+            if (!_isMoving || _rb == null)
+                return;
+
+            if (_dir == Vector2.zero ||
                 moveDistance <= 0f ||
                 moveDuration <= 0f)
                 return;
 
-            var startPos = _rb.position;
-            var targetPos = startPos + _dir * moveDistance;
+            Vector2 startPos = _rb.position;
+            Vector2 targetPos = startPos + _dir * moveDistance;
 
-            var progress = 0f;
+            float progress = 0f;
 
             _moveTween = DOTween.To(
-                    () => progress,
-                    value =>
-                    {
-                        progress = value;
-                        var desiredPos = Vector2.Lerp(startPos, targetPos, progress);
-                        MoveSafely(desiredPos);
-                    },
-                    1f,
-                    moveDuration
-                )
-                .SetEase(Ease.Linear)
-                .SetUpdate(UpdateType.Fixed)
-                .OnComplete(() =>
+                () => progress,
+                value =>
                 {
-                    if (!_isMoving)
+                    if (!_isMoving || _rb == null)
                         return;
 
-                    _dir *= -1f;
-                    Move();
-                });
+                    progress = value;
+
+                    Vector2 desiredPos =
+                        Vector2.Lerp(startPos, targetPos, progress);
+
+                    MoveSafely(desiredPos);
+                },
+                1f,
+                moveDuration
+            )
+            .SetEase(Ease.Linear)
+            .SetUpdate(UpdateType.Fixed)
+            .OnComplete(() =>
+            {
+                if (!_isMoving || _rb == null)
+                    return;
+
+                // 방향을 바꾸지 않고 다음 구간으로 이동
+                Move();
+            });
         }
 
         private void MoveSafely(Vector2 desiredPos)
         {
-            var curPos = _rb.position;
-            var delta = desiredPos - curPos;
+            if (_rb == null)
+                return;
 
-            var distance = delta.magnitude;
+            Vector2 curPos = _rb.position;
+            Vector2 delta = desiredPos - curPos;
+
+            float distance = delta.magnitude;
 
             if (distance <= 0.0001f)
                 return;
 
-            var dir = delta.normalized;
-            var hitCount = _rb.Cast(dir, _filter, _hits, distance + skinWidth);
-            var nearestDistance = distance + skinWidth;
+            Vector2 dir = delta.normalized;
+
+            int hitCount = _rb.Cast(
+                dir,
+                _filter,
+                _hits,
+                distance + skinWidth
+            );
+
+            float nearestDistance = distance + skinWidth;
             Collider2D nearestCol = null;
 
-            for (var i = 0; i < hitCount; i++)
+            for (int i = 0; i < hitCount; i++)
             {
-                var hit = _hits[i];
+                RaycastHit2D hit = _hits[i];
 
                 if (hit.collider == null || hit.rigidbody == _rb)
                     continue;
@@ -113,16 +141,22 @@ namespace JJB.Script.MovingBlock
                 }
             }
 
-            var allowedDistance = distance;
+            float allowedDistance = distance;
 
             if (nearestCol != null)
+            {
                 allowedDistance = Mathf.Clamp(
                     nearestDistance - skinWidth,
                     0f,
                     distance
                 );
+            }
 
             OnObstacleDetected?.Invoke(nearestCol);
+
+            if (_rb == null || !_isMoving)
+                return;
+
             _rb.MovePosition(curPos + dir * allowedDistance);
         }
 
@@ -134,6 +168,8 @@ namespace JJB.Script.MovingBlock
             _dir *= -1f;
 
             _moveTween?.Kill();
+            _moveTween = null;
+
             Move();
         }
 

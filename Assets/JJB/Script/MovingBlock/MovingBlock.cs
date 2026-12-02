@@ -5,6 +5,7 @@ namespace JJB.Script.MovingBlock
     [RequireComponent(typeof(MovingBlockMotor))]
     public class MovingBlock : MonoBehaviour, IPushSource
     {
+        private MovingBlock _lastMovingBlock;
         private MovingBlockMotor _motor;
         private PushableBlock _pushBlock;
 
@@ -27,9 +28,30 @@ namespace JJB.Script.MovingBlock
 
         private void HandleObstacle(Collider2D obstacle)
         {
-            var block = obstacle != null
-                ? obstacle.GetComponentInParent<PushableBlock>()
-                : null;
+            if (!obstacle)
+            {
+                _lastMovingBlock = null;
+                ReleaseCurBlock();
+                return;
+            }
+            
+            MovingBlock otherBlock = obstacle.GetComponentInParent<MovingBlock>();
+
+            if (otherBlock != null && otherBlock != this)
+            {
+                if (_lastMovingBlock != otherBlock)
+                {
+                    _lastMovingBlock = otherBlock;
+                    Reverse();
+                }
+
+                return;
+            }
+
+            _lastMovingBlock = null;
+
+            PushableBlock block =
+                obstacle.GetComponentInParent<PushableBlock>();
 
             if (block == null || !block.CompareTag("PushBlock"))
             {

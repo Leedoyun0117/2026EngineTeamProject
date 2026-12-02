@@ -13,9 +13,8 @@ GameObject:
   - component: {fileID: 3269609415281022245}
   - component: {fileID: 4748482255716529025}
   - component: {fileID: 4597888896526201859}
-  - component: {fileID: 5120638441260097264}
-  - component: {fileID: 6411965524741227506}
   - component: {fileID: 6713231182895188057}
+  - component: {fileID: -2940114222811214261}
   m_Layer: 6
   m_Name: Stage1_MovingPlatformH
   m_TagString: MovingBlock
@@ -189,37 +188,6 @@ PlatformEffector2D:
   m_UseSideFriction: 0
   m_UseSideBounce: 0
   m_SideArc: 1
---- !u!114 &5120638441260097264
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3079629876012397091}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3b6cd26aee1a4787a0fad5398908f50d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MovingBlock
---- !u!114 &6411965524741227506
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3079629876012397091}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 09800d4d0897477ca000b84ded270b40, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.MovingBlock.MovingBlockMotor
-  moveDirection: {x: 1, y: 0}
-  moveDistance: 3
-  moveDuration: 2
-  blockLayer:
-    serializedVersion: 2
-    m_Bits: 64
-  skinWidth: 0.01
 --- !u!114 &6713231182895188057
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -235,3 +203,18 @@ MonoBehaviour:
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &-2940114222811214261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3079629876012397091}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc4f05b116f741a0b9b9b8d2504ca41c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.MovingBlock.BaseMovingBlock
+  moveDirection: {x: 1, y: 0}
+  moveDistance: 5
+  moveDuration: 2
