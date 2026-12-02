@@ -25,14 +25,14 @@ public class CursorLighting_HTY : MonoBehaviour, ISkill_HTY
     {
         if (CanUse())
         {
-            _light.enabled = !_isLight;
+            _light.pointLightInnerRadius = _isLight ? 0.3f : 2f;
+            _light.pointLightOuterRadius = _isLight ? 0.7f : 5f;
             _isLight = !_isLight;
         }
     }
 
     public void Enter()
     {
-        _light.enabled = false;
         _isLight = false;
     }
 
@@ -46,7 +46,8 @@ public class CursorLighting_HTY : MonoBehaviour, ISkill_HTY
 
     public void Exit()
     {
-        _light.enabled = false;
+        _light.pointLightInnerRadius = 0.3f;
+        _light.pointLightOuterRadius = 0.7f;
         _isLight = false;
     }
 }

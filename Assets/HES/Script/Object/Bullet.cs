@@ -18,6 +18,11 @@ namespace HES.Script.Object {
                 Destroy(gameObject);
                 Destroy(other.gameObject);
             }
+
+            if (other.CompareTag("Finish"))
+            {
+                Destroy(gameObject);
+            }
         }
     }
 }
