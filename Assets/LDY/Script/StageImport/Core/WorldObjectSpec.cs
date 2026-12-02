@@ -13,7 +13,10 @@ namespace LDY.StageImport.Core {
         DarkOnlyBlock,
         Lever,
         Door,
-        ButtonDoor
+        ButtonDoor,
+
+        // 신호가 가면 나타나는 블록(HES SwitchToVisibleDoor, 태그 Visible). 그림은 같은 월드의 신호 블록과 같다.
+        AppearBlock
     }
 
     // 9-슬라이스 테두리(픽셀). Tiled로 늘려도 테두리는 한 번만 그려진다.
