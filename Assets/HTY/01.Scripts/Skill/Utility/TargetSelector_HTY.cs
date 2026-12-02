@@ -88,6 +88,12 @@ public class TargetSelector_HTY : MonoBehaviour
 
     }
 
+    public void ExitTarget()
+    {
+        _currentTarget.GetComponent<SpriteRenderer>().material = _originMat;
+        _currentTarget = null;
+    }
+
     private void SelectNextTarget()
     {
         if (_targets.Count == 0)
@@ -100,8 +106,7 @@ public class TargetSelector_HTY : MonoBehaviour
 
         _currentIndex = targetIndex >= 0? (targetIndex + 1) % _targets.Count:0;
 
-        _currentTarget.GetComponent<SpriteRenderer>().material = _originMat;
-        _currentTarget = _targets[_currentIndex];
+        ExitTarget();
         _currentTarget.GetComponent<SpriteRenderer>().material = _outLineMat;
     }
 

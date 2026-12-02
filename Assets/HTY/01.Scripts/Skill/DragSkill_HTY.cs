@@ -12,7 +12,7 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
     public SkillSo_HTY _skillSO { get; set; }
     public SkillState _skillState { get; set; }
 
-    public float _saveMass;
+    private float _saveMass;
 
     public void Init()
     {
