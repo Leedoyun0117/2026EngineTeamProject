@@ -25,8 +25,8 @@ public class CursorLighting_HTY : MonoBehaviour, ISkill_HTY
     {
         if (CanUse())
         {
-            _light.pointLightInnerRadius = _isLight ? 0.3f : 2f;
-            _light.pointLightOuterRadius = _isLight ? 0.7f : 5f;
+            _light.pointLightInnerRadius = _isLight ? 1f : 3f;
+            _light.pointLightOuterRadius = _isLight ? 3f : 5f;
             _isLight = !_isLight;
         }
     }

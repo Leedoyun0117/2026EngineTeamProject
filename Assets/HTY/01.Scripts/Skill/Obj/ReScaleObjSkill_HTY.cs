@@ -33,10 +33,6 @@ public class ReScaleObjSkill_HTY : MonoBehaviour, ISkill_HTY
 
         Transform target = _targetSelector._currentTarget;
 
-        
-
-
-
         if (target.TryGetComponent(out ReScaleObject_HTY reScale))
         {
 
@@ -67,6 +63,7 @@ public class ReScaleObjSkill_HTY : MonoBehaviour, ISkill_HTY
             }
 
             reScale.ChangeScale();
+            _targetSelector.ExitTarget();
         }
     }
 
@@ -84,6 +81,6 @@ public class ReScaleObjSkill_HTY : MonoBehaviour, ISkill_HTY
 
     public void Exit()
     {
-        
+        _targetSelector.ExitTarget();
     }
 }

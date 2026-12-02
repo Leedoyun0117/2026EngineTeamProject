@@ -27,6 +27,7 @@ public class OpacitySkill_HTY : MonoBehaviour, ISkill_HTY
             _targetColor.a = _isOpacity ? 1 : 0.5f;
             _targetSelector._currentTarget.gameObject.GetComponent<SpriteRenderer>().color = _targetColor;
             _isOpacity = !_isOpacity;
+            _targetSelector.ExitTarget();
         }
     }
 
@@ -44,5 +45,6 @@ public class OpacitySkill_HTY : MonoBehaviour, ISkill_HTY
 
     public void Exit()
     {
+        _targetSelector.ExitTarget();
     }
 }
