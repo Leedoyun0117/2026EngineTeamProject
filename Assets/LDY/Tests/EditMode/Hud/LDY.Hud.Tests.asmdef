@@ -3,6 +3,7 @@
     "rootNamespace": "LDY.Tests",
     "references": [
         "LDY.Hud.Core",
+        "LDY.Hud.Physics",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

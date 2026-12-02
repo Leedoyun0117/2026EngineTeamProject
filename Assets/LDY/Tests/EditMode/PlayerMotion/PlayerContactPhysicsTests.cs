@@ -125,42 +125,6 @@ namespace LDY.Tests.PlayerMotion {
                 $"y {StartY:0.####} → 최대 {MaxY:0.####} (상승 {Rise:0.####}), 최대 x {MaxX:0.###}, 첫 장애물 접촉 {FirstContact}";
         }
 
-        // 아래 반구가 높이 h 모서리에 닿을 때 법선의 세로 성분(sin)과, 수평 속도 u가 한 스텝에 만드는 위쪽 속도.
-        private static float CornerSin(float h) => (Radius - h) / Radius;
-
-        private static float KickPerStep(float u, float h) {
-            var s = CornerSin(h);
-            return u * Mathf.Sqrt(1f - s * s) * s;
-        }
-
-        private float FirstStepGravity(Drive drive) =>
-            drive == Drive.OldInstant ? OldGravityScale * Mathf.Abs(Physics2D.gravity.y) * Dt : _settings.Tuning.Launch.Gravity * Dt;
-
-        [Test]
-        [Explicit("가설 재현 실패(2026-12-01 측정 상승 0.0038). player_feel_report.md 7-5 참고")]
-        public void Cause_OldInstantDrive_ClimbsLowCorner() {
-            var kick = KickPerStep(OldMoveSpeed, LowCorner);
-            Assume.That(kick, Is.GreaterThan(FirstStepGravity(Drive.OldInstant)), "조건상 매 스텝 위로 받는 속도가 중력보다 커야 계속 오름");
-
-            var r = WalkInto(LowCorner, Drive.OldInstant, false);
-            TestContext.WriteLine($"가드 없음, OldInstant: {r} / 예측 스텝당 {kick:0.###} > 중력 {FirstStepGravity(Drive.OldInstant):0.###}");
-            AssertReachedObstacle(r);
-            Assert.That(r.Rise, Is.GreaterThan(LowCorner * 0.5f), "둥근 발바닥이 모서리를 타고 끝까지 오르지 않음: " + r);
-        }
-
-        [Test]
-        [Explicit("원인 가설 검증용. player_feel_report.md 7-5 참고")]
-        public void Cause_NewMotor_BumpsOnceButDoesNotClimb() {
-            var kick = KickPerStep(_settings.Tuning.MaxSpeed, LowCorner);
-            var bump = kick * kick / (2f * _settings.Tuning.Launch.Gravity);
-
-            var r = WalkInto(LowCorner, Drive.NewMotor, false);
-            TestContext.WriteLine($"가드 없음, NewMotor: {r} / 예측 첫 튐 {bump:0.####}");
-            AssertReachedObstacle(r);
-            Assert.That(r.Rise, Is.GreaterThan(bump * 0.4f), "첫 접촉 튐이 재현되지 않음: " + r);
-            Assert.That(r.Rise, Is.LessThan(LowCorner * 0.5f), "가속 방식에서도 끝까지 오름: " + r);
-        }
-
         [TestCase(Drive.OldInstant, LowCorner)]
         [TestCase(Drive.NewMotor, LowCorner)]
         [TestCase(Drive.OldInstant, 1f)]

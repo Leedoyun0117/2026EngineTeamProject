@@ -40,6 +40,8 @@ namespace LDY.Hud.HudEditor {
             var thought = HudOverlaySection.Thought(kit, canvas);
             var switchMarker = HudWorldSection.Build(kit, root.transform, canvas, toasts);
             HudTaskbarSection.Build(kit, canvas, switchMarker);
+            HudCueSection.Build(kit, canvas);
+            HudAcquireSection.Build(kit, canvas);
             if (created)
                 DrawOrder(canvas, "WorldLayer", "Taskbar", "Thought", "Toasts");
 

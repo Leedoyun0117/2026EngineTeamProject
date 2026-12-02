@@ -32,6 +32,14 @@ namespace LDY.Background.Core {
             return new WallpaperExtent((float)(viewWidth + tileWidth * 2.0), (float)(viewHeight + tileHeight * 2.0));
         }
 
+        // 세로 화면 고정 층: 그림 한 장 높이를 화면 높이에 맞추는 세로 배율.
+        // 위아래 그라데이션 띠처럼 세로로 반복하면 이음새가 보이는 그림에 쓴다.
+        public static float FitScreenScale(float orthoSize, float spriteHeight) {
+            if (orthoSize <= 0f) throw new ArgumentException("ortho 크기는 0보다 커야 한다");
+            if (spriteHeight <= 0f) throw new ArgumentException("그림 높이는 0보다 커야 한다");
+            return (float)(orthoSize * 2.0 / spriteHeight);
+        }
+
         private static double PositiveMod(double value, double modulus) {
             var r = value - modulus * Math.Floor(value / modulus);
             return r >= modulus ? 0.0 : r;

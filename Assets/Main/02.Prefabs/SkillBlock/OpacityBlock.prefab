@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4016359490239171725}
   - component: {fileID: 8242025420336002165}
   - component: {fileID: 1694260735311197655}
+  - component: {fileID: 3696138166431120787}
   m_Layer: 6
   m_Name: OpacityBlock
   m_TagString: Untagged
@@ -167,3 +168,16 @@ MonoBehaviour:
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &3696138166431120787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3506580219644479941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bff5de5b5db5c94bb98a65568281d9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Object_HTY
+  _myCan: 4

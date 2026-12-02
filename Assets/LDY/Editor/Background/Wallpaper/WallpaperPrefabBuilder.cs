@@ -19,12 +19,49 @@ namespace LDY.BackgroundEditor {
             public readonly string TexturePath;
             public readonly int Order;
             public readonly float Parallax;
+            public readonly WallpaperLayer.VerticalMode Vertical;
 
-            public LayerSpec(string name, string texturePath, int order, float parallax) {
+            public LayerSpec(string name, string texturePath, int order, float parallax, WallpaperLayer.VerticalMode vertical) {
                 Name = name;
                 TexturePath = texturePath;
                 Order = order;
                 Parallax = parallax;
+                Vertical = vertical;
+            }
+        }
+
+        // 이미 있는 프리팹의 바탕 띠(Pattern) 층만 세로 화면 고정으로 바꾼다. 다른 값은 건드리지 않는다.
+        public void ApplyPatternFitScreen(BackgroundBuildLog log) {
+            foreach (var world in WallpaperPaths.Worlds) {
+                var path = WallpaperPaths.Prefab(world);
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null) {
+                    log.Warn($"{path}: 프리팹 없음 (Build Wallpapers 먼저)");
+                    continue;
+                }
+
+                var root = PrefabUtility.LoadPrefabContents(path);
+                try {
+                    var child = root.transform.Find(PatternName);
+                    var layer = child != null ? child.GetComponent<WallpaperLayer>() : null;
+                    if (layer == null) {
+                        log.Warn($"{path}: {PatternName} 층 없음");
+                        continue;
+                    }
+
+                    if (layer.Vertical == WallpaperLayer.VerticalMode.FitScreen) {
+                        log.Info($"{path}: 이미 세로 고정");
+                        continue;
+                    }
+
+                    layer.ConfigureVertical(WallpaperLayer.VerticalMode.FitScreen);
+                    var parallax = root.GetComponent<WallpaperParallax>();
+                    if (parallax != null) PreviewLayout(parallax);
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                    log.Info($"{path}: {PatternName} 세로 화면 고정으로 바꿈");
+                }
+                finally {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
             }
         }
 
@@ -39,8 +76,10 @@ namespace LDY.BackgroundEditor {
             var root = created ? new GameObject(Path.GetFileNameWithoutExtension(path)) : PrefabUtility.LoadPrefabContents(path);
             try {
                 var specs = new[] {
-                    new LayerSpec(PatternName, WallpaperPaths.PatternTexture(world), BackgroundSorting.WallpaperPattern, PatternParallax),
-                    new LayerSpec(FloatName, WallpaperPaths.FloatTexture(world), BackgroundSorting.WallpaperFloat, FloatParallax)
+                    new LayerSpec(PatternName, WallpaperPaths.PatternTexture(world), BackgroundSorting.WallpaperPattern, PatternParallax,
+                        WallpaperLayer.VerticalMode.FitScreen),
+                    new LayerSpec(FloatName, WallpaperPaths.FloatTexture(world), BackgroundSorting.WallpaperFloat, FloatParallax,
+                        WallpaperLayer.VerticalMode.Repeat)
                 };
                 var added = 0;
                 var layers = new WallpaperLayer[specs.Length];
@@ -94,6 +133,7 @@ namespace LDY.BackgroundEditor {
             if (layer == null) {
                 layer = child.gameObject.AddComponent<WallpaperLayer>();
                 layer.Configure(spec.Parallax);
+                layer.ConfigureVertical(spec.Vertical);
                 added++;
             }
 

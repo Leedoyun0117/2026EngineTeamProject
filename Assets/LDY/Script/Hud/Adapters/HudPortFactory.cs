@@ -17,7 +17,8 @@ namespace LDY.Hud.Adapters {
             if (stopped == null)
                 Warn("stopped", HtyStoppedObjectsSource.MissingReason, context);
 
-            return new HudPorts(ability, absorb, control, new PlayerInputLockSource(player), stopped);
+            var acquire = new AbilityAcquireSource(ability, absorb);
+            return new HudPorts(ability, absorb, control, new PlayerInputLockSource(player), stopped, acquire);
         }
 
         private static void Warn(string port, string reason, Object context) =>

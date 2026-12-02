@@ -47,5 +47,19 @@ namespace LDY.CameraFollow.Core {
                 return (float)Math.Ceiling(range.Min * pixelsPerUnit) / pixelsPerUnit;
             return snapped;
         }
+
+        // 따라가는 중에 쓰는 스냅. 카메라 = 스냅(앵커) - 스냅(앵커 - 카메라).
+        // 결과는 1/ppu 격자 위에 있고, 앵커(그림 스냅 위치)와의 간격이 정수 px라서
+        // 둘이 같은 속도로 움직이는 동안 화면 속 플레이어가 앞뒤로 1px씩 흔들리지 않는다.
+        // 범위를 벗어나면 일반 PixelSnap으로 돌아간다.
+        public static float FollowSnap(float camera, float anchor, int pixelsPerUnit, AxisRange range) {
+            if (pixelsPerUnit <= 0)
+                return camera;
+            var gap = Math.Round(((double)anchor - camera) * pixelsPerUnit);
+            var snapped = (float)((Math.Round((double)anchor * pixelsPerUnit) - gap) / pixelsPerUnit);
+            if (snapped > range.Max || snapped < range.Min)
+                return PixelSnap(camera, pixelsPerUnit, range);
+            return snapped;
+        }
     }
 }

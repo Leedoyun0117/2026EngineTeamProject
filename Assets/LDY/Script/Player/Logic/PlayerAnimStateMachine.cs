@@ -14,10 +14,13 @@ namespace LDY.Script {
         public readonly bool LandAvailable;
         public readonly bool Trapped;
         public readonly bool Dead;
+        public readonly BoxPose BoxPose;
 
         public PlayerAnimInput(Vector2 velocity, bool grounded, bool locked, float deltaTime,
             bool clipFinished, int clipFrame, bool grabbing = false, RowMoveDirection rowMove = RowMoveDirection.None,
-            bool ropeHanging = false, bool landAvailable = false, bool trapped = false, bool dead = false) {
+            bool ropeHanging = false, bool landAvailable = false, bool trapped = false, bool dead = false,
+            BoxPose boxPose = BoxPose.None) {
+            BoxPose = boxPose;
             LandAvailable = landAvailable;
             Trapped = trapped;
             Dead = dead;
@@ -73,6 +76,13 @@ namespace LDY.Script {
                 return Current;
             }
 
+            if (input.BoxPose == BoxPose.Drag) {
+                _air.Reset();
+                _airborne = false;
+                Enter(PlayerAnimId.Drag);
+                return Current;
+            }
+
             if (_air.TryResolve(input, out var airState)) {
                 _airborne = input.RowMove == RowMoveDirection.None;
                 Enter(airState);
@@ -84,6 +94,11 @@ namespace LDY.Script {
 
             var landed = _airborne;
             _airborne = false;
+            if (input.BoxPose == BoxPose.Push) {
+                Enter(PlayerAnimId.Push);
+                return Current;
+            }
+
             if (landed && input.LandAvailable && !moving) {
                 Enter(PlayerAnimId.Land);
                 return Current;

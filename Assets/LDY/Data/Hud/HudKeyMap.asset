@@ -21,7 +21,7 @@ MonoBehaviour:
     fallbackPath: 
   - key: 2
     action: {fileID: 0}
-    fallbackPath: <Keyboard>/y
+    fallbackPath: <Keyboard>/c
   - key: 3
     action: {fileID: 0}
     fallbackPath: <Keyboard>/r

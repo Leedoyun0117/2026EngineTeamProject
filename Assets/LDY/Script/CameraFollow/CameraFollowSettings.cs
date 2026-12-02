@@ -29,6 +29,11 @@ namespace LDY.CameraFollow {
         [Header("픽셀 스냅")]
         [SerializeField] private bool pixelSnap = true;
         [SerializeField] [Min(1)] private int pixelsPerUnit = FollowTuning.Default.PixelsPerUnit;
+        [Tooltip("카메라가 플레이어를 따라 움직이는 동안에는 격자 대신 '플레이어 스냅 위치 - 스냅된 간격'으로 맞춘다. " +
+                 "플레이어 그림 스냅과 같이 켜야 걷는 중 1px 앞뒤 떨림이 없어진다")]
+        [SerializeField] private bool followRelativeSnap;
+        [Tooltip("이 속도(칸/초)보다 빠르게 움직일 때를 '따라가는 중'으로 본다")]
+        [SerializeField] [Min(0f)] private float followRelativeMinSpeed = 0.5f;
 
         public float DeadZoneWidth { get => deadZoneWidth; set => deadZoneWidth = value; }
         public float DeadZoneHeight { get => deadZoneHeight; set => deadZoneHeight = value; }
@@ -40,6 +45,8 @@ namespace LDY.CameraFollow {
         public float SnapDistance { get => snapDistance; set => snapDistance = value; }
         public bool PixelSnap { get => pixelSnap; set => pixelSnap = value; }
         public int PixelsPerUnit { get => pixelsPerUnit; set => pixelsPerUnit = value; }
+        public bool FollowRelativeSnap { get => followRelativeSnap; set => followRelativeSnap = value; }
+        public float FollowRelativeMinSpeed { get => followRelativeMinSpeed; set => followRelativeMinSpeed = value; }
 
         public FollowTuning Tuning => new FollowTuning(deadZoneWidth, deadZoneHeight, horizontalSmoothTime,
             verticalSmoothTime, airborneEscape, edgeMargin, maxSpeed, snapDistance, pixelSnap ? pixelsPerUnit : 0);

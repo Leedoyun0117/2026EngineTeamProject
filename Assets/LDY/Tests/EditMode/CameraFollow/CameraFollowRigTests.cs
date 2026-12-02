@@ -125,6 +125,37 @@ namespace LDY.Tests.CameraFollow {
             Assert.That(AxisSmoothing.PixelSnap(51.14f, 40, range), Is.EqualTo(51.125f).Within(1e-5f));
         }
 
+        // 걷는 중 떨림 재현: 플레이어 그림은 1/40 스냅, 카메라는 플레이어보다 일정 간격(소수 px) 뒤에서 같은 속도로 따라간다.
+        // 일반 스냅은 화면 속 간격이 n/n+1px로 프레임마다 바뀌고, FollowSnap은 한 값으로 고정된다.
+        [Test]
+        public void FollowSnap_KeepsScreenGapConstantWhileFollowing() {
+            const int ppu = 40;
+            const float lag = 2.3137f; // 칸, 92.548px
+            var plain = new System.Collections.Generic.HashSet<int>();
+            var follow = new System.Collections.Generic.HashSet<int>();
+            for (var i = 0; i < 300; i++) {
+                var player = 10f + i * (4f / 60f) + 0.0011f * i; // 소수 px 위치를 골고루 지나가게
+                var camera = player - lag;
+                var drawn = System.Math.Round((double)player * ppu);
+                plain.Add((int)(drawn - System.Math.Round((double)AxisSmoothing.PixelSnap(camera, ppu, AxisRange.Unbounded) * ppu)));
+                var snapped = AxisSmoothing.FollowSnap(camera, player, ppu, AxisRange.Unbounded);
+                Assert.That((double)snapped * ppu, Is.EqualTo(System.Math.Round((double)snapped * ppu)).Within(1e-2), "격자 위");
+                Assert.That(System.Math.Abs(snapped - camera), Is.LessThanOrEqualTo(1f / ppu + 1e-5f), "1px 안쪽");
+                follow.Add((int)(drawn - System.Math.Round((double)snapped * ppu)));
+            }
+
+            Assert.That(plain.Count, Is.EqualTo(2), "일반 스냅은 간격이 두 값 사이를 오간다(떨림)");
+            Assert.That(follow.Count, Is.EqualTo(1), "따라가기 스냅은 간격이 하나");
+        }
+
+        [Test]
+        public void FollowSnap_FallsBackToPixelSnapOutsideRange() {
+            var range = new AxisRange(8.86f, 51.14f);
+            Assert.That(AxisSmoothing.FollowSnap(8.86f, 8.86f - 0.0249f, 40, range),
+                Is.EqualTo(AxisSmoothing.PixelSnap(8.86f, 40, range)).Within(1e-5f));
+            Assert.That(AxisSmoothing.FollowSnap(1f, 2f, 0, range), Is.EqualTo(1f));
+        }
+
         [Test]
         public void MaxSpeed_LimitsCameraTravel() {
             var t = new FollowTuning(0f, 0f, 0.35f, 0.35f, 0.35f, 1f, 12f, 100f, 0);

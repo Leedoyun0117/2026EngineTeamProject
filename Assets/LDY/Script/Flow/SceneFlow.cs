@@ -9,6 +9,7 @@ namespace LDY.Flow {
     // 선택 화면 → 스테이지 → 클리어/종료 → 선택 화면. 선택 화면을 거치지 않고 스테이지 씬을 바로 실행해도 동작한다.
     public sealed class SceneFlow : MonoBehaviour, IStageRestarter {
         private readonly StageSession _session = new StageSession();
+        private readonly StageEndGate _end = new StageEndGate();
         private FlowSettings _settings;
         private SceneLoadRunner _loader;
         private ConflictingManagers _managers;
@@ -87,6 +88,7 @@ namespace LDY.Flow {
 
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode) {
             if (mode != LoadSceneMode.Single) return;
+            _end.Reset();
             var requested = _pendingStageId != null;
             var entry = requested ? Catalog.Find(_pendingStageId) : StandaloneEntry(scene);
             var id = entry != null ? entry.id : RootId(scene);
@@ -128,8 +130,9 @@ namespace LDY.Flow {
         private static string RootId(Scene scene) =>
             StageRoot.Current != null && StageRoot.Current.gameObject.scene == scene ? StageRoot.Current.StageId : null;
 
+        // 기록 저장(RecordClear)은 동기라 전환 요청보다 먼저 끝난다. delay 0이면 대기 없이 바로 로딩 창이 뜬다.
         private void HandleCleared() {
-            if (IsBusy) return;
+            if (IsBusy || !_end.TryClaim(StageEnd.Cleared)) return;
             if (_session.IsActive && Catalog.Find(_session.StageId) != null) {
                 var seconds = _session.Elapsed;
                 var improved = Progress.RecordClear(_session.StageId, seconds);
@@ -142,8 +145,9 @@ namespace LDY.Flow {
             }
 
             _session.End();
-            if (!ReturnToSelect(_settings.clearReturnDelaySeconds))
-                Debug.LogWarning("[Flow] 선택 화면을 열 수 없어 이 씬에 머문다.");
+            if (ReturnToSelect(_settings.clearReturnDelaySeconds)) return;
+            _end.Reset();
+            Debug.LogWarning("[Flow] 선택 화면을 열 수 없어 이 씬에 머문다.");
         }
 
         // 사망 연출이 이미 끝난 뒤의 요청이라 추가 대기 없이 다시 연다.
@@ -152,12 +156,14 @@ namespace LDY.Flow {
         private void HandlePlayerLost() => Restart(_settings.restartDelaySeconds);
 
         private void Restart(float delay) {
-            if (IsBusy) return;
+            if (IsBusy || !_end.TryClaim(StageEnd.Restart)) return;
             var scene = SceneManager.GetActiveScene();
             var entry = _session.IsActive ? Catalog.Find(_session.StageId) : null;
             var caption = (entry != null ? entry.fileName : scene.name) + " 다시 실행 중...";
             _pendingStageId = _session.StageId;
-            if (!_loader.Load(scene.path, caption, delay)) _pendingStageId = null;
+            if (_loader.Load(scene.path, caption, delay)) return;
+            _pendingStageId = null;
+            _end.Reset();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

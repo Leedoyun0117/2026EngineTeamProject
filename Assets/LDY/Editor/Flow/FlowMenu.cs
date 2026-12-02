@@ -30,15 +30,15 @@ namespace LDY.FlowEditor {
         [MenuItem("LDY/Flow/Sync Stage Catalog (Apply)", priority = 4)]
         private static void SyncCatalogApply() => SyncCatalog(true);
 
-        [MenuItem("LDY/Flow/Fill Stage1 Scene Parts (Dry Run)", priority = 7)]
-        private static void FillStage1PartsDryRun() => FillParts(1, false);
+        [MenuItem("LDY/Flow/Fill Stage Scene Parts (Dry Run)", priority = 7)]
+        private static void FillPartsDryRun() => FillParts(false);
 
-        [MenuItem("LDY/Flow/Fill Stage1 Scene Parts (Apply)", priority = 8)]
-        private static void FillStage1PartsApply() => FillParts(1, true);
+        [MenuItem("LDY/Flow/Fill Stage Scene Parts (Apply)", priority = 8)]
+        private static void FillPartsApply() => FillParts(true);
 
-        private static void FillParts(int world, bool apply) {
-            var log = new FlowLog($"[Flow] Fill Stage{world} Scene Parts ({(apply ? "Apply" : "Dry Run")})");
-            StageScenePartsRunner.Run(world, apply, log);
+        private static void FillParts(bool apply) {
+            var log = new FlowLog($"[Flow] Fill Stage Scene Parts ({(apply ? "Apply" : "Dry Run")})");
+            StageScenePartsRunner.Run(apply, log);
             log.Print();
         }
 
