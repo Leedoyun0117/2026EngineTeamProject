@@ -155,9 +155,9 @@ Rigidbody2D:
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
   m_Mass: 1000
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_GravityScale: 0
+  m_LinearDamping: 0.3
+  m_AngularDamping: 0.3
+  m_GravityScale: 1
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -194,8 +194,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 378282cb5a3ba7140bd7d010de30db7a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ScalableObject_HTY
-  _smallScale: 0.5
-  _largeScale: 2
+  <_smallScale>k__BackingField: 0.5
+  <_largeScale>k__BackingField: 1.5
+  <_canStuck>k__BackingField: []
 --- !u!114 &8914713756329280286
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -210,5 +211,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.PushableBlock
   push: 40
   blockDuration: 0.15
-  moveSpeed: 0.03
-  blockSpeedRatio: 0.1
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  skinWidth: 0.02

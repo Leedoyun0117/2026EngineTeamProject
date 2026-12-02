@@ -127,6 +127,11 @@ namespace JJB.Script.MovingBlock
 
                 if (hit.collider == null || hit.rigidbody == _rb)
                     continue;
+                
+                float dot = Vector2.Dot(dir, hit.normal);
+
+                if (dot >= -0.01f)
+                    continue;
 
                 if (hit.distance < nearestDistance)
                 {
@@ -146,12 +151,7 @@ namespace JJB.Script.MovingBlock
                 );
             }
 
-            // 먼저 실제 이동을 처리한다.
             _rb.MovePosition(curPos + dir * allowedDistance);
-
-            // 그다음 충돌 이벤트를 호출한다.
-            // 이벤트 안에서 ReverseDirection이 호출되어도
-            // 이전 방향으로 추가 이동하는 코드가 남지 않는다.
             OnObstacleDetected?.Invoke(nearestCol);
         }
 
