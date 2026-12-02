@@ -126,7 +126,8 @@ namespace HTY._01.Scripts.Skill
 
             if (droppedSkill.prefab != null)
             {
-                Instantiate(droppedSkill.prefab, transform.position, Quaternion.identity);
+                Vector2 SpawnPos = new Vector2(transform.position.x, transform.position.y + 0.5f);
+                Instantiate(droppedSkill.prefab, SpawnPos, Quaternion.identity);
             }
 
             _currentSkill = null;

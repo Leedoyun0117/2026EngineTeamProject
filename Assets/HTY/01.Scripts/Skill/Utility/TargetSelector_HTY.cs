@@ -20,8 +20,15 @@ public class TargetSelector_HTY : MonoBehaviour
         DetectTargets(want);
     }
 
+    private CanIf _currentIf;
+
     private void DetectTargets(CanIf want)
     {
+        if(_currentIf != want)
+        {
+            _targets.Clear();
+        }
+        _currentIf =want;
         Debug.Log($"받은 요청{want}");
         _targets.RemoveAll(t => t == null);//파괴된 타겟 정리
         Collider2D[] colliders = Physics2D.OverlapCircleAll(transform.position,_detectRange);
@@ -91,10 +98,6 @@ public class TargetSelector_HTY : MonoBehaviour
 
     public void ExitTarget()
     {
-        if (_currentTarget == null) return;
-
-        if (_currentTarget.TryGetComponent(out SpriteRenderer sr))
-            sr.material = _originMat;
 
         _currentTarget = null;
     }
