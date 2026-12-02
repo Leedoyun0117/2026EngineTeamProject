@@ -15,7 +15,8 @@ namespace LDY.Script {
 
             var source = GetOrAdd<JJBPlayerMotionSource>(root);
             var pose = GetOrAdd<PlayerPoseRelay>(root);
-            GetComponent<PlayerRenderer>().Initialize(source, null, pose, pose, pose);
+            var box = GetOrAdd<BoxPoseProbe>(root);
+            GetComponent<PlayerRenderer>().Initialize(source, null, pose, pose, pose, box);
         }
 
         private static T GetOrAdd<T>(GameObject host) where T : Component {

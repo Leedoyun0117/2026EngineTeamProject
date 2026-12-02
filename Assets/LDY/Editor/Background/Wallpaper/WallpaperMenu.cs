@@ -19,6 +19,15 @@ namespace LDY.BackgroundEditor {
             log.Print("LDY Wallpaper Build");
         }
 
+        // Stage{1,2,3}_Wallpaper의 바탕 띠 층을 "가로만 반복, 세로는 화면 고정"으로 바꾼다. 씬에 놓인 인스턴스는 프리팹을 따라간다.
+        [MenuItem("LDY/Background/Wallpaper Pattern: Fit Screen Vertically")]
+        private static void PatternFitScreen() {
+            var log = new BackgroundBuildLog();
+            new WallpaperPrefabBuilder().ApplyPatternFitScreen(log);
+            AssetDatabase.SaveAssets();
+            log.Print("LDY Wallpaper Pattern Fit Screen");
+        }
+
         [MenuItem("LDY/Background/" + ReplaceOpenTitle)]
         private static void ReplaceOpenScene() {
             var scene = SceneManager.GetActiveScene();

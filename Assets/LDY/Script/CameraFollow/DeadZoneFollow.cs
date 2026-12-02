@@ -57,10 +57,45 @@ namespace LDY.CameraFollow {
                 _snapRequested = false;
             }
             else {
+                var previous = _rig.Position;
                 output = _rig.Step(player, IsGrounded(), deltaTime, View, bounds, tuning);
+                output = FollowSnapped(output, previous, deltaTime, bounds, tuning, target);
             }
 
             curState.RawPosition = new Vector3(output.X, output.Y, target.z + depth);
+        }
+
+        // 설정 FollowRelativeSnap: 카메라가 움직이는 축은 플레이어 그림 위치 기준으로 스냅한다(AxisSmoothing.FollowSnap).
+        // 멈춘 축은 기존 격자 스냅 그대로라 플레이어가 데드존 안에서 걸을 때 카메라가 떨지 않는다.
+        private Point2 FollowSnapped(Point2 output, Point2 previous, float deltaTime, Area? bounds, FollowTuning tuning,
+            Vector3 target) {
+            var s = Settings;
+            if (!s.FollowRelativeSnap || tuning.PixelsPerUnit <= 0 || deltaTime <= 0f)
+                return output;
+
+            var anchor = SnapAnchor(target);
+            var raw = _rig.Position;
+            var minMove = s.FollowRelativeMinSpeed * deltaTime;
+            var rangeX = bounds is { } bx ? AxisRange.ForCenter(bx.MinX, bx.MaxX, View.HalfWidth) : AxisRange.Unbounded;
+            var rangeY = bounds is { } by ? AxisRange.ForCenter(by.MinY, by.MaxY, View.HalfHeight) : AxisRange.Unbounded;
+            var x = Mathf.Abs(raw.X - previous.X) > minMove
+                ? AxisSmoothing.FollowSnap(raw.X, anchor.x, tuning.PixelsPerUnit, rangeX)
+                : output.X;
+            var y = Mathf.Abs(raw.Y - previous.Y) > minMove
+                ? AxisSmoothing.FollowSnap(raw.Y, anchor.y, tuning.PixelsPerUnit, rangeY)
+                : output.Y;
+            return new Point2(x, y);
+        }
+
+        // 그림 스냅 기준점: 따라가는 대상 아래의 플레이어 그림(스냅 전 위치). 없으면 대상 위치.
+        private Vector3 SnapAnchor(Vector3 target) {
+            var readout = MotionReadouts.Current;
+            var visual = readout != null ? PlayerVisuals.For(readout.Body) : null;
+            var follow = FollowTarget;
+            if (visual == null || visual.Visual == null || follow == null)
+                return target;
+            var same = visual.Visual.IsChildOf(follow) || follow.IsChildOf(readout.Body.transform);
+            return same ? visual.Visual.position : target;
         }
 
         public override void OnTargetObjectWarped(Transform target, Vector3 positionDelta) {

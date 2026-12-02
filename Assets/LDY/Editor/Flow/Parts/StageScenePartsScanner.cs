@@ -12,22 +12,37 @@ namespace LDY.FlowEditor {
         private const string PlayerStartName = "PlayerStart";
         private const string HudTypeName = "HudRoot";
 
-        public static StageSceneParts Scan(Scene scene) {
+        public static StageSceneParts Scan(Scene scene, Color32 wallpaperTop) {
             var all = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true))
                 .Select(t => t.gameObject).ToList();
             var root = all.Select(go => go.GetComponent<StageRoot>()).FirstOrDefault(r => r != null);
+            var camera = MainCamera(scene);
+            var wallpapers = WallpaperSceneState.Instances(scene);
             return new StageSceneParts(
                 all.Any(go => go.name == PlayerStartName),
                 all.Any(go => go.CompareTag(PlayerMatch.DefaultTag)),
                 all.Count(go => go.GetComponent<StageGoal>() != null),
                 root != null ? root.StageId : "",
-                all.Any(go => go.GetComponent<Camera>() != null),
-                HasHud(scene),
-                WallpaperPlacement.HasWallpaper(scene));
+                camera != null,
+                HudCount(scene),
+                wallpapers.Select(w => w.World).ToList(),
+                wallpapers.All(w => w.PatternFitScreen),
+                camera != null && SameColor(camera.backgroundColor, wallpaperTop));
         }
 
-        private static bool HasHud(Scene scene) =>
-            scene.GetRootGameObjects().Any(go =>
+        // MainCamera 태그가 붙은 카메라, 없으면 씬의 첫 카메라.
+        public static Camera MainCamera(Scene scene) {
+            var cameras = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Camera>(true)).ToList();
+            return cameras.FirstOrDefault(c => c.CompareTag("MainCamera")) ?? cameras.FirstOrDefault();
+        }
+
+        public static bool SameColor(Color a, Color32 b) {
+            var c = (Color32)a;
+            return c.r == b.r && c.g == b.g && c.b == b.b && c.a == b.a;
+        }
+
+        private static int HudCount(Scene scene) =>
+            scene.GetRootGameObjects().Count(go =>
                 PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(go) == FlowPaths.HudPrefab ||
                 go.GetComponentsInChildren<MonoBehaviour>(true).Any(b => b != null && b.GetType().Name == HudTypeName));
     }

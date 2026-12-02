@@ -35,7 +35,7 @@ namespace LDY.Hud.Adapters {
         private void OnSkillChanged(SkillSo_HTY previous, SkillSo_HTY current) => Apply(current);
 
         private void Apply(SkillSo_HTY skill) {
-            var next = skill == null ? AbilitySlotState.Empty : SkillStateMap.Resolve(StateName(skill));
+            var next = SlotOf(_manager, skill);
             if (next == Slot)
                 return;
 
@@ -43,9 +43,12 @@ namespace LDY.Hud.Adapters {
             Changed?.Invoke(Slot);
         }
 
+        public static AbilitySlotState SlotOf(SkillManager_HTY manager, SkillSo_HTY skill) =>
+            skill == null ? AbilitySlotState.Empty : SkillStateMap.Resolve(StateName(manager, skill));
+
         // SkillListSo_HTY의 상태 목록과 SO 목록은 같은 순서로 짝지어져 있다.
-        private string StateName(SkillSo_HTY skill) {
-            var list = _manager != null ? _manager._skillSoList : null;
+        private static string StateName(SkillManager_HTY manager, SkillSo_HTY skill) {
+            var list = manager != null ? manager._skillSoList : null;
             if (list != null && list._skillSoList != null && list._stateList != null) {
                 var index = list._skillSoList.IndexOf(skill);
                 if (index >= 0 && index < list._stateList.Count)

@@ -16,6 +16,9 @@ namespace LDY.Hud.HudEditor {
         [MenuItem(Root + "4. Add HUD To Open Scene", priority = 3)]
         private static void AddToScene() => Run("4. Add HUD To Open Scene", HudSceneInstaller.AddToOpenScene);
 
+        [MenuItem(Root + "5. Build Ability Cue Settings", priority = 4)]
+        private static void BuildCue() => Run("5. Build Ability Cue Settings", AbilityCueAssetsBuilder.Run);
+
         [MenuItem(Root + "Build Interaction Hint Prefab", priority = 4)]
         private static void BuildHint() => Run("Build Interaction Hint Prefab", InteractionHintBuilder.BuildPrefab);
 

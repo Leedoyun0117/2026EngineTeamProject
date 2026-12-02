@@ -24,6 +24,10 @@ namespace LDY.Hud.Core {
         HudRect PlayerBounds { get; }
     }
 
+    public interface IAcquireSource {
+        event Action<AcquireEvent> Acquired;
+    }
+
     public interface IStoppedObjectsSource {
         IReadOnlyList<HudRect> Stopped { get; }
     }

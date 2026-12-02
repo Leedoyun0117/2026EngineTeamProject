@@ -4,6 +4,8 @@
     "references": [
         "LDY.CameraFollow",
         "LDY.CameraFollow.Core",
+        "LDY.PlayerMotion",
+        "LDY.PlayerMerge",
         "Unity.Cinemachine"
     ],
     "includePlatforms": [

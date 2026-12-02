@@ -6,12 +6,13 @@ namespace LDY.Hud {
         public static readonly HudPorts Empty = new HudPorts(null, null, null, null, null);
 
         public HudPorts(IAbilitySource ability, IAbsorbTargetSource absorb, IControlTargetSource control,
-            IInputLockSource inputLock, IStoppedObjectsSource stopped) {
+            IInputLockSource inputLock, IStoppedObjectsSource stopped, IAcquireSource acquire = null) {
             Ability = ability;
             Absorb = absorb;
             Control = control;
             InputLock = inputLock;
             Stopped = stopped;
+            Acquire = acquire;
         }
 
         public IAbilitySource Ability { get; }
@@ -19,6 +20,7 @@ namespace LDY.Hud {
         public IControlTargetSource Control { get; }
         public IInputLockSource InputLock { get; }
         public IStoppedObjectsSource Stopped { get; }
+        public IAcquireSource Acquire { get; }
 
         public void Refresh() {
             Refresh(Ability);
@@ -26,6 +28,7 @@ namespace LDY.Hud {
             Refresh(Control);
             Refresh(InputLock);
             Refresh(Stopped);
+            Refresh(Acquire);
         }
 
         public void Dispose() {
@@ -34,6 +37,7 @@ namespace LDY.Hud {
             Dispose(Control);
             Dispose(InputLock);
             Dispose(Stopped);
+            Dispose(Acquire);
         }
 
         private static void Refresh(object port) {

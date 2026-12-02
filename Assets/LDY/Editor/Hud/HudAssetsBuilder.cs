@@ -19,11 +19,13 @@ namespace LDY.Hud.HudEditor {
             (AbilityId.Zoom, "hud_icon_zoom", "확대·축소", "#D14B6B")
         };
 
+        private const string StaleUseSkillPath = "<Keyboard>/y";
+
         // 태영 스킬 키는 InputAction 에셋이 아니라 코드(Keyboard.current)에 있어 경로를 데이터로 둔다.
         private static readonly (HudKey key, string action, string path)[] Keys = {
             (HudKey.Absorb, "Absorb", null),
             (HudKey.Interact, "Interact", null),
-            (HudKey.UseSkill, null, "<Keyboard>/y"),
+            (HudKey.UseSkill, null, "<Keyboard>/c"),
             (HudKey.SelectTarget, null, "<Keyboard>/r"),
             (HudKey.DropSkill, null, "<Keyboard>/q"),
             (HudKey.SwitchControl, null, "<Keyboard>/y")
@@ -79,6 +81,11 @@ namespace LDY.Hud.HudEditor {
                     binding = new HudKeyBinding { key = key, fallbackPath = path };
                     bindings.Add(binding);
                     log.Info($"키 추가 {key}");
+                }
+
+                if (key == HudKey.UseSkill && binding.action == null && binding.fallbackPath == StaleUseSkillPath) {
+                    binding.fallbackPath = path;
+                    log.Info($"{key} 키 {StaleUseSkillPath} -> {path} (태영 스킬 사용 키)");
                 }
 
                 if (binding.action == null && action != null)

@@ -48,10 +48,13 @@ namespace LDY.Hud.Adapters {
         public HudRect TargetBounds { get; private set; }
         public bool IsHolding { get; private set; }
         public event Action AbsorbPressed;
+        public Component Target { get; private set; }
+        public JJBPlayerInput Input => _input;
 
         public void Refresh() {
             IsHolding = _gimmick != null && _gimmick.HasGimmick;
             var target = _absorb != null ? FindTarget() : null;
+            Target = target;
             HasTarget = target != null;
             TargetBounds = HasTarget ? WorldBounds.Of(target.gameObject) : default;
         }

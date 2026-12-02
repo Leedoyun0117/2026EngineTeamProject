@@ -119,6 +119,95 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1001 &3619688
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4575522638706318914, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 9.9575
+      objectReference: {fileID: 0}
+    - target: {fileID: 4575522638706318914, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 4951119799206080158, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.7888889
+      objectReference: {fileID: 0}
+    - target: {fileID: 4951119799206080158, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 13.51375
+      objectReference: {fileID: 0}
+    - target: {fileID: 4951119799206080158, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 6624507629858074316, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_Size.x
+      value: 50.666664
+      objectReference: {fileID: 0}
+    - target: {fileID: 6624507629858074316, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_Size.y
+      value: 26
+      objectReference: {fileID: 0}
+    - target: {fileID: 7315438414749849482, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7315438414749849482, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7315438414749849482, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7315438414749849482, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7315438414749849482, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7315438414749849482, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7315438414749849482, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7315438414749849482, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7315438414749849482, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7315438414749849482, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8304294349158343708, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_Name
+      value: Stage2_Wallpaper
+      objectReference: {fileID: 0}
+    - target: {fileID: 8740503763332177486, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
+      propertyPath: m_Size.x
+      value: 50.666664
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: c4a93e4551f70324d8d58bc60081cbc4, type: 3}
 --- !u!1 &28906569
 GameObject:
   m_ObjectHideFlags: 0
@@ -6639,6 +6728,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Stage2_FileExplorer_BG
       objectReference: {fileID: 0}
+    - target: {fileID: 2845479582573128744, guid: b1dbe6cc11005204faf83ac9845cadde, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7129,7 +7222,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.11764706, g: 0.11764706, b: 0.15686275, a: 1}
+  m_BackGroundColor: {r: 0.43529412, g: 0.6392157, b: 0.8392157, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -8325,3 +8418,4 @@ SceneRoots:
   - {fileID: 405244734}
   - {fileID: 1006794377}
   - {fileID: 345172063}
+  - {fileID: 3619688}

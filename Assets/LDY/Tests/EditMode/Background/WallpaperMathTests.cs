@@ -96,6 +96,20 @@ namespace LDY.Tests.Background {
             }
         }
 
+        [TestCase(5f, 9f, 10f / 9f)]   // 640×360 띠(PPU 40 → 9칸)를 ortho 5 화면(10칸)에
+        [TestCase(4.5f, 9f, 1f)]       // ortho 4.5면 1:1
+        public void 세로_화면_고정_배율은_그림을_화면_높이에_맞춘다(float ortho, float spriteHeight, float expected) {
+            var scale = WallpaperMath.FitScreenScale(ortho, spriteHeight);
+            Assert.That(scale, Is.EqualTo(expected).Within(Eps));
+            Assert.That(spriteHeight * scale, Is.EqualTo(ortho * 2f).Within(Eps));
+        }
+
+        [Test]
+        public void 세로_화면_고정_배율은_잘못된_값을_거부한다() {
+            Assert.Throws<ArgumentException>(() => WallpaperMath.FitScreenScale(0f, 9f));
+            Assert.Throws<ArgumentException>(() => WallpaperMath.FitScreenScale(5f, 0f));
+        }
+
         // 1) 층은 카메라보다 최대 1타일 뒤에 있다.  2) 무늬의 보이는 위상은 카메라 × p 와 같다.
         private static void AssertWrapRules(float camera, float p, float tile, float eps) {
             var position = WallpaperMath.WrapPosition(camera, p, tile);

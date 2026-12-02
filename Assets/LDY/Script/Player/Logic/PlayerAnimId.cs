@@ -15,6 +15,7 @@ namespace LDY.Script {
         Push,
         Land,
         Trapped,
-        Death
+        Death,
+        Drag
     }
 }

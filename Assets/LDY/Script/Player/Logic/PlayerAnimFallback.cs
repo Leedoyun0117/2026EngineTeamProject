@@ -19,6 +19,9 @@ namespace LDY.Script {
                 case PlayerAnimId.Push:
                     next = PlayerAnimId.Walk;
                     return true;
+                case PlayerAnimId.Drag:
+                    next = PlayerAnimId.Grab;
+                    return true;
             }
 
             next = RopePose.FallbackFor(id);

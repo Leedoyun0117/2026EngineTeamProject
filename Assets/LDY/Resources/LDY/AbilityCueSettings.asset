@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fefa1a458951c314183fd69e0752b15a, type: 3}
+  m_Name: AbilityCueSettings
+  m_EditorClassIdentifier: Assembly-CSharp::LDY.Hud.AbilityCueSettings
+  outlineColors:
+  - id: 1
+    color: {r: 0.12156863, g: 0.6392157, b: 0.7411765, a: 1}
+  - id: 2
+    color: {r: 0.70980394, g: 0.33333334, b: 0.18039216, a: 1}
+  - id: 3
+    color: {r: 0.8509804, g: 0.5137255, b: 0.101960786, a: 1}
+  - id: 4
+    color: {r: 0.49803922, g: 0.54509807, b: 0.5921569, a: 1}
+  - id: 8
+    color: {r: 0.81960785, g: 0.29411766, b: 0.41960785, a: 1}
+  fallbackColor: {r: 1, g: 1, b: 1, a: 1}
+  outlineMaterial: {fileID: 2100000, guid: 903eab9b1a48e0d459eb1587bbc51558, type: 2}
+  blinkPeriod: 0.8
+  blinkMinBrightness: 0.55
+  outOfRangeAlpha: 0.5
+  bubbleHeight: 3
+  bobAmplitude: 2
+  bobPeriod: 1.4
+  scanInterval: 0.1
+  hideHtyHighlight: 0
+  hitStopSeconds: 0.08
+  flySeconds: 0.25
+  flashFrames: 2
+  bounceFrames: 4
+  bannerSeconds: 1.5
+  bannerFormat: "{0} \uD68D\uB4DD!"
+  hintFormat: "[{0}] \uC0AC\uC6A9"
+  absorbClip: {fileID: 0}
+  landClip: {fileID: 0}
+  bannerClip: {fileID: 0}
+  duplicateClip: {fileID: 0}
