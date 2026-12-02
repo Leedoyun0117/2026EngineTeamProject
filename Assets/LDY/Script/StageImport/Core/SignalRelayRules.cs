@@ -65,8 +65,11 @@ namespace LDY.StageImport.Core {
         // 둘째 후보가 첫째보다 이만큼 이내로만 멀면 "접전"으로 알린다(칸).
         public const float CloseMargin = 3f;
 
-        // 사용자가 Dry Run을 보고 버튼을 정한 곳(스테이지 → 버튼 위치). 가장 가까운 것 대신 이 위치에 가장 가까운 버튼을 쓴다. 기본은 비어 있다.
-        public static readonly Dictionary<string, (float x, float y)> ButtonPicks = new Dictionary<string, (float x, float y)>();
+        // 사용자가 Dry Run을 보고 버튼을 정한 곳(스테이지 → 버튼 위치). 가장 가까운 것 대신 이 위치에 가장 가까운 버튼을 쓴다. 기본은 2-6만 있다.
+        public static readonly Dictionary<string, (float x, float y)> ButtonPicks = new Dictionary<string, (float x, float y)> {
+            // 2-6: 나타남 영역 둘 가까이에 버튼이 둘(LongPress 10.5,9.34 / Normal 27.5,6.34)이라 사용자가 Normal로 확정(버튼 문도 같은 버튼).
+            ["2-6"] = (27.5f, 6.34f)
+        };
 
         public static string RelayName(string stageId) => RelayPrefix + stageId;
 

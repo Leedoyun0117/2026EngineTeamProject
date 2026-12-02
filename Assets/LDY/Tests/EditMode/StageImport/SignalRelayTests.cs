@@ -189,6 +189,17 @@ namespace LDY.Tests {
         }
 
         [Test]
+        public void Stage2_6_PickIsNormalButton_PlanLinksIt() {
+            Assert.IsTrue(SignalRelayRules.ButtonPicks.TryGetValue("2-6", out var pick));
+            var members = new[] { Show("A0", R(27, 8, 1, 1)), Show("A1", R(11, 11, 9, 1)), Hide("Door", R(35, 1, 1, 2), R(39, 1, 1, 2), R(35, 3, 5, 1)) };
+            var sources = new[] { S(0, SignalSourceKind.LongPressButton, 10.5f, 9.34f), S(1, SignalSourceKind.NormalButton, 27.5f, 6.34f) };
+            var plan = SignalRelayRules.Plan("SignalRelay_2-6", members, sources, new Dictionary<int, string>(), pick);
+            Assert.AreEqual(SignalLinkStatus.Link, plan.Status);
+            Assert.AreEqual(1, plan.Source.Id);
+            Assert.IsTrue(SignalRelayRules.JoinsRelay(new SignalRequest("Door", AreaFillKind.ButtonDoor, members[2].Rects), plan, sources));
+        }
+
+        [Test]
         public void Relay_DoorAlreadyHasSomethingElse_NotOverwritten_SameRelayIsAlreadyLinked() {
             var members = new[] { Show("A", R(0, 0, 1, 1)) };
             var plan = SignalRelayRules.Plan("SignalRelay_x", members, new[] { S(0, SignalSourceKind.NormalButton, 0.5f, 0.5f, "Other") }, new Dictionary<int, string>());

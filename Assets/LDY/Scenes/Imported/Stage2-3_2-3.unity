@@ -1733,58 +1733,58 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 314786281}
     m_Modifications:
-    - target: {fileID: 1907412490886789306, guid: 5b3cea2232c85ba4286787d9d157ff62, type: 3}
-      propertyPath: m_Name
-      value: Temp_abs_light
-      objectReference: {fileID: 0}
-    - target: {fileID: 5294063966050610037, guid: 5b3cea2232c85ba4286787d9d157ff62, type: 3}
+    - target: {fileID: 2371778164257575858, guid: 0a0c950714a426f47905dc202591096a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 58.5
       objectReference: {fileID: 0}
-    - target: {fileID: 5294063966050610037, guid: 5b3cea2232c85ba4286787d9d157ff62, type: 3}
+    - target: {fileID: 2371778164257575858, guid: 0a0c950714a426f47905dc202591096a, type: 3}
       propertyPath: m_LocalPosition.y
       value: 2.5
       objectReference: {fileID: 0}
-    - target: {fileID: 5294063966050610037, guid: 5b3cea2232c85ba4286787d9d157ff62, type: 3}
+    - target: {fileID: 2371778164257575858, guid: 0a0c950714a426f47905dc202591096a, type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5294063966050610037, guid: 5b3cea2232c85ba4286787d9d157ff62, type: 3}
+    - target: {fileID: 2371778164257575858, guid: 0a0c950714a426f47905dc202591096a, type: 3}
       propertyPath: m_LocalRotation.w
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 5294063966050610037, guid: 5b3cea2232c85ba4286787d9d157ff62, type: 3}
+    - target: {fileID: 2371778164257575858, guid: 0a0c950714a426f47905dc202591096a, type: 3}
       propertyPath: m_LocalRotation.x
       value: -0
       objectReference: {fileID: 0}
-    - target: {fileID: 5294063966050610037, guid: 5b3cea2232c85ba4286787d9d157ff62, type: 3}
+    - target: {fileID: 2371778164257575858, guid: 0a0c950714a426f47905dc202591096a, type: 3}
       propertyPath: m_LocalRotation.y
       value: -0
       objectReference: {fileID: 0}
-    - target: {fileID: 5294063966050610037, guid: 5b3cea2232c85ba4286787d9d157ff62, type: 3}
+    - target: {fileID: 2371778164257575858, guid: 0a0c950714a426f47905dc202591096a, type: 3}
       propertyPath: m_LocalRotation.z
       value: -0
       objectReference: {fileID: 0}
-    - target: {fileID: 5294063966050610037, guid: 5b3cea2232c85ba4286787d9d157ff62, type: 3}
+    - target: {fileID: 2371778164257575858, guid: 0a0c950714a426f47905dc202591096a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5294063966050610037, guid: 5b3cea2232c85ba4286787d9d157ff62, type: 3}
+    - target: {fileID: 2371778164257575858, guid: 0a0c950714a426f47905dc202591096a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5294063966050610037, guid: 5b3cea2232c85ba4286787d9d157ff62, type: 3}
+    - target: {fileID: 2371778164257575858, guid: 0a0c950714a426f47905dc202591096a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7320580840891182469, guid: 0a0c950714a426f47905dc202591096a, type: 3}
+      propertyPath: m_Name
+      value: ui_light
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 5b3cea2232c85ba4286787d9d157ff62, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: 0a0c950714a426f47905dc202591096a, type: 3}
 --- !u!4 &673924903 stripped
 Transform:
-  m_CorrespondingSourceObject: {fileID: 5294063966050610037, guid: 5b3cea2232c85ba4286787d9d157ff62, type: 3}
+  m_CorrespondingSourceObject: {fileID: 2371778164257575858, guid: 0a0c950714a426f47905dc202591096a, type: 3}
   m_PrefabInstance: {fileID: 673924902}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &786031542
@@ -5460,8 +5460,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1773463787}
   - component: {fileID: 1773463786}
-  - component: {fileID: 1773463784}
   - component: {fileID: 1773463788}
+  - component: {fileID: 1773463784}
   m_Layer: 0
   m_Name: StageCamera
   m_TagString: Untagged
