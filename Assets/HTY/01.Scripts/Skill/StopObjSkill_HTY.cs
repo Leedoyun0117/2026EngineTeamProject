@@ -123,6 +123,8 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
                 gT.transform.DOPause();
             }
         }
+
+        _targetSelector.ExitTarget();
     }
 
     private void ReSetObject(GameObject target)
@@ -169,6 +171,8 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
             _stopObj = null;
             _otherRb = null;
         }
+
+        _targetSelector.ExitTarget();
     }
 
     private bool IsVisible(GameObject target)
@@ -214,6 +218,7 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
     public void Exit()
     {
         CancelAllCoroutines();
+        _targetSelector.ExitTarget();
         _saveType = RigidbodyType2D.Dynamic;
         _saveDir = Vector2.zero;
         _saveAng = 0;

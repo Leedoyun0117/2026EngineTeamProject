@@ -36,6 +36,7 @@ public class CuttingSkill_HTY : MonoBehaviour, ISkill_HTY
         if (Keyboard.current.cKey.wasPressedThisFrame)
         {
             UseSkill();
+            _targetSelector.ExitTarget();
         }
 
         if (Keyboard.current.rKey.wasPressedThisFrame)
@@ -44,6 +45,6 @@ public class CuttingSkill_HTY : MonoBehaviour, ISkill_HTY
 
     public void Exit()
     {
-        //공란
+        _targetSelector.ExitTarget();
     }
 }
