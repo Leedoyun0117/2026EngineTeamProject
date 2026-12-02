@@ -10,7 +10,7 @@ namespace LDY.Hud {
 
         public void BeginFrame() => _used.Clear();
 
-        public void Show(SpriteRenderer sprite, Material material, Color color, bool thick) {
+        public void Show(SpriteRenderer sprite, Material material, Color color, int width) {
             if (sprite == null || material == null)
                 return;
 
@@ -20,7 +20,7 @@ namespace LDY.Hud {
             }
 
             _used.Add(sprite);
-            outline.Show(color, thick);
+            outline.Show(color, width);
         }
 
         public void EndFrame() {

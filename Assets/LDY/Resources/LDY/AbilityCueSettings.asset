@@ -28,11 +28,14 @@ MonoBehaviour:
   blinkPeriod: 0.8
   blinkMinBrightness: 0.55
   outOfRangeAlpha: 0.5
+  outlineWidth: 2
+  selectedExtraWidth: 1
+  outlineStrength: 0.5
   bubbleHeight: 3
   bobAmplitude: 2
   bobPeriod: 1.4
   scanInterval: 0.1
-  hideHtyHighlight: 0
+  hideHtyHighlight: 1
   hitStopSeconds: 0.08
   flySeconds: 0.25
   flashFrames: 2
@@ -40,7 +43,25 @@ MonoBehaviour:
   bannerSeconds: 1.5
   bannerFormat: "{0} \uD68D\uB4DD!"
   hintFormat: "[{0}] \uC0AC\uC6A9"
+  stopCueEnabled: 1
+  stopCueIntensity: 1
+  stopTintMaterial: {fileID: 2100000, guid: bd0fdd210cc92fc47b7a62a87c7f6fc4, type: 2}
+  stopTintColor: {r: 0.55, g: 0.57, b: 0.62, a: 0.3}
+  stopRingColor: {r: 0.78, g: 0.8, b: 0.84, a: 1}
+  stopRingMargin: 4
+  marqueeStepSeconds: 0.08
+  marqueeSpacing: 6
+  marqueeDash: 3
+  stopFlashSeconds: 0.05
+  stopHitStopSeconds: 0.03
+  stopRingBurstSeconds: 0.25
+  stopRingBurstRadius: 10
+  releaseDebrisCount: 12
+  releaseDebrisSeconds: 0.4
+  releaseDebrisSpeed: 40
   absorbClip: {fileID: 0}
   landClip: {fileID: 0}
   bannerClip: {fileID: 0}
   duplicateClip: {fileID: 0}
+  stopClip: {fileID: 0}
+  releaseClip: {fileID: 0}

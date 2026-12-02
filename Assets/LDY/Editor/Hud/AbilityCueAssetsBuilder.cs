@@ -8,7 +8,9 @@ namespace LDY.Hud.HudEditor {
     internal static class AbilityCueAssetsBuilder {
         public const string SettingsPath = "Assets/LDY/Resources/LDY/AbilityCueSettings.asset";
         public const string MaterialPath = HudPaths.Data + "/AbilityCueOutline.mat";
+        public const string TintMaterialPath = HudPaths.Data + "/AbilityCueStopTint.mat";
         private const string ShaderName = "LDY/SpriteSilhouette";
+        private const string TintShaderName = "LDY/SpriteStopTint";
         private static readonly AbilityId[] Outlined = { AbilityId.Pause, AbilityId.Cut, AbilityId.Drag, AbilityId.Alpha, AbilityId.Zoom };
 
         public static void Run(HudLog log) {
@@ -22,6 +24,8 @@ namespace LDY.Hud.HudEditor {
 
             if (settings.outlineMaterial == null)
                 settings.outlineMaterial = Material(log);
+            if (settings.stopTintMaterial == null)
+                settings.stopTintMaterial = TintMaterial(log);
             FillColors(settings, log);
             EditorUtility.SetDirty(settings);
             AssetDatabase.SaveAssetIfDirty(settings);
@@ -42,6 +46,24 @@ namespace LDY.Hud.HudEditor {
             material = new Material(shader) { name = "AbilityCueOutline" };
             AssetDatabase.CreateAsset(material, MaterialPath);
             log.Info("새 머티리얼 " + MaterialPath);
+            return material;
+        }
+
+        private static Material TintMaterial(HudLog log) {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(TintMaterialPath);
+            if (material != null)
+                return material;
+
+            var shader = Shader.Find(TintShaderName);
+            if (shader == null) {
+                log.Warn($"셰이더 {TintShaderName} 없음(Assets/LDY/Shader/SpriteStopTint.shader 임포트 확인)");
+                return null;
+            }
+
+            HudPaths.EnsureFolder(HudPaths.Data);
+            material = new Material(shader) { name = "AbilityCueStopTint" };
+            AssetDatabase.CreateAsset(material, TintMaterialPath);
+            log.Info("새 머티리얼 " + TintMaterialPath);
             return material;
         }
 

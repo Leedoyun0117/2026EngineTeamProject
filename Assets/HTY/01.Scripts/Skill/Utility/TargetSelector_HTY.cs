@@ -23,6 +23,7 @@ public class TargetSelector_HTY : MonoBehaviour
     private void DetectTargets(CanIf want)
     {
         Debug.Log($"받은 요청{want}");
+        _targets.RemoveAll(t => t == null);//파괴된 타겟 정리
         Collider2D[] colliders = Physics2D.OverlapCircleAll(transform.position,_detectRange);
 
         foreach (Collider2D col in colliders)//탐색
@@ -90,7 +91,11 @@ public class TargetSelector_HTY : MonoBehaviour
 
     public void ExitTarget()
     {
-        _currentTarget.GetComponent<SpriteRenderer>().material = _originMat;
+        if (_currentTarget == null) return;
+
+        if (_currentTarget.TryGetComponent(out SpriteRenderer sr))
+            sr.material = _originMat;
+
         _currentTarget = null;
     }
 
@@ -106,8 +111,13 @@ public class TargetSelector_HTY : MonoBehaviour
 
         _currentIndex = targetIndex >= 0? (targetIndex + 1) % _targets.Count:0;
 
-        ExitTarget();
-        _currentTarget.GetComponent<SpriteRenderer>().material = _outLineMat;
+        if (_currentTarget != null)
+            ExitTarget();
+
+        _currentTarget = _targets[_currentIndex];
+
+        if (_currentTarget.TryGetComponent(out SpriteRenderer sr))
+            sr.material = _outLineMat;
     }
 
     private void OnDrawGizmos()
