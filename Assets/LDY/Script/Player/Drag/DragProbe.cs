@@ -16,7 +16,8 @@ namespace LDY.Script {
         public const string CsvHeader =
             "t,C,skill,canDrag,dragObj,jointOn,connected,reactX,reactY,pVxSet,pVxAfter,pVyAfter,grounded," +
             "box,boxVxSet,boxVxAfter,boxVyAfter,mass,bodyType,gravity,constraints,rot," +
-            "guardBlocked,guardIn,guardOut,guardReason,guardExempt,carry,riders,ceiling,boxContacts,rangeCenter,rangeR,inRange,pick";
+            "guardBlocked,guardIn,guardOut,guardReason,guardExempt,carry,riders,ceiling,boxContacts,rangeCenter,rangeR,inRange,pick," +
+            "gap,offsetX,offsetY,drift,jitter,facing,spriteOverlapPx,anchorErr";
 
         private static readonly PrivateField<bool> CanDragField = PrivateField<bool>.Find(typeof(DragSkill_HTY), "_canDrag");
         private static readonly PrivateField<GameObject> DragObjField =
@@ -27,8 +28,12 @@ namespace LDY.Script {
         private static readonly List<Rigidbody2D> RiderBuffer = new List<Rigidbody2D>();
         private static readonly JointCarry RiderFinder = new JointCarry();
         private static readonly ContactFilter2D SolidOnly = new ContactFilter2D { useTriggers = false };
+        private static readonly JointGrabFit Measure = new JointGrabFit();
+        private static readonly List<Collider2D> BoxColliders = new List<Collider2D>();
 
         private static Sample _pending;
+        private static Rigidbody2D _prevBox;
+        private static Vector2 _prevOffset;
         private static int _lastOpenFrame = -100;
 
         public static bool Paused;
@@ -129,6 +134,9 @@ namespace LDY.Script {
                 s.Constraints = box.constraints.ToString().Replace(", ", "|");
                 s.Rotation = box.rotation;
                 ReadBoxContacts(box, s);
+                ReadHold(box, s);
+            } else {
+                _prevBox = null;
             }
 
             Latest = s;
@@ -152,6 +160,61 @@ namespace LDY.Script {
             }
 
             s.InRange = string.Join("|", names);
+        }
+
+        // 잡은 동안: 콜라이더 사이 거리(겹침), 상대 위치가 잡은 순간에서 벗어난 양(drift)과 한 스텝 변화(떨림),
+        // 플레이어가 보는 방향, 플레이어 그림(스프라이트 사각형, 투명 여백 포함)이 상자 콜라이더에 들어간 폭.
+        private static void ReadHold(Rigidbody2D box, Sample s) {
+            s.Gap = Measure.Closest(s.Body, box, out var d) ? d.distance : float.NaN;
+            s.Offset = box.position - s.Body.position;
+            s.AnchorError = JointGrabFit.AnchorError(s.Joint, box);
+
+            var grab = DragAssist.Grab.Last;
+            s.Drift = grab.Applied && grab.BoxName == box.name
+                ? Vector2.Distance(s.Offset, grab.CenterOffset + grab.Shift)
+                : float.NaN;
+            s.Jitter = _prevBox == box ? Vector2.Distance(s.Offset, _prevOffset) : 0f;
+            _prevBox = box;
+            _prevOffset = s.Offset;
+
+            var visual = PlayerVisuals.For(s.Body);
+            var sprite = visual != null && visual.Visual != null ? visual.Visual.GetComponent<SpriteRenderer>() : null;
+            var side = s.Offset.x >= 0f ? 1 : -1;
+            if (sprite != null) {
+                var facing = sprite.flipX ? -1 : 1;
+                s.Facing = (facing > 0 ? "오른쪽" : "왼쪽") + (facing == side ? "(상자 쪽)" : "(반대쪽)");
+                s.FacingAway = facing != side;
+                s.SpriteOverlapPx = SpriteIntoBox(sprite, box, side);
+            } else {
+                s.Facing = "그림 없음";
+            }
+        }
+
+        // 그림 사각형의 상자 쪽 끝이 상자 콜라이더 면을 넘어간 폭(px). 0 이하면 안 닿음.
+        private static float SpriteIntoBox(SpriteRenderer sprite, Rigidbody2D box, int side) {
+            var ppu = sprite.sprite != null ? sprite.sprite.pixelsPerUnit : 0f;
+            if (ppu <= 0f)
+                return 0f;
+
+            var boxBounds = new Bounds();
+            var any = false;
+            BoxColliders.Clear();
+            box.GetAttachedColliders(BoxColliders);
+            foreach (var c in BoxColliders) {
+                if (c == null || c.isTrigger)
+                    continue;
+                if (!any)
+                    boxBounds = c.bounds;
+                else
+                    boxBounds.Encapsulate(c.bounds);
+                any = true;
+            }
+
+            if (!any)
+                return 0f;
+            var art = sprite.bounds;
+            var into = side > 0 ? art.max.x - boxBounds.min.x : boxBounds.max.x - art.min.x;
+            return into * ppu;
         }
 
         private static void ReadBoxContacts(Rigidbody2D box, Sample s) {
@@ -221,6 +284,14 @@ namespace LDY.Script {
             public float RangeRadius;
             public string InRange = "";
             public string Pick = "";
+            public float Gap = float.NaN;
+            public Vector2 Offset;
+            public float Drift = float.NaN;
+            public float Jitter;
+            public string Facing = "";
+            public bool FacingAway;
+            public float SpriteOverlapPx;
+            public float AnchorError;
 
             public string ToCsv() {
                 var c = CultureInfo.InvariantCulture;
@@ -232,7 +303,10 @@ namespace LDY.Script {
                     F(PlayerVyAfter), B(Grounded), Q(BoxName), F(BoxVxSet), F(BoxVxAfter), F(BoxVyAfter), F(Mass), BodyType,
                     F(Gravity), Q(Constraints), F(Rotation), GuardRan ? B(GuardBlocked) : "", GuardRan ? F(GuardIn) : "",
                     GuardRan ? F(GuardOut) : "", Q(GuardReason), Q(GuardExempt), B(Carry), Q(Riders), Q(Ceiling),
-                    Q(BoxContacts), Q($"{F(RangeCenter.x)};{F(RangeCenter.y)}"), F(RangeRadius), Q(InRange), Q(Pick));
+                    Q(BoxContacts), Q($"{F(RangeCenter.x)};{F(RangeCenter.y)}"), F(RangeRadius), Q(InRange), Q(Pick),
+                    Box != null ? F(Gap) : "", Box != null ? F(Offset.x) : "", Box != null ? F(Offset.y) : "",
+                    Box != null ? F(Drift) : "", Box != null ? F(Jitter) : "", Q(Facing),
+                    Box != null ? F(SpriteOverlapPx) : "", Box != null ? F(AnchorError) : "");
             }
 
             private static string B(bool v) => v ? "1" : "0";
@@ -251,15 +325,47 @@ namespace LDY.Script {
             public int MissedPick;       // (d) C를 누르고 있는데 관절이 안 켜졌고 사거리에 DragObj가 없음
             public int PickWithoutJoint; // C를 누르고 사거리에 DragObj도 있는데 관절이 안 켜짐(태영 쪽 상태 문제 후보)
             public string LastPickMiss = "";
+            // (e) 잡은 동안
+            public int Overlapped;       // 콜라이더가 0.01 넘게 겹친 스텝
+            public float MinGap = float.PositiveInfinity;
+            public float MaxDrift;       // 잡은 순간 상대 위치에서 벗어난 최대 거리
+            public float MaxJitter;      // 한 스텝 상대 위치 변화 최대(떨림)
+            public int Jittery;          // 한 스텝에 상대 위치가 0.01 넘게 흔들린 스텝
+            public int FacingAway;       // 상자 반대쪽을 보는 스텝
+            public int SpriteInto;       // 그림이 상자 면을 1px 넘게 넘어간 스텝
+            public float MaxSpriteInto;
+            public float MaxRotation;    // 상자 회전 절댓값 최대
 
             public void Reset() {
                 Steps = JointSteps = PulledBack = GuardBlockedBox = GuardBlockedAny = Stacked = Ceiling = MissedPick =
-                    PickWithoutJoint = 0;
+                    PickWithoutJoint = Overlapped = Jittery = FacingAway = SpriteInto = 0;
+                MinGap = float.PositiveInfinity;
+                MaxDrift = MaxJitter = MaxSpriteInto = MaxRotation = 0f;
                 LastGuardReason = LastPickMiss = "";
             }
 
             public void Add(Sample s) {
                 Steps++;
+                if (s.JointOn && s.Box != null) {
+                    if (!float.IsNaN(s.Gap)) {
+                        MinGap = Mathf.Min(MinGap, s.Gap);
+                        if (s.Gap < -0.01f)
+                            Overlapped++;
+                    }
+
+                    if (!float.IsNaN(s.Drift))
+                        MaxDrift = Mathf.Max(MaxDrift, s.Drift);
+                    MaxJitter = Mathf.Max(MaxJitter, s.Jitter);
+                    if (s.Jitter > 0.01f)
+                        Jittery++;
+                    if (s.FacingAway)
+                        FacingAway++;
+                    if (s.SpriteOverlapPx > 1f)
+                        SpriteInto++;
+                    MaxSpriteInto = Mathf.Max(MaxSpriteInto, s.SpriteOverlapPx);
+                    MaxRotation = Mathf.Max(MaxRotation, Mathf.Abs(s.Rotation));
+                }
+
                 if (s.JointOn) {
                     JointSteps++;
                     var want = Mathf.Abs(s.PlayerVxSet);

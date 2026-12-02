@@ -18,7 +18,7 @@ namespace LDY.Tests {
         [TestCase("신호가 가면 사라지는 블록", AreaFillKind.DisappearDoor)]
         [TestCase("올라가면 보이는 영역_Area_1", AreaFillKind.Blind)]
         [TestCase("올라가면보이는영역", AreaFillKind.Blind)]
-        [TestCase("버튼문 테스트 열림_Area_0", AreaFillKind.None)]            // 규칙 없음
+        [TestCase("버튼문 테스트 열림_Area_0", AreaFillKind.ButtonDoor)]
         [TestCase("DarkArea_0", AreaFillKind.None)]
         [TestCase("TabArea_0", AreaFillKind.None)]
         [TestCase("", AreaFillKind.None)]
@@ -43,9 +43,15 @@ namespace LDY.Tests {
             Assert.AreEqual("Assets/HES/prefab/SwitchToInvisibleDoor.prefab", AreaFillRules.PrefabPathFor(AreaFillKind.DisappearDoor));
             Assert.AreEqual("Assets/HES/prefab/Blind.prefab", AreaFillRules.PrefabPathFor(AreaFillKind.Blind));
             Assert.IsNull(AreaFillRules.PrefabPathFor(AreaFillKind.None));
-            Assert.IsTrue(AreaFillRules.NeedsSignal(AreaFillKind.AppearDoor));
-            Assert.IsTrue(AreaFillRules.NeedsSignal(AreaFillKind.DisappearDoor));
-            Assert.IsFalse(AreaFillRules.NeedsSignal(AreaFillKind.Blind));
+            Assert.IsTrue(AreaFillRules.UsesSignalGroup(AreaFillKind.AppearDoor));
+            Assert.IsTrue(AreaFillRules.UsesSignalGroup(AreaFillKind.DisappearDoor));
+            Assert.IsFalse(AreaFillRules.UsesSignalGroup(AreaFillKind.Blind));
+            Assert.IsTrue(AreaFillRules.UsesSignalGroup(AreaFillKind.ButtonDoor));
+            Assert.AreEqual("Assets/HES/prefab/StandardDoor.prefab", AreaFillRules.PrefabPathFor(AreaFillKind.ButtonDoor));
+            Assert.IsFalse(AreaFillRules.StartsActive(AreaFillKind.AppearDoor));
+            Assert.IsTrue(AreaFillRules.StartsActive(AreaFillKind.DisappearDoor));
+            Assert.IsTrue(AreaFillRules.StartsActive(AreaFillKind.ButtonDoor));
+            Assert.AreEqual("SignalGroup_신호가 가면 나타남_Area_0", AreaFillRules.GroupName("신호가 가면 나타남_Area_0"));
         }
 
         // ---- 칸 범위 → 자리·개수 ----

@@ -8,6 +8,7 @@ namespace LDY.Hud.HudEditor {
     // 하단 작업표시줄: 능력 슬롯, 실행/해제 키, 조작 대상.
     internal static class HudTaskbarSection {
         private const int KeyGap = 4;
+        private const string SelectKeyName = "SelectKey";
 
         public static void Build(HudKit kit, RectTransform canvas, UiWorldAnchor switchMarker) {
             if (kit.Ui(canvas, "Taskbar", out var bar)) {
@@ -22,14 +23,23 @@ namespace LDY.Hud.HudEditor {
             var slot = Slot(kit, bar);
             var use = Key(kit, bar, "UseKey", HudKey.UseSkill, "실행");
             var drop = Key(kit, bar, "DropKey", HudKey.DropSkill, "해제");
+            // 조준(R)은 맨 끝: 능력에 따라 숨겼다 보였다 해도 앞 버튼 자리가 움직이지 않는다.
+            var selectIsNew = bar.Find(SelectKeyName) == null;
+            var select = Key(kit, bar, SelectKeyName, HudKey.SelectTarget, "조준");
             var target = ControlTarget(kit, bar);
-            KeyRow(kit, bar, slot, target, use, drop);
+            KeyRow(kit, bar, slot, target, use, drop, select);
+            if (selectIsNew) {
+                // 능력이 없을 때 모습으로 저장(AbilitySlotPresenter가 TargetSelector 능력일 때만 켠다).
+                select.gameObject.SetActive(false);
+                kit.Log.Info("SelectKey는 꺼진 채로 저장(대상 고르기 능력일 때만 켜짐)");
+            }
 
             var abilities = HudKit.Component<AbilitySlotPresenter>(bar.gameObject);
             HudKit.Wire(abilities, "skin", kit.Skin);
             HudKit.Wire(abilities, "slot", slot);
             HudKit.Wire(abilities, "useKey", use);
             HudKit.Wire(abilities, "dropKey", drop);
+            HudKit.Wire(abilities, "selectKey", select);
 
             var control = HudKit.Component<ControlTargetPresenter>(bar.gameObject);
             HudKit.Wire(control, "skin", kit.Skin);
@@ -91,23 +101,49 @@ namespace LDY.Hud.HudEditor {
 
             var so = new SerializedObject(row);
             var array = so.FindProperty("keys");
-            if (array.arraySize == 0) {
-                array.arraySize = keys.Length;
-                for (var i = 0; i < keys.Length; i++)
-                    array.GetArrayElementAtIndex(i).objectReferenceValue = keys[i].GetComponent<KeyCapFitter>();
-            }
+            var appended = AppendMissing(kit, array, keys);
             if (added)
                 so.FindProperty("gap").intValue = KeyGap;
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            if (!added)
+            if (!added && !appended)
                 return;
 
             row.Fit();
+            var right = 0f;
             foreach (var key in keys) {
                 var rect = (RectTransform)key.transform;
+                if (key.gameObject.activeSelf)
+                    right = Mathf.Max(right, rect.anchoredPosition.x + rect.rect.width);
                 kit.Log.Info($"키 버튼 배치 {key.name}: x={rect.anchoredPosition.x} y={rect.anchoredPosition.y} {rect.rect.width}x{rect.rect.height}");
             }
+
+            var field = (RectTransform)target.transform.parent;
+            var limitLeft = bar.rect.width + field.anchoredPosition.x - field.rect.width;
+            kit.Log.Info($"키 줄 오른쪽 끝 {right}px / 조작 대상 칸 왼쪽 {limitLeft}px (상태바 폭 {bar.rect.width}px)");
+        }
+
+        // 목록에 없는 버튼만 뒤에 붙인다(사람이 바꾼 순서·항목은 그대로). 붙였으면 true.
+        private static bool AppendMissing(HudKit kit, SerializedProperty array, KeyButtonView[] keys) {
+            var appended = false;
+            foreach (var key in keys) {
+                var fitter = key.GetComponent<KeyCapFitter>();
+                if (fitter == null)
+                    continue;
+
+                var present = false;
+                for (var i = 0; i < array.arraySize && !present; i++)
+                    present = array.GetArrayElementAtIndex(i).objectReferenceValue == fitter;
+                if (present)
+                    continue;
+
+                array.arraySize++;
+                array.GetArrayElementAtIndex(array.arraySize - 1).objectReferenceValue = fitter;
+                kit.Log.Info("키 줄에 추가 " + key.name);
+                appended = true;
+            }
+
+            return appended;
         }
 
         private static TMP_Text ControlTarget(HudKit kit, RectTransform bar) {

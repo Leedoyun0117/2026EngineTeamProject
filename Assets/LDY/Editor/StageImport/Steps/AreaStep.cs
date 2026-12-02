@@ -6,7 +6,8 @@ using UnityEngine;
 namespace LDY.StageImportEditor {
     // darkMask·tabzone·custom 영역 묶음마다 오브젝트 하나, 덮는 사각형마다 BoxCollider2D 트리거 하나.
     // 영역 오브젝트 자체는 아무것과도 닿지 않게 둔다(표시용). custom 영역은 이름표(EditorOnly, Scene 뷰 전용)를 붙이고,
-    // 규칙이 있는 이름(AreaFillRules: 신호가 가면 나타남 → SwitchToVisibleDoor, 올라가면 보이는 영역 → Blind 등)은 AreaFiller가 자식으로 채운다.
+    // 규칙이 있는 이름(AreaFillRules: 신호가 가면 나타남 → SwitchToVisibleDoor, 버튼문 → StandardDoor, 올라가면 보이는 영역 → Blind 등)은
+    // AreaFiller가 자식으로 채우고, 신호 묶음은 SignalGroupLinker가 가까운 스위치·버튼 door에 연결한다.
     internal sealed class AreaStep : ISceneStep {
         private const string RootName = AreaFiller.RootName;
         private const int IgnoreRaycastLayer = 2;
@@ -17,7 +18,7 @@ namespace LDY.StageImportEditor {
             int dark = 0, tab = 0;
             var named = new SortedDictionary<string, int>();
             var filled = new SortedDictionary<string, int>();
-            var doors = new List<GameObject>();
+            var fills = new List<AreaFillReport>();
             foreach (var area in context.Plan.Areas) {
                 switch (area.Kind) {
                     case AreaKind.Dark:
@@ -39,18 +40,15 @@ namespace LDY.StageImportEditor {
                         if (fill.Error != null) context.Log.Warn($"영역 채움 {go.name}: {fill.Error}");
                         filled.TryGetValue(name, out var count);
                         filled[name] = count + 1;
-                        if (AreaFillRules.NeedsSignal(fill.Kind)) doors.AddRange(fill.Placed);
+                        fills.Add(fill);
                         break;
                 }
             }
 
-            var signal = SignalLink.Apply(context.Scene, doors, out _, out var linkError);
-            if (signal != null) {
-                if (SignalLink.HasSource(context.Scene)) context.Log.Info(signal);
-                else context.Log.Warn(signal);
-            }
-
-            if (linkError != null && linkError != signal) context.Log.Warn(linkError);
+            // 신호 블록·버튼 문 묶음 → 가장 가까운 스위치·버튼 door(빈 것만). 스위치가 아직 없으면 "사용자 확인 필요"로 남는다.
+            var link = SignalGroupLinker.Run(context.Scene, fills, true);
+            foreach (var pair in link.PerGroup) context.Log.Info("신호 묶음 " + pair.Value);
+            if (link.Error != null) context.Log.Warn(link.Error);
 
             if (dark > 0) context.Log.Warn($"어둠 영역 {dark}개: 인식하는 런타임 코드가 없어 표시용으로만 만들었다");
             if (tab > 0) context.Log.Warn($"탭 공간 {tab}개: 인식하는 런타임 코드가 없어 표시용으로만 만들었다");

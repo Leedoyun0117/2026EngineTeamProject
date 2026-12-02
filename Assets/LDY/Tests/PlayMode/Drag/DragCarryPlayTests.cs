@@ -29,6 +29,7 @@ namespace LDY.Tests.Drag {
         private PlayerMoveSettings _settings;
         private PhysicsMaterial2D _playerMaterial;
         private JointCarry _carry;
+        private JointGrabFit _grab;
 
         [UnitySetUp]
         public IEnumerator SetUp() {
@@ -39,12 +40,14 @@ namespace LDY.Tests.Drag {
             GroundSensor.IgnoreJoinedBodies = true;
             _settings = ScriptableObject.CreateInstance<PlayerMoveSettings>();
             _carry = new JointCarry();
+            _grab = new JointGrabFit();
             MakeBlock("Floor", new Vector2(0f, -0.5f), new Vector2(60f, 1f));
         }
 
         [UnityTearDown]
         public IEnumerator TearDown() {
             _carry.Release();
+            _grab.Restore();
             foreach (var go in _made)
                 if (go != null)
                     Object.Destroy(go);
@@ -135,6 +138,136 @@ namespace LDY.Tests.Drag {
             TestContext.WriteLine("[보정, 위 상자는 안 옮김] 쌓인 상자 아래 칸 2칸 끌기\n" + r + Describe(rig));
             yield return null;
         }
+
+        // ── 잡는 순간: 상자가 플레이어 쪽으로 붙지 않는가 ──
+        // 잡기 = DragSkill_HTY.UseSkill과 같은 순서(connectedBody → enabled → 질량 25). 관절은 Player 프리팹과 같은
+        // 기본값(autoConfigureConnectedAnchor 켜짐, anchor 0, enableCollision 꺼짐). 보정 = DragAssist가 첫 물리 스텝 전에 부르는 JointGrabFit.
+
+        private const float HoldTolerance = 0.02f;
+        private const int HoldSteps = 30;
+
+        [UnityTest]
+        public IEnumerator Grab_Touching_HtyOnly_Record() {
+            var rig = FlatRig();
+            var h = Hold(rig, rig.Box, fit: false);
+            TestContext.WriteLine("[태영 설정 그대로] 맞닿은 상자 잡기\n" + h);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Grab_Touching_KeepsDistance_NoOverlap() {
+            var rig = FlatRig();
+            var h = Hold(rig, rig.Box, fit: true);
+            TestContext.WriteLine("[보정] 맞닿은 상자 잡기\n" + h);
+            h.AssertKept();
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Grab_WithGap_KeepsGap_NoOverlap() {
+            var rig = new Rig();
+            rig.Player = MakePlayer(new Vector2(0f, 0f));
+            rig.Box = MakeBox("Box", new Vector2(HalfWidth + 0.5f + 0.2f, 0.5f));
+            Settle(rig);
+            var h = Hold(rig, rig.Box, fit: true);
+            TestContext.WriteLine("[보정] 0.2 떨어진 상자 잡기(당겨 붙이지 않음)\n" + h);
+            h.AssertKept();
+            Assert.That(h.GapAfter, Is.GreaterThan(0.15f), "떨어진 상자를 당겨 붙임");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Grab_WhileWalkingInto_KeepsDistance_NoOverlap() {
+            var rig = FlatRig();
+            // 상자 쪽으로 걷던 중(밀던 중)에 잡는다.
+            for (var i = 0; i < 15; i++)
+                Step(rig, 1f, false);
+            var h = Hold(rig, rig.Box, fit: true);
+            TestContext.WriteLine("[보정] 밀던 중 잡기\n" + h);
+            h.AssertKept();
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Grab_Overlapping_PushesOutToContact() {
+            var rig = FlatRig();
+            // 잡기 직전 0.05 겹친 상태를 만든다(관절이 충돌을 끄므로 그대로 두면 겹친 채 붙든다).
+            rig.Box.position += new Vector2(-(Gap + 0.05f), 0f);
+            var h = Hold(rig, rig.Box, fit: true);
+            TestContext.WriteLine("[보정] 0.05 겹친 채 잡기\n" + h);
+            Assert.That(h.GapBefore, Is.LessThan(-0.03f), "겹친 상태를 못 만듦");
+            Assert.That(h.GapAfter, Is.GreaterThanOrEqualTo(-JointGrabFit.OverlapTolerance), "잡은 뒤에도 겹침\n" + h);
+            Assert.That(h.Jitter, Is.LessThan(HoldTolerance), "밀어낸 뒤 상자가 흔들림\n" + h);
+            yield return null;
+        }
+
+        private sealed class HoldResult {
+            public Vector2 OffsetBefore;
+            public Vector2 OffsetFirst;
+            public Vector2 OffsetAfter;
+            public float GapBefore;
+            public float GapFirst;
+            public float GapAfter;
+            public float MinGap = float.PositiveInfinity;
+            public float MaxDrift;
+            public float Jitter;
+            public float AutoError;
+            public JointGrabFit.Report Report;
+
+            public void AssertKept() {
+                Assert.That(Vector2.Distance(OffsetFirst, OffsetBefore), Is.LessThan(HoldTolerance), "잡는 순간 상자가 움직임\n" + this);
+                Assert.That(MaxDrift, Is.LessThan(HoldTolerance), "잡은 동안 상대 위치가 벗어남\n" + this);
+                Assert.That(MinGap, Is.GreaterThanOrEqualTo(-JointGrabFit.OverlapTolerance), "상자와 플레이어가 겹침\n" + this);
+            }
+
+            public override string ToString() =>
+                $"  잡기 전 상대 위치 {OffsetBefore:F3} 거리 {GapBefore:0.000}\n" +
+                $"  첫 스텝 뒤 {OffsetFirst:F3} 거리 {GapFirst:0.000}\n" +
+                $"  {HoldSteps}스텝 뒤 {OffsetAfter:F3} 거리 {GapAfter:0.000}  최소 거리 {MinGap:0.000}  최대 벗어남 {MaxDrift:0.000}  최대 떨림 {Jitter:0.000}\n" +
+                $"  자동 계산 관절 두 점 거리(잡는 순간) {AutoError:0.000}  보정 {(Report.Applied ? $"anchor {Report.AnchorAfter:F3} 옮김 {Report.Shift:F3}" : "안 함")}\n";
+        }
+
+        // 잡고 서 있기(입력 0, 보정 켜짐). 잡기 전과 같은 자리를 붙드는지 본다.
+        private HoldResult Hold(Rig rig, Rigidbody2D target, bool fit) {
+            var h = new HoldResult {
+                OffsetBefore = target.position - rig.Player.position,
+                GapBefore = GapOf(rig.Player, target)
+            };
+
+            rig.Joint.connectedBody = target;
+            rig.Joint.enabled = true;
+            target.mass = GrabMass;
+            h.AutoError = JointGrabFit.AnchorError(rig.Joint, target);
+            if (fit) {
+                _grab.Track(rig.Joint);
+                h.Report = _grab.Last;
+            }
+
+            var keep = h.OffsetBefore + (fit ? h.Report.Shift : Vector2.zero);
+            var prev = h.OffsetBefore;
+            for (var i = 0; i < HoldSteps; i++) {
+                Step(rig, 0f, true);
+                var offset = target.position - rig.Player.position;
+                var gap = GapOf(rig.Player, target);
+                if (i == 0) {
+                    h.OffsetFirst = offset;
+                    h.GapFirst = gap;
+                } else {
+                    h.Jitter = Mathf.Max(h.Jitter, Vector2.Distance(offset, prev));
+                }
+
+                h.MinGap = Mathf.Min(h.MinGap, gap);
+                h.MaxDrift = Mathf.Max(h.MaxDrift, Vector2.Distance(offset, keep));
+                prev = offset;
+            }
+
+            h.OffsetAfter = target.position - rig.Player.position;
+            h.GapAfter = GapOf(rig.Player, target);
+            return h;
+        }
+
+        private float GapOf(Rigidbody2D player, Rigidbody2D box) =>
+            _grab.Closest(player, box, out var d) ? d.distance : float.NaN;
 
         // ── 장치 ──
 

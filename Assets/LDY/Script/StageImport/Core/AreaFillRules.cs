@@ -7,11 +7,14 @@ namespace LDY.StageImport.Core {
     public enum AreaFillKind {
         None,
 
-        // HES SwitchToVisibleDoor(태그 Visible). Receiver.response가 켜지면 나타난다. 칸마다 하나.
+        // HES SwitchToVisibleDoor 그림(신호 블록과 같은 그림). 칸마다 하나. 묶은 부모를 꺼 두고 스위치·버튼 door로 켠다.
         AppearDoor,
 
-        // HES SwitchToInvisibleDoor(태그 Invisible). Receiver.response가 켜지면 사라진다. 칸마다 하나.
+        // HES SwitchToInvisibleDoor(신호 블록). 칸마다 하나. 묶은 부모를 켜 두고 스위치·버튼 door로 끈다.
         DisappearDoor,
+
+        // HES StandardDoor(월드 ButtonDoor Variant가 있으면 그것). 영역을 덮는 사각형마다 하나, 사각형 크기로 늘린다(Tiled).
+        ButtonDoor,
 
         // HES Blind(닿으면 검은 가림막이 걷힌다). 영역을 덮는 사각형마다 하나, 사각형 크기로 늘린다.
         Blind
@@ -21,6 +24,10 @@ namespace LDY.StageImport.Core {
         public const string AppearDoorPrefab = WorldObjectPaths.Hes + "SwitchToVisibleDoor.prefab";
         public const string DisappearDoorPrefab = WorldObjectPaths.Hes + "SwitchToInvisibleDoor.prefab";
         public const string BlindPrefab = WorldObjectPaths.Hes + "Blind.prefab";
+        public const string ButtonDoorPrefab = WorldObjectPaths.Hes + "StandardDoor.prefab";
+
+        // 신호 블록·버튼 문을 묶는 부모 이름 머리. 이 부모를 스위치·버튼의 door 필드에 넣는다.
+        public const string GroupPrefix = "SignalGroup_";
 
         // 채운 오브젝트 이름 머리. 다시 실행할 때 이 이름으로 이미 놓은 것을 찾는다.
         public const string PiecePrefix = "AreaFill_";
@@ -32,6 +39,7 @@ namespace LDY.StageImport.Core {
             ("신호가 가면 나타나는 블록", AreaFillKind.AppearDoor),
             ("신호가 가면 사라짐", AreaFillKind.DisappearDoor),
             ("신호가 가면 사라지는 블록", AreaFillKind.DisappearDoor),
+            ("버튼문 테스트 열림", AreaFillKind.ButtonDoor),
             ("올라가면 보이는 영역", AreaFillKind.Blind)
         };
 
@@ -58,15 +66,23 @@ namespace LDY.StageImport.Core {
             switch (kind) {
                 case AreaFillKind.AppearDoor: return AppearDoorPrefab;
                 case AreaFillKind.DisappearDoor: return DisappearDoorPrefab;
+                case AreaFillKind.ButtonDoor: return ButtonDoorPrefab;
                 case AreaFillKind.Blind: return BlindPrefab;
                 default: return null;
             }
         }
 
-        // 신호 문은 Receiver 목록에 넣어야 동작한다.
-        public static bool NeedsSignal(AreaFillKind kind) => kind == AreaFillKind.AppearDoor || kind == AreaFillKind.DisappearDoor;
+        // 부모 하나(SignalGroup_{영역 오브젝트 이름}) 아래로 묶어 스위치·버튼 door에 연결하는 종류.
+        // (예전에는 HES Receiver 목록에 넣었으나 버튼·스위치가 Receiver를 건드리지 않아 door 필드 방식으로 바꿈)
+        public static bool UsesSignalGroup(AreaFillKind kind) =>
+            kind == AreaFillKind.AppearDoor || kind == AreaFillKind.DisappearDoor || kind == AreaFillKind.ButtonDoor;
 
-        // 놓을 자리. 문은 칸마다 1x1(아래 행부터, 왼쪽부터), Blind는 영역을 덮는 겹치지 않는 사각형마다 하나.
+        // 묶은 부모의 처음 상태. 나타남만 꺼 두고, 사라짐·버튼 문은 켜 둔다(버튼·스위치가 끈다).
+        public static bool StartsActive(AreaFillKind kind) => kind != AreaFillKind.AppearDoor;
+
+        public static string GroupName(string markerName) => GroupPrefix + markerName;
+
+        // 놓을 자리. 신호 블록은 칸마다 1x1(아래 행부터, 왼쪽부터), 버튼 문·Blind는 영역을 덮는 겹치지 않는 사각형마다 하나.
         // Blind를 경계 사각형 하나로 늘리면 L자 영역에서 영역 밖 칸까지 가리므로 쓰지 않는다.
         public static List<GridRect> Pieces(AreaFillKind kind, IReadOnlyCollection<GridPoint> cells) {
             var distinct = new HashSet<GridPoint>(cells ?? new GridPoint[0]).ToList();
@@ -74,6 +90,7 @@ namespace LDY.StageImport.Core {
                 case AreaFillKind.AppearDoor:
                 case AreaFillKind.DisappearDoor:
                     return distinct.OrderBy(p => p.Y).ThenBy(p => p.X).Select(GridRect.Cell).ToList();
+                case AreaFillKind.ButtonDoor:
                 case AreaFillKind.Blind:
                     return RectCover.Cover(distinct);
                 default:

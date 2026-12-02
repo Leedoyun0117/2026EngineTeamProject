@@ -7,7 +7,8 @@ using UnityEngine;
 
 namespace LDY.StageImportEditor {
     // Imported 씬의 "Imported Areas" 영역을 기믹 프리팹으로 채운다(AreaFiller). Dry Run은 씬을 열어 보기만 하고 저장하지 않는다.
-    // Apply는 씬마다 채우고, 개수·프리팹·Receiver 목록을 검증한 뒤에만 저장한다. 다시 실행해도 같은 자리에는 더 놓지 않는다.
+    // Apply는 씬마다 채우고, 개수·프리팹·묶음 처음 상태·스위치/버튼 door 연결을 검증한 뒤에만 저장한다. 다시 실행해도 같은 자리에는 더 놓지 않는다.
+    // 신호 블록·버튼 문은 SignalGroup_{영역} 부모로 묶어 가장 가까운 스위치·버튼 door에 넣는다(SignalGroupLinker). 이미 찬 door는 덮어쓰지 않는다.
     internal static class AreaFillMenu {
         private const string Root = "LDY/Stage Import/";
 
@@ -30,37 +31,28 @@ namespace LDY.StageImportEditor {
                 var markers = AreaFiller.Markers(scene);
                 if (markers.Count == 0) return;
 
-                var lines = new List<string>();
-                var doors = new List<GameObject>();
-                var plannedDoors = 0;
+                var reports = new List<AreaFillReport>();
                 var changed = false;
                 string error = null;
                 foreach (var marker in markers) {
                     var cells = AreaFillRules.CellsOf(AreaFiller.RectsOf(marker));
                     var report = apply ? AreaFiller.Apply(marker, cells, target.World) : AreaFiller.Plan(marker, cells, target.World);
-                    lines.Add(report.Describe(apply));
+                    reports.Add(report);
                     if (report.Error != null && error == null) error = marker.name + ": " + report.Error;
-                    if (AreaFillRules.NeedsSignal(report.Kind)) {
-                        plannedDoors += report.Pieces.Count;
-                        doors.AddRange(report.Placed);
-                    }
-
                     changed |= report.Changed;
                 }
 
-                string signal;
-                if (apply) {
-                    signal = SignalLink.Apply(scene, doors, out var linkChanged, out var linkError);
-                    changed |= linkChanged;
-                    if (linkError != null && error == null) error = linkError;
-                }
-                else {
-                    signal = SignalLink.Describe(scene, plannedDoors);
-                }
+                var link = SignalGroupLinker.Run(scene, reports, apply);
+                changed |= link.Changed;
+                if (link.Error != null && error == null) error = link.Error;
 
                 log.Info($"{target.FileName} (월드 {target.World})");
-                foreach (var line in lines) log.Info("  " + line);
-                if (signal != null) log.Info("  " + signal);
+                foreach (var report in reports) {
+                    log.Info("  " + report.Describe(apply));
+                    if (report.GroupName != null && link.PerGroup.TryGetValue(report.GroupName, out var line)) log.Info("    " + line);
+                }
+
+                foreach (var line in link.Extra) log.Info("  " + line);
                 if (!apply) return;
 
                 if (error != null) {

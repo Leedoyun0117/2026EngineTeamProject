@@ -5,7 +5,7 @@ using UnityEngine;
 namespace LDY.Script {
     // 태영 DragSkill_HTY가 켠 FixedJoint2D(잡은 상자)를 새 이동 코드와 함께 움직이게 하는 LDY 쪽 보정.
     // 이동 코드(JJBPlayer.FixedUpdate → Drive)가 플레이어 속도를 정한 뒤 실행되도록 실행 순서를 늦춘다.
-    // 태영 코드는 건드리지 않고, 관절 상태(enabled, connectedBody)만 읽는다.
+    // 태영 코드는 건드리지 않는다. 관절 상태(enabled, connectedBody)를 읽고, 잡는 순간에만 관절 anchor를 실행 중에 맞춘다(JointGrabFit).
     [DefaultExecutionOrder(10000)]
     public sealed class DragAssist : MonoBehaviour {
         // F2 "드래그" 탭에서 켜고 끈다.
@@ -13,6 +13,7 @@ namespace LDY.Script {
         public static bool GuardIgnorePushable = true;
 
         public static readonly JointCarry Carry = new JointCarry();
+        public static readonly JointGrabFit Grab = new JointGrabFit();
 
         private static readonly WaitForFixedUpdate AfterStep = new WaitForFixedUpdate();
 
@@ -39,11 +40,17 @@ namespace LDY.Script {
 
         private void OnEnable() => StartCoroutine(SampleAfterPhysics());
 
-        private void OnDisable() => Carry.Release();
+        private void OnDisable() {
+            Carry.Release();
+            Grab.Restore();
+        }
 
         private void FixedUpdate() {
             Resolve();
             var box = _joint != null && _joint.enabled ? _joint.connectedBody : null;
+
+            // 태영 UseSkill(Update)이 관절을 켠 뒤 첫 물리 스텝 전: 연결 순간 상대 위치를 붙든다.
+            Grab.Track(_joint);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             DragProbe.BeforeCarry(_body, _joint, _skill);
@@ -71,6 +78,7 @@ namespace LDY.Script {
             if (body == _body)
                 return;
 
+            Grab.Restore();
             _body = body;
             _skill = body != null ? body.GetComponentInChildren<DragSkill_HTY>(true) : null;
             _joint = _skill != null ? _skill.GetComponentInParent<FixedJoint2D>() : null;
