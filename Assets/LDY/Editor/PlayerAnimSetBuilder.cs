@@ -86,12 +86,18 @@ namespace LDY.Script {
                 present[i] = frames[i] != null;
 
             var names = new List<string>();
+            var optional = new List<string>();
             foreach (var spec in source.Specs)
-                names.Add(spec.Name);
+                (spec.Optional ? optional : names).Add(spec.Name);
 
-            var errors = TagRangeValidator.Validate(info, present, names);
-            if (errors.Count == 0)
+            var errors = TagRangeValidator.Validate(info, present, names, optional);
+            if (errors.Count == 0) {
+                var missing = TagRangeValidator.MissingOptional(info, optional);
+                if (missing.Count > 0)
+                    Debug.LogWarning($"[PlayerAnimSetBuilder] {source.AsepritePath}에 태그 {string.Join(", ", missing)} 가 없음. "
+                                     + "빌드는 계속하고 런타임에 기존 Grab 클립으로 대체합니다");
                 return true;
+            }
 
             Debug.LogError($"[PlayerAnimSetBuilder] 중단: {source.AsepritePath} 태그 범위가 스프라이트와 어긋남\n- {string.Join("\n- ", errors)}");
             return false;

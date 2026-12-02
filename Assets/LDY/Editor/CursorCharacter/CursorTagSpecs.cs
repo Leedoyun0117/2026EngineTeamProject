@@ -7,10 +7,14 @@ namespace LDY.Script {
         public readonly PlayerAnimId Id;
         public readonly bool Loop;
 
-        public TagSpec(string name, PlayerAnimId id, bool loop) {
+        // 파일에 없어도 빌드를 멈추지 않는 태그. 없으면 런타임에 PlayerAnimFallback 대체 클립(Grab)을 쓴다.
+        public readonly bool Optional;
+
+        public TagSpec(string name, PlayerAnimId id, bool loop, bool optional = false) {
             Name = name;
             Id = id;
             Loop = loop;
+            Optional = optional;
         }
     }
 
@@ -30,6 +34,8 @@ namespace LDY.Script {
             new("rope_climb", PlayerAnimId.RopeClimb, true),
             new("rope_climb_down", PlayerAnimId.RopeClimbDown, true),
             new("push", PlayerAnimId.Push, true),
+            new("pull", PlayerAnimId.Pull, true, true),
+            new("grip", PlayerAnimId.Grip, true, true),
             new("land", PlayerAnimId.Land, false),
             new("trapped", PlayerAnimId.Trapped, false),
             new("death", PlayerAnimId.Death, false)

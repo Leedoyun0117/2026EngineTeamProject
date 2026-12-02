@@ -39,11 +39,15 @@ namespace LDY.StageImport.Core {
 
     // 연결할 묶음 하나. Rects: 묶음이 덮는 칸(거리 계산용).
     public sealed class SignalRequest {
-        public SignalRequest(string group, AreaFillKind kind, IReadOnlyList<GridRect> rects) {
+        public SignalRequest(string group, AreaFillKind kind, IReadOnlyList<GridRect> rects, bool ignoreMaxDistance = false) {
             Group = group;
             Kind = kind;
             Rects = rects ?? Array.Empty<GridRect>();
+            IgnoreMaxDistance = ignoreMaxDistance;
         }
+
+        // 같은 이름의 버튼문 영역들을 한 묶음으로 묶고 버튼이 하나뿐일 때(AreaBundleRules)만 12칸 제한을 무시한다.
+        public bool IgnoreMaxDistance { get; }
 
         public string Group { get; }
         public AreaFillKind Kind { get; }
@@ -147,7 +151,7 @@ namespace LDY.StageImport.Core {
                     continue;
                 }
 
-                if (plan.Distance > MaxDistance) {
+                if (plan.Distance > MaxDistance && !plan.Request.IgnoreMaxDistance) {
                     plan.Reason = $"가장 가까운 것도 {MaxDistance:0}칸보다 멂";
                     continue;
                 }

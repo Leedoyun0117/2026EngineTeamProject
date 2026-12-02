@@ -49,8 +49,8 @@ namespace LDY.Script {
             var contact = dragging ? 0 : ContactSide();
             var grounded = _motion != null && _motion.IsGrounded;
             var inputX = _input != null ? _input.MoveDir.x : 0f;
-            _pose = BoxPoseRules.Resolve(dragging, grounded, contact, inputX);
             _side = dragging ? dragSide : contact;
+            _pose = BoxPoseRules.Resolve(dragging, grounded, _side, inputX);
         }
 
         private bool TryDragSide(out int side) {

@@ -4,11 +4,12 @@ using System.Linq;
 namespace LDY.Script {
     // 파일의 태그 범위가 기대한 태그 이름과 임포트된 스프라이트 번호에 맞는지 검사한다.
     public static class TagRangeValidator {
+        // optionalNames: 파일에 없어도 되는 태그(없으면 대체 클립을 쓴다). 있으면 범위 검사는 똑같이 한다.
         public static List<string> Validate(AsepriteTagInfo info, IReadOnlyList<bool> spritePresent,
-            IReadOnlyCollection<string> expectedNames) {
+            IReadOnlyCollection<string> expectedNames, IReadOnlyCollection<string> optionalNames = null) {
             var errors = new List<string>();
             CheckSpriteCount(info, spritePresent, errors);
-            CheckNames(info, expectedNames, errors);
+            CheckNames(info, expectedNames, optionalNames ?? new string[0], errors);
             foreach (var tag in info.Tags)
                 CheckRange(tag, info.FrameCount, spritePresent, errors);
 
@@ -22,7 +23,14 @@ namespace LDY.Script {
                 errors.Add($"스프라이트 {count}개 / 프레임 {info.FrameCount}개로 맞지 않음");
         }
 
-        private static void CheckNames(AsepriteTagInfo info, IReadOnlyCollection<string> expected, List<string> errors) {
+        // 파일에 없는 선택 태그 이름. 빌드는 멈추지 않고 경고만 남길 때 쓴다.
+        public static List<string> MissingOptional(AsepriteTagInfo info, IReadOnlyCollection<string> optionalNames) {
+            var names = info.Tags.Select(t => t.Name).ToList();
+            return optionalNames.Where(n => !names.Contains(n)).ToList();
+        }
+
+        private static void CheckNames(AsepriteTagInfo info, IReadOnlyCollection<string> expected,
+            IReadOnlyCollection<string> optional, List<string> errors) {
             var names = info.Tags.Select(t => t.Name).ToList();
             foreach (var duplicate in names.GroupBy(n => n).Where(g => g.Count() > 1))
                 errors.Add($"태그 '{duplicate.Key}' 가 {duplicate.Count()}번 나옴");
@@ -30,7 +38,7 @@ namespace LDY.Script {
             foreach (var missing in expected.Where(n => !names.Contains(n)))
                 errors.Add($"태그 '{missing}' 가 파일에 없음");
 
-            foreach (var unknown in names.Where(n => !expected.Contains(n)).Distinct())
+            foreach (var unknown in names.Where(n => !expected.Contains(n) && !optional.Contains(n)).Distinct())
                 errors.Add($"태그 '{unknown}' 는 기대한 이름이 아님");
         }
 

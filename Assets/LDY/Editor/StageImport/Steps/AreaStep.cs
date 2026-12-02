@@ -46,7 +46,7 @@ namespace LDY.StageImportEditor {
             }
 
             // 신호 블록·버튼 문 묶음 → 가장 가까운 스위치·버튼 door(빈 것만). 스위치가 아직 없으면 "사용자 확인 필요"로 남는다.
-            var link = SignalGroupLinker.Run(context.Scene, fills, true);
+            var link = SignalGroupLinker.Run(context.Scene, fills, true, context.Job.Assignment.StageId);
             foreach (var pair in link.PerGroup) context.Log.Info("신호 묶음 " + pair.Value);
             if (link.Error != null) context.Log.Warn(link.Error);
 
