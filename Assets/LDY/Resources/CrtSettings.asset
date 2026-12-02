@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92fc04565736887459fbb75e9c4775f0, type: 3}
+  m_Name: CrtSettings
+  m_EditorClassIdentifier: LDY.Crt::LDY.Crt.CrtSettings
+  enabled: 1
+  excludedScenes:
+  - LDY_TitleScene
+  scanlineIntensity: 0.12846094
+  scanlineCount: 117
+  vignetteIntensity: 0.2042214
+  vignetteSoftness: 0.3313634
+  colorBleed: 0.29879445
+  gradeEnabled: 1
+  gradeBlendSeconds: 0.6
+  outsideGrade:
+    saturation: 1
+    contrast: 1
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    tintStrength: 0
+  chapterGrades:
+  - saturation: 1
+    contrast: 1
+    tint: {r: 0.78, g: 0.9, b: 1, a: 1}
+    tintStrength: 0.06
+  - saturation: 1
+    contrast: 1.02
+    tint: {r: 0.55, g: 0.74, b: 1, a: 1}
+    tintStrength: 0.09
+  - saturation: 0.92
+    contrast: 1.05
+    tint: {r: 0.36, g: 0.45, b: 0.85, a: 1}
+    tintStrength: 0.12

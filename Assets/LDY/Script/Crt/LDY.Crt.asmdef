@@ -1,0 +1,21 @@
+{
+    "name": "LDY.Crt",
+    "rootNamespace": "LDY.Crt",
+    "references": [
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "LDY.Flow",
+        "LDY.Flow.Core",
+        "LDY.PlayerMotion",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
