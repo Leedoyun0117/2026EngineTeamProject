@@ -27,22 +27,41 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
     public void UseSkill()
     {
         if (!CanUse()) return;
-
+        float nearRange = float.MaxValue;
+        
         Collider2D[] _rbColl = Physics2D.OverlapCircleAll(transform.position, _detectRange);
+        Collider2D nearColl = _rbColl[0];
+
 
         foreach (Collider2D coll in _rbColl)
         {
             if (coll.TryGetComponent(out DragObj Obj))
             {
-                _joint.connectedBody = Obj._rb;
-                _joint.enabled = true;
-                _dragObj = Obj.gameObject;
-                _canDrag = false;
-                _saveMass = Obj._rb.mass;
-                Obj._rb.mass = 25;
-                break;
+                float collRange = Vector2.Distance(transform.position, coll.transform.position);
+
+                if (collRange < nearRange)
+                {
+                    nearRange = collRange;
+                    nearColl = coll;
+                }
             }
         }
+
+        if (nearColl.gameObject.TryGetComponent(out DragObj drag))
+        {
+            _joint.connectedBody = drag._rb;
+            _joint.enabled = true;
+            _dragObj = drag.gameObject;
+            _canDrag = false;
+            _saveMass = drag._rb.mass;
+            drag._rb.mass = 25;
+        }
+        else
+        {
+            return;
+        }
+
+
     }
 
     public void Enter()
