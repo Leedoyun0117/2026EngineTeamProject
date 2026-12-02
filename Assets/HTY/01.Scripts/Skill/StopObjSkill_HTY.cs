@@ -4,7 +4,6 @@ using HTY._01.Scripts.Skill;
 using JJB.Script;
 using JJB.Script.MovingBlock;
 using System.Collections;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
