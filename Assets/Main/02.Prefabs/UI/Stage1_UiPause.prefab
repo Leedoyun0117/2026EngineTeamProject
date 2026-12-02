@@ -14,7 +14,6 @@ GameObject:
   - component: {fileID: 5360582066686350990}
   - component: {fileID: -5149123290983984692}
   - component: {fileID: 4708474772432532069}
-  - component: {fileID: 6731186489409352438}
   m_Layer: 10
   m_Name: Stage1_UiPause
   m_TagString: Untagged
@@ -190,18 +189,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.Player.GimmickSkillProvider
   skillData: {fileID: 11400000, guid: d94abec47d862174ca6a8a07f2de143f, type: 2}
---- !u!114 &6731186489409352438
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7577770505021860882}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2c0a41a20a2d3e24585f283f7b1fe39c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Block2DBrightnessColor_HTY
-  obstacleLayer:
-    serializedVersion: 2
-    m_Bits: 4294967295

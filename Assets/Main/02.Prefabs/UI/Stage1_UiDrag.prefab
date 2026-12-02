@@ -14,7 +14,6 @@ GameObject:
   - component: {fileID: 8801745994895156913}
   - component: {fileID: 6176455509611769856}
   - component: {fileID: -6336295929309829258}
-  - component: {fileID: 5275272484491679777}
   m_Layer: 10
   m_Name: Stage1_UiDrag
   m_TagString: Untagged
@@ -190,18 +189,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.Player.GimmickSkillProvider
   skillData: {fileID: 11400000, guid: cd0b2b4360a436b47807242873cedf01, type: 2}
---- !u!114 &5275272484491679777
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 938297847385247349}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2c0a41a20a2d3e24585f283f7b1fe39c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Block2DBrightnessColor_HTY
-  obstacleLayer:
-    serializedVersion: 2
-    m_Bits: 4294967295

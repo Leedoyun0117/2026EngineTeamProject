@@ -408,7 +408,7 @@ Transform:
   m_GameObject: {fileID: 345170984}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.5, y: 30.008495, z: -10}
+  m_LocalPosition: {x: 8.9, y: 30, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -511,6 +511,26 @@ PrefabInstance:
     - target: {fileID: 6837175431372657125, guid: b3b9af77302f1f440b225084917adcb4, type: 3}
       propertyPath: m_Name
       value: PlayerMerged
+      objectReference: {fileID: 0}
+    - target: {fileID: 8514050975018564325, guid: b3b9af77302f1f440b225084917adcb4, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8514050975018564325, guid: b3b9af77302f1f440b225084917adcb4, type: 3}
+      propertyPath: m_PointLightInnerAngle
+      value: 360
+      objectReference: {fileID: 0}
+    - target: {fileID: 8514050975018564325, guid: b3b9af77302f1f440b225084917adcb4, type: 3}
+      propertyPath: m_PointLightOuterAngle
+      value: 360
+      objectReference: {fileID: 0}
+    - target: {fileID: 8514050975018564325, guid: b3b9af77302f1f440b225084917adcb4, type: 3}
+      propertyPath: m_PointLightInnerRadius
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 8514050975018564325, guid: b3b9af77302f1f440b225084917adcb4, type: 3}
+      propertyPath: m_PointLightOuterRadius
+      value: 0.7
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2848,6 +2868,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: NormalButton
       objectReference: {fileID: 0}
+    - target: {fileID: 4600139404752172691, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
+      propertyPath: door
+      value: 
+      objectReference: {fileID: 2067908165}
     - target: {fileID: 6336363028894849319, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
       propertyPath: m_LocalPosition.x
       value: 16.5
@@ -3504,7 +3528,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: CuttingBlock
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: -3262637022208931411, guid: e0bf36cf465b4264cb5c7579b2c51dad, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -3664,7 +3689,7 @@ Transform:
   m_GameObject: {fileID: 737493973}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.888888, y: 30.0085, z: -10}
+  m_LocalPosition: {x: 8.9, y: 30, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4018,7 +4043,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: CuttingBlock
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: -3262637022208931411, guid: e0bf36cf465b4264cb5c7579b2c51dad, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -4038,15 +4064,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2645562610017004556, guid: 30ff1f3d4f8fff947b8671cba92babcb, type: 3}
       propertyPath: m_Size.x
-      value: 18.066666
+      value: 43.666668
       objectReference: {fileID: 0}
     - target: {fileID: 4026107130338022284, guid: 30ff1f3d4f8fff947b8671cba92babcb, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 6.222222
+      value: 6.2299995
       objectReference: {fileID: 0}
     - target: {fileID: 4026107130338022284, guid: 30ff1f3d4f8fff947b8671cba92babcb, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 21.005949
+      value: 21
       objectReference: {fileID: 0}
     - target: {fileID: 4040565380149986135, guid: 30ff1f3d4f8fff947b8671cba92babcb, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4094,11 +4120,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5897529948610740128, guid: 30ff1f3d4f8fff947b8671cba92babcb, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 8.444444
+      value: 8.455
       objectReference: {fileID: 0}
     - target: {fileID: 5897529948610740128, guid: 30ff1f3d4f8fff947b8671cba92babcb, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 28.508074
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 8894186007172142819, guid: 30ff1f3d4f8fff947b8671cba92babcb, type: 3}
       propertyPath: m_Name
@@ -4161,7 +4187,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: CuttingBlock
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: -3262637022208931411, guid: e0bf36cf465b4264cb5c7579b2c51dad, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -4239,7 +4266,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: CuttingBlock
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: -3262637022208931411, guid: e0bf36cf465b4264cb5c7579b2c51dad, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -4531,7 +4559,7 @@ MonoBehaviour:
   m_BlendStyleIndex: 0
   m_FalloffIntensity: 0.5
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 1
+  m_Intensity: 0
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
   m_ApplyToSortingLayers: 00000000
@@ -4732,7 +4760,8 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 0}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -4888,7 +4917,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: CuttingBlock
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: -3262637022208931411, guid: e0bf36cf465b4264cb5c7579b2c51dad, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -5106,7 +5136,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: CuttingBlock
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: -3262637022208931411, guid: e0bf36cf465b4264cb5c7579b2c51dad, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -5216,7 +5247,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: ui_light
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 0}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
