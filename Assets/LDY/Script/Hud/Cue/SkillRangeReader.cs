@@ -5,19 +5,18 @@ using LDY.Hud.Physics;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 능력별 사거리. 드래그는 DragSkill_HTY, 나머지는 TargetSelector_HTY와 같은 원(그 컴포넌트의 transform.position, _detectRange)으로
-    // SkillOverlap 질의를 한다. 태영 코드에 공개 값이 없어 비공개 필드를 읽고, 못 읽으면 항상 사거리 안으로 본다.
+    // 능력별 사거리. 드래그는 DragSkill_HTY(공개 _detectRange), 나머지는 TargetSelector_HTY와 같은 원(그 컴포넌트의 transform.position, _detectRange)으로
+    // SkillOverlap 질의를 한다. TargetSelector는 공개 값이 없어 비공개 필드를 읽고, 못 읽으면 항상 사거리 안으로 본다.
     public sealed class SkillRangeReader {
         private const float RetrySeconds = 1f;
 
         private static readonly PrivateField<float> SelectorRange =
             PrivateField<float>.Find(typeof(TargetSelector_HTY), "_detectRange");
-        private static readonly PrivateField<float> DragRange =
-            PrivateField<float>.Find(typeof(DragSkill_HTY), "_detectRange");
 
         private readonly SkillOverlap _overlap = new SkillOverlap();
         private TargetSelector_HTY _selector;
         private DragSkill_HTY _drag;
+        private FixedJoint2D _dragJoint;
         private float _nextTry;
         private bool _known;
 
@@ -38,14 +37,32 @@ namespace LDY.Hud {
 
         public bool InRange(GameObject target) => !_known || _overlap.Contains(target);
 
+        // 지금 C를 누르면 DragSkill_HTY가 잡을(또는 잡고 있는) DragObj의 GameObject. 잡고 있으면 관절에 붙은 몸,
+        // 아니면 UseSkill과 같은 질의 Physics2D.OverlapCircleAll(transform.position, _detectRange)에서 처음 만나는 DragObj.
+        public GameObject DragPick() {
+            Find();
+            if (_drag == null)
+                return null;
+
+            if (_dragJoint == null)
+                _dragJoint = _drag.GetComponentInParent<FixedJoint2D>();
+            if (_dragJoint != null && _dragJoint.enabled && _dragJoint.connectedBody != null)
+                return _dragJoint.connectedBody.gameObject;
+
+            foreach (var hit in Physics2D.OverlapCircleAll(_drag.transform.position, _drag._detectRange))
+                if (hit.TryGetComponent<DragObj>(out _))
+                    return hit.gameObject;
+            return null;
+        }
+
         private bool TryCircle(AbilityId ability, out Vector2 center, out float radius) {
             center = default;
             radius = 0f;
             if (ability == AbilityId.Drag) {
-                if (_drag == null || DragRange == null)
+                if (_drag == null)
                     return false;
                 center = _drag.transform.position;
-                radius = DragRange.Read(_drag);
+                radius = _drag._detectRange;
                 return true;
             }
 

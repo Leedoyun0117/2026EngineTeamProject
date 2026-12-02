@@ -96,6 +96,7 @@ namespace LDY.Script {
             }
 
             SerializedValueCopier.Copy(source, target, map, $"B→{typeName}", _log);
+            EnabledStateCopier.Copy(source, target, $"B→{typeName}", _log);
         }
 
         private void CopySubtree(Transform source, HierarchyMap map) {
@@ -111,6 +112,7 @@ namespace LDY.Script {
 
                 var label = $"B→{HierarchyPaths.Relative(_hty.transform, source)}.{component.GetType().Name}";
                 SerializedValueCopier.Copy(component, target, map, label, _log, AdjustFor(component));
+                EnabledStateCopier.Copy(component, target, label, _log);
             }
 
             foreach (Transform child in source)

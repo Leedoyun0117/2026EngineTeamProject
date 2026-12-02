@@ -3,7 +3,8 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 능력을 들고 있는 동안 그 능력으로 쓸 수 있는 화면 안 대상에 외곽선과 말풍선을 띄운다.
+    // 능력을 들고 있는 동안 그 능력으로 쓸 수 있는 화면 안 대상에 외곽선을, 지금 C로 쓰일 대상 하나에만 말풍선을 띄운다.
+    // 말풍선이 다른 대상(쌓인 상자 등)과 겹치면 그 덩어리 맨 위로 올린다.
     // 능력이 바뀌면 그 프레임에 다시 찾고, 그 외에는 scanInterval마다 찾는다.
     public sealed class AbilityCuePresenter : MonoBehaviour, IHudPresenter, IHudTicker {
         [SerializeField] private HudSkin skin;
@@ -15,6 +16,7 @@ namespace LDY.Hud {
         private readonly CueOutlineSet _outlines = new CueOutlineSet();
         private readonly HtyHighlightSwitch _highlight = new HtyHighlightSwitch();
         private readonly List<CueTarget> _targets = new List<CueTarget>();
+        private readonly List<HudRect> _others = new List<HudRect>();
         private IAbilitySource _ability;
         private AbilitySlotState _held;
         private float _scanTimer;
@@ -66,8 +68,12 @@ namespace LDY.Hud {
             var view = camera != null ? CueTargetScanner.ViewRect(camera) : default;
 
             _range.Prepare(_held.Id);
+            var active = ActiveTarget(selected);
             _outlines.BeginFrame();
-            var shown = 0;
+            _others.Clear();
+            var hasBubble = false;
+            var bubbleRect = default(HudRect);
+            var bubbleAlpha = 1f;
             foreach (var target in _targets) {
                 if (!target.Alive || !target.Owner.gameObject.activeInHierarchy)
                     continue;
@@ -76,27 +82,46 @@ namespace LDY.Hud {
                 if (camera == null || !view.Overlaps(new Rect(bounds.min, bounds.size)))
                     continue;
 
-                var look = AbilityCueRules.Resolve(target.Ability, _held, _range.InRange(target.Owner.gameObject),
-                    selected == target.Owner.transform);
-                if (!look.Visible)
+                var rect = new HudRect(bounds.min.x, bounds.min.y, bounds.size.x, bounds.size.y);
+                var isActive = active != null && target.Owner.gameObject == active;
+                var look = AbilityCueRules.Resolve(target.Ability, _held, _range.InRange(target.Owner.gameObject), isActive);
+                if (!look.Visible) {
+                    _others.Add(rect);
                     continue;
+                }
 
                 var alpha = look.Dimmed ? settings.outOfRangeAlpha : 1f;
                 var color = new Color(baseColor.r * brightness, baseColor.g * brightness, baseColor.b * brightness, baseColor.a * alpha);
                 _outlines.Show(target.Sprite, settings.outlineMaterial, color, look.Thick);
 
-                var bubble = bubbles != null ? bubbles.Get(shown) : null;
-                if (bubble == null)
-                    continue;
-
-                var rect = new HudRect(bounds.min.x, bounds.min.y, bounds.size.x, bounds.size.y);
-                bubble.Show(camera, rect, icon, height, alpha, look.ShowKey ? glyph : null);
-                shown++;
+                // 말풍선은 지금 C로 실제 쓰일 대상 하나에만. 나머지는 외곽선만.
+                if (look.ShowKey && !hasBubble) {
+                    hasBubble = true;
+                    bubbleRect = rect;
+                    bubbleAlpha = alpha;
+                } else {
+                    _others.Add(rect);
+                }
             }
 
             _outlines.EndFrame();
+            var bubble = hasBubble && bubbles != null ? bubbles.Get(0) : null;
+            if (bubble != null) {
+                if (bubble.WorldExtent(camera, height, out var halfWidth, out var reach))
+                    bubbleRect = CueStack.Lift(bubbleRect, _others, halfWidth, reach);
+                bubble.Show(camera, bubbleRect, icon, height, bubbleAlpha, glyph);
+            }
+
             if (bubbles != null)
-                bubbles.HideFrom(shown);
+                bubbles.HideFrom(bubble != null ? 1 : 0);
+        }
+
+        // 지금 C를 누르면 실제로 잡히거나 쓰일 대상. 드래그는 DragSkill_HTY와 같은 기준(잡고 있으면 그것, 아니면 겹친 것 중 첫 DragObj),
+        // 나머지는 TargetSelector_HTY가 고른 대상.
+        private GameObject ActiveTarget(Transform selected) {
+            if (_held.Id == AbilityId.Drag)
+                return _range.DragPick();
+            return selected != null ? selected.gameObject : null;
         }
 
         private Sprite Icon(AbilityId id) {

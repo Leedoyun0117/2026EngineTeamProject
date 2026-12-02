@@ -20,7 +20,9 @@ namespace LDY.StageImport.Core {
             new WorldObjectKindInfo(WorldObjectKind.Lever, "레버 / 스위치", null, "레버", "스위치"),
             // 문과 버튼 문은 같은 HES StandardDoor·같은 그림을 쓰고 기본 색만 다르다. 씬에서는 custom 묶음 이름으로 가른다.
             Tinted(new WorldObjectKindInfo(WorldObjectKind.Door, "문", null, "문"), DoorToolColor),
-            Tinted(new WorldObjectKindInfo(WorldObjectKind.ButtonDoor, "버튼 문", null, "버튼 문"), ButtonDoorToolColor)
+            Tinted(new WorldObjectKindInfo(WorldObjectKind.ButtonDoor, "버튼 문", null, "버튼 문"), ButtonDoorToolColor),
+            // 툴에서는 영역("신호가 가면 나타남")으로 칠한다. Fill Imported Areas가 칸마다 하나씩 놓는다.
+            new WorldObjectKindInfo(WorldObjectKind.AppearBlock, "신호가 가면 나타나는 블록", null, "신호가 가면 나타남", "신호가 가면 나타나는 블록")
         };
 
         // ---- 종류 기본 색: 툴 팔레트 원색을 흰색 쪽으로 TintLighten만큼 섞은 값(그림 명암이 살도록). 색은 여기 한 곳에서만 정한다. ----
@@ -46,6 +48,14 @@ namespace LDY.StageImport.Core {
             Cell(WorldObjectKind.SignalBlock, 2, Hes + "SwitchToInvisibleDoor.prefab", PlaceAnchor.Center,
                 new WorldPartSpec("", Art2 + "tree_row_block.aseprite", Center, PartFit.ArtBounds, stillTag: "on")),
             Cell(WorldObjectKind.SignalBlock, 3, Hes + "SwitchToInvisibleDoor.prefab", PlaceAnchor.Center,
+                new WorldPartSpec("", Art3 + "signal_block.aseprite", Center, PartFit.ArtBounds, stillTag: "on")),
+
+            // 나타나는 블록: 같은 Receiver가 반대로 켠다(response가 켜지면 보임). 보일 때 모습이 신호 블록과 같아 같은 그림 "on".
+            Cell(WorldObjectKind.AppearBlock, 1, AreaFillRules.AppearDoorPrefab, PlaceAnchor.Center,
+                new WorldPartSpec("", Art1 + "signal_block.aseprite", Center, PartFit.ArtBounds, stillTag: "on")),
+            Cell(WorldObjectKind.AppearBlock, 2, AreaFillRules.AppearDoorPrefab, PlaceAnchor.Center,
+                new WorldPartSpec("", Art2 + "tree_row_block.aseprite", Center, PartFit.ArtBounds, stillTag: "on")),
+            Cell(WorldObjectKind.AppearBlock, 3, AreaFillRules.AppearDoorPrefab, PlaceAnchor.Center,
                 new WorldPartSpec("", Art3 + "signal_block.aseprite", Center, PartFit.ArtBounds, stillTag: "on")),
 
             // 상자 버튼: 원본 프리팹이 없어 LDY 바탕(ButtonBox + 트리거)을 만든다. ButtonBox는 자기 그림을 바꾸지 않음 → idle 반복만.
