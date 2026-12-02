@@ -1,16 +1,19 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 
 namespace HES.Script.Object {
     public class NormalButton : ButtonParent {
-        [SerializeField] private GameObject door;
-
+        [SerializeField] private List<GameObject> door;
+        
         protected override void OnTriggerEnter2D(Collider2D other) {
             base.OnTriggerEnter2D(other);
             OpenDoor();
         }
 
         private void OpenDoor() {
-            door.SetActive(false);
+            foreach (var i in door) {
+                i.SetActive(false);
+            }
         }
     }
 }
