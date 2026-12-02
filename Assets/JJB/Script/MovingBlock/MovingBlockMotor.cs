@@ -42,12 +42,8 @@ namespace JJB.Script.MovingBlock
 
         public void StartMoving()
         {
-            if (_rb == null)
-                return;
-
-            if (moveDirection == Vector2.zero ||
-                moveDistance <= 0f ||
-                moveDuration <= 0f)
+            if (_rb == null || moveDirection == Vector2.zero ||
+                moveDistance <= 0f || moveDuration <= 0f)
                 return;
 
             _moveTween?.Kill();
@@ -55,21 +51,20 @@ namespace JJB.Script.MovingBlock
             _dir = moveDirection.normalized;
             _isMoving = true;
 
-            Move();
+            Move();;
         }
 
         private void Move()
         {
-            if (!_isMoving || _rb == null)
+            if (!_isMoving || _rb == null ||
+                _dir == Vector2.zero ||
+                moveDistance <= 0f || moveDuration <= 0f)
                 return;
 
-            if (_dir == Vector2.zero ||
-                moveDistance <= 0f ||
-                moveDuration <= 0f)
-                return;
+            _moveTween?.Kill();
 
             Vector2 startPos = _rb.position;
-            Vector2 targetPos = startPos + _dir * moveDistance;
+            Vector2 currentDir = _dir;
 
             float progress = 0f;
 
@@ -83,7 +78,7 @@ namespace JJB.Script.MovingBlock
                     progress = value;
 
                     Vector2 desiredPos =
-                        Vector2.Lerp(startPos, targetPos, progress);
+                        startPos + currentDir * (moveDistance * progress);
 
                     MoveSafely(desiredPos);
                 },
@@ -96,15 +91,14 @@ namespace JJB.Script.MovingBlock
             {
                 if (!_isMoving || _rb == null)
                     return;
-
-                // 방향을 바꾸지 않고 다음 구간으로 이동
+                
                 Move();
             });
         }
 
         private void MoveSafely(Vector2 desiredPos)
         {
-            if (_rb == null)
+            if (_rb == null || !_isMoving)
                 return;
 
             Vector2 curPos = _rb.position;
@@ -152,12 +146,13 @@ namespace JJB.Script.MovingBlock
                 );
             }
 
-            OnObstacleDetected?.Invoke(nearestCol);
-
-            if (_rb == null || !_isMoving)
-                return;
-
+            // 먼저 실제 이동을 처리한다.
             _rb.MovePosition(curPos + dir * allowedDistance);
+
+            // 그다음 충돌 이벤트를 호출한다.
+            // 이벤트 안에서 ReverseDirection이 호출되어도
+            // 이전 방향으로 추가 이동하는 코드가 남지 않는다.
+            OnObstacleDetected?.Invoke(nearestCol);
         }
 
         public void ReverseDirection()

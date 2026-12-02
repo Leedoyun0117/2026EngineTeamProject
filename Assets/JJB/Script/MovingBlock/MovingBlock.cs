@@ -50,8 +50,7 @@ namespace JJB.Script.MovingBlock
 
             _lastMovingBlock = null;
 
-            PushableBlock block =
-                obstacle.GetComponentInParent<PushableBlock>();
+            PushableBlock block = obstacle.GetComponentInParent<PushableBlock>();
 
             if (block == null || !block.CompareTag("PushBlock"))
             {
