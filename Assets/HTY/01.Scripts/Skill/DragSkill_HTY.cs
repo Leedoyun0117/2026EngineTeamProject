@@ -6,11 +6,13 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
 {
     private FixedJoint2D _joint;
     private bool _canDrag;
-    private float _detectRange = 0.7f;
+    public float _detectRange { get; private set; } = 0.7f;
     private GameObject _dragObj;
 
     public SkillSo_HTY _skillSO { get; set; }
     public SkillState _skillState { get; set; }
+
+    public float _saveMass;
 
     public void Init()
     {
@@ -36,7 +38,9 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
                 _joint.enabled = true;
                 _dragObj = Obj.gameObject;
                 _canDrag = false;
+                _saveMass = Obj._rb.mass;
                 Obj._rb.mass = 25;
+                break;
             }
         }
     }
@@ -47,6 +51,7 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
         _joint.enabled = false;
         _dragObj = null;
         _canDrag = true;
+        _saveMass = 25;
     }
 
     public void Exit()
@@ -59,7 +64,8 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
             _joint.enabled = false;
             _dragObj = null;
             _canDrag = false;
-            Obj._rb.mass = 1000;
+            Obj._rb.mass = _saveMass;
+            Obj._rb.linearVelocity = Vector2.zero;
         }
     }
 
@@ -77,28 +83,10 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
                 _joint.enabled = false;
                 _dragObj = null;
                 _canDrag = true;
-                Obj._rb.mass = 1000;
+                Obj._rb.mass = _saveMass;
                 Obj._rb.linearVelocity = Vector2.zero;
             }
         }
-
-
-        /*if (_joint.connectedBody != null)
-        {
-            float distance = Vector2.Distance(transform.position, _joint.connectedBody.transform.position);
-
-            if (distance > _detectRange)
-            {
-                if (_dragObj.TryGetComponent(out DragObj Obj))
-                {
-                    _joint.connectedBody = null;
-                    _joint.enabled = false;
-                    _dragObj = null;
-                    _canDrag = false;
-                    Obj._rb.mass = 1000;
-                }
-            }
-        }*/
     }
 
     private void OnDrawGizmos()
