@@ -50,11 +50,11 @@ namespace LDY.StageImport.Core {
             Cell(WorldObjectKind.SignalBlock, 3, Hes + "SwitchToInvisibleDoor.prefab", PlaceAnchor.Center,
                 new WorldPartSpec("", Art3 + "signal_block.aseprite", Center, PartFit.ArtBounds, stillTag: "on")),
 
-            // 나타나는 블록: 같은 Receiver가 반대로 켠다(response가 켜지면 보임). 보일 때 모습이 신호 블록과 같아 같은 그림 "on".
+            // 나타나는 블록: 신호 중계(SignalRelay)가 켠다. 월드 1·3은 신호 블록과 같은 그림 "on", 월드 2는 진한 새 그림 tree_row_block_dark(태그 on/disappear/off/appear)의 "on".
             Cell(WorldObjectKind.AppearBlock, 1, AreaFillRules.AppearDoorPrefab, PlaceAnchor.Center,
                 new WorldPartSpec("", Art1 + "signal_block.aseprite", Center, PartFit.ArtBounds, stillTag: "on")),
             Cell(WorldObjectKind.AppearBlock, 2, AreaFillRules.AppearDoorPrefab, PlaceAnchor.Center,
-                new WorldPartSpec("", Art2 + "tree_row_block.aseprite", Center, PartFit.ArtBounds, stillTag: "on")),
+                new WorldPartSpec("", Art2 + "tree_row_block_dark.aseprite", Center, PartFit.ArtBounds, stillTag: "on")),
             Cell(WorldObjectKind.AppearBlock, 3, AreaFillRules.AppearDoorPrefab, PlaceAnchor.Center,
                 new WorldPartSpec("", Art3 + "signal_block.aseprite", Center, PartFit.ArtBounds, stillTag: "on")),
 

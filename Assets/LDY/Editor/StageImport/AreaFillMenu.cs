@@ -19,9 +19,32 @@ namespace LDY.StageImportEditor {
         private static void Apply() {
             if (!EditorUtility.DisplayDialog("Fill Imported Areas",
                     "Imported 씬의 이름 붙은 영역(신호가 가면 나타남 등)에 기믹 프리팹을 놓고, 영역 이름표를 Scene 뷰 전용으로 바꾼 뒤 씬을 저장한다.\n" +
+                    "나타남 영역은 신호 중계(SignalRelay)를 거쳐 가장 가까운 버튼에 연결한다. 먼저 Dry Run으로 버튼 이름·위치를 확인했는지 확인한다.\n" +
                     "영역 오브젝트는 지우지 않는다. 결과는 Console에 남는다.", "적용", "취소"))
                 return;
             Run(true);
+        }
+
+        // 영역마다 묶음 부모 이름과(같은 부모를 쓰는 영역이면) 다른 영역들이 놓을 자리 이름. 규칙: AreaBundleRules.
+        private static Dictionary<GameObject, AreaBundle> Bundles(List<GameObject> markers, string stageId, int sourceCount, int world) {
+            var inputs = markers.Select(m => new AreaBundleInput(m.name, AreaFiller.AreaName(m), AreaFiller.KindOf(m))).ToList();
+            var names = AreaBundleRules.GroupNames(inputs, stageId, sourceCount);
+            var pieceNames = markers.ToDictionary(m => m, m => {
+                var kind = AreaFiller.KindOf(m);
+                var cells = AreaFillRules.CellsOf(AreaFiller.RectsOf(m));
+                return AreaFillRules.Pieces(kind, cells).Select(p => AreaFillRules.PieceName(kind, p)).ToList();
+            });
+            var result = new Dictionary<GameObject, AreaBundle>();
+            foreach (var m in markers) {
+                var group = names[m.name];
+                var bundle = new AreaBundle { GroupName = group, Shared = AreaBundleRules.IsShared(group, m.name) };
+                if (bundle.Shared)
+                    foreach (var other in markers.Where(o => o != m && names[o.name] == group))
+                        bundle.Siblings.UnionWith(pieceNames[other]);
+                result[m] = bundle;
+            }
+
+            return result;
         }
 
         private static void Run(bool apply) {
@@ -34,15 +57,17 @@ namespace LDY.StageImportEditor {
                 var reports = new List<AreaFillReport>();
                 var changed = false;
                 string error = null;
+                AreaBundleRules.TryStageId(target.FileName, out var stageId);
+                var bundles = Bundles(markers, stageId, SignalGroupLinker.CountSources(scene), target.World);
                 foreach (var marker in markers) {
                     var cells = AreaFillRules.CellsOf(AreaFiller.RectsOf(marker));
-                    var report = apply ? AreaFiller.Apply(marker, cells, target.World) : AreaFiller.Plan(marker, cells, target.World);
+                    var report = apply ? AreaFiller.Apply(marker, cells, target.World, bundles[marker]) : AreaFiller.Plan(marker, cells, target.World, bundles[marker]);
                     reports.Add(report);
                     if (report.Error != null && error == null) error = marker.name + ": " + report.Error;
                     changed |= report.Changed;
                 }
 
-                var link = SignalGroupLinker.Run(scene, reports, apply);
+                var link = SignalGroupLinker.Run(scene, reports, apply, stageId);
                 changed |= link.Changed;
                 if (link.Error != null && error == null) error = link.Error;
 

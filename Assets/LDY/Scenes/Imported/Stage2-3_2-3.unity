@@ -207,10 +207,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: HUD
       objectReference: {fileID: 0}
-    - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
-      propertyPath: m_IsActive
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 7917946741821938371, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4279767056
@@ -1737,10 +1733,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 314786281}
     m_Modifications:
-    - target: {fileID: 7320580840891182469, guid: 0a0c950714a426f47905dc202591096a, type: 3}
-      propertyPath: m_Name
-      value: ui_light
-      objectReference: {fileID: 0}
     - target: {fileID: 2371778164257575858, guid: 0a0c950714a426f47905dc202591096a, type: 3}
       propertyPath: m_LocalPosition.x
       value: 58.5
@@ -1780,6 +1772,10 @@ PrefabInstance:
     - target: {fileID: 2371778164257575858, guid: 0a0c950714a426f47905dc202591096a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7320580840891182469, guid: 0a0c950714a426f47905dc202591096a, type: 3}
+      propertyPath: m_Name
+      value: ui_light
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5464,8 +5460,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1773463787}
   - component: {fileID: 1773463786}
-  - component: {fileID: 1773463784}
   - component: {fileID: 1773463788}
+  - component: {fileID: 1773463784}
   m_Layer: 0
   m_Name: StageCamera
   m_TagString: Untagged

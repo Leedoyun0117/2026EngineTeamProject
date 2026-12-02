@@ -156,11 +156,12 @@ namespace LDY.Tests {
         [TestCase(1)]
         [TestCase(2)]
         [TestCase(3)]
-        public void AppearBlock_HasWorldCell_SameArtAsSignalBlock(int world) {
+        public void AppearBlock_HasWorldCell_SameArtAsSignalBlock_ExceptDarkWorld2(int world) {
             Assert.IsTrue(WorldObjectMap.TryGet(WorldObjectKind.AppearBlock, world, out var appear));
             Assert.IsTrue(WorldObjectMap.TryGet(WorldObjectKind.SignalBlock, world, out var signal));
             Assert.AreEqual(AreaFillRules.AppearDoorPrefab, appear.BasePath);
-            Assert.AreEqual(signal.Parts[0].ArtPath, appear.Parts[0].ArtPath);
+            if (world == 2) StringAssert.EndsWith("stage2_explorer_objects/tree_row_block_dark.aseprite", appear.Parts[0].ArtPath);
+            else Assert.AreEqual(signal.Parts[0].ArtPath, appear.Parts[0].ArtPath);
             Assert.AreEqual("on", appear.Parts[0].StillTag);
             Assert.AreEqual(WorldObjectPaths.Variant("AppearBlock", world), appear.VariantPath);
         }

@@ -119,6 +119,25 @@ namespace LDY.Tests {
         }
 
         [Test]
+        public void MissingOptionalTagIsNotAnError() {
+            var info = Parse(Build(new[] { 1, 1, 1 }, ("idle", 0, 1), ("walk", 2, 2)));
+            var optional = new[] { "pull", "grip" };
+            Assert.IsEmpty(TagRangeValidator.Validate(info, new[] { true, true, true }, Expected, optional));
+            CollectionAssert.AreEquivalent(optional, TagRangeValidator.MissingOptional(info, optional));
+        }
+
+        [Test]
+        public void PresentOptionalTagIsAcceptedAndRangeChecked() {
+            var info = Parse(Build(new[] { 1, 1, 1 }, ("idle", 0, 0), ("walk", 1, 1), ("pull", 2, 2)));
+            var optional = new[] { "pull", "grip" };
+            Assert.IsEmpty(TagRangeValidator.Validate(info, new[] { true, true, true }, Expected, optional));
+            CollectionAssert.AreEquivalent(new[] { "grip" }, TagRangeValidator.MissingOptional(info, optional));
+
+            var errors = TagRangeValidator.Validate(info, new[] { true, true, false }, Expected, optional);
+            Assert.IsTrue(errors.Exists(e => e.Contains("pull") && e.Contains("Frame_2")));
+        }
+
+        [Test]
         public void DuplicateTagNamesAreReported() {
             var info = Parse(Build(new[] { 1, 1 }, ("idle", 0, 0), ("idle", 1, 1)));
             var errors = TagRangeValidator.Validate(info, new[] { true, true }, Expected);

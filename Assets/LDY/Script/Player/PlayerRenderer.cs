@@ -138,10 +138,7 @@ namespace LDY.Script {
                 _flip.Apply(Facing(id), id == PlayerAnimId.Grab || RopePose.IsRope(id));
         }
 
-        private int Facing(PlayerAnimId id) {
-            var onBox = id == PlayerAnimId.Push || id == PlayerAnimId.Drag;
-            return onBox && _pose.BoxSide != 0 ? _pose.BoxSide : _source.FacingSign;
-        }
+        private int Facing(PlayerAnimId id) => BoxPoseRules.Facing(id, _pose.BoxSide, _source.FacingSign);
 
         private float PlaybackScale(PlayerAnimId id, float velocityX) {
             var scaled = id == PlayerAnimId.Walk || id == PlayerAnimId.Run;

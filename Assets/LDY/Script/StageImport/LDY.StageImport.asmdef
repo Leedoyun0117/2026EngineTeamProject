@@ -1,7 +1,9 @@
 {
     "name": "LDY.StageImport",
     "rootNamespace": "LDY.StageImport",
-    "references": [],
+    "references": [
+        "LDY.StageImport.Core"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

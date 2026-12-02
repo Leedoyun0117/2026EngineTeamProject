@@ -20,6 +20,8 @@ namespace LDY.Script {
                     next = PlayerAnimId.Walk;
                     return true;
                 case PlayerAnimId.Drag:
+                case PlayerAnimId.Pull:
+                case PlayerAnimId.Grip:
                     next = PlayerAnimId.Grab;
                     return true;
             }

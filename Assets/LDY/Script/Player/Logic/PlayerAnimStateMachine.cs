@@ -76,10 +76,11 @@ namespace LDY.Script {
                 return Current;
             }
 
-            if (input.BoxPose == BoxPose.Drag) {
+            // 드래그 중 포즈는 공중이어도 이긴다. 몸으로 밀기는 규칙상 땅 위에서만 나온다.
+            if (input.BoxPose != BoxPose.None) {
                 _air.Reset();
                 _airborne = false;
-                Enter(PlayerAnimId.Drag);
+                Enter(BoxPoseRules.AnimFor(input.BoxPose));
                 return Current;
             }
 
@@ -94,11 +95,6 @@ namespace LDY.Script {
 
             var landed = _airborne;
             _airborne = false;
-            if (input.BoxPose == BoxPose.Push) {
-                Enter(PlayerAnimId.Push);
-                return Current;
-            }
-
             if (landed && input.LandAvailable && !moving) {
                 Enter(PlayerAnimId.Land);
                 return Current;

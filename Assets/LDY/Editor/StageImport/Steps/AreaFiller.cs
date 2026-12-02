@@ -24,6 +24,9 @@ namespace LDY.StageImportEditor {
         public int Moved;
         public bool StateChanged;
 
+        // 영역 이름이 같은 버튼문 영역끼리 부모 하나를 같이 쓰는가(AreaBundleRules). 부모는 영역 아래가 아니라 Imported Areas 바로 아래.
+        public bool Shared;
+
         // Apply 뒤: 묶음 부모, 채운 오브젝트(새로 놓은 것 + 그대로 둔 것).
         public GameObject Group;
         public List<GameObject> Placed = new List<GameObject>();
@@ -41,6 +44,13 @@ namespace LDY.StageImportEditor {
             var moved = Moved > 0 ? $", 묶음으로 옮김 {Moved}" : "";
             return $"{Marker}: {Kind} → {what} {Pieces.Count}개 [{where}] — {verb} {Create}, 그대로 {Keep}, 지움 {Remove}{moved}{labels}";
         }
+    }
+
+    // 묶음 부모를 영역끼리 같이 쓸 때의 정보. Siblings: 같은 부모를 쓰는 다른 영역들이 놓을 자리 이름(지우지 않고 세지 않는다).
+    internal sealed class AreaBundle {
+        public string GroupName;
+        public bool Shared;
+        public HashSet<string> Siblings = new HashSet<string>();
     }
 
     // Imported Areas 아래 이름 붙은 영역을 기믹 프리팹으로 채운다(규칙: AreaFillRules). 영역 오브젝트는 그대로 두고 그 자식으로 놓는다.
@@ -92,7 +102,7 @@ namespace LDY.StageImportEditor {
             return rects;
         }
 
-        public static AreaFillReport Plan(GameObject marker, IReadOnlyCollection<GridPoint> cells, int world) {
+        public static AreaFillReport Plan(GameObject marker, IReadOnlyCollection<GridPoint> cells, int world, AreaBundle bundle = null) {
             var kind = KindOf(marker);
             var report = new AreaFillReport { Marker = marker.name, Kind = kind, Labels = TextLabels(marker).Count };
             if (kind == AreaFillKind.None) return report;
@@ -100,15 +110,17 @@ namespace LDY.StageImportEditor {
             report.PrefabPath = PrefabPath(kind, AreaName(marker), world, out report.WorldVariant);
             report.Pieces = AreaFillRules.Pieces(kind, cells);
             if (AreaFillRules.UsesSignalGroup(kind)) {
-                report.GroupName = AreaFillRules.GroupName(marker.name);
+                report.GroupName = bundle != null ? bundle.GroupName : AreaFillRules.GroupName(marker.name);
+                report.Shared = bundle != null && bundle.Shared;
                 report.StartsActive = AreaFillRules.StartsActive(kind);
-                var group = FindGroup(marker, report.GroupName);
+                var group = FindGroup(HostOf(marker, report.Shared), report.GroupName);
                 report.GroupExisted = group != null;
                 report.StateChanged = group != null && group.activeSelf != report.StartsActive;
-                report.Moved = Children(marker).Count(c => AreaFillRules.IsPieceName(c.name));
+                report.Moved = OldPieces(marker, report.Shared).Count;
             }
 
-            var diff = AreaFillRules.Diff(PieceChildren(marker, report.GroupName).Select(c => c.name),
+            var siblings = bundle != null ? bundle.Siblings : null;
+            var diff = AreaFillRules.Diff(PieceChildren(marker, report).Select(c => c.name).Where(n => siblings == null || !siblings.Contains(n)),
                 report.Pieces.Select(p => AreaFillRules.PieceName(kind, p)));
             report.Create = diff.Create.Count;
             report.Keep = diff.Keep.Count;
@@ -116,8 +128,8 @@ namespace LDY.StageImportEditor {
             return report;
         }
 
-        public static AreaFillReport Apply(GameObject marker, IReadOnlyCollection<GridPoint> cells, int world) {
-            var report = Plan(marker, cells, world);
+        public static AreaFillReport Apply(GameObject marker, IReadOnlyCollection<GridPoint> cells, int world, AreaBundle bundle = null) {
+            var report = Plan(marker, cells, world, bundle);
             foreach (var mesh in TextLabels(marker)) ToSceneViewLabel(mesh);
             if (report.Kind == AreaFillKind.None) return report;
 
@@ -130,18 +142,22 @@ namespace LDY.StageImportEditor {
 
             var parent = marker.transform;
             if (report.UsesGroup) {
-                report.Group = EnsureGroup(marker, report.GroupName);
+                var oldGroup = report.Shared ? FindGroup(marker, AreaFillRules.GroupName(marker.name)) : null;
+                report.Group = EnsureGroup(HostOf(marker, report.Shared), report.GroupName);
                 parent = report.Group.transform;
                 // 놓는 동안은 켜 둔다(꺼진 부모 아래에서는 렌더러 범위가 비어 그림 맞춤이 어긋난다). 처음 상태는 끝에 정한다.
                 report.Group.SetActive(true);
-                foreach (var old in Children(marker).Where(c => AreaFillRules.IsPieceName(c.name)).ToList())
+                foreach (var old in OldPieces(marker, report.Shared))
                     old.transform.SetParent(parent, true);
+                // 영역마다 따로 만들었던 옛 부모는 비었으면 지운다(버튼 door에 들어 있었다면 빈 칸이 되어 다시 연결된다).
+                if (oldGroup != null && oldGroup != report.Group && oldGroup.transform.childCount == 0) Object.DestroyImmediate(oldGroup);
             }
 
             var planned = new HashSet<string>(report.Pieces.Select(p => AreaFillRules.PieceName(report.Kind, p)));
             var existing = new Dictionary<string, GameObject>();
             foreach (var child in Children(parent.gameObject).ToList()) {
                 if (!AreaFillRules.IsPieceName(child.name)) continue;
+                if (bundle != null && bundle.Siblings.Contains(child.name) && !planned.Contains(child.name)) continue; // 같은 부모를 쓰는 다른 영역 것
                 if (planned.Contains(child.name) && !existing.ContainsKey(child.name)) existing[child.name] = child;
                 else Object.DestroyImmediate(child);
             }
@@ -157,22 +173,35 @@ namespace LDY.StageImportEditor {
             }
 
             if (report.UsesGroup) report.Group.SetActive(report.StartsActive);
-            report.Error = Verify(marker, report, world);
+            report.Error = Verify(marker, report, world, bundle);
             return report;
         }
 
-        public static GameObject FindGroup(GameObject marker, string groupName) {
-            var t = marker.transform.Find(groupName);
-            return t != null && t.parent == marker.transform ? t.gameObject : null;
+        // 묶음 부모가 놓이는 곳: 영역 하나가 쓰면 그 영역 아래, 여러 영역이 같이 쓰면 Imported Areas 바로 아래.
+        private static GameObject HostOf(GameObject marker, bool shared) =>
+            shared && marker.transform.parent != null ? marker.transform.parent.gameObject : marker;
+
+        public static GameObject FindGroup(GameObject host, string groupName) {
+            var t = host.transform.Find(groupName);
+            return t != null && t.parent == host.transform ? t.gameObject : null;
         }
 
-        private static GameObject EnsureGroup(GameObject marker, string groupName) {
-            var group = FindGroup(marker, groupName);
+        private static GameObject EnsureGroup(GameObject host, string groupName) {
+            var group = FindGroup(host, groupName);
             if (group != null) return group;
             group = new GameObject(groupName);
-            SceneManager.MoveGameObjectToScene(group, marker.scene);
-            group.transform.SetParent(marker.transform, false);
+            SceneManager.MoveGameObjectToScene(group, host.scene);
+            group.transform.SetParent(host.transform, false);
             return group;
+        }
+
+        // 묶음으로 옮겨야 할 옛 자리의 채운 오브젝트: 영역 바로 아래 + (같이 쓰는 부모로 바꿀 때) 영역마다 따로 만들었던 부모 아래.
+        private static List<GameObject> OldPieces(GameObject marker, bool shared) {
+            var list = Children(marker).Where(c => AreaFillRules.IsPieceName(c.name)).ToList();
+            if (!shared) return list;
+            var old = FindGroup(marker, AreaFillRules.GroupName(marker.name));
+            if (old != null) list.AddRange(Children(old).Where(c => AreaFillRules.IsPieceName(c.name)));
+            return list;
         }
 
         private static GameObject Spawn(GameObject prefab, AreaFillKind kind, GridRect rect, Transform parent, bool variant) {
@@ -244,9 +273,12 @@ namespace LDY.StageImportEditor {
         }
 
         // 저장 전 검증: 계획한 자리마다 정확히 하나, 그 자리 이름의 프리팹 인스턴스(원본 또는 그 월드 Variant). 묶음이면 처음 상태까지.
-        private static string Verify(GameObject marker, AreaFillReport report, int world) {
-            var pieces = PieceChildren(marker, report.GroupName).ToList();
-            if (pieces.Count != report.Pieces.Count) return $"채운 오브젝트 {pieces.Count}개, 계획 {report.Pieces.Count}개";
+        private static string Verify(GameObject marker, AreaFillReport report, int world, AreaBundle bundle) {
+            var pieces = PieceChildren(marker, report).ToList();
+            // 부모를 같이 쓰는 영역이면 그 영역들이 놓을 것까지 합쳐 센다.
+            var expected = new HashSet<string>(report.Pieces.Select(p => AreaFillRules.PieceName(report.Kind, p)));
+            if (bundle != null) expected.UnionWith(bundle.Siblings);
+            if (pieces.Count != expected.Count) return $"채운 오브젝트 {pieces.Count}개, 계획 {expected.Count}개";
             if (report.UsesGroup) {
                 var stray = Children(marker).Count(c => AreaFillRules.IsPieceName(c.name));
                 if (stray > 0) return $"묶음 밖(영역 바로 아래)에 채운 오브젝트 {stray}개";
@@ -295,9 +327,9 @@ namespace LDY.StageImportEditor {
         }
 
         // 채운 오브젝트: 영역 바로 아래(Blind, 예전 실행) + 묶음 아래.
-        private static IEnumerable<GameObject> PieceChildren(GameObject marker, string groupName) {
-            var direct = Children(marker).Where(c => AreaFillRules.IsPieceName(c.name));
-            var group = groupName == null ? null : FindGroup(marker, groupName);
+        private static IEnumerable<GameObject> PieceChildren(GameObject marker, AreaFillReport report) {
+            var direct = OldPieces(marker, report.Shared);
+            var group = report.GroupName == null ? null : FindGroup(HostOf(marker, report.Shared), report.GroupName);
             return group == null ? direct : direct.Concat(Children(group).Where(c => AreaFillRules.IsPieceName(c.name)));
         }
 

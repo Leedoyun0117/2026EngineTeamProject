@@ -16,6 +16,10 @@ namespace LDY.Script {
         Land,
         Trapped,
         Death,
-        Drag
+
+        // 예전 잡기 한 동작. 지금은 Push/Pull/Grip으로 나눠 상태기계가 쓰지 않는다(직렬화 번호 유지용).
+        Drag,
+        Pull,
+        Grip
     }
 }
