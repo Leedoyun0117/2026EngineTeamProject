@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace HES.Script.Object {
     public class Switch : ButtonParent {
@@ -8,7 +8,7 @@ namespace HES.Script.Object {
         private float _pressedTime;
 
         private void Update() {
-            Debug.Assert(door != null, "Door is not or empty");
+            Debug.Assert(door == null, "Door is not or empty");
             door.SetActive(!_isActive);
         }
 
