@@ -2,6 +2,7 @@ using System;
 
 namespace LDY.Rewind {
     // 되돌릴 수 있는 행동 종류(Scale~Discard)와, 되돌릴 수 없다고 표시만 하는 행동 종류(Cut~Drag).
+    // 사용 안 함: 능력 되돌리기 기록(UndoLedger 등)은 기능에서 제외했고 테스트와 함께 남겨 둔다.
     public enum UndoKind {
         None = 0,
         Scale = 1,

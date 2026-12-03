@@ -46,11 +46,11 @@ namespace LDY.Pause.Core {
             new KeyEntry(KeyTab.General, "Space", "점프", "JJBInput Jump, RopeInput", false, "Space"),
             new KeyEntry(KeyTab.General, "F", "상호작용 (줄에서는 놓기, 복사 능력은 붙여넣기)", "JJBInput Interact, RopeInput Release, CopyPlayer_HTY fKey", false, "F"),
             new KeyEntry(KeyTab.General, "E", "흡수", "JJBInput Absorb", false, "E"),
+            new KeyEntry(KeyTab.General, "Z", "이전 안전한 위치로 돌아가기", "UndoRunner zKey", false, "Z"),
 
             new KeyEntry(KeyTab.Ability, "C", "능력 사용", "HTY 스킬 Keyboard.current.cKey", false, "C"),
             new KeyEntry(KeyTab.Ability, "R", "대상 선택", "HTY 스킬 Keyboard.current.rKey", false, "R"),
             new KeyEntry(KeyTab.Ability, "Q", "능력 버리기", "SkillManager_HTY qKey", false, "Q"),
-            new KeyEntry(KeyTab.Ability, "Z", "마지막 능력 되돌리기", "UndoRunner zKey", false, "Z"),
             new KeyEntry(KeyTab.Ability, "Tab", "복사/붙여넣기 전환, 순간이동", "CopyPlayer_HTY, TpPlayer_HTY tabKey", false, "Tab"),
 
             new KeyEntry(KeyTab.Other, "Alt", "누르는 동안 자유 포인터", "AltKeyInput <Keyboard>/alt", true, "Alt"),

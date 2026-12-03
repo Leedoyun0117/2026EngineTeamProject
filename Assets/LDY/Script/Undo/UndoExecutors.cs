@@ -8,6 +8,7 @@ using UnityEngine;
 namespace LDY.Script {
     // 종류별 실제 복원. 팀원 코드의 공개 API만 쓰고(ChangeScale, UseSkill, ChangeSkillState 등),
     // 비공개 값은 읽기만 한다(Stop이 아직 걸려 있는지 확인용, 못 읽으면 거부).
+    // 사용 안 함: 능력 되돌리기는 기능에서 제외했다(UndoService는 no-op). 코드는 남겨 둔다.
     internal static class UndoExecutors {
         // OpacityObj_HTY.Update가 쓰는 기준과 같아야 한다(알파 < 0.9면 콜라이더가 트리거).
         private const float SolidAlpha = 0.9f;
