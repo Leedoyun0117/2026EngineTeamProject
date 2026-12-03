@@ -1,3 +1,5 @@
+using LDY.Audio;
+using LDY.Audio.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
@@ -14,6 +16,10 @@ namespace LDY.Hud {
         private AudioSource _source;
 
         public void Play(AcquireSound sound) {
+            // 흡수 순간(히트스톱 시작)에만 능력 흡수·교체 소리. 나머지 단계는 AbilityCueSettings 클립이 있을 때만 난다.
+            if (sound == AcquireSound.Absorb)
+                SfxPlayer.Play(SfxKey.AbilityAbsorb);
+
             var clip = Clip(AbilityCueSettings.Shared, sound);
             if (clip == null)
                 return;

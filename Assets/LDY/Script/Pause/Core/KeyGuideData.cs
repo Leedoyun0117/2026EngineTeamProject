@@ -9,7 +9,13 @@ namespace LDY.Pause.Core {
 
     // 키 가이드의 한 줄. Keys는 키보드 그림에서 켤 칸의 id(KeyPicture.Cells), Mouse는 마우스 그림을 켠다.
     public sealed class KeyEntry {
-        public KeyEntry(KeyTab tab, string label, string description, string source, bool mouse, params string[] keys) {
+        public KeyEntry(KeyTab tab, string label, string description, string source, bool mouse, params string[] keys)
+            : this(tab, label, description, source, mouse, false, keys) {
+        }
+
+        private KeyEntry(KeyTab tab, string label, string description, string source, bool mouse, bool developer,
+            string[] keys) {
+            Developer = developer;
             Tab = tab;
             Label = label;
             Description = description;
@@ -17,6 +23,12 @@ namespace LDY.Pause.Core {
             Mouse = mouse;
             Keys = keys;
         }
+
+        // 플레이어가 쓰지 않는 개발·디버그 키. 일반 키 가이드에서는 숨긴다(KeyGuideFilter).
+        public bool Developer { get; }
+
+        public static KeyEntry ForDeveloper(KeyTab tab, string label, string description, string source,
+            params string[] keys) => new KeyEntry(tab, label, description, source, false, true, keys);
 
         public KeyTab Tab { get; }
         public string Label { get; }
@@ -32,7 +44,7 @@ namespace LDY.Pause.Core {
         public static readonly IReadOnlyList<KeyEntry> Entries = new[] {
             new KeyEntry(KeyTab.General, "A / D", "왼쪽 / 오른쪽으로 이동", "JJBInput Move(A,D), RopeInput", false, "A", "D"),
             new KeyEntry(KeyTab.General, "Space", "점프", "JJBInput Jump, RopeInput", false, "Space"),
-            new KeyEntry(KeyTab.General, "F", "상호작용 (줄에서는 놓기)", "JJBInput Interact, RopeInput Release", false, "F"),
+            new KeyEntry(KeyTab.General, "F", "상호작용 (줄에서는 놓기, 복사 능력은 붙여넣기)", "JJBInput Interact, RopeInput Release, CopyPlayer_HTY fKey", false, "F"),
             new KeyEntry(KeyTab.General, "E", "흡수", "JJBInput Absorb", false, "E"),
 
             new KeyEntry(KeyTab.Ability, "C", "능력 사용", "HTY 스킬 Keyboard.current.cKey", false, "C"),
@@ -43,15 +55,24 @@ namespace LDY.Pause.Core {
             new KeyEntry(KeyTab.Other, "Alt", "누르는 동안 자유 포인터", "AltKeyInput <Keyboard>/alt", true, "Alt"),
             new KeyEntry(KeyTab.Other, "Esc", "일시정지 메뉴 / 뒤로", "PauseMenu", false, "Esc"),
             new KeyEntry(KeyTab.Other, "Backspace", "길게 누르면 현재 스테이지 다시 시작", "QuickRestart", false, "Backspace"),
-            new KeyEntry(KeyTab.Other, "F4", "화면 효과(CRT) 켜기/끄기", "CrtRuntime.ToggleKey", false, "F4")
+            KeyEntry.ForDeveloper(KeyTab.Other, "F4", "화면 효과(CRT) 켜기/끄기", "CrtRuntime.ToggleKey", "F4")
         };
+
+        // 개발 키(F4 등)를 키 가이드에 보일지. 기본은 숨김(에디터·개발 빌드 포함). 필요할 때만
+        // Player Settings > Scripting Define Symbols에 LDY_SHOW_DEV_KEYS를 넣는다.
+#if LDY_SHOW_DEV_KEYS
+        public const bool ShowDeveloperKeys = true;
+#else
+        public const bool ShowDeveloperKeys = false;
+#endif
 
         public static readonly IReadOnlyList<string> TabNames = new[] { "일반", "능력", "기타" };
     }
 
     // 키보드 그림의 칸. 단위: 1 = 키 한 칸. 코드가 사각형으로 그리는 임시 그림이다.
     public sealed class KeyCell {
-        public KeyCell(string id, string caption, float x, float y, float width) {
+        public KeyCell(string id, string caption, float x, float y, float width, bool developer = false) {
+            Developer = developer;
             Id = id;
             Caption = caption;
             X = x;
@@ -59,6 +80,7 @@ namespace LDY.Pause.Core {
             Width = width;
         }
 
+        public bool Developer { get; }
         public string Id { get; }
         public string Caption { get; }
         public float X { get; }
@@ -72,7 +94,7 @@ namespace LDY.Pause.Core {
 
         public static readonly IReadOnlyList<KeyCell> Cells = new[] {
             new KeyCell("Esc", "Esc", 0f, 0f, 1.5f),
-            new KeyCell("F4", "F4", 2f, 0f, 1f),
+            new KeyCell("F4", "F4", 2f, 0f, 1f, true),
             new KeyCell("Backspace", "Bksp", 5.5f, 0f, 2f),
             new KeyCell("Tab", "Tab", 0f, 1f, 1.5f),
             new KeyCell("Q", "Q", 1.5f, 1f, 1f),
@@ -93,6 +115,25 @@ namespace LDY.Pause.Core {
                 if (cell.Id == id)
                     return true;
             return false;
+        }
+    }
+
+    // 키 가이드에 실제로 보일 줄·칸을 고른다. 개발 키는 includeDeveloper가 켜졌을 때만 남긴다.
+    public static class KeyGuideFilter {
+        public static IReadOnlyList<KeyEntry> Visible(IReadOnlyList<KeyEntry> table, bool includeDeveloper) {
+            var result = new List<KeyEntry>(table.Count);
+            foreach (var entry in table)
+                if (includeDeveloper || !entry.Developer)
+                    result.Add(entry);
+            return result;
+        }
+
+        public static IReadOnlyList<KeyCell> VisibleCells(IReadOnlyList<KeyCell> cells, bool includeDeveloper) {
+            var result = new List<KeyCell>(cells.Count);
+            foreach (var cell in cells)
+                if (includeDeveloper || !cell.Developer)
+                    result.Add(cell);
+            return result;
         }
     }
 

@@ -20,6 +20,7 @@ namespace LDY.Hud.HudEditor {
         };
 
         private const string StaleUseSkillPath = "<Keyboard>/y";
+        private const string StaleSwitchPath = "<Keyboard>/y"; // 실제 전환 키는 Tab(CopyPlayer_HTY)
 
         // 태영 스킬 키는 InputAction 에셋이 아니라 코드(Keyboard.current)에 있어 경로를 데이터로 둔다.
         private static readonly (HudKey key, string action, string path)[] Keys = {
@@ -28,7 +29,7 @@ namespace LDY.Hud.HudEditor {
             (HudKey.UseSkill, null, "<Keyboard>/c"),
             (HudKey.SelectTarget, null, "<Keyboard>/r"),
             (HudKey.DropSkill, null, "<Keyboard>/q"),
-            (HudKey.SwitchControl, null, "<Keyboard>/y")
+            (HudKey.SwitchControl, null, "<Keyboard>/tab")
         };
 
         public static void Run(HudLog log) {
@@ -86,6 +87,11 @@ namespace LDY.Hud.HudEditor {
                 if (key == HudKey.UseSkill && binding.action == null && binding.fallbackPath == StaleUseSkillPath) {
                     binding.fallbackPath = path;
                     log.Info($"{key} 키 {StaleUseSkillPath} -> {path} (태영 스킬 사용 키)");
+                }
+
+                if (key == HudKey.SwitchControl && binding.action == null && binding.fallbackPath == StaleSwitchPath) {
+                    binding.fallbackPath = path;
+                    log.Info($"{key} 키 {StaleSwitchPath} -> {path} (실제 전환 키)");
                 }
 
                 if (binding.action == null && action != null)

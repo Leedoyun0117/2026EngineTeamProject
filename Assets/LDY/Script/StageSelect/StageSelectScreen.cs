@@ -1,3 +1,5 @@
+using LDY.Audio;
+using LDY.Audio.Core;
 using LDY.Flow;
 using LDY.Flow.Core;
 using UnityEngine;
@@ -111,11 +113,13 @@ namespace LDY.StageSelect {
                 return;
             }
 
+            SfxPlayer.Play(SfxKey.MenuClick);
             _model.SetWorld(world, Progress);
             Render();
         }
 
         private void SetFilter(StageFilterMode mode) {
+            SfxPlayer.Play(SfxKey.MenuClick);
             _model.SetFilter(mode, Progress);
             Render();
         }
@@ -155,12 +159,15 @@ namespace LDY.StageSelect {
 
         private void OpenSettings() {
             if (ModalOpen) return;
+            SfxPlayer.Play(SfxKey.MenuClick);
             if (HasSettings) settings.Open();
             else dialog.Show(StageSelectText.SettingsFile, StageSelectText.SettingsMissing, _flow.Skin.iconError);
         }
 
         private void GoToTitle() {
-            if (!_flow.IsBusy && !ModalOpen) _flow.ReturnToTitle();
+            if (_flow.IsBusy || ModalOpen) return;
+            SfxPlayer.Play(SfxKey.MenuClick);
+            _flow.ReturnToTitle();
         }
     }
 }

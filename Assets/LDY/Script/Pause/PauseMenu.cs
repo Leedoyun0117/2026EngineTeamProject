@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using LDY.Audio;
+using LDY.Audio.Core;
 using LDY.Flow;
 using LDY.Pause.Core;
 using LDY.PlayerLocate;
@@ -28,7 +31,11 @@ namespace LDY.Script {
 
         private readonly PauseWindowStack _stack = new PauseWindowStack();
         private readonly PauseMenuModel _model = new PauseMenuModel();
-        private readonly KeyGuideModel _guide = new KeyGuideModel(KeyGuideTable.Entries);
+        // 개발 키(F4 등)는 일반 키 가이드에서 숨긴다.
+        private static readonly IReadOnlyList<KeyEntry> GuideEntries =
+            KeyGuideFilter.Visible(KeyGuideTable.Entries, KeyGuideTable.ShowDeveloperKeys);
+
+        private readonly KeyGuideModel _guide = new KeyGuideModel(GuideEntries);
         private readonly PauseMainView _main = new PauseMainView();
         private readonly PauseKeyGuideView _keys = new PauseKeyGuideView();
         private readonly PauseHudButton _hudButton = new PauseHudButton();
@@ -300,7 +307,10 @@ namespace LDY.Script {
                     break;
                 case PauseAction.Restart:
                     // 시작됐으면 정지/잠금을 이어 간다. 이미 다른 전환 중이라 못 시작했으면 예전처럼 메뉴만 닫는다.
-                    if (flow.TryRestartNow(0f)) CloseForRestart();
+                    if (flow.TryRestartNow(0f)) {
+                        SfxPlayer.Play(SfxKey.Restart);
+                        CloseForRestart();
+                    }
                     else CloseAll(false);
                     break;
                 case PauseAction.StageSelect:
@@ -404,8 +414,18 @@ namespace LDY.Script {
             _ownEventSystem = null;
         }
 
-        // 효과음 훅. 사운드 시트가 생기면 여기서 재생한다.
-        private static void PlaySound(PauseSound sound) { }
+        // 효과음 훅. 열기/닫기/확인은 메뉴 클릭·뒤로 소리, 이동/음량 조절은 작은 이동 소리.
+        private static void PlaySound(PauseSound sound) {
+            switch (sound) {
+                case PauseSound.Move:
+                case PauseSound.Volume:
+                    SfxPlayer.Play(SfxKey.MenuMove);
+                    break;
+                default:
+                    SfxPlayer.Play(SfxKey.MenuClick);
+                    break;
+            }
+        }
 
         private bool EnsureBuilt() {
             if (_built) return true;
@@ -432,7 +452,7 @@ namespace LDY.Script {
             _main.Clicked += OnMainClicked;
 
             var maxRows = Enum.GetValues(typeof(KeyTab)).Cast<KeyTab>()
-                .Max(tab => KeyGuideTable.Entries.Count(entry => entry.Tab == tab));
+                .Max(tab => GuideEntries.Count(entry => entry.Tab == tab));
             _keys.Build(ui, _canvas.transform, maxRows);
             _keys.TabClicked += OnTabClicked;
             _keys.RowClicked += OnRowClicked;

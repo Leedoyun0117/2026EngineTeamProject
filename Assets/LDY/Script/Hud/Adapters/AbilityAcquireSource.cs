@@ -1,6 +1,8 @@
 using System;
 using HTY._01.Scripts.Skill;
 using JJB.Script.Player;
+using LDY.Audio;
+using LDY.Audio.Core;
 using LDY.Hud.Core;
 using UnityEngine;
 
@@ -75,7 +77,12 @@ namespace LDY.Hud.Adapters {
             _manager = null;
         }
 
-        private void OnSkillChanged(SkillSo_HTY previous, SkillSo_HTY current) => _changed = true;
+        private void OnSkillChanged(SkillSo_HTY previous, SkillSo_HTY current) {
+            _changed = true;
+            // 들고 있던 능력이 사라지는 변화(버리기)는 획득 연출 대신 버리기 소리를 낸다.
+            if (!ReferenceEquals(previous, null) && ReferenceEquals(current, null))
+                SfxPlayer.Play(SfxKey.AbilityDiscard);
+        }
 
         private void OnPressed() {
             var target = _absorb.Target;

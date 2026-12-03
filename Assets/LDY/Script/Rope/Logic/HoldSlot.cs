@@ -6,6 +6,9 @@ namespace LDY.Script {
         // 현재 잡고 있는 소유자(없으면 null)
         private object _owner;
 
+        // 지금 줄을 잡고 있는가(F 안내 UI가 "놓기"로 바꾸는 데 읽는다)
+        public bool IsHolding => _owner != null;
+
         // 비어 있고 쿨다운이 지났을 때만 획득. 이미 내가 소유자면 true.
         public bool TryAcquire(object owner, float now) {
             if (owner == null)

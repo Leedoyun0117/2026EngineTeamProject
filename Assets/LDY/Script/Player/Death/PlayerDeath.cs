@@ -1,3 +1,5 @@
+using LDY.Audio;
+using LDY.Audio.Core;
 using LDY.Death;
 using UnityEngine;
 
@@ -27,6 +29,7 @@ namespace LDY.Script {
                 return false;
 
             _cause = cause;
+            SfxPlayer.Play(SfxKey.Death);
             _inputBlock.Engage(gameObject);
             PlayerRestraint.Apply(gameObject);
             if (DeathPull.Applies(cause, pullToX))

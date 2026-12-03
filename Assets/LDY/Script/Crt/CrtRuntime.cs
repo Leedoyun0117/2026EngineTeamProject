@@ -37,11 +37,14 @@ namespace LDY.Crt {
         private void Update() {
             var settings = CrtSettings.Shared;
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            // 개발용 토글. 릴리스 빌드에서는 F4로 CRT를 끄고 켤 수 없다.
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard[ToggleKey].wasPressedThisFrame) {
                 CrtSettings.RuntimeOff = settings.Enabled;
                 Debug.Log("[Crt] " + (settings.Enabled ? "켬" : "끔"));
             }
+#endif
 
             Chapter = CurrentChapter();
             var target = settings.GradeEnabled ? settings.GradeForChapter(Chapter) : CrtGrade.Neutral;

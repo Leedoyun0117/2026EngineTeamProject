@@ -1,3 +1,5 @@
+using LDY.Audio;
+using LDY.Audio.Core;
 using LDY.Flow;
 using LDY.Pause.Core;
 using UnityEngine;
@@ -87,7 +89,9 @@ namespace LDY.Script {
             if (flow.Loading != null) flow.Loading.Hide();
         }
 
-        // 효과음 훅. 사운드 시트가 생기면 여기서 재생한다.
-        private static void PlaySound(QuickRestartSound sound) { }
+        // 효과음 훅. 누르기 시작/취소는 조용히 두고, 재시작이 발동하는 순간만 재시작 소리.
+        private static void PlaySound(QuickRestartSound sound) {
+            if (sound == QuickRestartSound.Fire) SfxPlayer.Play(SfxKey.Restart);
+        }
     }
 }

@@ -130,7 +130,7 @@ namespace LDY.Script {
         }
 
         private void BuildKeyboard(UiFactory ui, RectTransform window) {
-            foreach (var cell in KeyPicture.Cells) {
+            foreach (var cell in KeyGuideFilter.VisibleCells(KeyPicture.Cells, KeyGuideTable.ShowDeveloperKeys)) {
                 var x = PictureX + cell.X * KeyUnit;
                 var y = PictureY + cell.Y * KeyUnit;
                 var width = cell.Width * KeyUnit - 2f;

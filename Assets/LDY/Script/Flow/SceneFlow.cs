@@ -1,4 +1,6 @@
 using System.Collections;
+using LDY.Audio;
+using LDY.Audio.Core;
 using LDY.Death;
 using LDY.Flow.Core;
 using UnityEngine;
@@ -97,6 +99,7 @@ namespace LDY.Flow {
             var status = StatusOf(id);
             if (entry == null || (status != StageStatus.Open && status != StageStatus.Cleared)) return false;
             if (!_loader.Load(entry.scenePath, entry.fileName + " 실행 중...")) return false;
+            SfxPlayer.Play(SfxKey.StageRun);
             _pendingStageId = id;
             LastStageId = id;
             LastClearedId = null;
@@ -189,6 +192,7 @@ namespace LDY.Flow {
         private void HandleCleared() {
             FlowDbg.Log($"HandleCleared 진입 IsBusy={IsBusy}, claimed={_end.Claimed}, 세션={(_session.IsActive ? _session.StageId : "(없음)")}, 카탈로그에 있음={(_session.IsActive && Catalog.Find(_session.StageId) != null)}");
             if (IsBusy || !_end.TryClaim(StageEnd.Cleared)) return;
+            SfxPlayer.Play(SfxKey.FileClear);
             string clearedId = null;
             if (_session.IsActive && Catalog.Find(_session.StageId) != null) {
                 clearedId = _session.StageId;
