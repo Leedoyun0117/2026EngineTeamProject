@@ -222,6 +222,18 @@ PrefabInstance:
       propertyPath: moveY
       value: -4
       objectReference: {fileID: 0}
+    - target: {fileID: 8827024389702028529, guid: 18d43aee19baef54892585c53b2da098, type: 3}
+      propertyPath: switches.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827024389702028529, guid: 18d43aee19baef54892585c53b2da098, type: 3}
+      propertyPath: 'switches.Array.data[0]'
+      value: 
+      objectReference: {fileID: 1948950593}
+    - target: {fileID: 8827024389702028529, guid: 18d43aee19baef54892585c53b2da098, type: 3}
+      propertyPath: 'switches.Array.data[1]'
+      value: 
+      objectReference: {fileID: 1745352411}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -232,6 +244,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 880966018919632203, guid: 18d43aee19baef54892585c53b2da098, type: 3}
   m_PrefabInstance: {fileID: 54481897}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &54481899 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8827024389702028529, guid: 18d43aee19baef54892585c53b2da098, type: 3}
+  m_PrefabInstance: {fileID: 54481897}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d6632fa1bd4e0a94049aad7df3bc64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.Elevator
 --- !u!1001 &206528110
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -603,13 +626,35 @@ PrefabInstance:
     - {fileID: 3418106660808763154, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1060778526454433471, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 508389204}
   m_SourcePrefab: {fileID: 100100000, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
 --- !u!4 &508389202 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5716092289281846991, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
   m_PrefabInstance: {fileID: 508389201}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &508389203 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1060778526454433471, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
+  m_PrefabInstance: {fileID: 508389201}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &508389204
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 508389203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b1d5d7547994ddf88e33fe4b2ae3766, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.For2_1.Switch
+  ChangeElevatorRange: 4
+  elevator: {fileID: 1110844961}
 --- !u!1 &572802579
 GameObject:
   m_ObjectHideFlags: 0
@@ -3324,6 +3369,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: ElevatorStage2_LDY
       objectReference: {fileID: 0}
+    - target: {fileID: 8827024389702028529, guid: 18d43aee19baef54892585c53b2da098, type: 3}
+      propertyPath: switches.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827024389702028529, guid: 18d43aee19baef54892585c53b2da098, type: 3}
+      propertyPath: 'switches.Array.data[0]'
+      value: 
+      objectReference: {fileID: 508389204}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3334,6 +3387,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 880966018919632203, guid: 18d43aee19baef54892585c53b2da098, type: 3}
   m_PrefabInstance: {fileID: 1110844959}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1110844961 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8827024389702028529, guid: 18d43aee19baef54892585c53b2da098, type: 3}
+  m_PrefabInstance: {fileID: 1110844959}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 45d6632fa1bd4e0a94049aad7df3bc64, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.Elevator
 --- !u!1001 &1159765253
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4353,13 +4417,35 @@ PrefabInstance:
     - {fileID: 3418106660808763154, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1060778526454433471, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1745352411}
   m_SourcePrefab: {fileID: 100100000, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
 --- !u!4 &1745352409 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5716092289281846991, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
   m_PrefabInstance: {fileID: 1745352408}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1745352410 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1060778526454433471, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
+  m_PrefabInstance: {fileID: 1745352408}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1745352411
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1745352410}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b1d5d7547994ddf88e33fe4b2ae3766, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.For2_1.Switch
+  ChangeElevatorRange: 4
+  elevator: {fileID: 54481899}
 --- !u!1 &1815152335
 GameObject:
   m_ObjectHideFlags: 0
@@ -4532,13 +4618,35 @@ PrefabInstance:
     - {fileID: 3418106660808763154, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1060778526454433471, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1948950593}
   m_SourcePrefab: {fileID: 100100000, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
 --- !u!4 &1948950591 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5716092289281846991, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
   m_PrefabInstance: {fileID: 1948950590}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1948950592 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1060778526454433471, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
+  m_PrefabInstance: {fileID: 1948950590}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1948950593
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1948950592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b1d5d7547994ddf88e33fe4b2ae3766, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.For2_1.Switch
+  ChangeElevatorRange: -4
+  elevator: {fileID: 54481899}
 --- !u!1 &2010241020
 GameObject:
   m_ObjectHideFlags: 0
