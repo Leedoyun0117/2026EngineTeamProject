@@ -3,7 +3,7 @@ using System;
 namespace LDY.Flow.Core {
     public static class StageNaming {
         public const int TutorialNumber = 0;
-        public const int LastNumber = 6;
+        public const int LastNumber = 5;
         public const string RootPath = @"C:\GAME\STAGES";
         public const string TutorialFileName = "튜토리얼.exe";
         private const string TutorialMark = "T";

@@ -1,0 +1,211 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b8dbca0ad77d80419445c2e6f926ae8, type: 3}
+  m_Name: ObjectAnimLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::LDY.ObjectAnim.ObjectClipLibrary
+  arts:
+  - artId: w1.button
+    frames:
+    - {fileID: -2710288637729083007, guid: 9563198eb7183834cbbcfa4b15a6c405, type: 3}
+    - {fileID: -4267539811912536656, guid: 9563198eb7183834cbbcfa4b15a6c405, type: 3}
+    clips:
+    - name: idle
+      first: 0
+      last: 0
+      seconds:
+      - 0.1
+    - name: pressed
+      first: 1
+      last: 1
+      seconds:
+      - 0.1
+  - artId: w1.long_press_button
+    frames:
+    - {fileID: -7300446884771930395, guid: 84d3b47086a083e4d9b99ac70ace0381, type: 3}
+    - {fileID: -3496223009572329250, guid: 84d3b47086a083e4d9b99ac70ace0381, type: 3}
+    - {fileID: -2737278055975285072, guid: 84d3b47086a083e4d9b99ac70ace0381, type: 3}
+    - {fileID: -6407958268444393258, guid: 84d3b47086a083e4d9b99ac70ace0381, type: 3}
+    - {fileID: 3933234411990111819, guid: 84d3b47086a083e4d9b99ac70ace0381, type: 3}
+    - {fileID: -4483439252587950926, guid: 84d3b47086a083e4d9b99ac70ace0381, type: 3}
+    clips:
+    - name: idle
+      first: 0
+      last: 0
+      seconds:
+      - 0.1
+    - name: hold
+      first: 1
+      last: 5
+      seconds:
+      - 0.25
+      - 0.25
+      - 0.25
+      - 0.25
+      - 0.25
+  - artId: w2.drop_zone
+    frames:
+    - {fileID: -6408171214603157481, guid: 418ef4237625d8d488e5b8416176847a, type: 3}
+    - {fileID: 2393568767423349468, guid: 418ef4237625d8d488e5b8416176847a, type: 3}
+    - {fileID: -7497971162407910229, guid: 418ef4237625d8d488e5b8416176847a, type: 3}
+    - {fileID: 8590452278246654566, guid: 418ef4237625d8d488e5b8416176847a, type: 3}
+    clips:
+    - name: idle
+      first: 0
+      last: 2
+      seconds:
+      - 0.12
+      - 0.12
+      - 0.12
+    - name: pressed
+      first: 3
+      last: 3
+      seconds:
+      - 0.1
+  - artId: w1.signal_block
+    frames:
+    - {fileID: 2730853296454128924, guid: c410319283b4d28448ad2a189519836c, type: 3}
+    - {fileID: 7124267694028168778, guid: c410319283b4d28448ad2a189519836c, type: 3}
+    - {fileID: 591217999794604592, guid: c410319283b4d28448ad2a189519836c, type: 3}
+    - {fileID: 7775830596774179812, guid: c410319283b4d28448ad2a189519836c, type: 3}
+    - {fileID: -5926428161937885675, guid: c410319283b4d28448ad2a189519836c, type: 3}
+    - {fileID: 5247375745760452672, guid: c410319283b4d28448ad2a189519836c, type: 3}
+    clips:
+    - name: on
+      first: 0
+      last: 0
+      seconds:
+      - 0.08
+    - name: appear
+      first: 3
+      last: 5
+      seconds:
+      - 0.08
+      - 0.08
+      - 0.08
+    - name: disappear
+      first: 0
+      last: 3
+      seconds:
+      - 0.08
+      - 0.08
+      - 0.08
+      - 0.08
+  - artId: w1.signal_floor
+    frames:
+    - {fileID: 3652078592065694649, guid: ed36f5159c5489d48891797d0f7c1520, type: 3}
+    - {fileID: -3018269624742256111, guid: ed36f5159c5489d48891797d0f7c1520, type: 3}
+    - {fileID: -8801086899417873652, guid: ed36f5159c5489d48891797d0f7c1520, type: 3}
+    - {fileID: 7951754297997098857, guid: ed36f5159c5489d48891797d0f7c1520, type: 3}
+    - {fileID: 4615108401662446587, guid: ed36f5159c5489d48891797d0f7c1520, type: 3}
+    - {fileID: 5712422298976903805, guid: ed36f5159c5489d48891797d0f7c1520, type: 3}
+    clips:
+    - name: on
+      first: 0
+      last: 0
+      seconds:
+      - 0.08
+    - name: appear
+      first: 3
+      last: 5
+      seconds:
+      - 0.08
+      - 0.08
+      - 0.08
+    - name: disappear
+      first: 0
+      last: 3
+      seconds:
+      - 0.08
+      - 0.08
+      - 0.08
+      - 0.08
+  - artId: w2.tree_row_block
+    frames:
+    - {fileID: 8513680680158516105, guid: a1c4d6a883ad9f14cb455622e8c1e305, type: 3}
+    - {fileID: -7660820212707311560, guid: a1c4d6a883ad9f14cb455622e8c1e305, type: 3}
+    - {fileID: -901828720563872918, guid: a1c4d6a883ad9f14cb455622e8c1e305, type: 3}
+    - {fileID: 6116782305900751186, guid: a1c4d6a883ad9f14cb455622e8c1e305, type: 3}
+    - {fileID: -7181367112701769571, guid: a1c4d6a883ad9f14cb455622e8c1e305, type: 3}
+    - {fileID: 1477998298047954435, guid: a1c4d6a883ad9f14cb455622e8c1e305, type: 3}
+    clips:
+    - name: on
+      first: 0
+      last: 0
+      seconds:
+      - 0.08
+    - name: appear
+      first: 3
+      last: 5
+      seconds:
+      - 0.08
+      - 0.08
+      - 0.08
+    - name: disappear
+      first: 0
+      last: 3
+      seconds:
+      - 0.08
+      - 0.08
+      - 0.08
+      - 0.08
+  - artId: w1.wall_barrier
+    frames:
+    - {fileID: 9101531079613992364, guid: a7a3a7138a2df224c8926d46736a809d, type: 3}
+    - {fileID: -7957868095892221479, guid: a7a3a7138a2df224c8926d46736a809d, type: 3}
+    - {fileID: 7802575129462344318, guid: a7a3a7138a2df224c8926d46736a809d, type: 3}
+    - {fileID: -4415931600929656387, guid: a7a3a7138a2df224c8926d46736a809d, type: 3}
+    - {fileID: 0}
+    clips:
+    - name: idle
+      first: 0
+      last: 0
+      seconds:
+      - 0.07
+    - name: vanish
+      first: 0
+      last: 4
+      seconds:
+      - 0.07
+      - 0.07
+      - 0.07
+      - 0.07
+      - 0.07
+  - artId: w2.lever
+    frames:
+    - {fileID: 4689810127158050852, guid: 7ae7ed05a1d87ce41b171010a1800960, type: 3}
+    - {fileID: 8639857853823202187, guid: 7ae7ed05a1d87ce41b171010a1800960, type: 3}
+    clips:
+    - name: off
+      first: 0
+      last: 0
+      seconds:
+      - 0.1
+    - name: on
+      first: 1
+      last: 1
+      seconds:
+      - 0.1
+  - artId: w3.lever
+    frames:
+    - {fileID: -2894973180423339291, guid: d3a6aabc2dfbbd143a32595321f35bcb, type: 3}
+    - {fileID: -7818339730158501191, guid: d3a6aabc2dfbbd143a32595321f35bcb, type: 3}
+    clips:
+    - name: off
+      first: 0
+      last: 0
+      seconds:
+      - 0.1
+    - name: on
+      first: 1
+      last: 1
+      seconds:
+      - 0.1

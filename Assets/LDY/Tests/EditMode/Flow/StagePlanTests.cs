@@ -10,20 +10,20 @@ namespace LDY.Tests.Flow {
         }
 
         [Test]
-        public void PlanHasTwentyOneUniqueIdsSevenPerWorld() {
+        public void PlanHasEighteenUniqueIdsSixPerWorld() {
             var ids = StagePlan.Entries.Select(e => e.Id).ToList();
 
-            Assert.AreEqual(21, ids.Count);
+            Assert.AreEqual(18, ids.Count);
             CollectionAssert.AllItemsAreUnique(ids);
             for (var world = 1; world <= 3; world++)
-                Assert.AreEqual(7, StagePlan.Entries.Count(e => e.World == world), "월드 " + world);
+                Assert.AreEqual(6, StagePlan.Entries.Count(e => e.World == world), "월드 " + world);
         }
 
         [Test]
-        public void OnlyThreeFiveAndThreeSixAreEmpty() {
+        public void OnlyThreeFiveIsEmpty() {
             var empty = StagePlan.Entries.Where(e => e.Abilities.Count == 0).Select(e => e.Id);
 
-            CollectionAssert.AreEqual(new[] { "3-5", "3-6" }, empty);
+            CollectionAssert.AreEqual(new[] { "3-5" }, empty);
         }
 
         [Test]
@@ -38,13 +38,13 @@ namespace LDY.Tests.Flow {
         public void RulesCatchDuplicatesCountAndOrder() {
             var slots = FlowTestSlots.PlannedReadiness().ToList();
             slots[2] = slots[1];
-            slots.RemoveAt(20);
+            slots.RemoveAt(17);
 
             var problems = StageCatalogRules.Validate(slots);
 
-            Assert.IsTrue(problems.Any(p => p.Contains("항목 수 20개")));
+            Assert.IsTrue(problems.Any(p => p.Contains("항목 수 17개")));
             Assert.IsTrue(problems.Any(p => p.Contains("id 중복 1-1")));
-            Assert.IsTrue(problems.Any(p => p.Contains("월드 3 항목 6개")));
+            Assert.IsTrue(problems.Any(p => p.Contains("월드 3 항목 5개")));
             Assert.IsTrue(problems.Any(p => p.Contains("뒤 순서")));
         }
     }
@@ -52,7 +52,7 @@ namespace LDY.Tests.Flow {
     public class StageNamingTests {
         [TestCase(1, 0, "1-T", "튜토리얼.exe")]
         [TestCase(1, 1, "1-1", "1-1.exe")]
-        [TestCase(2, 6, "2-6", "2-6.exe")]
+        [TestCase(2, 5, "2-5", "2-5.exe")]
         [TestCase(3, 0, "3-T", "튜토리얼.exe")]
         public void IdAndFileName(int world, int number, string id, string fileName) {
             Assert.AreEqual(id, StageNaming.Id(world, number));
@@ -60,8 +60,8 @@ namespace LDY.Tests.Flow {
         }
 
         [TestCase("1-T", true, 1, 0)]
-        [TestCase("3-6", true, 3, 6)]
-        [TestCase("3-7", false, 0, 0)]
+        [TestCase("3-5", true, 3, 5)]
+        [TestCase("3-6", false, 0, 0)]
         [TestCase("1-0", false, 0, 0)]
         [TestCase("x-1", false, 0, 0)]
         [TestCase("", false, 0, 0)]

@@ -30,7 +30,8 @@ namespace LDY.Flow.Core {
     // 기획서의 월드·스테이지·사용 능력 표. 능력 id는 Stage1PickupCatalog id와 같다.
     public static class StagePlan {
         public const int WorldCount = 3;
-        public const int StagesPerWorld = 7;
+        // 튜토리얼(T) 칸 + 1~5. T는 카탈로그에서 숨김이라 선택 화면에는 월드마다 5칸이 보인다.
+        public const int StagesPerWorld = 6;
 
         public static readonly IReadOnlyList<WorldPlan> Worlds = new[] {
             new WorldPlan(1, "STAGE_1 뮤직", "STAGE_1_뮤직플레이어"),
@@ -44,22 +45,19 @@ namespace LDY.Flow.Core {
             new StagePlanEntry(1, 2, "pause"),
             new StagePlanEntry(1, 3, "pause", "cut"),
             new StagePlanEntry(1, 4, "pause", "drag"),
-            new StagePlanEntry(1, 5, "pause", "drag", "zoom", "cut"),
-            new StagePlanEntry(1, 6, "pause", "alpha"),
+            new StagePlanEntry(1, 5, "pause", "alpha", "drag", "cut"),
             new StagePlanEntry(2, 0, "zoom", "drag"),
             new StagePlanEntry(2, 1, "drag", "copy"),
             new StagePlanEntry(2, 2, "zoom", "alpha", "drag"),
             new StagePlanEntry(2, 3, "drag", "alpha", "zoom"),
             new StagePlanEntry(2, 4, "drag", "zoom"),
-            new StagePlanEntry(2, 5, "drag", "alpha"),
-            new StagePlanEntry(2, 6, "drag", "alpha", "cut"),
+            new StagePlanEntry(2, 5, "drag", "alpha", "cut"),
             new StagePlanEntry(3, 0, "light", "drag"),
             new StagePlanEntry(3, 1, "light", "cut", "drag"),
             new StagePlanEntry(3, 2, "light", "drag"),
             new StagePlanEntry(3, 3, "drag", "light", "tab"),
             new StagePlanEntry(3, 4, "light", "copy"),
-            new StagePlanEntry(3, 5),
-            new StagePlanEntry(3, 6)
+            new StagePlanEntry(3, 5)
         };
     }
 }

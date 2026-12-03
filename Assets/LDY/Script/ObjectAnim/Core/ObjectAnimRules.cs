@@ -1,0 +1,78 @@
+using System.Collections.Generic;
+
+namespace LDY.ObjectAnim {
+    // 오브젝트별 연결 설정 표(데이터). 새 오브젝트를 붙일 때는 여기 한 줄과 ObjectAnimArt 한 줄만 더한다.
+    public static class ObjectAnimRules {
+        // HES NormalButton·LongPressButton·Switch는 태그를 보지 않고 어떤 콜라이더가 들어와도 반응한다(ButtonParent의 Player 태그는 IsPressed에만 쓰인다).
+        // 트리거 태그가 null이면 "아무 콜라이더나"라는 뜻이다.
+        public const string AnyCollider = null;
+        public const string PlayerTag = "Player";
+        public const string BoxTag = "Box";       // HES ButtonBox가 확인하는 태그
+        public const string SwitchType = "HES.Script.Object.Switch";
+
+        public static readonly IReadOnlyList<ObjectAnimRule> All = new[] {
+            // 버튼류: 트리거 진입/이탈을 HES 코드와 같은 조건으로 따라간다.
+            Press("NormalButton", "NormalButton", "w1.button", ObjectAnimKind.PressLatch, AnyCollider,
+                new ClipSpec("idle", true), new ClipSpec("pressed")),
+            Press("LongPressButton", "LongPressButton", "w1.long_press_button", ObjectAnimKind.PressHold, AnyCollider,
+                new ClipSpec("idle", true), new ClipSpec("hold")),
+            Press("BoxButtonW2", "ButtonBox", "w2.drop_zone", ObjectAnimKind.PressHold, BoxTag,
+                new ClipSpec("idle", true), new ClipSpec("pressed")),
+
+            // 신호 블록·바닥, W2 나무 행 블록: 그림만으로 찾는다(HES SwitchToInvisible/VisibleDoor에는 스크립트가 없다).
+            Fade("SignalBlockW1", null, "w1.signal_block", "on", "appear", "disappear"),
+            Fade("SignalFloorW1", null, "w1.signal_floor", "on", "appear", "disappear"),
+            Fade("TreeRowBlockW2", null, "w2.tree_row_block", "on", "appear", "disappear"),
+
+            // LRDoor: 한 번 꺼지면 다시 켜지지 않아 나타남은 없다.
+            Fade("LrDoor", "LRDoor", "w1.wall_barrier", "idle", null, "vanish"),
+
+            // 레버: HES Switch(풀 네임으로만 찾는다. For2_2.Switch도 클래스 이름이 Switch라 짧은 이름으로는 구분이 안 된다).
+            Toggle("LeverW2", SwitchType, "w2.lever", "off", "on"),
+            Toggle("LeverW3", SwitchType, "w3.lever", "off", "on")
+        };
+
+        // (컴포넌트 타입 이름, 그림 ID)에 맞는 규칙. 컴포넌트가 없는 규칙은 componentType을 null로 찾는다.
+        public static bool TryMatch(string componentType, string artId, out ObjectAnimRule rule) {
+            foreach (var candidate in All) {
+                if (candidate.ArtId != artId || candidate.ComponentType != componentType) continue;
+                rule = candidate;
+                return true;
+            }
+
+            rule = null;
+            return false;
+        }
+
+        public static bool UsesComponentType(string typeName) {
+            foreach (var rule in All)
+                if (rule.ComponentType == typeName)
+                    return true;
+
+            return false;
+        }
+
+        // 클립이나 그림이 없어 이번에 연결하지 않은 것(메뉴 로그와 보고용).
+        public static readonly IReadOnlyList<string> Unconnected = new[] {
+            "W3 BoxButton(box_button): pressed 클립 없음",
+            "W3 신호 블록(signal_block): disappear/appear 클립 없음(on 1프레임)",
+            "문·버튼 문 열림(door): 열림 프레임 없음(정지 1프레임)",
+            "W2 나타나는 블록(tree_row_block_dark): PPU 100이라 크기가 달라져 연결하지 않음",
+            "W2 ok_button(NormalButtonStage2): PPU 100, 스테이지 씬에 놓이지 않음",
+            "W1 레버/스위치: 월드1 씬에 Switch 오브젝트가 없어 그림 필요 없음(생기면 그림 필요)",
+        };
+
+        private static ObjectAnimRule Press(string id, string component, string art, ObjectAnimKind kind, string tag,
+            ClipSpec idle, ClipSpec pressed) =>
+            new ObjectAnimRule(id, component, art, kind, tag, idle, pressed, default, default);
+
+        private static ObjectAnimRule Toggle(string id, string component, string art, string off, string on) =>
+            new ObjectAnimRule(id, component, art, ObjectAnimKind.Toggle, AnyCollider, new ClipSpec(off), new ClipSpec(on), default, default);
+
+        private static ObjectAnimRule Fade(string id, string component, string art, string on, string appear, string disappear) =>
+            new ObjectAnimRule(id, component, art, ObjectAnimKind.Visibility, null,
+                new ClipSpec(on), default,
+                appear != null ? new ClipSpec(appear) : default,
+                new ClipSpec(disappear));
+    }
+}

@@ -54,6 +54,36 @@ namespace LDY.Tests.Flow {
         }
 
         [Test]
+        public void SceneNamedWithoutSuffixIsMatchedById() {
+            var paths = new[] { "Assets/LDY/Scenes/Imported/Stage1-5.unity", "Assets/LDY/Scenes/Imported/Stage1-50.unity" };
+            var link = StageLinkRule.ForImported("1-5", paths);
+
+            Assert.IsTrue(link.Ready);
+            Assert.AreEqual(paths[0], link.ScenePath);
+        }
+
+        // 스테이지 개편: 새 2-5·3-5는 기존 2-6·3-6 씬. 이름이 id와 같은 기존 2-5·3-5 씬은 연결하지 않는다.
+        [TestCase("2-5", "Stage2-6_2-6.unity")]
+        [TestCase("3-5", "Stage3-6_3-6.unity")]
+        public void RenumberedStagePinsToItsOldScene(string id, string file) {
+            var paths = new[] {
+                "Assets/LDY/Scenes/Imported/Stage2-5_2-5.unity", "Assets/LDY/Scenes/Imported/Stage2-6_2-6.unity",
+                "Assets/LDY/Scenes/Imported/Stage3-5_3-5.unity", "Assets/LDY/Scenes/Imported/Stage3-6_3-6.unity"
+            };
+            var link = StageLinkRule.ForImported(id, paths);
+
+            Assert.IsTrue(link.Ready);
+            StringAssert.EndsWith(file, link.ScenePath);
+        }
+
+        [Test]
+        public void PinnedSceneMissingIsHiddenEvenIfSameIdSceneExists() {
+            var link = StageLinkRule.ForImported("2-5", new[] { "Assets/LDY/Scenes/Imported/Stage2-5_2-5.unity" });
+
+            Assert.IsFalse(link.Ready);
+        }
+
+        [Test]
         public void MissingImportedSceneIsHidden() {
             Assert.IsFalse(StageLinkRule.ForImported("2-T", Imported).Ready);
             Assert.IsFalse(StageLinkRule.ForImported("3-1", Imported).Ready);

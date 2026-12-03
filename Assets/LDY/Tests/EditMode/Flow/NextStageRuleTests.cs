@@ -9,7 +9,7 @@ namespace LDY.Tests.Flow {
 
         [SetUp]
         public void SetUp() {
-            _slots = PlannedReadiness(); // 3-5, 3-6은 미정(준비 안 됨)
+            _slots = PlannedReadiness(); // 3-5는 미정(준비 안 됨)
             _progress = new ProgressModel();
         }
 
@@ -37,7 +37,7 @@ namespace LDY.Tests.Flow {
 
         [Test]
         public void WorldLastStageReturnsToSelectEvenThoughTheNextWorldOpens() {
-            var decision = ClearThenDecide("1-6");
+            var decision = ClearThenDecide("1-5");
 
             Assert.IsFalse(decision.Advances);
             Assert.AreEqual(NextStageReason.NextWorld, decision.Reason);
@@ -102,9 +102,9 @@ namespace LDY.Tests.Flow {
 
         [Test]
         public void HiddenSlotsAtTheEndOfTheWorldStillMeanNextWorld() {
-            _slots = WithHidden(PlannedReadiness(), "1-6");
+            _slots = WithHidden(PlannedReadiness(), "1-5");
 
-            Assert.AreEqual(NextStageReason.NextWorld, ClearThenDecide("1-5").Reason);
+            Assert.AreEqual(NextStageReason.NextWorld, ClearThenDecide("1-4").Reason);
         }
     }
 }

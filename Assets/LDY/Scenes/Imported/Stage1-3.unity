@@ -3527,8 +3527,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1706552210}
   - component: {fileID: 1706552209}
-  - component: {fileID: 1706552207}
   - component: {fileID: 1706552211}
+  - component: {fileID: 1706552207}
   m_Layer: 0
   m_Name: StageCamera
   m_TagString: Untagged

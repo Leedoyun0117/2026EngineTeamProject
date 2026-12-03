@@ -208,7 +208,7 @@ namespace LDY.Tests.Background {
     public class BackgroundWorldTests {
         [TestCase("1-1", 1)]
         [TestCase("2-T", 2)]
-        [TestCase("3-6", 3)]
+        [TestCase("3-5", 3)]
         public void 스테이지_id의_월드(string id, int world) {
             Assert.That(BackgroundWorld.TryFromStageId(id, out var w), Is.True);
             Assert.That(w, Is.EqualTo(world));

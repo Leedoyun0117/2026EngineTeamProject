@@ -23,8 +23,8 @@ namespace LDY.Tests.Flow {
             "Assets/LDY/Scenes/Imported/Stage2-1_2-1.unity"
         };
 
-        // 바꾼 뒤 카탈로그 모양: 1-T·1-6·2-T·3-T 숨김, 나머지 Ready.
-        private static StageSlot[] AfterSwitch() => WithHidden(FromPlan(_ => true), "1-T", "1-6", "2-T", "3-T");
+        // 바꾼 뒤 카탈로그 모양: 1-T·2-T·3-T 숨김, 나머지 Ready.
+        private static StageSlot[] AfterSwitch() => WithHidden(FromPlan(_ => true), "1-T", "2-T", "3-T");
 
         [TestCase(1, "Assets/LDY/Scenes/Imported/Stage1-1_1-1.unity")]
         [TestCase(5, "Assets/LDY/Scenes/Imported/Stage1-5_1-5.unity")]
@@ -37,7 +37,7 @@ namespace LDY.Tests.Flow {
         }
 
         [TestCase("1-T")]
-        [TestCase("1-6")]
+        [TestCase("1-6")] // 개편으로 사라진 id
         public void StageOneWithoutImportedSceneStaysHidden(string id) {
             Assert.IsFalse(StageLinkRule.ForImported(id, ImportedScenes).Ready);
         }

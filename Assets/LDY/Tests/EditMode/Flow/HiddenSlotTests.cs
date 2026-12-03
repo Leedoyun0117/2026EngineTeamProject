@@ -3,14 +3,14 @@ using NUnit.Framework;
 using static LDY.Tests.Flow.FlowTestSlots;
 
 namespace LDY.Tests.Flow {
-    // 현재 데이터 모양: 1-T·1-6·2-T·3-T 숨김, 나머지 Ready.
+    // 현재 데이터 모양: 1-T·2-T·3-T 숨김, 나머지 Ready.
     public class HiddenSlotTests {
         private StageSlot[] _slots;
         private ProgressModel _progress;
 
         [SetUp]
         public void SetUp() {
-            _slots = WithHidden(FromPlan(_ => true), "1-T", "1-6", "2-T", "3-T");
+            _slots = WithHidden(FromPlan(_ => true), "1-T", "2-T", "3-T");
             _progress = new ProgressModel();
         }
 
@@ -55,7 +55,7 @@ namespace LDY.Tests.Flow {
 
         [Test]
         public void NotReadyStillBlocksEvenWithHiddenAround() {
-            _slots = WithHidden(FromPlan(e => e.Id != "2-1"), "1-T", "1-6", "2-T", "3-T");
+            _slots = WithHidden(FromPlan(e => e.Id != "2-1"), "1-T", "2-T", "3-T");
             ClearUpTo(_progress, _slots, "1-5");
 
             Assert.AreEqual(StageStatus.NotReady, Status("2-1"));
@@ -64,7 +64,7 @@ namespace LDY.Tests.Flow {
 
         [Test]
         public void StaleRecordOfHiddenSlotDoesNotUnlockNext() {
-            _progress.RecordClear("1-6", 5d);
+            _progress.RecordClear("1-T", 5d);
             _progress.RecordClear("2-T", 5d);
 
             Assert.AreEqual(StageStatus.Locked, Status("2-1"));
@@ -100,7 +100,7 @@ namespace LDY.Tests.Flow {
         // 2-2를 숨기기로 정해도 사슬이 이어지는지: 2-1 클리어로 2-3이 열린다.
         [Test]
         public void HidingTwoTwoKeepsChainCompletable() {
-            _slots = WithHidden(FromPlan(_ => true), "1-T", "1-6", "2-T", "3-T", "2-2");
+            _slots = WithHidden(FromPlan(_ => true), "1-T", "2-T", "3-T", "2-2");
 
             Assert.AreEqual(StageStatus.Hidden, Status("2-2"));
             Assert.AreEqual("2-1", UnlockPolicy.PrerequisiteOf(_slots, IndexOf(_slots, "2-3")));
@@ -111,7 +111,7 @@ namespace LDY.Tests.Flow {
         // 2-2가 Normal이지만 준비가 안 되면 2-3부터 막힌다. 이 경우 시연 전에 숨기거나 씬을 연결해야 한다.
         [Test]
         public void NotReadyTwoTwoIsReportedAsChainBreak() {
-            _slots = WithHidden(FromPlan(e => e.Id != "2-2"), "1-T", "1-6", "2-T", "3-T");
+            _slots = WithHidden(FromPlan(e => e.Id != "2-2"), "1-T", "2-T", "3-T");
 
             var problems = StageLinkAudit.ChainBreaks(_slots);
 
