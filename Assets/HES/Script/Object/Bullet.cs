@@ -15,14 +15,14 @@ namespace HES.Script.Object {
         private void OnEnable() {
             _rb.linearVelocity = transform.right * speed;
         }
-        
-        private void OnCollisionEnter2D(Collision2D other)
-        {
-            if (other.gameObject.CompareTag("Glass")) {
+
+        private void OnTriggerEnter2D(Collider2D other) {
+            if (other.CompareTag("Glass")) {
                 Destroy(gameObject);
                 Destroy(other.gameObject);
             }
-            if (other.gameObject.CompareTag("Finish"))
+
+            if (other.CompareTag("Finish"))
             {
                 Destroy(gameObject);
             }
