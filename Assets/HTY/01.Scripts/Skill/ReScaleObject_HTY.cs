@@ -13,7 +13,7 @@ public class ReScaleObject_HTY : MonoBehaviour
 
     [field: SerializeField] public float _smallScale { get; private set; } = 0.5f;
     [field: SerializeField] public float _largeScale { get; private set; } = 1.5f;
-    [field: SerializeField] public List<GameObject> _notStuck { get; private set; } = new();
+    [field: SerializeField] public List<GameObject> _canStuck { get; private set; } = new();
 
     private Vector3 _originScale;
     public ScaleState CurrentState { get; private set; } = ScaleState.Normal;

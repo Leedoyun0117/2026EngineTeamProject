@@ -56,10 +56,9 @@ public class ReScaleObjSkill_HTY : MonoBehaviour, ISkill_HTY
             {
                 Debug.Log(item.gameObject);
 
-                if (reScale._notStuck.Contains(item.gameObject))
+                if (!reScale._canStuck.Contains(item.gameObject))
                 {
                     Debug.Log("크기조절 불가");
-                    return;
                 }
             }
 

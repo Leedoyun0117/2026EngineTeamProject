@@ -50,6 +50,7 @@ namespace LDY.Pause.Core {
             new KeyEntry(KeyTab.Ability, "C", "능력 사용", "HTY 스킬 Keyboard.current.cKey", false, "C"),
             new KeyEntry(KeyTab.Ability, "R", "대상 선택", "HTY 스킬 Keyboard.current.rKey", false, "R"),
             new KeyEntry(KeyTab.Ability, "Q", "능력 버리기", "SkillManager_HTY qKey", false, "Q"),
+            new KeyEntry(KeyTab.Ability, "Z", "마지막 능력 되돌리기", "UndoRunner zKey", false, "Z"),
             new KeyEntry(KeyTab.Ability, "Tab", "복사/붙여넣기 전환, 순간이동", "CopyPlayer_HTY, TpPlayer_HTY tabKey", false, "Tab"),
 
             new KeyEntry(KeyTab.Other, "Alt", "누르는 동안 자유 포인터", "AltKeyInput <Keyboard>/alt", true, "Alt"),
@@ -105,6 +106,7 @@ namespace LDY.Pause.Core {
             new KeyCell("S", "S", 2.75f, 2f, 1f),
             new KeyCell("D", "D", 3.75f, 2f, 1f),
             new KeyCell("F", "F", 4.75f, 2f, 1f),
+            new KeyCell("Z", "Z", 2.25f, 3f, 1f),
             new KeyCell("C", "C", 3.25f, 3f, 1f),
             new KeyCell("Alt", "Alt", 1.5f, 4f, 1.5f),
             new KeyCell("Space", "Space", 3f, 4f, 4f)
