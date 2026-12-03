@@ -9,6 +9,19 @@ namespace JJB.Script.Player
         [Header("Interact")] [SerializeField] private Transform interactPoint;
         [SerializeField] private LayerMask objectLayer;
         [SerializeField] private float interactSize = 0.5f;
+        [SerializeField] private int maxHits = 16;
+        
+        private Collider2D[] _hitBuffer;
+        private ContactFilter2D _contactFilter;
+        
+        private void Awake()
+        {
+            _hitBuffer = new Collider2D[Mathf.Max(1, maxHits)];
+            _contactFilter = new ContactFilter2D();
+            _contactFilter.SetLayerMask(objectLayer);
+            _contactFilter.useLayerMask = true;
+            _contactFilter.useTriggers = true;
+        }
 
         public void Trigger()
         {
@@ -25,21 +38,28 @@ namespace JJB.Script.Player
             if (interactPoint == null)
                 return null;
 
-            var hits = Physics2D.OverlapCircleAll(
-                interactPoint.position,
-                interactSize,
-                objectLayer
-            );
+            Vector2 origin = interactPoint.position;
+            int hitCount = Physics2D.OverlapCircle(origin, interactSize, _contactFilter, _hitBuffer);
 
-            foreach (var hit in hits)
+            IInteract closestTarget = null;
+            float minSqrDistance = float.MaxValue;
+
+            for (int i = 0; i < hitCount; i++)
             {
+                Collider2D hit = _hitBuffer[i];
                 var target = hit.GetComponentInParent<IInteract>();
+                if (target == null)
+                    continue;
 
-                if (target != null)
-                    return target;
+                float sqrDistance = (hit.ClosestPoint(origin) - origin).sqrMagnitude;
+                if (sqrDistance < minSqrDistance)
+                {
+                    minSqrDistance = sqrDistance;
+                    closestTarget = target;
+                }
             }
 
-            return null;
+            return closestTarget;
         }
 
         private void OnDrawGizmos()

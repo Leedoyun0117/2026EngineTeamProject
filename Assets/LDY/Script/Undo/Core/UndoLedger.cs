@@ -1,6 +1,6 @@
 using System;
 
-namespace LDY.Undo.Core {
+namespace LDY.Rewind {
     // 되돌릴 수 있는 행동 종류(Scale~Discard)와, 되돌릴 수 없다고 표시만 하는 행동 종류(Cut~Drag).
     public enum UndoKind {
         None = 0,

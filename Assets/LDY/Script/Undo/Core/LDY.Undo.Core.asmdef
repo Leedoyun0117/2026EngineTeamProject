@@ -1,6 +1,6 @@
 {
     "name": "LDY.Undo.Core",
-    "rootNamespace": "LDY.Undo.Core",
+    "rootNamespace": "LDY.Rewind",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -1,4 +1,4 @@
-namespace LDY.Undo.Core {
+namespace LDY.Rewind {
     // Z를 눌러도 되는 상황인지 판단하는 입력. 값은 런타임이 읽어서 채운다.
     public readonly struct UndoContext {
         public UndoContext(bool hasPlayer, bool abilitiesUsable, bool inStage, bool busy, bool menuOpen, bool dying, bool frozen) {

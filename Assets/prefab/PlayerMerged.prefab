@@ -652,6 +652,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 512
   interactSize: 1
+  maxHits: 16
 --- !u!114 &7985769460347352695
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -774,10 +775,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 738b6ba1fda0ae545872505b135d5a64, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TargetSelector_HTY
-  _detectRange: 10
+  _detectRange: 5
   _currentTarget: {fileID: 0}
   _originMat: {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
-  _outLineMat: {fileID: 2100000, guid: aae700d8cab42f14ba554cd2f8d12da6, type: 2}
+  _outLineMat: {fileID: 2100000, guid: 6609d6eed61224446873b9270a682db5, type: 2}
 --- !u!114 &4999668401575746787
 MonoBehaviour:
   m_ObjectHideFlags: 0

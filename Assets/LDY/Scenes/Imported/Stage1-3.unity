@@ -231,18 +231,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7203451307560380818, guid: 8240c818878f51f4e85a7217cf3686a3, type: 3}
-      propertyPath: m_Size.y
-      value: 0.2424792
-      objectReference: {fileID: 0}
-    - target: {fileID: 7203451307560380818, guid: 8240c818878f51f4e85a7217cf3686a3, type: 3}
-      propertyPath: m_Offset.y
-      value: 0.1212396
-      objectReference: {fileID: 0}
-    - target: {fileID: 7203451307560380818, guid: 8240c818878f51f4e85a7217cf3686a3, type: 3}
-      propertyPath: m_IsTrigger
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 7579932944574373311, guid: 8240c818878f51f4e85a7217cf3686a3, type: 3}
       propertyPath: m_Name
       value: LongPressButton
@@ -3043,7 +3031,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6899830567348006327, guid: 4213025fed26e554884120531001a522, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 32.5
+      value: 33.5
       objectReference: {fileID: 0}
     - target: {fileID: 6899830567348006327, guid: 4213025fed26e554884120531001a522, type: 3}
       propertyPath: m_LocalPosition.y
