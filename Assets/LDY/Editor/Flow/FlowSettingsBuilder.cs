@@ -15,6 +15,8 @@ namespace LDY.FlowEditor {
 
             settings.catalog = catalog;
             settings.skin = skin;
+            settings.audioMixer = AssetDatabase.LoadAssetAtPath<UnityEngine.Audio.AudioMixer>(FlowPaths.AudioMixer);
+            if (settings.audioMixer == null) log.Warn("믹서 없음 " + FlowPaths.AudioMixer + " (일시정지 설정의 배경음/효과음이 적용되지 않는다)");
             settings.titleScenePath = FlowPaths.TitleScene;
             settings.selectScenePath = FlowPaths.SelectScene;
             EditorUtility.SetDirty(settings);

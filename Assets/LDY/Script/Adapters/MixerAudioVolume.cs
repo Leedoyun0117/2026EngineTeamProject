@@ -44,6 +44,20 @@ namespace LDY.Script {
             Flush();
         }
 
+        // 코드로 만든 인스턴스(일시정지 설정)가 믹서를 받는 길. 켜기 전에 부른다.
+        public void Configure(AudioMixer audioMixer) {
+            mixer = audioMixer;
+        }
+
+        // 다른 인스턴스(타이틀/선택 화면)가 저장한 값을 다시 읽어 온다.
+        public void Reload() {
+            for (var i = 0; i < _values.Length; i++) {
+                var channel = (VolumeChannel)i;
+                _values[i] = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyPrefix + channel, defaultVolume));
+                Apply(channel);
+            }
+        }
+
         // 슬라이더에 보이는 값의 기준은 이 어댑터가 가진 값이다. 믹서 값을 되읽으면 SetFloat이 무시됐을 때 0dB(100%)로 보인다.
         public float Get(VolumeChannel channel) {
             return _values[(int)channel];

@@ -10,9 +10,15 @@ namespace LDY.Flow {
         public UiSkin skin;
         public string titleScenePath = "Assets/Scenes/LDY_TitleScene.unity";
         public string selectScenePath = "Assets/LDY/Scenes/StageSelect.unity";
+        [Tooltip("일시정지 설정 창이 BGM/SFX 음량을 거는 믹서. Build Flow Assets가 채운다")]
+        public UnityEngine.Audio.AudioMixer audioMixer;
+
         [Min(0f)] public float loadingMinSeconds = 0.6f;
         [Min(0f)] public float restartDelaySeconds = 0.8f;
         [Min(0f)] public float clearReturnDelaySeconds;
+
+        [Tooltip("스테이지 안에서 Backspace를 이만큼 눌러야 현재 스테이지를 다시 시작한다(초)")]
+        [Min(0f)] public float quickRestartHoldSeconds = 0.3f;
 
         [Header("다중 스테이지 씬")]
         [Tooltip("LDY 흐름과 같은 일(루트 생성·플레이어 배치)을 하는 팀원 매니저 타입의 전체 이름. 런타임에서만 끈다")]

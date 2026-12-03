@@ -28,6 +28,9 @@ namespace LDY.Flow {
         public string LastClearedId { get; private set; }
         public bool IsBusy => _loader.IsBusy;
 
+        // Backspace 빠른 재시작을 발동하는 데 필요한 누르는 시간(초)
+        public float QuickRestartHoldSeconds => _settings.quickRestartHoldSeconds;
+
         // 스테이지를 플레이 중인가. 일시정지 메뉴가 스테이지 씬에서만 열리는 기준(ESC는 그쪽이 맡는다).
         public bool InStage => _session.IsActive;
 

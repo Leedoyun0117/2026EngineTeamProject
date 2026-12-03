@@ -16,8 +16,10 @@ MonoBehaviour:
   skin: {fileID: 11400000, guid: 59ed0fb81401a0449b287bf79dd74e96, type: 2}
   titleScenePath: Assets/Scenes/LDY_TitleScene.unity
   selectScenePath: Assets/LDY/Scenes/StageSelect.unity
+  audioMixer: {fileID: 24100000, guid: cbd6ad25ed3f6d64a861c7371ef60258, type: 2}
   loadingMinSeconds: 0.6
   restartDelaySeconds: 0.8
+  clearReturnDelaySeconds: 0
   conflictingManagerTypes:
   - JJB.Script.Level.JJBLevelManager
   similarManagerHint: LevelManager

@@ -19,14 +19,69 @@ namespace LDY.StageSelect {
         private readonly Dictionary<VolumeKind, (Slider slider, TextMeshProUGUI value)> _rows =
             new Dictionary<VolumeKind, (Slider, TextMeshProUGUI)>();
 
+        // 키보드로 고르는 줄: 전체 음량, 배경음, 효과음, 화면 모드, 닫기 버튼
+        public const int FocusCount = 5;
+        private const int ScreenRow = 3;
+        private const int CloseRow = 4;
+        private const float VolumeKeyStep = 0.1f;
+
+        private readonly Image[] _marks = new Image[FocusCount];
+        private readonly TextMeshProUGUI[] _focusLabels = new TextMeshProUGUI[FocusCount];
+        private readonly VolumeKind[] _rowKinds = { VolumeKind.Master, VolumeKind.Bgm, VolumeKind.Sfx };
+
         private UiSkin _skin;
         private IStageSelectSettings _settings;
         private GameObject _root;
         private Image _fullScreen;
         private Image _windowed;
+        private TextMeshProUGUI _okCaption;
+        private int _focus = -1;
 
         public bool IsOpen => _root != null && _root.activeSelf;
         public event Action Closed;
+
+        // 키보드 포커스 줄(-1이면 표시 없음). 마우스만 쓰는 선택 화면은 부르지 않아 모양이 그대로다.
+        public int Focus => _focus;
+
+        public void SetFocus(int index) {
+            _focus = index < 0 ? -1 : Mathf.Min(index, FocusCount - 1);
+            for (var i = 0; i < FocusCount; i++) {
+                if (_marks[i] == null) continue;
+                var on = i == _focus;
+                _marks[i].color = on ? _skin.selection : Color.clear;
+                if (_focusLabels[i] != null) _focusLabels[i].color = on ? _skin.selectionText : _skin.text;
+            }
+        }
+
+        public void MoveFocus(int direction) =>
+            SetFocus((_focus + direction + FocusCount * 2) % FocusCount);
+
+        // 왼쪽(-1)/오른쪽(+1). 음량 줄은 한 칸(10%), 화면 모드 줄은 전체 화면/창 모드 전환
+        public void AdjustFocused(int direction) {
+            if (_focus >= 0 && _focus < _rowKinds.Length) {
+                var slider = _rows[_rowKinds[_focus]].slider;
+                slider.value = Mathf.Clamp01(Mathf.Round(slider.value / VolumeKeyStep) * VolumeKeyStep +
+                                             Mathf.Sign(direction) * VolumeKeyStep);
+            }
+            else if (_focus == ScreenRow) {
+                SetScreenMode(direction > 0 ? false : true);
+            }
+        }
+
+        // Enter. 화면 모드 줄은 전환, 닫기 줄은 닫는다.
+        public void ActivateFocused() {
+            if (_focus == ScreenRow) SetScreenMode(_settings.IsFullScreen ? false : true);
+            else if (_focus == CloseRow) Close();
+        }
+
+        public void SetCloseCaption(string caption) {
+            if (_okCaption != null) _okCaption.text = caption;
+        }
+
+        // 닫힘 알림 없이 숨긴다(바깥이 창 순서를 직접 관리할 때)
+        public void Hide() {
+            if (_root != null) _root.SetActive(false);
+        }
 
         public void Build(UiFactory ui, IStageSelectSettings settings) {
             _skin = ui.Skin;
@@ -46,12 +101,18 @@ namespace LDY.StageSelect {
             AddVolume(ui, window, VolumeKind.Sfx, StageSelectText.SfxVolume, 2);
             AddScreenMode(ui, window, RowTop + RowStep * 3);
 
+            var okMark = ui.Solid("Mark_Ok", window, Color.clear);
+            _marks[CloseRow] = okMark;
             var ok = ui.NewButton("Ok", window, StageSelectText.Ok);
+            _okCaption = ok.GetComponentInChildren<TextMeshProUGUI>();
+            _focusLabels[CloseRow] = _okCaption;
             var okRect = (RectTransform)ok.transform;
             okRect.anchorMin = okRect.anchorMax = okRect.pivot = new Vector2(0.5f, 0f);
             okRect.anchoredPosition = new Vector2(0f, 8f);
             okRect.sizeDelta = new Vector2(64f, 18f);
             ok.onClick.AddListener(Close);
+            // 닫기 버튼 뒤에 깔리는 포커스 바탕: 버튼보다 2px씩 크게
+            UiFactory.Place(okMark.rectTransform, Width * 0.5f - 34f, Height - 8f - 18f - 2f, 68f, 22f);
 
             _root.SetActive(false);
         }
@@ -76,7 +137,12 @@ namespace LDY.StageSelect {
 
         private void AddVolume(UiFactory ui, RectTransform window, VolumeKind kind, string label, int row) {
             var y = RowTop + row * RowStep;
-            UiFactory.Place(ui.NewText("Label_" + kind, window, label).rectTransform, RowLeft, y, LabelWidth, 14f);
+            var mark = ui.Solid("Mark_" + kind, window, Color.clear);
+            UiFactory.Place(mark.rectTransform, RowLeft - 2f, y - 1f, LabelWidth + 2f, 16f);
+            _marks[row] = mark;
+            var labelText = ui.NewText("Label_" + kind, window, label);
+            UiFactory.Place(labelText.rectTransform, RowLeft, y, LabelWidth, 14f);
+            _focusLabels[row] = labelText;
 
             var track = ui.Sunken("Slider_" + kind, window);
             track.raycastTarget = true;
@@ -107,8 +173,12 @@ namespace LDY.StageSelect {
         }
 
         private void AddScreenMode(UiFactory ui, RectTransform window, float y) {
-            UiFactory.Place(ui.NewText("Label_Screen", window, StageSelectText.ScreenMode).rectTransform, RowLeft, y + 2f,
-                LabelWidth, 14f);
+            var mark = ui.Solid("Mark_Screen", window, Color.clear);
+            UiFactory.Place(mark.rectTransform, RowLeft - 2f, y + 1f, LabelWidth + 2f, 16f);
+            _marks[ScreenRow] = mark;
+            var labelText = ui.NewText("Label_Screen", window, StageSelectText.ScreenMode);
+            UiFactory.Place(labelText.rectTransform, RowLeft, y + 2f, LabelWidth, 14f);
+            _focusLabels[ScreenRow] = labelText;
             _fullScreen = ModeButton(ui, window, StageSelectText.FullScreen, RowLeft + LabelWidth, y, true);
             _windowed = ModeButton(ui, window, StageSelectText.Windowed, RowLeft + LabelWidth + 72f, y, false);
         }
@@ -117,11 +187,13 @@ namespace LDY.StageSelect {
             var button = ui.NewButton("Mode_" + caption, window, caption);
             UiFactory.Place((RectTransform)button.transform, x, y, 68f, 18f);
             button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(() => {
-                _settings.SetFullScreen(fullScreen);
-                ShowScreenMode(fullScreen);
-            });
+            button.onClick.AddListener(() => SetScreenMode(fullScreen));
             return button.GetComponent<Image>();
+        }
+
+        private void SetScreenMode(bool fullScreen) {
+            _settings.SetFullScreen(fullScreen);
+            ShowScreenMode(fullScreen);
         }
 
         private void ShowValue(VolumeKind kind) {
