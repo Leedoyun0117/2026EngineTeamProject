@@ -1,4 +1,5 @@
 namespace LDY.Rewind {
+    // 사용 안 함: UndoContext·UndoInputGate·UndoMessages는 능력 되돌리기용이다(위치 복귀는 RewindGate). UndoPressQueue만 쓴다.
     // Z를 눌러도 되는 상황인지 판단하는 입력. 값은 런타임이 읽어서 채운다.
     public readonly struct UndoContext {
         public UndoContext(bool hasPlayer, bool abilitiesUsable, bool inStage, bool busy, bool menuOpen, bool dying, bool frozen) {
