@@ -42,23 +42,29 @@ namespace JJB.Script.MovingBlock
 
         public void StartMoving()
         {
-            if (_rb == null || moveDirection == Vector2.zero ||
-                moveDistance <= 0f || moveDuration <= 0f)
+            if (!CanMove(moveDirection))
                 return;
 
-            _moveTween?.Kill();
-
-            _dir = moveDirection.normalized;
             _isMoving = true;
 
-            Move();;
+            if (_moveTween != null && _moveTween.IsActive())
+            {
+                _moveTween.Play();
+                return;
+            }
+
+            _dir = moveDirection.normalized;
+            Move();
+        }
+        
+        private bool CanMove(Vector2 direction)
+        {
+            return _rb != null && direction != Vector2.zero && moveDistance > 0f && moveDuration > 0f;
         }
 
         private void Move()
         {
-            if (!_isMoving || _rb == null ||
-                _dir == Vector2.zero ||
-                moveDistance <= 0f || moveDuration <= 0f)
+            if (!_isMoving || !CanMove(_dir))
                 return;
 
             _moveTween?.Kill();
@@ -69,31 +75,29 @@ namespace JJB.Script.MovingBlock
             float progress = 0f;
 
             _moveTween = DOTween.To(
-                () => progress,
-                value =>
+                    () => progress,
+                    value =>
+                    {
+                        if (!_isMoving || _rb == null)
+                            return;
+
+                        progress = value;
+
+                        Vector2 desiredPos = startPos + currentDir * (moveDistance * progress);
+                        MoveSafely(desiredPos);
+                    },
+                    1f,
+                    moveDuration
+                )
+                .SetEase(Ease.Linear)
+                .SetUpdate(UpdateType.Fixed)
+                .OnComplete(() =>
                 {
                     if (!_isMoving || _rb == null)
                         return;
 
-                    progress = value;
-
-                    Vector2 desiredPos =
-                        startPos + currentDir * (moveDistance * progress);
-
-                    MoveSafely(desiredPos);
-                },
-                1f,
-                moveDuration
-            )
-            .SetEase(Ease.Linear)
-            .SetUpdate(UpdateType.Fixed)
-            .OnComplete(() =>
-            {
-                if (!_isMoving || _rb == null)
-                    return;
-                
-                Move();
-            });
+                    Move();
+                });
         }
 
         private void MoveSafely(Vector2 desiredPos)
@@ -111,12 +115,7 @@ namespace JJB.Script.MovingBlock
 
             Vector2 dir = delta.normalized;
 
-            int hitCount = _rb.Cast(
-                dir,
-                _filter,
-                _hits,
-                distance + skinWidth
-            );
+            int hitCount = _rb.Cast(dir, _filter, _hits, distance + skinWidth);
 
             float nearestDistance = distance + skinWidth;
             Collider2D nearestCol = null;
@@ -140,16 +139,9 @@ namespace JJB.Script.MovingBlock
                 }
             }
 
-            float allowedDistance = distance;
-
-            if (nearestCol != null)
-            {
-                allowedDistance = Mathf.Clamp(
-                    nearestDistance - skinWidth,
-                    0f,
-                    distance
-                );
-            }
+            float allowedDistance = nearestCol != null
+                ? Mathf.Clamp(nearestDistance - skinWidth, 0f, distance)
+                : distance;
 
             _rb.MovePosition(curPos + dir * allowedDistance);
             OnObstacleDetected?.Invoke(nearestCol);
@@ -171,16 +163,19 @@ namespace JJB.Script.MovingBlock
         public void StopMoving()
         {
             _isMoving = false;
-
-            _moveTween?.Kill();
-            _moveTween = null;
-
+            _moveTween?.Pause();
             OnObstacleDetected?.Invoke(null);
         }
 
         private void OnDisable()
         {
             StopMoving();
+        }
+        
+        private void OnDestroy()
+        {
+            _moveTween?.Kill();
+            _moveTween = null;
         }
     }
 }

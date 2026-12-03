@@ -7,6 +7,13 @@ namespace JJB.Script
     {
         [SerializeField] private float rotateSpeed = 2f;
 
+        private float _initialRotateSpeed;
+
+        private void Awake()
+        {
+            _initialRotateSpeed = rotateSpeed;
+        }
+
         private void Update()
         {
             transform.Rotate(0, 0, rotateSpeed);
@@ -14,12 +21,12 @@ namespace JJB.Script
 
         public void StopObj()
         {
-            rotateSpeed = 0;
+            rotateSpeed = 0f;
         }
 
         public void StartObj()
         {
-            rotateSpeed = 2;
+            rotateSpeed = _initialRotateSpeed;
         }
     }
 }
