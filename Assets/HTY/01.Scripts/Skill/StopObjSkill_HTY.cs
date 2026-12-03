@@ -104,6 +104,7 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
             rB.StopObj();
             Debug.Log("멈춤");
         }
+        if(target.TryGetComponent(out StopBlack_HTY obj)) obj._isStop = true;
 
         if (target.transform.parent != null && target.transform.parent.parent != null)
         {
