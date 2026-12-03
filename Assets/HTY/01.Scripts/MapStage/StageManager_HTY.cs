@@ -30,6 +30,9 @@ public class StageManager_HTY : MonoBehaviour
 
     private void Update()
     {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (!Keyboard.current.leftShiftKey.isPressed) return;
+
         if (Keyboard.current.rKey.wasPressedThisFrame)
         {
             UnLock();
@@ -41,7 +44,7 @@ public class StageManager_HTY : MonoBehaviour
         {
             ResetStage();
         }
-        
+#endif
     }
 
     public void Init()//저장 시스템 도입 시급
