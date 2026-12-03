@@ -12,19 +12,19 @@ EditorBuildSettings:
     path: Assets/LDY/Scenes/StageSelect.unity
     guid: 3d3badf1b22700f489859674576c98d8
   - enabled: 1
-    path: Assets/LDY/Scenes/Imported/Stage1-1_1-1.unity
+    path: Assets/LDY/Scenes/Imported/Stage1-1.unity
     guid: 7e98f2906d23d16408ca2761041c6c34
   - enabled: 1
-    path: Assets/LDY/Scenes/Imported/Stage1-2_1-2.unity
+    path: Assets/LDY/Scenes/Imported/Stage1-2.unity
     guid: df08d4c887ed10a49a72a285a0ddf610
   - enabled: 1
-    path: Assets/LDY/Scenes/Imported/Stage1-3_1-3.unity
+    path: Assets/LDY/Scenes/Imported/Stage1-3.unity
     guid: 1092363358bd0a94783be837acbdbe77
   - enabled: 1
-    path: Assets/LDY/Scenes/Imported/Stage1-4_1-4.unity
+    path: Assets/LDY/Scenes/Imported/Stage1-4.unity
     guid: d6fcbfe053930f54383e2005d980e7fa
   - enabled: 1
-    path: Assets/LDY/Scenes/Imported/Stage1-5_1-5.unity
+    path: Assets/LDY/Scenes/Imported/Stage1-5.unity
     guid: be6d9dcf368e3be41aa9f570922f0446
   - enabled: 1
     path: Assets/LDY/Scenes/Imported/Stage2-1_2-1.unity
