@@ -1,4 +1,6 @@
 ﻿using System;
+using LDY.Audio;
+using LDY.Audio.Core;
 using LDY.Death;
 using LDY.Script;
 using UnityEngine;
@@ -12,7 +14,9 @@ namespace HES.Script.Object {
             }
             catch (Exception e) {
                 Debug.Log(e);
+                return;
             }
+            SfxPlayer.Play(SfxKey.CrusherHit);
         }
     }
 }
