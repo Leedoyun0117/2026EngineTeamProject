@@ -1,4 +1,6 @@
 ﻿using System;
+using LDY.Death;
+using LDY.Script;
 using UnityEngine;
 
 namespace HES.Script.Object {
@@ -16,13 +18,18 @@ namespace HES.Script.Object {
             _rb.linearVelocity = transform.right * speed;
         }
         
-        private void OnCollisionEnter2D(Collision2D other)
+        private void OnTriggerEnter2D(Collider2D other)
         {
-            if (other.gameObject.CompareTag("Glass")) {
+            if (other.CompareTag("Glass")) {
                 Destroy(gameObject);
                 Destroy(other.gameObject);
             }
-            if (other.gameObject.CompareTag("Finish"))
+
+            if (other.CompareTag("Player")) {
+                var pd = other.GetComponent<PlayerDeath>();
+                pd.Die(DeathCause.Trap);
+            }
+            if (other.CompareTag("Finish"))
             {
                 Destroy(gameObject);
             }

@@ -1,4 +1,6 @@
 ﻿using System.Collections;
+using LDY.Audio;
+using LDY.Audio.Core;
 using UnityEngine;
 
 namespace HES.Script.Object {
@@ -14,6 +16,7 @@ namespace HES.Script.Object {
         private IEnumerator Shoot() {
             var wait = new WaitForSeconds(coolTime);
             while (true) {
+                SfxPlayer.Play(SfxKey.CannonFire);
                 Instantiate(bulletPrefab, firePos.position, transform.rotation);
                 yield return wait;
             }

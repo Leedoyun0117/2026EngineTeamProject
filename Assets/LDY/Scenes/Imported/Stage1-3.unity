@@ -191,6 +191,10 @@ PrefabInstance:
       propertyPath: door
       value: 
       objectReference: {fileID: 921994236}
+    - target: {fileID: 2317688951206747112, guid: 8240c818878f51f4e85a7217cf3686a3, type: 3}
+      propertyPath: reverse
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3239104593806526303, guid: 8240c818878f51f4e85a7217cf3686a3, type: 3}
       propertyPath: m_LocalPosition.x
       value: 12.5

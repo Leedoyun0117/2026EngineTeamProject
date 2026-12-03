@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections;
+using LDY.Audio;
+using LDY.Audio.Core;
 using UnityEngine;
 
 namespace HES.Script.Object.For2_2 {
@@ -18,15 +20,8 @@ namespace HES.Script.Object.For2_2 {
         }
 
         private void StartShoot() {
-            StartCoroutine(Shoot());
-        }
-
-        private IEnumerator Shoot() {
-            var wait = new WaitForSeconds(coolTime);
-            while (true) {
-                Instantiate(bulletPrefab, firePos.position, transform.rotation);
-                yield return wait;
-            }
+            SfxPlayer.Play(SfxKey.CannonFire);
+            Instantiate(bulletPrefab, firePos.position, transform.rotation);
         }
     }
 }

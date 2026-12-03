@@ -7,7 +7,7 @@ namespace HES.Script.Object {
         private float _t;
 
         private void Awake() {
-            _elevator = transform.root.GetComponent<Elevator>();
+            _elevator = GetComponentInParent<Elevator>();
         }
 
         private void OnTriggerEnter2D(Collider2D other) {
