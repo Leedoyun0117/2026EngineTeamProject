@@ -2,7 +2,6 @@ using LDY.Flow;
 using LDY.Pause.Core;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace LDY.Script {
     public enum QuickRestartSound {
@@ -11,17 +10,14 @@ namespace LDY.Script {
         Fire
     }
 
-    // 스테이지 안에서 Backspace를 길게 누르면 현재 스테이지를 다시 시작한다(SceneFlow.RequestRestart 그대로).
+    // 스테이지 안에서 Backspace를 길게 누르면 현재 스테이지를 다시 시작한다(SceneFlow 재시작 경로 그대로).
     // 스테이지 세션이 있고, 로더가 바쁘지 않고, 일시정지 메뉴가 닫혀 있을 때만 읽는다. 런타임에 한 번 만들어 씬을 넘어 남는다.
+    // 누르는 동안의 진행 표시는 씬 전환에 쓰는 Win95 로딩 창(LoadingWindow)을 그대로 쓴다(스치면 취소되고 놓으면 사라진다).
+    // 누른 시간에 비례해 막대가 차고, 가득 차면 창은 그대로 둔 채 그 위로 브라운관 TV가 꺼지고(SceneFlow.TryRestartNow),
+    // 완전히 꺼진 화면에서 창을 닫고 씬을 다시 연 뒤 TV가 켜진다.
     public sealed class QuickRestart : MonoBehaviour {
-        private const float BarWidth = 48f;
-        private const float BarHeight = 4f;
-        private const float BarMargin = 4f;
-
-        private readonly HoldTracker _hold = new HoldTracker(0.3f);
-        private Canvas _canvas;
-        private CanvasScaler _scaler;
-        private RectTransform _fill;
+        private readonly HoldTracker _hold = new HoldTracker(0.5f);
+        private readonly HoldWindowPlan _plan = new HoldWindowPlan();
         private bool _announced;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -37,20 +33,18 @@ namespace LDY.Script {
             var keyboard = Keyboard.current;
             if (flow == null || keyboard == null) {
                 _hold.Reset();
-                Show(false);
+                _plan.Release();
+                _announced = false;
                 return;
             }
 
             _hold.Seconds = flow.QuickRestartHoldSeconds;
             var menu = PauseMenu.Instance;
-            var allowed = flow.InStage && !flow.IsBusy && (menu == null || !menu.IsOpen);
+            var allowed = flow.InStage && !flow.IsBusy && (menu == null || (!menu.IsOpen && !menu.HoldsRestart));
             var fired = _hold.Tick(keyboard.backspaceKey.isPressed, allowed, Time.unscaledDeltaTime);
 
             if (fired) {
-                PlaySound(QuickRestartSound.Fire);
-                _announced = false;
-                Show(false);
-                flow.RequestRestart();
+                Fire(flow);
                 return;
             }
 
@@ -58,50 +52,39 @@ namespace LDY.Script {
             if (holding && !_announced) PlaySound(QuickRestartSound.Start);
             if (!holding && _announced) PlaySound(QuickRestartSound.Cancel);
             _announced = holding;
-            Show(holding);
-            if (holding) SetProgress(_hold.Progress);
+            ApplyWindow(flow, holding);
         }
 
-        private void Show(bool visible) {
-            if (_canvas == null) {
-                if (!visible) return;
-                Build();
+        private void Fire(SceneFlow flow) {
+            PlaySound(QuickRestartSound.Fire);
+            _announced = false;
+            var wasOpen = _plan.IsOpen;
+            _plan.Release();
+            // 창이 떠 있었으면 가득 찬 막대 그대로 로더가 맡는다(TV가 꺼진 뒤 로더가 닫는다). 안 떠 있었으면 TV만 꺼진다.
+            if (flow.TryRestartNow(wasOpen ? 1f : 0f)) return;
+            if (wasOpen && !flow.IsBusy) HideWindow(flow);
+        }
+
+        private void ApplyWindow(SceneFlow flow, bool holding) {
+            var window = flow.Loading;
+            if (window == null) return;
+
+            switch (_plan.Next(holding, _hold.HeldSeconds, flow.QuickRestartShowDelaySeconds)) {
+                case HoldWindowAction.Open:
+                    window.Show(flow.RestartCaption, _hold.Progress);
+                    break;
+                case HoldWindowAction.Update:
+                    window.SetProgress(_hold.Progress);
+                    break;
+                case HoldWindowAction.Close:
+                    // 로더가 바쁘면 그 창은 로더 것이다(사망 재시작 등). 닫지 않는다.
+                    if (!flow.IsBusy) window.Hide();
+                    break;
             }
-
-            if (_canvas.gameObject.activeSelf != visible) _canvas.gameObject.SetActive(visible);
         }
 
-        private void SetProgress(float progress) {
-            _scaler.scaleFactor = PauseScale.Factor(Screen.width, Screen.height);
-            _fill.anchorMax = new Vector2(Mathf.Clamp01(progress), 1f);
-        }
-
-        // 왼쪽 아래 구석. 오른쪽 위는 일시정지 버튼, 위쪽 가운데는 토스트와 배너가 쓴다.
-        private void Build() {
-            _canvas = UiFactory.CreateCanvas("QuickRestartCanvas", 120, transform);
-            _scaler = _canvas.GetComponent<CanvasScaler>();
-            _scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
-            _scaler.scaleFactor = 1f;
-            _canvas.GetComponent<GraphicRaycaster>().enabled = false;
-
-            var back = NewImage("Back", _canvas.transform, new Color(0f, 0f, 0f, 0.6f));
-            back.anchorMin = back.anchorMax = back.pivot = Vector2.zero;
-            back.anchoredPosition = new Vector2(BarMargin, BarMargin);
-            back.sizeDelta = new Vector2(BarWidth, BarHeight);
-
-            _fill = NewImage("Fill", back, Color.white);
-            _fill.anchorMin = Vector2.zero;
-            _fill.anchorMax = new Vector2(0f, 1f);
-            _fill.offsetMin = _fill.offsetMax = Vector2.zero;
-            _canvas.gameObject.SetActive(false);
-        }
-
-        private static RectTransform NewImage(string name, Transform parent, Color color) {
-            var rect = UiFactory.Rect(name, parent);
-            var image = rect.gameObject.AddComponent<Image>();
-            image.color = color;
-            image.raycastTarget = false;
-            return rect;
+        private static void HideWindow(SceneFlow flow) {
+            if (flow.Loading != null) flow.Loading.Hide();
         }
 
         // 효과음 훅. 사운드 시트가 생기면 여기서 재생한다.

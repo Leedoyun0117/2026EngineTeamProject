@@ -9,7 +9,7 @@ namespace LDY.StageSelect {
     // 설정.ini 창: 음량 3개 + 화면 모드. 값은 바로 적용·저장된다(타이틀 설정창과 같은 저장소).
     public sealed class SettingsDialogView : MonoBehaviour {
         private const float Width = 264f;
-        private const float Height = 152f;
+        private const float Height = 174f;
         private const float LabelWidth = 64f;
         private const float RowLeft = 12f;
         private const float RowTop = 26f;
@@ -19,10 +19,11 @@ namespace LDY.StageSelect {
         private readonly Dictionary<VolumeKind, (Slider slider, TextMeshProUGUI value)> _rows =
             new Dictionary<VolumeKind, (Slider, TextMeshProUGUI)>();
 
-        // 키보드로 고르는 줄: 전체 음량, 배경음, 효과음, 화면 모드, 닫기 버튼
-        public const int FocusCount = 5;
+        // 키보드로 고르는 줄: 전체 음량, 배경음, 효과음, 화면 모드, 타이머 표시, 닫기 버튼
+        public const int FocusCount = 6;
         private const int ScreenRow = 3;
-        private const int CloseRow = 4;
+        private const int TimerRow = 4;
+        private const int CloseRow = 5;
         private const float VolumeKeyStep = 0.1f;
 
         private readonly Image[] _marks = new Image[FocusCount];
@@ -34,6 +35,8 @@ namespace LDY.StageSelect {
         private GameObject _root;
         private Image _fullScreen;
         private Image _windowed;
+        private Image _timerOn;
+        private Image _timerOff;
         private TextMeshProUGUI _okCaption;
         private int _focus = -1;
 
@@ -66,11 +69,15 @@ namespace LDY.StageSelect {
             else if (_focus == ScreenRow) {
                 SetScreenMode(direction > 0 ? false : true);
             }
+            else if (_focus == TimerRow) {
+                SetTimerShown(direction < 0); // 왼쪽 = 켜기, 오른쪽 = 끄기 (화면 모드 줄과 같은 배치)
+            }
         }
 
-        // Enter. 화면 모드 줄은 전환, 닫기 줄은 닫는다.
+        // Enter. 화면 모드·타이머 줄은 전환, 닫기 줄은 닫는다.
         public void ActivateFocused() {
             if (_focus == ScreenRow) SetScreenMode(_settings.IsFullScreen ? false : true);
+            else if (_focus == TimerRow) SetTimerShown(!_settings.ShowStageTimer);
             else if (_focus == CloseRow) Close();
         }
 
@@ -94,12 +101,14 @@ namespace LDY.StageSelect {
             var window = ui.Panel("Window", blocker.transform).rectTransform;
             window.anchorMin = window.anchorMax = window.pivot = new Vector2(0.5f, 0.5f);
             window.sizeDelta = new Vector2(Width, Height);
+            window.gameObject.AddComponent<UiSlideIn>(); // 창이 열릴 때마다 위에서 내려온다
             BuildTitle(ui, window);
 
             AddVolume(ui, window, VolumeKind.Master, StageSelectText.MasterVolume, 0);
             AddVolume(ui, window, VolumeKind.Bgm, StageSelectText.BgmVolume, 1);
             AddVolume(ui, window, VolumeKind.Sfx, StageSelectText.SfxVolume, 2);
             AddScreenMode(ui, window, RowTop + RowStep * 3);
+            AddTimerMode(ui, window, RowTop + RowStep * 4);
 
             var okMark = ui.Solid("Mark_Ok", window, Color.clear);
             _marks[CloseRow] = okMark;
@@ -121,6 +130,7 @@ namespace LDY.StageSelect {
             foreach (var pair in _rows) pair.Value.slider.SetValueWithoutNotify(_settings.GetVolume(pair.Key));
             foreach (var pair in _rows) ShowValue(pair.Key);
             ShowScreenMode();
+            ShowTimerMode(_settings.ShowStageTimer);
             _root.SetActive(true);
         }
 
@@ -179,21 +189,45 @@ namespace LDY.StageSelect {
             var labelText = ui.NewText("Label_Screen", window, StageSelectText.ScreenMode);
             UiFactory.Place(labelText.rectTransform, RowLeft, y + 2f, LabelWidth, 14f);
             _focusLabels[ScreenRow] = labelText;
-            _fullScreen = ModeButton(ui, window, StageSelectText.FullScreen, RowLeft + LabelWidth, y, true);
-            _windowed = ModeButton(ui, window, StageSelectText.Windowed, RowLeft + LabelWidth + 72f, y, false);
+            _fullScreen = ModeButton(ui, window, StageSelectText.FullScreen, RowLeft + LabelWidth, y,
+                () => SetScreenMode(true));
+            _windowed = ModeButton(ui, window, StageSelectText.Windowed, RowLeft + LabelWidth + 72f, y,
+                () => SetScreenMode(false));
         }
 
-        private Image ModeButton(UiFactory ui, RectTransform window, string caption, float x, float y, bool fullScreen) {
+        private void AddTimerMode(UiFactory ui, RectTransform window, float y) {
+            var mark = ui.Solid("Mark_Timer", window, Color.clear);
+            UiFactory.Place(mark.rectTransform, RowLeft - 2f, y + 1f, LabelWidth + 2f, 16f);
+            _marks[TimerRow] = mark;
+            var labelText = ui.NewText("Label_Timer", window, StageSelectText.StageTimer);
+            UiFactory.Place(labelText.rectTransform, RowLeft, y + 2f, LabelWidth, 14f);
+            _focusLabels[TimerRow] = labelText;
+            _timerOn = ModeButton(ui, window, StageSelectText.TimerOn, RowLeft + LabelWidth, y, () => SetTimerShown(true));
+            _timerOff = ModeButton(ui, window, StageSelectText.TimerOff, RowLeft + LabelWidth + 72f, y,
+                () => SetTimerShown(false));
+        }
+
+        private Image ModeButton(UiFactory ui, RectTransform window, string caption, float x, float y, Action onClick) {
             var button = ui.NewButton("Mode_" + caption, window, caption);
             UiFactory.Place((RectTransform)button.transform, x, y, 68f, 18f);
             button.transition = Selectable.Transition.None;
-            button.onClick.AddListener(() => SetScreenMode(fullScreen));
+            button.onClick.AddListener(() => onClick());
             return button.GetComponent<Image>();
         }
 
         private void SetScreenMode(bool fullScreen) {
             _settings.SetFullScreen(fullScreen);
             ShowScreenMode(fullScreen);
+        }
+
+        private void SetTimerShown(bool shown) {
+            _settings.SetShowStageTimer(shown);
+            ShowTimerMode(shown);
+        }
+
+        private void ShowTimerMode(bool shown) {
+            _timerOn.sprite = shown ? _skin.buttonPressed : _skin.button;
+            _timerOff.sprite = shown ? _skin.button : _skin.buttonPressed;
         }
 
         private void ShowValue(VolumeKind kind) {

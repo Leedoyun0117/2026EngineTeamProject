@@ -22,6 +22,10 @@ namespace LDY.Script {
         public void SetFullScreen(bool fullScreen) =>
             _screen.Apply(fullScreen ? ScreenModeOption.FullScreen : ScreenModeOption.Windowed);
 
+        public bool ShowStageTimer => StageTimerOption.Visible;
+
+        public void SetShowStageTimer(bool shown) => StageTimerOption.Visible = shown;
+
         private static VolumeChannel Channel(VolumeKind kind) {
             switch (kind) {
                 case VolumeKind.Bgm: return VolumeChannel.Bgm;

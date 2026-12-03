@@ -17,6 +17,9 @@ namespace LDY.Pause.Core {
         public float Progress => _held <= 0f ? 0f : Seconds <= 0f ? 1f : Math.Min(1f, _held / Seconds);
         public bool Holding => _held > 0f && !_fired;
 
+        // 누른 시점부터 센 시간(초)
+        public float HeldSeconds => _held;
+
         // 이번 프레임에 발동했으면 true(키를 뗄 때까지 다시 true가 되지 않는다)
         public bool Tick(bool down, bool allowed, float deltaSeconds) {
             if (!down) {

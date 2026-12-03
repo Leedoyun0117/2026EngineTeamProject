@@ -33,6 +33,9 @@ namespace LDY.StageSelect {
         public const string ScreenMode = "화면 모드";
         public const string FullScreen = "전체 화면";
         public const string Windowed = "창 모드";
+        public const string StageTimer = "타이머";
+        public const string TimerOn = "켜기";
+        public const string TimerOff = "끄기";
         public const string SettingsMissing = "설정을 불러올 수 없습니다.";
 
         public static string Summary(int total, int cleared, int locked) =>
