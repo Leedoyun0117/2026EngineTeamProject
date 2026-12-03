@@ -57,6 +57,9 @@ namespace LDY.Hud.Core {
             return (float)(min + (1.0 - min) * wave);
         }
 
+        // 지금 R로 선택된 대상은 깜빡이지 않고 항상 최대 밝기.
+        public static float For(bool selected, float pulse) => selected ? 1f : pulse;
+
         public static int Bob(float time, float period, int amplitude) {
             if (period <= 0f || amplitude <= 0)
                 return 0;

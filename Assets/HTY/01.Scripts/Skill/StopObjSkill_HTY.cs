@@ -3,7 +3,6 @@ using HES.Script.Object;
 using HTY._01.Scripts.Skill;
 using JJB.Script;
 using JJB.Script.MovingBlock;
-using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -23,9 +22,6 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
     private RigidbodyType2D _saveType;
     private Vector2 _saveDir;
     private float _saveAng;
-
-    private Coroutine _resetCoroutine;
-    private Coroutine _countdownCoroutine;
 
     public void Init()
     {
@@ -49,39 +45,32 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
 
     public void UseSkill()
     {
-        if (!CanUse()) return;
+        if (_targetSelector == null) return;
 
-        GameObject target = _targetSelector._currentTarget.gameObject;
-
-        if (_isStop && _stopObj == target)
+        // 기획서: 고정한 물체에 다시 사용하면 풀린다. 멈춘 직후엔 선택이 비어 있으므로(StopObject가 ExitTarget을 부름)
+        // 선택이 없거나 멈춘 대상과 같으면 R 없이 바로 푼다. 다른 대상이 선택돼 있으면 아래에서 새 대상을 고정한다.
+        Transform selected = _targetSelector._currentTarget;
+        if (_isStop && (selected == null || selected.gameObject == _stopObj))
         {
-            Debug.Log(111);
-            CancelAllCoroutines();
             ReSetObject(_stopObj);
             return;
         }
+
+        if (!CanUse()) return;
+
+        GameObject target = selected.gameObject;
 
         StopObject(target);
     }
 
     private void StopObject(GameObject target)
     {
-        if (_stopObj != null && _stopObj != target)
+        // 고정은 한 번에 하나. 새 대상을 고정하면 이전 대상은 바로 푼다.
+        if (_isStop)
         {
-            if (_resetCoroutine != null)
-            {
-                StopCoroutine(_resetCoroutine);
-            }
-            _resetCoroutine = StartCoroutine(Col(_stopObj));
+            ReSetObject(_stopObj);
         }
-        else
-        {
-            if (_resetCoroutine != null)
-            {
-                StopCoroutine(_resetCoroutine);
-                _resetCoroutine = null;
-            }
-        }
+
         Rigidbody2D rb = target.GetComponent<Rigidbody2D>();
 
         if (rb != null)
@@ -123,12 +112,21 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
                 gT.transform.DOPause();
             }
         }
+
+        _targetSelector.ExitTarget();
     }
 
+    // 해제 경로(같은 대상 재사용, 화면 이탈, 능력 해제, 새 대상 고정)는 전부 여기로 온다.
     private void ReSetObject(GameObject target)
     {
-        if (target == null) return;
+        // 고정한 대상이 파괴됐으면 되돌릴 것이 없으니 상태만 정리한다.
+        if (target == null)
+        {
+            ClearStop();
+            return;
+        }
 
+        // 비활성이어도 컴포넌트에는 접근할 수 있으므로 그대로 복원한다(다시 켜졌을 때 멈춰 있지 않게).
         Rigidbody2D targetRb = target.GetComponent<Rigidbody2D>();
         if (targetRb != null)
         {
@@ -165,10 +163,20 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
 
         if (_stopObj == target)
         {
-            _isStop = false;
-            _stopObj = null;
-            _otherRb = null;
+            ClearStop();
         }
+
+        _targetSelector.ExitTarget();
+    }
+
+    private void ClearStop()
+    {
+        _isStop = false;
+        _stopObj = null;
+        _otherRb = null;
+        _saveType = RigidbodyType2D.Dynamic;
+        _saveDir = Vector2.zero;
+        _saveAng = 0;
     }
 
     private bool IsVisible(GameObject target)
@@ -180,50 +188,31 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
         return screenPos.z > 0 && screenPos.x >= 0 && screenPos.x <= 1 && screenPos.y >= 0 && screenPos.y <= 1;
     }
 
-    private IEnumerator Col(GameObject target)
-    {
-        yield return new WaitForSeconds(5f);
-        ReSetObject(target);
-        _resetCoroutine = null;
-    }
-
-    private void CancelAllCoroutines()
-    {
-        if (_resetCoroutine != null)
-        {
-            StopCoroutine(_resetCoroutine);
-            _resetCoroutine = null;
-        }
-        if (_countdownCoroutine != null)
-        {
-            StopCoroutine(_countdownCoroutine);
-            _countdownCoroutine = null;
-        }
-    }
-
     public void Enter()
     {
-        _isStop = false;
-        _stopObj = null;
-        CancelAllCoroutines();
-        _saveType = RigidbodyType2D.Dynamic;
-        _saveDir = Vector2.zero;
-        _saveAng = 0;
+        if (_isStop)
+        {
+            ReSetObject(_stopObj);
+        }
+        ClearStop();
     }
 
     public void Exit()
     {
-        CancelAllCoroutines();
-        _saveType = RigidbodyType2D.Dynamic;
-        _saveDir = Vector2.zero;
-        _saveAng = 0;
+        // 능력을 해제하면 고정한 물체도 푼다.
+        if (_isStop)
+        {
+            ReSetObject(_stopObj);
+        }
+        _targetSelector.ExitTarget();
+        ClearStop();
     }
 
     public void UpdateState()
     {
-        if (_isStop && _stopObj != null)
+        if (_isStop)
         {
-            if (!IsVisible(_stopObj))
+            if (_stopObj == null || !IsVisible(_stopObj))
             {
                 ReSetObject(_stopObj);
             }

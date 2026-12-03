@@ -1,3 +1,4 @@
+using LDY.Script;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -20,6 +21,7 @@ namespace HTY._01.Scripts.Skill
         public event Action<SkillSo_HTY, SkillSo_HTY> SkillChanged;
         public SkillListSo_HTY _skillSoList;
         public Utility_HTY _utilityCompo;
+        private PlayerAbilityGate _playerAbilityGate;
 
         private void Awake()
         {
@@ -31,6 +33,8 @@ namespace HTY._01.Scripts.Skill
             {
                 Destroy(gameObject);
             }
+
+            _playerAbilityGate = GetComponent<PlayerAbilityGate>();
         }
 
         private void Start()
@@ -85,6 +89,8 @@ namespace HTY._01.Scripts.Skill
 
         private void Update()
         {
+            if (!_playerAbilityGate.CanUseAbilities) return;
+
             if (_currentSkill != null)
                 _skillDict[_currentSkill].UpdateState();
 
@@ -120,7 +126,8 @@ namespace HTY._01.Scripts.Skill
 
             if (droppedSkill.prefab != null)
             {
-                Instantiate(droppedSkill.prefab, transform.position, Quaternion.identity);
+                Vector2 SpawnPos = new Vector2(transform.position.x, transform.position.y + 0.5f);
+                Instantiate(droppedSkill.prefab, SpawnPos, Quaternion.identity);
             }
 
             _currentSkill = null;

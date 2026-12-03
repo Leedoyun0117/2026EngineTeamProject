@@ -15,6 +15,8 @@ namespace LDY.Hud {
         private readonly SkillRangeReader _range = new SkillRangeReader();
         private readonly CueOutlineSet _outlines = new CueOutlineSet();
         private readonly HtyHighlightSwitch _highlight = new HtyHighlightSwitch();
+        private readonly StopCueController _stopCue = new StopCueController();
+        private readonly CueRotationWatch _rotation = new CueRotationWatch();
         private readonly List<CueTarget> _targets = new List<CueTarget>();
         private readonly List<HudRect> _others = new List<HudRect>();
         private IAbilitySource _ability;
@@ -32,6 +34,7 @@ namespace LDY.Hud {
         public void Tick(float deltaTime) {
             var settings = AbilityCueSettings.Shared;
             _highlight.Apply(_range.Selector, settings.hideHtyHighlight);
+            _stopCue.Tick(settings);
 
             var held = _ability?.Slot ?? AbilitySlotState.Empty;
             if (!AbilityCueRules.HasTargets(held)) {
@@ -47,6 +50,9 @@ namespace LDY.Hud {
                 _held = held;
                 _scanTimer = settings.scanInterval;
                 _scanner.Scan(camera, held.Id, _targets);
+                foreach (var target in _targets)
+                    if (target.Alive)
+                        _highlight.Remember(target.Sprite);
             }
 
             Present(settings, camera);
@@ -55,13 +61,18 @@ namespace LDY.Hud {
         private void OnDisable() {
             HideAll();
             _highlight.Restore();
+            _stopCue.Reset();
         }
+
+        private void OnDestroy() => _stopCue.Dispose();
 
         private void Present(AbilityCueSettings settings, Camera camera) {
             var time = Time.unscaledTime;
             var brightness = CuePulse.Brightness(time, settings.blinkPeriod, settings.blinkMinBrightness);
             var height = settings.bubbleHeight + CuePulse.Bob(time, settings.bobPeriod, settings.bobAmplitude);
             var baseColor = settings.ColorOf(_held.Id);
+            OutlineStyleRules.Strengthen(baseColor.r, baseColor.g, baseColor.b, settings.outlineStrength, out var sr, out var sg, out var sb);
+            baseColor = new Color(sr, sg, sb, baseColor.a);
             var icon = Icon(_held.Id);
             var glyph = keyMap != null ? keyMap.Glyph(HudKey.UseSkill) : "C";
             var selected = _range.Selector != null ? _range.Selector._currentTarget : null;
@@ -74,6 +85,8 @@ namespace LDY.Hud {
             var hasBubble = false;
             var bubbleRect = default(HudRect);
             var bubbleAlpha = 1f;
+            var bubbleTarget = default(CueTarget);
+            var bubbleRotating = false;
             foreach (var target in _targets) {
                 if (!target.Alive || !target.Owner.gameObject.activeInHierarchy)
                     continue;
@@ -83,6 +96,7 @@ namespace LDY.Hud {
                     continue;
 
                 var rect = new HudRect(bounds.min.x, bounds.min.y, bounds.size.x, bounds.size.y);
+                var rotating = _rotation.Observe(target.Owner.transform);
                 var isActive = active != null && target.Owner.gameObject == active;
                 var look = AbilityCueRules.Resolve(target.Ability, _held, _range.InRange(target.Owner.gameObject), isActive);
                 if (!look.Visible) {
@@ -91,14 +105,18 @@ namespace LDY.Hud {
                 }
 
                 var alpha = look.Dimmed ? settings.outOfRangeAlpha : 1f;
-                var color = new Color(baseColor.r * brightness, baseColor.g * brightness, baseColor.b * brightness, baseColor.a * alpha);
-                _outlines.Show(target.Sprite, settings.outlineMaterial, color, look.Thick);
+                var level = CuePulse.For(look.Thick, brightness);
+                var color = new Color(baseColor.r * level, baseColor.g * level, baseColor.b * level, baseColor.a * alpha);
+                _outlines.Show(target.Sprite, settings.outlineMaterial, color,
+                    OutlineStyleRules.Width(look.Thick, settings.outlineWidth, settings.selectedExtraWidth));
 
                 // 말풍선은 지금 C로 실제 쓰일 대상 하나에만. 나머지는 외곽선만.
                 if (look.ShowKey && !hasBubble) {
                     hasBubble = true;
                     bubbleRect = rect;
                     bubbleAlpha = alpha;
+                    bubbleTarget = target;
+                    bubbleRotating = rotating;
                 } else {
                     _others.Add(rect);
                 }
@@ -107,13 +125,45 @@ namespace LDY.Hud {
             _outlines.EndFrame();
             var bubble = hasBubble && bubbles != null ? bubbles.Get(0) : null;
             if (bubble != null) {
+                // 이미 멈춘 대상이면 C를 한 번 더 누르면 풀린다(StopObjSkill_HTY.UseSkill). 멈춤 테두리 장식 바깥에 놓는다.
+                var stopped = _held.Id == AbilityId.Pause && _stopCue.IsStopped(bubbleTarget.Owner.gameObject);
+                var ppu = bubbleTarget.Sprite != null && bubbleTarget.Sprite.sprite != null ? bubbleTarget.Sprite.sprite.pixelsPerUnit : 100f;
+                var clearance = CueBubbleRules.RingClearance(stopped, settings.stopRingMargin, ppu, bubbleRotating);
+                bubbleRect = bubbleRotating
+                    ? CueBubbleRules.AnchorAbovePivot(bubbleRect, bubbleTarget.Owner.transform.position.x,
+                        bubbleTarget.Owner.transform.position.y, MaxReach(bubbleTarget) + clearance)
+                    : CueBubbleRules.RaiseTop(bubbleRect, clearance);
                 if (bubble.WorldExtent(camera, height, out var halfWidth, out var reach))
                     bubbleRect = CueStack.Lift(bubbleRect, _others, halfWidth, reach);
-                bubble.Show(camera, bubbleRect, icon, height, bubbleAlpha, glyph);
+                bubble.Show(camera, bubbleRect, icon, height, bubbleAlpha, glyph, CueBubbleRules.IconBrightness(stopped));
             }
 
             if (bubbles != null)
                 bubbles.HideFrom(bubble != null ? 1 : 0);
+        }
+
+        private static readonly float[] CornerBuffer = new float[8];
+
+        // 대상이 자기 위치(회전축)를 중심으로 돌 때 닿는 최대 반경. 스프라이트 로컬 경계 모서리의 월드 위치까지 거리라
+        // 비균일 스케일이 있어도, 어떤 각도에서도 같은 값이다. 스프라이트가 없으면 콜라이더 경계의 반대각선 절반.
+        private static float MaxReach(CueTarget target) {
+            var pivot = target.Owner.transform.position;
+            var sprite = target.Sprite;
+            if (sprite == null || sprite.sprite == null)
+                return target.Collider.bounds.extents.magnitude;
+
+            var local = sprite.localBounds;
+            var min = local.min;
+            var max = local.max;
+            var t = sprite.transform;
+            var corner = 0;
+            for (var i = 0; i < 4; i++) {
+                var world = t.TransformPoint(new Vector3((i & 1) == 0 ? min.x : max.x, (i & 2) == 0 ? min.y : max.y, 0f));
+                CornerBuffer[corner++] = world.x;
+                CornerBuffer[corner++] = world.y;
+            }
+
+            return CueBubbleRules.MaxReach(pivot.x, pivot.y, CornerBuffer);
         }
 
         // 지금 C를 누르면 실제로 잡히거나 쓰일 대상. 드래그는 DragSkill_HTY와 같은 기준(잡고 있으면 그것, 아니면 겹친 것 중 첫 DragObj),

@@ -17,12 +17,16 @@ namespace LDY.Hud {
         private RectTransform _rect;
         private RectTransform _parent;
 
-        public void Show(Camera camera, HudRect target, Sprite sprite, int heightPixels, float alpha, string glyph) {
+        // iconBrightness: 평소 1. 멈춘 대상(C를 한 번 더 누르면 풀림)은 낮춰 "이미 쓴 상태"로 보이게 한다.
+        public void Show(Camera camera, HudRect target, Sprite sprite, int heightPixels, float alpha, string glyph,
+            float iconBrightness = 1f) {
             if (!gameObject.activeSelf)
                 gameObject.SetActive(true);
 
             if (icon != null && icon.sprite != sprite)
                 icon.sprite = sprite;
+            if (icon != null)
+                icon.color = new Color(iconBrightness, iconBrightness, iconBrightness, icon.color.a);
             if (group != null)
                 group.alpha = alpha;
             if (keyCap != null) {

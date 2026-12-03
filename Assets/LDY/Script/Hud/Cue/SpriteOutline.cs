@@ -1,24 +1,15 @@
 using System.Collections.Generic;
+using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
     // 대상 스프라이트의 단색 복제를 1px(또는 2px)씩 밀어 뒤에 깔아 바깥선을 만든다. 대상의 머티리얼은 건드리지 않는다
     // (TargetSelector_HTY가 대상 머티리얼을 갈아 끼우므로). 오프셋은 스프라이트 픽셀(1/PPU) 단위라 선이 픽셀 격자에 놓인다.
     public sealed class SpriteOutline : MonoBehaviour {
-        private static readonly Vector2Int[] Thin = {
-            new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1)
-        };
-
-        private static readonly Vector2Int[] Thick = {
-            new Vector2Int(1, 0), new Vector2Int(-1, 0), new Vector2Int(0, 1), new Vector2Int(0, -1),
-            new Vector2Int(2, 0), new Vector2Int(-2, 0), new Vector2Int(0, 2), new Vector2Int(0, -2),
-            new Vector2Int(1, 1), new Vector2Int(-1, 1), new Vector2Int(1, -1), new Vector2Int(-1, -1)
-        };
-
         private readonly List<SpriteRenderer> _copies = new List<SpriteRenderer>();
         private SpriteRenderer _source;
         private Material _material;
-        private Vector2Int[] _offsets = Thin;
+        private IReadOnlyList<PixelCell> _offsets = OutlineStyleRules.Offsets(1);
         private Color _color;
         private bool _shown;
 
@@ -31,9 +22,9 @@ namespace LDY.Hud {
             return outline;
         }
 
-        public void Show(Color color, bool thick) {
+        public void Show(Color color, int width) {
             _color = color;
-            _offsets = thick ? Thick : Thin;
+            _offsets = OutlineStyleRules.Offsets(width);
             _shown = true;
             Sync();
         }
@@ -58,19 +49,19 @@ namespace LDY.Hud {
                 return;
 
             var visible = _source.enabled && _source.gameObject.activeInHierarchy && _source.sprite != null;
-            while (_copies.Count < _offsets.Length)
+            while (_copies.Count < _offsets.Count)
                 _copies.Add(CreateCopy(_copies.Count));
 
             var pixel = visible ? 1f / _source.sprite.pixelsPerUnit : 0f;
             for (var i = 0; i < _copies.Count; i++) {
                 var copy = _copies[i];
-                var on = visible && i < _offsets.Length;
+                var on = visible && i < _offsets.Count;
                 copy.enabled = on;
                 if (!on)
                     continue;
 
                 CopyLook(copy);
-                var world = new Vector3(_offsets[i].x * pixel, _offsets[i].y * pixel, 0f);
+                var world = new Vector3(_offsets[i].X * pixel, _offsets[i].Y * pixel, 0f);
                 copy.transform.localPosition = _source.transform.InverseTransformVector(world);
             }
         }
