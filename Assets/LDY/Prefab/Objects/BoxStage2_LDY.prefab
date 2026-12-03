@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BoxStage2_LDY
       objectReference: {fileID: 0}
+    - target: {fileID: 4617095401409104219, guid: 4ff0d7a80df0371418b081415436d300, type: 3}
+      propertyPath: m_TagString
+      value: Box
+      objectReference: {fileID: 0}
     - target: {fileID: 5022575405209325665, guid: 4ff0d7a80df0371418b081415436d300, type: 3}
       propertyPath: m_Size.x
       value: 1
