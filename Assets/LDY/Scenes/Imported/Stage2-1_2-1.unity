@@ -653,7 +653,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b1d5d7547994ddf88e33fe4b2ae3766, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.For2_1.Switch
-  ChangeElevatorRange: 4
+  ChangeElevatorRange: 7
   elevator: {fileID: 1110844961}
 --- !u!1 &572802579
 GameObject:
@@ -4444,7 +4444,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b1d5d7547994ddf88e33fe4b2ae3766, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.For2_1.Switch
-  ChangeElevatorRange: 4
+  ChangeElevatorRange: 10
   elevator: {fileID: 54481899}
 --- !u!1 &1815152335
 GameObject:
@@ -4645,7 +4645,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6b1d5d7547994ddf88e33fe4b2ae3766, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.For2_1.Switch
-  ChangeElevatorRange: -4
+  ChangeElevatorRange: -10
   elevator: {fileID: 54481899}
 --- !u!1 &2010241020
 GameObject:
