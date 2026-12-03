@@ -1,0 +1,19 @@
+{
+    "name": "LDY.Audio.Editor",
+    "rootNamespace": "LDY.AudioEditor",
+    "references": [
+        "LDY.Audio",
+        "LDY.Audio.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

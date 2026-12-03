@@ -11,6 +11,9 @@ namespace LDY.Hud {
         [SerializeField] private UiWorldAnchor tooltip;
         [SerializeField] [Min(0f)] private float failedHighlightSeconds = 0.8f;
 
+        // F 상호작용 안내가 같은 말풍선 모양을 복제해 쓰고, 겹침을 피하는 데 읽는다.
+        public UiWorldAnchor Tooltip => tooltip;
+
         private IAbsorbTargetSource _source;
         private IInputLockSource _inputLock;
         private AbsorbSnapshot _last;

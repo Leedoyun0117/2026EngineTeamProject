@@ -1,12 +1,15 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 namespace HES.Script.Object {
     public class Bullet : MonoBehaviour {
         [SerializeField] private float speed;
+        [SerializeField] private LayerMask whatIsGround;
+        
         private Rigidbody2D _rb;
 
         private void Awake() {
-            _rb = GetComponent<Rigidbody2D>();
+            _rb = GetComponent<Rigidbody2D>();  
         }
 
         private void OnEnable() {
@@ -24,5 +27,11 @@ namespace HES.Script.Object {
                 Destroy(gameObject);
             }
         }
+
+        private void FixedUpdate() {
+            var hit = Physics2D.OverlapCircle(transform.position, 0.13f, whatIsGround);
+            if (!hit) return;
+            Destroy(gameObject);
+        }   
     }
 }

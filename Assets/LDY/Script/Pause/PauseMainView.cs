@@ -33,6 +33,7 @@ namespace LDY.Script {
             window.anchorMin = window.anchorMax = window.pivot = new Vector2(0.5f, 0.5f);
             window.sizeDelta = new Vector2(Width, height);
             Root = window.gameObject;
+            Root.AddComponent<UiSlideIn>();
 
             var bar = ui.WindowTitleBar(window, Title, out _);
             ui.TitleButton(bar.transform, WindowChrome.TitleButton.Close).onClick

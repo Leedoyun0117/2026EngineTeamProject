@@ -17,11 +17,18 @@ namespace LDY.Flow {
             var go = new GameObject("[LDY Flow]");
             Object.DontDestroyOnLoad(go);
             var window = go.AddComponent<LoadingWindow>();
-            window.Build(settings.skin);
+            UiMotion.Configure(settings.uiSlideSeconds, settings.uiSlidePixels);
+            window.Build(settings.skin, settings.loadingSlide);
+            var tv = go.AddComponent<TvScreen>();
+            tv.Build(settings);
             var loader = go.AddComponent<SceneLoadRunner>();
-            loader.Initialize(window, settings.loadingMinSeconds);
+            loader.Initialize(window, settings.loadingMinSeconds, tv);
             var progress = new ProgressService(new JsonProgressStore(ProgressService.DefaultPath));
-            go.AddComponent<SceneFlow>().Initialize(settings, progress, loader);
+            var clearWindow = go.AddComponent<ClearNodeWindow>();
+            clearWindow.Build(settings.skin);
+            var flash = go.AddComponent<ScreenFlash>();
+            flash.Build(settings.clearFlashColor);
+            go.AddComponent<SceneFlow>().Initialize(settings, progress, loader, clearWindow, flash);
         }
     }
 }

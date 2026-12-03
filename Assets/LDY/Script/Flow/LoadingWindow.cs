@@ -12,12 +12,18 @@ namespace LDY.Flow {
         private const float SegmentStep = 9f;
 
         private readonly List<Image> _segments = new List<Image>();
+        // 평소 정렬(일시정지 메뉴 900보다 위, TV 2000보다 아래)과, 검은 TV 화면 위에 띄울 때의 정렬
+        private const int NormalOrder = 1000;
+        private const int AboveTvOrder = 2010;
+
         private GameObject _root;
+        private Canvas _canvas;
         private TextMeshProUGUI _caption;
 
-        public void Build(UiSkin skin) {
+        public void Build(UiSkin skin, bool slide = false) {
             var ui = new UiFactory(skin);
-            var canvas = UiFactory.CreateCanvas("LoadingCanvas", 1000, transform);
+            var canvas = UiFactory.CreateCanvas("LoadingCanvas", NormalOrder, transform);
+            _canvas = canvas;
             _root = canvas.gameObject;
 
             var blocker = ui.Solid("Blocker", canvas.transform, new Color(0f, 0f, 0f, 0.25f));
@@ -27,6 +33,9 @@ namespace LDY.Flow {
             var window = ui.Panel("Window", canvas.transform).rectTransform;
             window.anchorMin = window.anchorMax = window.pivot = new Vector2(0.5f, 0.5f);
             window.sizeDelta = new Vector2(Width, Height);
+            // 설정(loadingSlide)이 켜졌을 때만 뜰 때마다 위에서 내려온다. 컴포넌트가 없으면 창 위치를 움직이는 코드가 없어서
+            // 열 때 시작 위치가 남을 일도, 다음에 열 때 어긋날 일도 없다(항상 가운데 제자리).
+            if (slide) window.gameObject.AddComponent<UiSlideIn>();
 
             // 로딩은 취소할 수 없어서 닫기 버튼은 모양만 둔다(대화상자와 같은 자리).
             var title = ui.WindowTitleBar(window, "실행 중...", out _);
@@ -47,9 +56,17 @@ namespace LDY.Flow {
             Hide();
         }
 
-        public void Show(string caption) {
+        // 사망 재시작처럼 TV가 꺼진 검은 화면 위에 창을 보여야 할 때만 켠다. 끝나면 반드시 끈다(SceneLoadRunner가 맡는다).
+        public void SetAboveTv(bool above) {
+            if (_canvas != null) _canvas.sortingOrder = above ? AboveTvOrder : NormalOrder;
+        }
+
+        public bool IsVisible => _root != null && _root.activeSelf;
+
+        // startProgress: 이미 진행 중이던 창을 이어받을 때 막대가 0으로 되돌아가지 않게 시작 칸을 정한다. 기본 0은 기존 동작.
+        public void Show(string caption, float startProgress = 0f) {
             _caption.text = caption;
-            SetProgress(0f);
+            SetProgress(startProgress);
             _root.SetActive(true);
         }
 

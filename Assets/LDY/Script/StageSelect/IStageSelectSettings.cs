@@ -11,5 +11,9 @@ namespace LDY.StageSelect {
         void SetVolume(VolumeKind kind, float value);
         bool IsFullScreen { get; }
         void SetFullScreen(bool fullScreen);
+
+        // 스테이지 왼쪽 위의 경과 시간 표시. 꺼도 시간은 센다(기록용).
+        bool ShowStageTimer { get; }
+        void SetShowStageTimer(bool shown);
     }
 }

@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using LDY.Audio;
+using LDY.Audio.Core;
 using LDY.Hud.Core;
 using UnityEngine;
 
@@ -134,7 +136,7 @@ namespace LDY.Hud {
                 _hitStopEnd = now + hitStop;
             }
 
-            PlaySound(settings.stopClip);
+            PlaySound(SfxKey.AbilityPause);
         }
 
         private void OnReleased(int id, AbilityCueSettings settings, float now) {
@@ -148,7 +150,7 @@ namespace LDY.Hud {
 
             SpawnDebris(view, settings, now);
             view.Release(now);
-            PlaySound(settings.releaseClip);
+            PlaySound(SfxKey.AbilityPauseRelease);
         }
 
         private void SpawnDebris(StopCueView view, AbilityCueSettings settings, float now) {
@@ -204,7 +206,7 @@ namespace LDY.Hud {
             return null;
         }
 
-        // 효과음 훅. 비워 둠: 클립은 AbilityCueSettings(stopClip/releaseClip)에 연결해 두고, 소리를 붙일 때 여기만 채운다.
-        private static void PlaySound(AudioClip clip) { }
+        // 효과음 훅. 멈춤/풀림 소리는 SoundBank(AbilityPause/AbilityPauseRelease)에서 온다. AbilityCueSettings의 stopClip/releaseClip은 쓰지 않는다.
+        private static void PlaySound(SfxKey key) => SfxPlayer.Play(key);
     }
 }

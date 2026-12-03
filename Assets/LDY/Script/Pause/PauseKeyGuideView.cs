@@ -53,6 +53,7 @@ namespace LDY.Script {
             window.anchorMin = window.anchorMax = window.pivot = new Vector2(0.5f, 0.5f);
             window.sizeDelta = new Vector2(Width, Height);
             Root = window.gameObject;
+            Root.AddComponent<UiSlideIn>();
 
             var bar = ui.WindowTitleBar(window, Title, out _);
             ui.TitleButton(bar.transform, WindowChrome.TitleButton.Close).onClick.AddListener(() => BackClicked?.Invoke());
@@ -129,7 +130,7 @@ namespace LDY.Script {
         }
 
         private void BuildKeyboard(UiFactory ui, RectTransform window) {
-            foreach (var cell in KeyPicture.Cells) {
+            foreach (var cell in KeyGuideFilter.VisibleCells(KeyPicture.Cells, KeyGuideTable.ShowDeveloperKeys)) {
                 var x = PictureX + cell.X * KeyUnit;
                 var y = PictureY + cell.Y * KeyUnit;
                 var width = cell.Width * KeyUnit - 2f;

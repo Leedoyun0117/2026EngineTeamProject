@@ -3,6 +3,8 @@
     "rootNamespace": "LDY.StageSelect",
     "references": [
         "LDY.Flow.Core",
+        "LDY.Audio",
+        "LDY.Audio.Core",
         "LDY.StageSelect.Core",
         "LDY.Flow",
         "Unity.TextMeshPro",

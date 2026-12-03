@@ -132,5 +132,42 @@ namespace LDY.Tests {
             cursor.Resize(2);
             Assert.AreEqual(1, cursor.Index);
         }
+
+        [Test]
+        public void DeveloperKeysAreHiddenFromTheGeneralGuide() {
+            var visible = KeyGuideFilter.Visible(KeyGuideTable.Entries, false);
+            Assert.IsFalse(visible.Any(e => e.Developer));
+            Assert.IsFalse(visible.Any(e => e.Keys.Contains("F4")));
+            Assert.Less(visible.Count, KeyGuideTable.Entries.Count);
+        }
+
+        [Test]
+        public void DeveloperKeysShowWhenAsked() {
+            var shown = KeyGuideFilter.Visible(KeyGuideTable.Entries, true);
+            Assert.AreEqual(KeyGuideTable.Entries.Count, shown.Count);
+            Assert.IsTrue(shown.Any(e => e.Keys.Contains("F4")));
+        }
+
+        [Test]
+        public void ShippedGuideShowsNoDeveloperKeys() {
+            Assert.IsFalse(KeyGuideTable.ShowDeveloperKeys);
+            var model = new KeyGuideModel(KeyGuideFilter.Visible(KeyGuideTable.Entries, KeyGuideTable.ShowDeveloperKeys));
+            model.SetTab(KeyTab.Other);
+            Assert.IsFalse(model.Rows.Any(r => r.Developer));
+        }
+
+        [Test]
+        public void HiddenDeveloperKeyAlsoLeavesThePicture() {
+            Assert.IsFalse(KeyGuideFilter.VisibleCells(KeyPicture.Cells, false).Any(c => c.Id == "F4"));
+            Assert.IsTrue(KeyGuideFilter.VisibleCells(KeyPicture.Cells, true).Any(c => c.Id == "F4"));
+        }
+
+        [Test]
+        public void EveryVisibleEntryStillHasItsCellInTheVisiblePicture() {
+            var cells = KeyGuideFilter.VisibleCells(KeyPicture.Cells, false);
+            foreach (var entry in KeyGuideFilter.Visible(KeyGuideTable.Entries, false))
+                foreach (var key in entry.Keys)
+                    Assert.IsTrue(cells.Any(c => c.Id == key), key);
+        }
     }
 }

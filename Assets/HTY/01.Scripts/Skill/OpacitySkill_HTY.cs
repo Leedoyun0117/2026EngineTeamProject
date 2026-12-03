@@ -5,7 +5,6 @@ using UnityEngine.InputSystem;
 public class OpacitySkill_HTY : MonoBehaviour, ISkill_HTY
 {
     private TargetSelector_HTY _targetSelector;
-    private bool _isOpacity;
 
     public SkillSo_HTY _skillSO { get; set; }
     public SkillState _skillState { get; set; }
@@ -23,10 +22,7 @@ public class OpacitySkill_HTY : MonoBehaviour, ISkill_HTY
     {
         if (CanUse())
         {
-            Color _targetColor = _targetSelector._currentTarget.gameObject.GetComponent<SpriteRenderer>().color;
-            _targetColor.a = _isOpacity ? 1 : 0.5f;
-            _targetSelector._currentTarget.gameObject.GetComponent<SpriteRenderer>().color = _targetColor;
-            _isOpacity = !_isOpacity;
+            _targetSelector._currentTarget.gameObject.GetComponent<OpacityObj_HTY>().ChangeOpacity();
             _targetSelector.ExitTarget();
         }
     }

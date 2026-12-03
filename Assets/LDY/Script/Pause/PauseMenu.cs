@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using LDY.Audio;
+using LDY.Audio.Core;
 using LDY.Flow;
 using LDY.Pause.Core;
 using LDY.PlayerLocate;
@@ -28,7 +31,11 @@ namespace LDY.Script {
 
         private readonly PauseWindowStack _stack = new PauseWindowStack();
         private readonly PauseMenuModel _model = new PauseMenuModel();
-        private readonly KeyGuideModel _guide = new KeyGuideModel(KeyGuideTable.Entries);
+        // 개발 키(F4 등)는 일반 키 가이드에서 숨긴다.
+        private static readonly IReadOnlyList<KeyEntry> GuideEntries =
+            KeyGuideFilter.Visible(KeyGuideTable.Entries, KeyGuideTable.ShowDeveloperKeys);
+
+        private readonly KeyGuideModel _guide = new KeyGuideModel(GuideEntries);
         private readonly PauseMainView _main = new PauseMainView();
         private readonly PauseKeyGuideView _keys = new PauseKeyGuideView();
         private readonly PauseHudButton _hudButton = new PauseHudButton();
@@ -43,9 +50,26 @@ namespace LDY.Script {
         private IDisposable _inputToken;
         private bool _built;
         private bool _warnedSkin;
+        private bool _warnedLock;
+        private RestartHold _restart;
+        private float _restartWait;
+
+        // ESC 메뉴의 "다시 시작"이 확정된 뒤의 정지/입력 잠금 유지 단계.
+        // Closing: 옛 씬에서 TV가 꺼지고 새 씬이 열리는 동안. Opening: 새 씬에서 TV가 켜지는 동안.
+        private enum RestartHold {
+            None,
+            Closing,
+            Opening
+        }
+
+        // 안전장치: 새 씬에서 TV가 다 켜지길 기다리는 최대 시간(unscaled 초). 넘으면 정지와 잠금을 풀고 경고한다.
+        private const float RestartHoldTimeout = 3f;
 
         public static PauseMenu Instance { get; private set; }
         public bool IsOpen => _stack.IsOpen;
+
+        // 재시작 중이라 정지/입력 잠금을 쥐고 있다(메뉴 자체는 닫혀 있다). 빠른 재시작·ESC가 끼어들지 못하게 한다.
+        public bool HoldsRestart => _restart != RestartHold.None;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Create() {
@@ -62,6 +86,7 @@ namespace LDY.Script {
 
         private void OnDisable() {
             SceneManager.sceneLoaded -= HandleSceneLoaded;
+            _restart = RestartHold.None;
             _stack.CloseAll();
             Release();
         }
@@ -69,15 +94,31 @@ namespace LDY.Script {
         // 새 씬이 열리면 열려 있던 메뉴는 정지와 잠금을 풀고 닫는다(TimeFreeze도 Single 로드에서 요청을 비운다).
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode) {
             if (mode != LoadSceneMode.Single) return;
-            CloseAll(false);
             DropEventSystem();
+            if (_restart == RestartHold.Closing) {
+                // 재시작으로 새 씬이 열렸다. 옛 플레이어의 잠금 토큰은 버리고(정지 목록은 TimeFreeze가 비운다),
+                // TV가 다 켜질 때까지 새 씬에서 다시 건다(UpdateRestartHold).
+                _inputToken?.Dispose();
+                _inputToken = null;
+                _restart = RestartHold.Opening;
+                _restartWait = 0f;
+                return;
+            }
+
+            _restart = RestartHold.None;
+            CloseAll(false);
         }
 
         private void Update() {
             var flow = SceneFlow.Instance;
-            if (flow == null) return;
+            if (flow == null) {
+                if (_restart != RestartHold.None) EndRestartHold();
+                return;
+            }
 
-            var hudVisible = flow.InStage && !flow.IsBusy && !_stack.IsOpen && EnsureBuilt();
+            UpdateRestartHold(flow);
+            var hudVisible = flow.InStage && !flow.IsBusy && !_stack.IsOpen && _restart == RestartHold.None &&
+                             EnsureBuilt();
             if (_hudButton.Root != null) {
                 _hudButton.Root.SetActive(hudVisible);
                 if (hudVisible) _hudScaler.scaleFactor = PauseScale.Factor(Screen.width, Screen.height);
@@ -118,6 +159,7 @@ namespace LDY.Script {
 
         // ESC: 닫혀 있으면 열고, 열려 있으면 한 단계 뒤로. 처리했으면 true
         private bool HandleEscape(SceneFlow flow) {
+            if (_restart != RestartHold.None) return false;
             if (!PauseWindowStack.CanToggle(_stack.IsOpen, flow.InStage, flow.IsBusy)) return false;
             if (_stack.IsOpen) {
                 Back();
@@ -130,7 +172,7 @@ namespace LDY.Script {
         // 톱니 버튼
         private void OnHudButtonClicked() {
             var flow = SceneFlow.Instance;
-            if (flow == null || _stack.IsOpen) return;
+            if (flow == null || _stack.IsOpen || _restart != RestartHold.None) return;
             if (PauseWindowStack.CanToggle(false, flow.InStage, flow.IsBusy)) OpenMenu();
         }
 
@@ -189,10 +231,52 @@ namespace LDY.Script {
         private void Acquire() {
             if (!TimeFreeze.Holds(this)) TimeFreeze.Hold(this);
             if (_inputToken != null) return;
+            if (!TryAcquireLock() && !_warnedLock) {
+                _warnedLock = true;
+                Debug.LogWarning("[Pause] PlayerInputLock이 붙은 플레이어를 찾지 못해 입력 잠금 없이 시간만 멈춘다.");
+            }
+        }
+
+        private bool TryAcquireLock() {
             var player = PrimaryPlayerLocator.Find(this);
             var gate = player != null ? player.GetComponent<PlayerInputLock>() : null;
-            if (gate != null) _inputToken = gate.Lock.Acquire();
-            else Debug.LogWarning("[Pause] PlayerInputLock이 붙은 플레이어를 찾지 못해 입력 잠금 없이 시간만 멈춘다.");
+            if (gate == null) return false;
+            _inputToken = gate.Lock.Acquire();
+            return true;
+        }
+
+        // "다시 시작"이 확정됐다. 메뉴는 닫지만 정지와 입력 잠금은 놓지 않고 이어 간다(풀면 TV가 꺼지는 동안 월드가 움직인다).
+        private void CloseForRestart() {
+            _stack.CloseAll();
+            if (_canvas != null) _canvas.gameObject.SetActive(false);
+            if (_settingsView != null) _settingsView.Hide();
+            PlayerPrefs.Save();
+            _restart = RestartHold.Closing;
+            _restartWait = 0f;
+        }
+
+        // 재시작 유지 단계를 진행하고 끝낸다. 끝나는 경로는 모두 EndRestartHold 하나로 모인다.
+        private void UpdateRestartHold(SceneFlow flow) {
+            switch (_restart) {
+                case RestartHold.Closing:
+                    // 로더가 이미 끝났는데 새 씬 이벤트가 없었다 = 로드를 시작하지 못했거나 실패했다. 멈춘 채 남지 않게 푼다.
+                    if (!flow.IsBusy) EndRestartHold();
+                    break;
+                case RestartHold.Opening:
+                    _restartWait += Time.unscaledDeltaTime;
+                    if (!TimeFreeze.Holds(this)) TimeFreeze.Hold(this);
+                    if (_inputToken == null) TryAcquireLock();
+                    var tvOpen = flow.Tv == null || flow.Tv.IsOpen;
+                    var timedOut = _restartWait > RestartHoldTimeout;
+                    if (timedOut) Debug.LogWarning("[Pause] 재시작 뒤 화면이 켜지길 기다리다 시간이 넘어 정지와 입력 잠금을 풀었다.");
+                    if (timedOut || !flow.InStage || (!flow.IsBusy && tvOpen)) EndRestartHold();
+                    break;
+            }
+        }
+
+        private void EndRestartHold() {
+            _restart = RestartHold.None;
+            Release();
         }
 
         private void Release() {
@@ -222,8 +306,12 @@ namespace LDY.Script {
                     if (_stack.Push(PauseWindow.KeyGuide)) ApplyWindows();
                     break;
                 case PauseAction.Restart:
-                    flow.RequestRestart();
-                    CloseAll(false);
+                    // 시작됐으면 정지/잠금을 이어 간다. 이미 다른 전환 중이라 못 시작했으면 예전처럼 메뉴만 닫는다.
+                    if (flow.TryRestartNow(0f)) {
+                        SfxPlayer.Play(SfxKey.Restart);
+                        CloseForRestart();
+                    }
+                    else CloseAll(false);
                     break;
                 case PauseAction.StageSelect:
                     if (flow.ReturnToSelect()) CloseAll(false);
@@ -326,8 +414,18 @@ namespace LDY.Script {
             _ownEventSystem = null;
         }
 
-        // 효과음 훅. 사운드 시트가 생기면 여기서 재생한다.
-        private static void PlaySound(PauseSound sound) { }
+        // 효과음 훅. 열기/닫기/확인은 메뉴 클릭·뒤로 소리, 이동/음량 조절은 작은 이동 소리.
+        private static void PlaySound(PauseSound sound) {
+            switch (sound) {
+                case PauseSound.Move:
+                case PauseSound.Volume:
+                    SfxPlayer.Play(SfxKey.MenuMove);
+                    break;
+                default:
+                    SfxPlayer.Play(SfxKey.MenuClick);
+                    break;
+            }
+        }
 
         private bool EnsureBuilt() {
             if (_built) return true;
@@ -354,7 +452,7 @@ namespace LDY.Script {
             _main.Clicked += OnMainClicked;
 
             var maxRows = Enum.GetValues(typeof(KeyTab)).Cast<KeyTab>()
-                .Max(tab => KeyGuideTable.Entries.Count(entry => entry.Tab == tab));
+                .Max(tab => GuideEntries.Count(entry => entry.Tab == tab));
             _keys.Build(ui, _canvas.transform, maxRows);
             _keys.TabClicked += OnTabClicked;
             _keys.RowClicked += OnRowClicked;

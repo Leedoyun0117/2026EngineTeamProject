@@ -170,3 +170,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.Bullet
   speed: 3
+  whatIsGround:
+    serializedVersion: 2
+    m_Bits: 64

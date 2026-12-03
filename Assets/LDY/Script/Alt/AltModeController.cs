@@ -1,4 +1,6 @@
 using System;
+using LDY.Audio;
+using LDY.Audio.Core;
 using UnityEngine;
 
 namespace LDY.Script {
@@ -34,7 +36,10 @@ namespace LDY.Script {
             _freezer = new TimeScaleFreezer();
             _altInput = new AltKeyInput(inputLock);
             _machine = new AltStateMachine();
-            _machine.PhaseChanged += phase => PhaseChanged?.Invoke(phase);
+            _machine.PhaseChanged += phase => {
+                PlayPhaseSound(phase);
+                PhaseChanged?.Invoke(phase);
+            };
 
             _machine.Register(new NormalState(_altInput, _machine));
             _machine.Register(new AltState(_altInput, _pointer, body, facing, control, afterimage,
@@ -67,6 +72,12 @@ namespace LDY.Script {
         public AltPhase Phase => _machine?.Current?.Phase ?? AltPhase.Normal;
         public event Action<AltPhase> PhaseChanged;
         public Vector2 CursorWorldPosition => _pointer?.WorldPosition ?? transform.position;
+
+        // 진입(Alt)과 복귀(Return 시작) 때만 소리를 낸다. Normal로 돌아오는 순간은 조용하다.
+        private static void PlayPhaseSound(AltPhase phase) {
+            if (phase == AltPhase.Alt) SfxPlayer.Play(SfxKey.AltEnter);
+            else if (phase == AltPhase.Return) SfxPlayer.Play(SfxKey.AltReturn);
+        }
 
         // Alt 도중 꺼져도 timeScale/물리/잔상/잠금 토큰은 복구해야 해서
         private void Recover() {

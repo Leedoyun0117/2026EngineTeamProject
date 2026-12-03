@@ -30,4 +30,4 @@ MonoBehaviour:
     fallbackPath: <Keyboard>/q
   - key: 5
     action: {fileID: 0}
-    fallbackPath: <Keyboard>/y
+    fallbackPath: <Keyboard>/tab
