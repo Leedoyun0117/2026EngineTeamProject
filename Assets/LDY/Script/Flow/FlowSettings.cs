@@ -1,6 +1,21 @@
 using UnityEngine;
 
 namespace LDY.Flow {
+    // 신호선 색 한 쌍(평소·켜짐·신호 점).
+    [System.Serializable]
+    public struct WireColorSet {
+        public Color dim;
+        public Color lit;
+        public Color pulse;
+
+        public static WireColorSet[] Defaults() => new[] {
+            new WireColorSet { dim = new Color(0.65f, 0.88f, 1.00f, 0.85f), lit = new Color(0.25f, 0.85f, 1.00f, 1f), pulse = new Color(1f, 1f, 1f, 1f) },
+            new WireColorSet { dim = new Color(1.00f, 0.65f, 0.30f, 0.85f), lit = new Color(1.00f, 0.85f, 0.20f, 1f), pulse = new Color(1f, 1f, 0.85f, 1f) },
+            new WireColorSet { dim = new Color(0.55f, 0.95f, 0.60f, 0.85f), lit = new Color(0.35f, 1.00f, 0.45f, 1f), pulse = new Color(0.9f, 1f, 0.9f, 1f) },
+            new WireColorSet { dim = new Color(1.00f, 0.60f, 0.85f, 0.85f), lit = new Color(1.00f, 0.40f, 0.80f, 1f), pulse = new Color(1f, 0.92f, 0.98f, 1f) },
+        };
+    }
+
     // Resources/LDY/FlowSettings 에 하나만 둔다. 부트스트랩이 이걸 읽어 흐름 서비스를 만든다.
     [CreateAssetMenu(menuName = "LDY/Flow/FlowSettings", fileName = "FlowSettings")]
     public sealed class FlowSettings : ScriptableObject {
@@ -70,6 +85,61 @@ namespace LDY.Flow {
 
         [Tooltip("연출이 시작하고 이 시간 동안은 Enter/Space 건너뛰기를 무시한다(골에 닿을 때 누르던 키가 바로 건너뛰지 않게)")]
         [Min(0f)] public float clearSkipArmSeconds = 0.2f;
+
+        [Header("신호선 (버튼·스위치·레버 → 대상)")]
+        [Tooltip("끄면 신호선을 아무것도 그리지 않는다. 에셋에 값이 없으면 켜짐")]
+        public bool showSignalWires = true;
+
+        [Tooltip("소스가 켜질 때 선이 소스에서 대상까지 차오르는 시간(초). 꺼질 때는 같은 시간으로 빠진다")]
+        [Min(0f)] public float wireTravelSeconds = 0.4f;
+
+        [Tooltip("선 두께(픽셀, 1칸=40픽셀). 짝수만 쓴다(2)")]
+        [Min(2)] public int wireThicknessPx = 2;
+
+        [Header("신호선 경로 비용 (타일 격자 A*)")]
+        [Tooltip("지형(Ground) 칸 비용. 낮을수록 선이 지형 속으로 다닌다")]
+        [Min(0.1f)] public float wireGroundCost = 1f;
+
+        [Tooltip("빈 공간 칸 비용(지형 1 대 공중 8)")]
+        [Min(0.1f)] public float wireAirCost = 8f;
+
+        [Tooltip("바닥 윗면 바로 위 빈 칸(플레이어·오브젝트가 서는 칸)에 얹는 비용")]
+        [Min(0f)] public float wireSurfaceExtraCost = 40f;
+
+        [Tooltip("꺾을 때마다 붙는 벌점. 클수록 직선이 길게 나온다")]
+        [Min(0f)] public float wireTurnPenalty = 3f;
+
+        [Tooltip("지형 칸 안에서 선이 지나는 깊이(칸 윗면에서 아래로, 칸 단위)")]
+        [Range(0.1f, 0.9f)] public float wireDepth = 0.45f;
+
+        [Header("신호선 색")]
+        [Tooltip("월드별 지형 색(월드 1·2·3). 꺼진 선의 홈 색은 이것보다 어둡게, 아래·오른쪽 테두리는 밝게 만든다")]
+        public Color[] wireTerrainColors = {
+            new Color(0.36f, 0.38f, 0.52f, 1f),
+            new Color(0.45f, 0.38f, 0.28f, 1f),
+            new Color(0.34f, 0.30f, 0.40f, 1f)
+        };
+
+        [Tooltip("공중 케이블 색(꺼진 상태). 어두운 외곽선이 붙는다")]
+        public Color wireCableColor = new Color(0.62f, 0.64f, 0.70f, 1f);
+
+        [Tooltip("노드·LED·공중 케이블 테두리 색(배경과 대비되는 어두운 색)")]
+        public Color wireOutlineColor = new Color(0.04f, 0.05f, 0.10f, 0.95f);
+
+        [Tooltip("대상 LED 꺼짐 색(어두운 남색)")]
+        public Color wireLedOffColor = new Color(0.08f, 0.10f, 0.28f, 1f);
+
+        [Tooltip("대상 LED 켜짐 색(초록)")]
+        public Color wireLedOnColor = new Color(0.30f, 1.00f, 0.45f, 1f);
+
+        [Tooltip("켜진 선 색을 소스 스프라이트에서 못 읽을 때 소스마다 돌려 쓰는 색 4쌍. lit=켜짐 색, pulse=차오르는 앞쪽 끝(dim은 쓰지 않는다)")]
+        public WireColorSet[] wireColors = WireColorSet.Defaults();
+
+        [Tooltip("선의 정렬 순서 = 씬 타일맵 렌더러 중 가장 앞쪽 값 + 이 값. 1이면 타일맵 바로 앞(지형 위에 새긴 것처럼). 공중 케이블은 이와 별개로 오브젝트 뒤에 둔다")]
+        public int wireSortingOffset = 1;
+
+        [Tooltip("서로 이 거리(칸) 안에 붙은 대상 조각은 한 묶음으로 보고 선 하나로 잇는다")]
+        [Min(0f)] public float wireMergeGap = 1.5f;
 
         [Header("다중 스테이지 씬")]
         [Tooltip("LDY 흐름과 같은 일(루트 생성·플레이어 배치)을 하는 팀원 매니저 타입의 전체 이름. 런타임에서만 끈다")]
