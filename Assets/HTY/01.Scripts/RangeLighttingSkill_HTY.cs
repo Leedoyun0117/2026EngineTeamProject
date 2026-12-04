@@ -1,8 +1,9 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 [RequireComponent(typeof(SpriteRenderer))]
-public class RangeLighttingSkill_HTY : MonoBehaviour//ai 사용,이해 한 내용,답변 가능 
+public class RangeLighttingSkill_HTY : MonoBehaviour
 {
     public LayerMask obstacleLayer;
 
@@ -11,19 +12,27 @@ public class RangeLighttingSkill_HTY : MonoBehaviour//ai 사용,이해 한 내�
     [SerializeField] private Color _shadowColor = Color.darkGray;
     [SerializeField] private Color _originColor = Color.white;
     
-    void Start()
+    private void Start()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
         sceneLights = FindObjectsByType<Light2D>(FindObjectsSortMode.None);
+        StartCoroutine(Col());
     }
 
-    void Update()
+
+    private IEnumerator Col()
     {
-        float brightness = LightingFloat();
-        spriteRenderer.color = Color.Lerp(_shadowColor, _originColor, brightness);
+        while (gameObject.activeSelf)
+        {
+            yield return null;
+            float brightness = LightingFloat();
+            spriteRenderer.color = Color.Lerp(_shadowColor, _originColor, brightness);
+            yield return null;
+        }
     }
 
-    float LightingFloat()
+
+    private float LightingFloat()
     {
         float totalLight = 0;
 
