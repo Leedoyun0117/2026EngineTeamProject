@@ -1750,7 +1750,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6336363028894849319, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 14.3375
+      value: 14
       objectReference: {fileID: 0}
     - target: {fileID: 6336363028894849319, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
       propertyPath: m_LocalPosition.z
@@ -4278,7 +4278,7 @@ Tilemap:
     second:
       serializedVersion: 2
       m_TileIndex: 0
-      m_TileSpriteIndex: 26
+      m_TileSpriteIndex: 27
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 65535
@@ -5701,10 +5701,10 @@ Tilemap:
     m_Data: {fileID: 0}
   - m_RefCount: 0
     m_Data: {fileID: 0}
-  - m_RefCount: 1
-    m_Data: {fileID: 6053739974405829453, guid: 4d63ae0bedab18b40b9e355c81da9a1a, type: 3}
   - m_RefCount: 0
     m_Data: {fileID: 0}
+  - m_RefCount: 1
+    m_Data: {fileID: 6053739974405829453, guid: 4d63ae0bedab18b40b9e355c81da9a1a, type: 3}
   - m_RefCount: 1
     m_Data: {fileID: 1835439209721385900, guid: 4d63ae0bedab18b40b9e355c81da9a1a, type: 3}
   m_TileMatrixArray:
