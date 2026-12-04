@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿using LDY.Audio;
+using LDY.Audio.Core;
+using UnityEngine;
 
 namespace HES.Script.Object {
     public class LRDoor : MonoBehaviour {
@@ -6,7 +8,10 @@ namespace HES.Script.Object {
         private bool _RPress;
 
         private void Update() {
-            if (_LPress && _RPress) gameObject.SetActive(false);
+            if (_LPress && _RPress) {
+                SfxPlayer.Play(SfxKey.ConditionDone);
+                gameObject.SetActive(false);
+            }
         }
 
         public void Press(int choose) {

@@ -5,6 +5,7 @@ namespace HES.Script.Object {
         protected void OnTriggerEnter2D(Collider2D other) {
             if(!other.CompareTag("Player")) return;
             Receiver.Instance.response = !Receiver.Instance.response;
+            Receiver.Instance.Response();
         }
     }
 }
