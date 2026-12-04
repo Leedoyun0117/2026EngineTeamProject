@@ -19,5 +19,11 @@ namespace LDY.Spider {
             x = _player != null ? _player.position.x : 0f;
             return _player != null;
         }
+
+        public bool TryGetPosition(out float x, out float y) {
+            var found = TryGetX(out x);
+            y = found ? _player.position.y : 0f;
+            return found;
+        }
     }
 }

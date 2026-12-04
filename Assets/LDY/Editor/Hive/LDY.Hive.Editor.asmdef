@@ -1,0 +1,21 @@
+{
+    "name": "LDY.Hive.Editor",
+    "rootNamespace": "LDY.HiveEditor",
+    "references": [
+        "LDY.Hive",
+        "LDY.Hive.Core",
+        "LDY.TrapSpawn",
+        "LDY.Spider"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

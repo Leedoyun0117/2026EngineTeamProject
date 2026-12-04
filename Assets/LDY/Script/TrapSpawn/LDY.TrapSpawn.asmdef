@@ -1,0 +1,20 @@
+{
+    "name": "LDY.TrapSpawn",
+    "rootNamespace": "LDY.TrapSpawn",
+    "references": [
+        "LDY.TrapSpawn.Core",
+        "LDY.Spider",
+        "LDY.PlayerLocate",
+        "LDY.Audio",
+        "LDY.Audio.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

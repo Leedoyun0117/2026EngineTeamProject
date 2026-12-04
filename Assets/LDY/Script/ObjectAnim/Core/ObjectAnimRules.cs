@@ -12,6 +12,8 @@ namespace LDY.ObjectAnim {
         // 상자 전용 버튼(LDY BoxOnlyButton): 태그가 아니라 상자 컴포넌트로 판정하므로, 드라이버가 버튼 컴포넌트에 물어보라는 표시.
         public const string BoxOnlyTrigger = "#box-only";
         public const string BoxOnlyButtonType = "LDY.BoxButton.BoxOnlyButton";
+        // 2-3 곰덫 생성 버튼(LDY TrapSpawnButton): 플레이어가 올라설 때만 반응하고 월드 2 버튼과 같은 그림을 쓴다. 벌·곰덫에는 반응하지 않아야 해서 태그를 본다.
+        public const string TrapSpawnButtonType = "LDY.TrapSpawn.TrapSpawnButton";
 
         public static readonly IReadOnlyList<ObjectAnimRule> All = new[] {
             // 버튼류: 트리거 진입/이탈을 HES 코드와 같은 조건으로 따라간다.
@@ -23,6 +25,9 @@ namespace LDY.ObjectAnim {
             Press("LongPressButton", "LongPressButton", "w1.long_press_button", ObjectAnimKind.PressHold, AnyCollider,
                 new ClipSpec("idle", true), new ClipSpec("hold")),
             Press("BoxButtonW2", "ButtonBox", "w2.drop_zone", ObjectAnimKind.PressHold, BoxTag,
+                new ClipSpec("idle", true), new ClipSpec("pressed")),
+            // 곰덫 생성 버튼: 월드 2 버튼(drop_zone)과 같은 그림, 밟는 동안만 눌림.
+            Press("TrapSpawnButtonW2", TrapSpawnButtonType, "w2.drop_zone", ObjectAnimKind.PressHold, PlayerTag,
                 new ClipSpec("idle", true), new ClipSpec("pressed")),
 
             // 신호 블록·바닥, W2 나무 행 블록: 그림만으로 찾는다(HES SwitchToInvisible/VisibleDoor에는 스크립트가 없다).

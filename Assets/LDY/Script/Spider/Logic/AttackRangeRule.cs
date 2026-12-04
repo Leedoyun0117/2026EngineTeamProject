@@ -48,6 +48,41 @@ namespace LDY.Spider {
             return best;
         }
 
+        // 구역 모드용: 다리마다 소켓 x ± horizontal 안만 닿는다. 목표를 그 범위로 당긴 점이 가장 가까운 다리를 고른다(동률이면 소켓이 더 가까운 다리).
+        // horizontal이 음수인 다리(바닥에 못 닿음)는 제외한다. 고를 다리가 없으면 -1.
+        public static int PickReachable(float targetX, IReadOnlyList<float> legX, IReadOnlyList<bool> alive,
+            IReadOnlyList<float> horizontal, out float strikeX) {
+            var best = -1;
+            var bestGap = float.MaxValue;
+            var bestSocket = float.MaxValue;
+            strikeX = targetX;
+            for (var i = 0; i < legX.Count; i++) {
+                var h = horizontal == null || i >= horizontal.Count ? float.PositiveInfinity : horizontal[i];
+                if (!alive[i] || h < 0f)
+                    continue;
+
+                var x = ClampToLeg(targetX, legX[i], h);
+                var gap = MathF.Abs(x - targetX);
+                var socket = MathF.Abs(legX[i] - targetX);
+                if (gap > bestGap + 1e-4f || (MathF.Abs(gap - bestGap) <= 1e-4f && socket >= bestSocket))
+                    continue;
+
+                best = i;
+                bestGap = gap;
+                bestSocket = socket;
+                strikeX = x;
+            }
+
+            return best;
+        }
+
+        public static float ClampToLeg(float targetX, float socketX, float horizontal) {
+            if (float.IsPositiveInfinity(horizontal))
+                return targetX;
+
+            return Math.Clamp(targetX, socketX - horizontal, socketX + horizontal);
+        }
+
         public static bool Reaches(float targetX, float bodyX, int side, LegReach reach) {
             var distance = (targetX - bodyX) * side;
             return distance >= reach.Min && distance <= reach.Max;

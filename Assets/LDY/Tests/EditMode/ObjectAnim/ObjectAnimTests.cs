@@ -284,6 +284,7 @@ namespace LDY.Tests {
                 Assert.IsFalse(rule.Idle.IsEmpty, rule.Id);
                 Assert.IsFalse(rule.Pressed.IsEmpty, rule.Id);
                 if (rule.ComponentType == "ButtonBox") Assert.AreEqual(ObjectAnimRules.BoxTag, rule.TriggerTag, rule.Id);
+                else if (rule.ComponentType == ObjectAnimRules.TrapSpawnButtonType) Assert.AreEqual(ObjectAnimRules.PlayerTag, rule.TriggerTag, rule.Id);
                 else Assert.IsNull(rule.TriggerTag, rule.Id + ": HES 버튼은 태그를 보지 않는다");
             }
         }

@@ -11,5 +11,6 @@ namespace LDY.Spider {
 
     public interface IPlayerLocator {
         bool TryGetX(out float x);
+        bool TryGetPosition(out float x, out float y);
     }
 }

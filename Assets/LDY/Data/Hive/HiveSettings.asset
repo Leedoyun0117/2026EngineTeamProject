@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 546eddc0f25c68641abfe55d65804dab, type: 3}
+  m_Name: HiveSettings
+  m_EditorClassIdentifier: LDY.Hive::LDY.Hive.HiveSettings
+  fallSpeed: 6
+  fallAngleDegrees: 0
+  armDelay: 1
+  confirmTime: 0.05
+  velocitySmoothing: 0.08
+  releaseVelocityScale: 1
+  gravityScale: 3
+  rangeHalfWidth: 3
+  rangeDepth: 5
+  rangeAbove: 0.5
+  beeCount: 6
+  beeSpeed: 4.5
+  beeTurnRate: 4
+  beeWobbleSpeed: 2.5
+  beeWobbleHz: 1.6
+  beeArriveRadius: 1
+  chaseSeconds: 8
+  beeSpawnSpread: 0.4
+  idleFps: 3
+  breakFps: 10
+  beeFlapFps: 14
