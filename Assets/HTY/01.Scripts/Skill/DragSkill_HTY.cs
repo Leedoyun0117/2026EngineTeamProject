@@ -1,4 +1,5 @@
 using HTY._01.Scripts.Skill;
+using JJB.Script.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,18 +12,20 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
 
     public SkillSo_HTY _skillSO { get; set; }
     public SkillState _skillState { get; set; }
+    private JJBPlayerJump _groundCheck;
 
     private float _saveMass;
 
     public void Init()
     {
+        _groundCheck = GetComponentInParent<JJBPlayerJump>();
         _joint = GetComponentInParent<FixedJoint2D>();
         _joint.enabled = false;
         _skillState = SkillState.Drag;
         _skillSO = SkillManager_HTY.Instance._stateToSoDict[_skillState];
     }
 
-    public bool CanUse() => _canDrag;
+    public bool CanUse() => _canDrag && _groundCheck.IsGrounded;
 
     public void UseSkill()
     {
