@@ -29,8 +29,10 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
 
     public bool BoxPosCheck(GameObject dragBox)
     {
-        float offset = dragBox.transform.localScale.x / 2;
-        return true;
+        float offset1 = dragBox.transform.localScale.x / 2;
+        float offset2 = transform.localScale.x /2;
+
+        return Mathf.Abs(transform.position.x - dragBox.transform.position.x) +0.1f > offset1 + offset2;
     }
 
     public void UseSkill()
@@ -56,7 +58,11 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
             }
         }
 
-        if (!BoxPosCheck(nearColl.gameObject)) return;
+        if (!BoxPosCheck(nearColl.gameObject))
+        {
+            Debug.Log("수치 못넘음 즉, 상하 중 하나일것 이상한 위치임");
+            return;
+        }
 
         if (nearColl.gameObject.TryGetComponent(out DragObj drag))
         {
