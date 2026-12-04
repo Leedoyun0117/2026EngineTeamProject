@@ -1,4 +1,6 @@
-﻿using UnityEngine;
+﻿using LDY.Audio;
+using LDY.Audio.Core;
+using UnityEngine;
 
 namespace HES.Script.Object {
     public class Switch : ButtonParent {
@@ -13,6 +15,7 @@ namespace HES.Script.Object {
 
         protected override void OnTriggerEnter2D(Collider2D other) {
             base.OnTriggerEnter2D(other);
+            SfxPlayer.Play(SfxKey.LeverSwitch);
             _isActive = !_isActive;
         }
     }

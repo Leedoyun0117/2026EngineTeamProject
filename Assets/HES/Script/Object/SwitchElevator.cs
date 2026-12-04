@@ -1,3 +1,5 @@
+using LDY.Audio;
+using LDY.Audio.Core;
 using UnityEngine;
 
 namespace HES.Script.Object {
@@ -11,7 +13,8 @@ namespace HES.Script.Object {
         }
 
         private void OnTriggerEnter2D(Collider2D other) {
-            if (other.CompareTag("Player") && _t + _elevator.Duration > Time.time) return;
+            if (!other.CompareTag("Player") && _t + _elevator.Duration > Time.time) return;
+            SfxPlayer.Play(SfxKey.LeverSwitch);
             _t = Time.time;
             _elevator.MoveElevator();
         }
