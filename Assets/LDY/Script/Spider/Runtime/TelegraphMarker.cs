@@ -19,6 +19,12 @@ namespace LDY.Spider {
             _ring = CreateRing();
         }
 
+        public void Hide() {
+            markerRenderer.enabled = false;
+            if (_ring != null)
+                _ring.enabled = false;
+        }
+
         public void Tick(float deltaTime, bool visible, Vec2 position, float growth) {
             markerRenderer.enabled = visible;
             _ring.enabled = visible;

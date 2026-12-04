@@ -8,6 +8,8 @@ public class RangeLighttingSkill_HTY : MonoBehaviour//ai 사용,이해 한 내�
 
     private SpriteRenderer spriteRenderer;
     private Light2D[] sceneLights;
+    [SerializeField] private Color _shadowColor = Color.darkGray;
+    [SerializeField] private Color _originColor = Color.white;
     
     void Start()
     {
@@ -18,7 +20,7 @@ public class RangeLighttingSkill_HTY : MonoBehaviour//ai 사용,이해 한 내�
     void Update()
     {
         float brightness = LightingFloat();
-        spriteRenderer.color = Color.Lerp(Color.black, Color.white, brightness);
+        spriteRenderer.color = Color.Lerp(_shadowColor, _originColor, brightness);
     }
 
     float LightingFloat()
@@ -27,10 +29,10 @@ public class RangeLighttingSkill_HTY : MonoBehaviour//ai 사용,이해 한 내�
 
         foreach (Light2D light in sceneLights)
         {
-            if (!light.enabled) continue;//커져있으면 실행 ㄴㄴ
+            if (!light.enabled) continue;//꺼져있으면 실행 ㄴㄴ
 
-            if (light.lightType == Light2D.LightType.Global)
-                totalLight += light.intensity;
+            /*if (light.lightType == Light2D.LightType.Global)
+                totalLight += light.intensity;*/
             else if (light.lightType == Light2D.LightType.Point)
             {
                 Vector2 blockPos = transform.position;

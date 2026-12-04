@@ -3,6 +3,8 @@
     "rootNamespace": "LDY.Spider",
     "references": [
         "LDY.SpiderLogic",
+        "LDY.Audio",
+        "LDY.Audio.Core",
         "LDY.Death.Core",
         "LDY.PlayerLocate"
     ],

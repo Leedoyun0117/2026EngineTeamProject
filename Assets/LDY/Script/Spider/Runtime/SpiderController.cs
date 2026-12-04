@@ -4,9 +4,11 @@ using UnityEngine.Events;
 
 namespace LDY.Spider {
     // 조립과 틱 전달만 한다. 상태는 SpiderBrain, 바늘 경로는 LegChoreographer, 발 걸음은 FootPlanter가 정한다.
-    public sealed class SpiderController : MonoBehaviour {
+    public sealed class SpiderController : MonoBehaviour, ITrapVictim {
         private const float FootSnapRise = 2f;
 
+        // 기본값이 true라, 이 필드가 없는 기존 프리팹·씬 인스턴스도 고정으로 동작한다. 예전처럼 플레이어를 따라 움직이게 하려면 끈다.
+        [SerializeField] private bool pinnedInPlace = true;
         [SerializeField] private SpiderSettings settings;
         [SerializeField] private SpiderLeg[] legs;
         [SerializeField] private SpiderBodyView bodyView;
@@ -32,6 +34,17 @@ namespace LDY.Spider {
         private float _baseY;
         private float _playerX;
         private float _recoilDirection;
+        private float _anchorX;
+        private readonly SpiderVitality _vitality = new SpiderVitality();
+        private Collider2D _bodyHit;
+        private SpriteRenderer[] _fadeRenderers;
+        private Color[] _fadeColors;
+        private bool _fadeAlpha;
+        private float _deathElapsed;
+
+        public bool IsPinned => pinnedInPlace;
+        public bool IsDead => _vitality.IsDead;
+        public bool CanBeCrushed => _vitality.CanBeKilled(_brain != null && _brain.IsFleeing);
 
         public event Action Defeated;
         public event Action StabImpact;
@@ -40,8 +53,12 @@ namespace LDY.Spider {
         private void Awake() {
             var probe = new Physics2DGroundProbe(groundMask);
             _locator = new TagPlayerLocator();
-            _brain = new SpiderBrain(settings.ToBrainConfig(legs.Length, CurrentZone()),
-                () => UnityEngine.Random.value * 2f - 1f);
+            var config = settings.ToBrainConfig(legs.Length, CurrentZone());
+            config.Pinned = pinnedInPlace;
+            _brain = new SpiderBrain(config, () => UnityEngine.Random.value * 2f - 1f);
+            _anchorX = transform.position.x;
+            if (pinnedInPlace && TryGetComponent<Rigidbody2D>(out var pinBody))
+                pinBody.bodyType = RigidbodyType2D.Kinematic;
             _choreographer = new LegChoreographer(_brain, probe, settings.ToAttackMotion());
             _planter = new FootPlanter(legs.Length, settings.StepThreshold, settings.StepTime, settings.StepHeight);
             _tracker = new BodyTracker(transform.position.x, settings.FollowMaxSpeed, settings.FollowAcceleration);
@@ -55,6 +72,7 @@ namespace LDY.Spider {
             }
 
             bodyView.Initialize(settings);
+            _bodyHit = bodyView.CreateHitbox();
             marker.Initialize(settings.MarkerBlinkHz, settings.MarkerStartScale);
             CaptureFeet(probe);
             _brain.StateChanged += OnStateChanged;
@@ -63,11 +81,19 @@ namespace LDY.Spider {
 
         private void FixedUpdate() {
             var deltaTime = Time.fixedDeltaTime;
+            if (_vitality.IsDead) {
+                TickDeath(deltaTime);
+                return;
+            }
+
             if (_locator.TryGetX(out var x))
                 _playerX = x;
 
-            _tracker.Step(deltaTime, BodyGoalX(), _brain.IsStriking || _brain.IsFleeing);
-            transform.position = new Vector3(_tracker.X, _baseY, transform.position.z);
+            // 고정이면 추적기를 돌리지 않아 _tracker.X가 배치 x에 머문다. 위치도 매 틱 배치 위치로 되돌린다.
+            if (!pinnedInPlace)
+                _tracker.Step(deltaTime, BodyGoalX(), _brain.IsStriking || _brain.IsFleeing);
+            transform.position = new Vector3(PinRule.BodyX(pinnedInPlace, _anchorX, _tracker.X), _baseY,
+                transform.position.z);
 
             for (var i = 0; i < legs.Length; i++)
                 _socketX[i] = legs[i].Socket.X;
@@ -190,7 +216,7 @@ namespace LDY.Spider {
                 return 0f;
 
             var progress = _brain.Elapsed / settings.HurtRecoilTime;
-            return _recoilDirection * settings.HurtRecoil * Easing.Pulse(progress);
+            return PinRule.Recoil(pinnedInPlace, _recoilDirection * settings.HurtRecoil * Easing.Pulse(progress));
         }
 
         private float LeanTarget() {
@@ -227,6 +253,43 @@ namespace LDY.Spider {
             _planter.Cut(index);
             leg.Cut(settings.PieceLifetime);
             StanceLayout.Spread(_originalRestX, _brain.LegAlive, _restOffsetX);
+        }
+
+        // 곰덫이 몸에 닿았을 때. 한 번만 죽고, 도망 중이면 무시한다.
+        public void Crush() {
+            if (!_vitality.TryKill(_brain.IsFleeing))
+                return;
+
+            _bodyHit.enabled = false;
+            foreach (var leg in legs)
+                leg.Disarm();
+
+            marker.Hide();
+            _fadeRenderers = GetComponentsInChildren<SpriteRenderer>(true);
+            _fadeColors = new Color[_fadeRenderers.Length];
+            for (var i = 0; i < _fadeRenderers.Length; i++)
+                _fadeColors[i] = _fadeRenderers[i].color;
+
+            // 죽음 그림이 없으면 몸 스프라이트를 그대로 두고 알파만 줄인다(그림 필요).
+            _fadeAlpha = !bodyView.ShowDeath();
+            Hurt?.Invoke();
+            onHurt?.Invoke();
+        }
+
+        private void TickDeath(float deltaTime) {
+            _deathElapsed += deltaTime;
+            var alpha = DeathFade.Alpha(_deathElapsed, settings.DeathHold, settings.DeathFade);
+            for (var i = 0; i < _fadeRenderers.Length; i++) {
+                if (_fadeRenderers[i] == null)
+                    continue;
+
+                var color = _fadeColors[i];
+                color.a *= _fadeAlpha ? alpha : 1f;
+                _fadeRenderers[i].color = color;
+            }
+
+            if (DeathFade.IsDone(_deathElapsed, settings.DeathHold, settings.DeathFade))
+                Destroy(gameObject);
         }
 
         private void OnBrainDefeated() {
