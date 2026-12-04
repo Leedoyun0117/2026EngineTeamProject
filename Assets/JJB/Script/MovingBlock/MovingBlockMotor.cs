@@ -114,22 +114,68 @@ namespace JJB.Script.MovingBlock
                 return;
 
             Vector2 dir = delta.normalized;
+            Collider2D nearestCol = FindNearestObstacle(_rb, dir, distance + skinWidth, null, out float nearestDistance);
 
-            int hitCount = _rb.Cast(dir, _filter, _hits, distance + skinWidth);
+            float allowedDistance = distance;
+            Collider2D blockedCol = null;
 
-            float nearestDistance = distance + skinWidth;
+            if (nearestCol != null)
+            {
+                float gap = Mathf.Max(0f, nearestDistance - skinWidth);
+                float remaining = distance - gap;
+
+                if (remaining > 0.0001f)
+                {
+                    float pushed = TryPush(nearestCol, dir, remaining);
+                    allowedDistance = Mathf.Clamp(gap + pushed, 0f, distance);
+
+                    if (pushed < remaining - 0.0001f)
+                        blockedCol = nearestCol;
+                }
+                else
+                {
+                    allowedDistance = gap;
+                }
+            }
+
+            _rb.MovePosition(curPos + dir * allowedDistance);
+            OnObstacleDetected?.Invoke(blockedCol);
+
+            if (blockedCol != null)
+                ReverseDirection();
+        }
+        
+        private float TryPush(Collider2D obstacle, Vector2 dir, float pushDistance)
+        {
+            Rigidbody2D targetRb = obstacle.attachedRigidbody;
+            if (targetRb == null || targetRb.bodyType != RigidbodyType2D.Dynamic)
+                return 0f;
+
+            Collider2D targetBlock = FindNearestObstacle(targetRb, dir, pushDistance + skinWidth, _rb, out float hitDistance);
+            float allowedPush = targetBlock != null
+                ? Mathf.Clamp(hitDistance - skinWidth, 0f, pushDistance)
+                : pushDistance;
+
+            if (allowedPush > 0.0001f)
+                targetRb.MovePosition(targetRb.position + dir * allowedPush);
+
+            return allowedPush;
+        }
+
+        private Collider2D FindNearestObstacle(Rigidbody2D caster, Vector2 dir, float castDistance, Rigidbody2D ignoreRb, out float nearestDistance)
+        {
+            int hitCount = caster.Cast(dir, _filter, _hits, castDistance);
+            nearestDistance = castDistance;
             Collider2D nearestCol = null;
 
             for (int i = 0; i < hitCount; i++)
             {
                 RaycastHit2D hit = _hits[i];
 
-                if (hit.collider == null || hit.rigidbody == _rb)
+                if (hit.collider == null || hit.rigidbody == caster || hit.rigidbody == ignoreRb)
                     continue;
-                
-                float dot = Vector2.Dot(dir, hit.normal);
 
-                if (dot >= -0.01f)
+                if (Vector2.Dot(dir, hit.normal) >= -0.01f)
                     continue;
 
                 if (hit.distance < nearestDistance)
@@ -139,12 +185,7 @@ namespace JJB.Script.MovingBlock
                 }
             }
 
-            float allowedDistance = nearestCol != null
-                ? Mathf.Clamp(nearestDistance - skinWidth, 0f, distance)
-                : distance;
-
-            _rb.MovePosition(curPos + dir * allowedDistance);
-            OnObstacleDetected?.Invoke(nearestCol);
+            return nearestCol;
         }
 
         public void ReverseDirection()

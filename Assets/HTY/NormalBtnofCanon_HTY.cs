@@ -17,7 +17,7 @@ public class NormalBtnofCanon_HTY : ButtonParent
         foreach (var i in door)
         {
             if(i.TryGetComponent(out StopBlack_HTY obj))
-                if (obj._isStop) return;
+                if (obj._isStop) continue;
             
             i.SetActive(false);
         }
