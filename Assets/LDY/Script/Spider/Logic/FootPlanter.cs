@@ -84,6 +84,18 @@ namespace LDY.Spider {
             _phase[next] = LegPhase.Stepping;
         }
 
+        // 쉬는 동안 한 다리의 발을 to로 옮겨 딛게 한다(서 있는 다리만, 같은 묶음에서 다른 다리가 들려 있으면 하지 않음). 성공하면 true.
+        public bool TryStepTo(int leg, Vec2 to) {
+            if (leg < 0 || leg >= _phase.Length || _phase[leg] != LegPhase.Planted || GroupIsLifted(_phase, leg))
+                return false;
+
+            _from[leg] = _planted[leg];
+            _to[leg] = to;
+            _timer[leg] = 0f;
+            _phase[leg] = LegPhase.Stepping;
+            return true;
+        }
+
         public static int PickStepper(IReadOnlyList<float> overshoot, IReadOnlyList<LegPhase> phases, float threshold) {
             var best = -1;
             var bestOvershoot = threshold;

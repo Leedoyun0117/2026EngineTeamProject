@@ -73,3 +73,35 @@ namespace LDY.Tests {
         }
     }
 }
+
+namespace LDY.Tests {
+    using LDY.TrapSpawn.Core;
+
+    public class TrapSpawnRefusalTests {
+        [Test]
+        public void ArmedTrapInsideRadiusBlocks() {
+            Assert.IsTrue(SpotRule.Blocks(0f, true, SpotRule.DefaultRadius));
+            Assert.IsTrue(SpotRule.Blocks(0.3f, true, SpotRule.DefaultRadius));
+        }
+
+        [Test]
+        public void SnappedTrapDoesNotBlock() {
+            Assert.IsFalse(SpotRule.Blocks(0f, false, SpotRule.DefaultRadius));
+        }
+
+        [Test]
+        public void DraggedAwayTrapDoesNotBlock() {
+            Assert.IsFalse(SpotRule.Blocks(0.31f, true, SpotRule.DefaultRadius));
+            Assert.IsFalse(SpotRule.Blocks(3f, true, SpotRule.DefaultRadius));
+        }
+
+        [Test]
+        public void GateRefusesTooSoonThenSpotTakenThenAllows() {
+            var gate = new TrapSpawnGate(0.6f);
+            Assert.AreEqual(SpawnVerdict.Spawn, gate.Evaluate(1f, false));
+            Assert.AreEqual(SpawnVerdict.TooSoon, gate.Evaluate(1.2f, false));
+            Assert.AreEqual(SpawnVerdict.SpotTaken, gate.Evaluate(2f, true));
+            Assert.AreEqual(SpawnVerdict.Spawn, gate.Evaluate(2.1f, false));
+        }
+    }
+}

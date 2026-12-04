@@ -19,6 +19,11 @@ namespace LDY.CameraFollow {
 
         public static DeadZoneFollow Active { get; private set; }
 
+        // ZoneCameraAdjust가 넣는 구역 보정. 가중치(0~1, 이미 부드럽게 만든 값)가 0보다 크면 카메라 중심 y를 구역 목표 높이 쪽으로 옮긴다.
+        public float ZoneWeight { get; set; }
+        public float ZoneCenterY { get; set; }
+        public float ZoneMargin { get; set; }
+
         public CameraFollowSettings Settings => CameraFollowSettings.Resolve(settings);
         public CameraFollowRig Rig => _rig;
         public ViewSize View { get; private set; }
@@ -62,7 +67,19 @@ namespace LDY.CameraFollow {
                 output = FollowSnapped(output, previous, deltaTime, bounds, tuning, target);
             }
 
+            if (ZoneWeight > 0f)
+                output = ApplyZone(output, player, bounds, tuning);
+
             curState.RawPosition = new Vector3(output.X, output.Y, target.z + depth);
+        }
+
+        // 구역 보정: 따라가기 결과의 높이만 구역 목표 쪽으로 옮기고(내부 따라가기 상태는 건드리지 않는다), 경계 안으로 맞춘 뒤 픽셀에 스냅한다.
+        private Point2 ApplyZone(Point2 output, Point2 player, Area? bounds, FollowTuning tuning) {
+            var rangeY = bounds is { } b ? AxisRange.ForCenter(b.MinY, b.MaxY, View.HalfHeight) : AxisRange.Unbounded;
+            var y = ZoneCameraRules.CenterY(output.Y, ZoneCenterY, ZoneWeight, player.Y, View.HalfHeight, ZoneMargin);
+            y = rangeY.Clamp(y);
+            y = AxisSmoothing.PixelSnap(y, tuning.PixelsPerUnit, rangeY);
+            return new Point2(output.X, y);
         }
 
         // 설정 FollowRelativeSnap: 카메라가 움직이는 축은 플레이어 그림 위치 기준으로 스냅한다(AxisSmoothing.FollowSnap).

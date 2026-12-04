@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LDY.CameraFollow;
 using LDY.Hive;
 using LDY.Spider;
 using LDY.TrapSpawn;
@@ -28,7 +29,13 @@ namespace LDY.HiveEditor {
         private static readonly Vector2 HiveCenter = new Vector2(44.5f, 5f);
         private static readonly Vector2 ButtonCenter = new Vector2(55.5f, 2.3375f);
         // 기획 확인 필요: 버튼이 곰덫을 만들 자리. 우선 벌집이 떨어질 쪽 바닥에 둔다. 씬의 TrapSpawnPoint를 옮겨 조절한다.
-        private static readonly Vector2 DefaultTrapSpawn = new Vector2(47.5f, 2.5625f);
+        private static readonly Vector2 DefaultTrapSpawn = new Vector2(57.5f, 2.5625f);
+        // 거미 근처 카메라 축소 구역(월드). 직교 5 → 6, 카메라 중심 y 6.5(화면 y 0.5~12.5, 가로 반폭 약 10.7은 맵 끝 x 80 안)
+        private static readonly Vector2 CameraZoneMin = new Vector2(55f, 0f);
+        private static readonly Vector2 CameraZoneMax = new Vector2(70f, 20f);
+        private const float CameraZoomSize = 6f;
+        private const float CameraCenterY = 6.5f;
+        private const string CameraZoneName = "SpiderCameraZone";
         // 거미 왼쪽 경계의 보이지 않는 벽. 플레이어 레이어만 막고, 거미가 처치되면 꺼진다.
         private const float WallX = 63.5f;
         private const float WallBottomY = 0f;
@@ -68,6 +75,7 @@ namespace LDY.HiveEditor {
             PlaceHive(apply, tag, log, scene, hivePrefab, hiveParent);
             ReplaceButton(apply, tag, log, scene, buttonPrefab);
             PlaceWall(apply, tag, log, scene);
+            PlaceCameraZone(apply, tag, log, scene);
 
             if (apply) {
                 Undo.SetCurrentGroupName("2-3 배치");
@@ -167,8 +175,25 @@ namespace LDY.HiveEditor {
         }
 
         private static void ReplaceButton(bool apply, string tag, List<string> log, Scene scene, GameObject prefab) {
-            if (Object.FindObjectsByType<TrapSpawnButton>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length > 0) {
-                log.Add("[건너뜀] 버튼: 씬에 이미 TrapSpawnButton이 있음");
+            var existingButtons = Object.FindObjectsByType<TrapSpawnButton>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (existingButtons.Length > 0) {
+                // 이미 있으면 건너뛰지 않고 곰덫 생성 지점만 새 값으로 맞춘다.
+                foreach (var placed in existingButtons) {
+                    var so = new SerializedObject(placed);
+                    var spawnTransform = so.FindProperty("spawnPoint").objectReferenceValue as Transform;
+                    if (spawnTransform == null) {
+                        log.Add($"[건너뜀] 버튼 '{placed.name}': spawnPoint가 비어 있음(씬에서 TrapSpawnPoint를 연결하세요)");
+                        continue;
+                    }
+
+                    log.Add($"{tag} 버튼 '{placed.name}'의 곰덫 생성 지점 '{spawnTransform.name}' {Format(spawnTransform.position)} → {Format(DefaultTrapSpawn)}");
+                    if (apply) {
+                        Undo.RecordObject(spawnTransform, "Move TrapSpawnPoint");
+                        spawnTransform.position = new Vector3(DefaultTrapSpawn.x, DefaultTrapSpawn.y, spawnTransform.position.z);
+                    }
+                }
+
+                log.Add("[건너뜀] 버튼: 씬에 이미 TrapSpawnButton이 있음(생성 지점만 확인). 생성 지점 반경 0.3 안에 작동 전 곰덫이 있으면 버튼이 곰덫을 만들지 않는다");
                 return;
             }
 
@@ -243,6 +268,35 @@ namespace LDY.HiveEditor {
                 box.excludeLayers = 0;
                 box.isTrigger = false;
             }
+        }
+
+        private static void PlaceCameraZone(bool apply, string tag, List<string> log, Scene scene) {
+            var existing = Object.FindObjectsByType<ZoneCameraAdjust>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var verb = existing.Length > 0 ? "갱신" : "생성";
+            log.Add($"{tag} 카메라 구역 '{CameraZoneName}' {verb}: x {CameraZoneMin.x}~{CameraZoneMax.x}, 직교 크기 → {CameraZoomSize}(축소), 카메라 중심 y {CameraCenterY}");
+            if (!apply)
+                return;
+
+            GameObject zone;
+            if (existing.Length > 0) {
+                zone = existing[0].gameObject;
+            }
+            else {
+                zone = new GameObject(CameraZoneName);
+                Undo.RegisterCreatedObjectUndo(zone, "Create SpiderCameraZone");
+                SceneManager.MoveGameObjectToScene(zone, scene);
+                Undo.AddComponent<ZoneCameraAdjust>(zone);
+            }
+
+            var component = zone.GetComponent<ZoneCameraAdjust>();
+            Undo.RecordObject(component, "Update SpiderCameraZone");
+            var so = new SerializedObject(component);
+            so.FindProperty("zoneMin").vector2Value = CameraZoneMin;
+            so.FindProperty("zoneMax").vector2Value = CameraZoneMax;
+            so.FindProperty("zoomSize").floatValue = CameraZoomSize;
+            so.FindProperty("centerY").floatValue = CameraCenterY;
+            so.FindProperty("transitionSeconds").floatValue = 0.6f;
+            so.ApplyModifiedProperties();
         }
 
         private static Transform FindRope() {

@@ -5,7 +5,9 @@
         "LDY.Hive",
         "LDY.Hive.Core",
         "LDY.TrapSpawn",
-        "LDY.Spider"
+        "LDY.Spider",
+        "LDY.CameraFollow",
+        "Unity.Cinemachine"
     ],
     "includePlatforms": [
         "Editor"

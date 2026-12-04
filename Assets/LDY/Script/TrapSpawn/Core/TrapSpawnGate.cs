@@ -47,3 +47,15 @@ namespace LDY.TrapSpawn.Core {
         public void Clear() => _ids.Clear();
     }
 }
+
+namespace LDY.TrapSpawn.Core {
+    // "같은 자리에 이미 있음" 판정. 생성 지점에서 반경 안에 있는 '작동 전' 곰덫만 거절 이유가 된다.
+    // 이미 작동한 곰덫이나 끌려가 반경 밖으로 간 곰덫은 무시한다.
+    public static class SpotRule {
+        public const float DefaultRadius = 0.3f;
+
+        public static bool Blocks(float distanceToSpot, bool trapIsArmed, float radius) {
+            return trapIsArmed && distanceToSpot <= radius;
+        }
+    }
+}
