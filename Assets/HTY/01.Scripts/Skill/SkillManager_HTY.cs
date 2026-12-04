@@ -102,16 +102,16 @@ namespace HTY._01.Scripts.Skill
 
         public void ChangeSkillState(SkillSo_HTY changeSkill)
         {
-            if(_currentSkill != null)
-                _skillDict[_currentSkill].Exit();
-        
             var previousSkill = _currentSkill;
-            _currentSkill = changeSkill;
+
+            if(previousSkill == null)
+            {
+                _currentSkill = changeSkill;
+                if (_currentSkill != null)
+                    _skillDict[_currentSkill].Enter();
+            }
             if (previousSkill != _currentSkill)
                 SkillChanged?.Invoke(previousSkill, _currentSkill);
-
-            if (_currentSkill != null)
-                _skillDict[_currentSkill].Enter();
         }
 
         public void SkillDrop()

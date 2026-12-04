@@ -161,6 +161,7 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
                 gT.transform.DOPlay();
             }
         }
+        if(target.TryGetComponent(out StopBlack_HTY stopB)) stopB._isStop = true;
 
         if (_stopObj == target)
         {
@@ -174,10 +175,14 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
     {
         _isStop = false;
         _stopObj = null;
-        _otherRb = null;
-        _saveType = RigidbodyType2D.Dynamic;
-        _saveDir = Vector2.zero;
-        _saveAng = 0;
+        if (_otherRb != null)
+        {
+            _otherRb = null;
+            _saveType = RigidbodyType2D.Dynamic;
+            _saveDir = Vector2.zero;
+            _saveAng = 0;
+        }
+        
     }
 
     private bool IsVisible(GameObject target)
