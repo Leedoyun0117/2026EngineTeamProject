@@ -72,6 +72,10 @@ namespace LDY.Spider {
         [SerializeField] [Min(0f)] private float fleeDistance = 30f;
         [SerializeField] [Min(0f)] private float pieceLifetime = 5f;
 
+        [Header("Death (곰덫 몸 접촉)")]
+        [SerializeField] [Min(0f)] private float deathHold = 0.5f;
+        [SerializeField] [Min(0f)] private float deathFade = 1f;
+
         [Header("Telegraph Marker")]
         [SerializeField] [Min(0.1f)] private float markerBlinkHz = 6f;
         [SerializeField] [Range(0.05f, 1f)] private float markerStartScale = 0.25f;
@@ -102,6 +106,8 @@ namespace LDY.Spider {
         public float FleeTuckHang => fleeTuckHang;
         public float FleeGlitchInterval => fleeGlitchInterval;
         public float FleeGlitchDuration => fleeGlitchDuration;
+        public float DeathHold => deathHold;
+        public float DeathFade => deathFade;
         public float MarkerBlinkHz => markerBlinkHz;
         public float MarkerStartScale => markerStartScale;
 

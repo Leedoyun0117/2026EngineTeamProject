@@ -53,6 +53,9 @@ namespace LDY.Spider {
             needle.enabled = active;
         }
 
+        // 거미가 죽은 뒤에는 바늘이 켜져 있어도 플레이어를 죽이지 못하게 끈다.
+        public void Disarm() => SetNeedleActive(false);
+
         public void Sever() {
             if (!IsCut && _needleActive)
                 SeverRequested?.Invoke(this);

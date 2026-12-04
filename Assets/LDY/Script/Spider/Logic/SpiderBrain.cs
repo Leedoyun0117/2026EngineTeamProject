@@ -33,6 +33,8 @@ namespace LDY.Spider {
         public float Standoff;
         public float ArriveTolerance;
         public CombatZone Zone;
+        // true면 몸이 움직이지 않으므로 사거리 밖일 때 자리를 옮기지 않고 기다린다. 기본값(false)은 기존 동작.
+        public bool Pinned;
     }
 
     public sealed class SpiderBrain {
@@ -143,7 +145,7 @@ namespace LDY.Spider {
 
         private void TickAim(float playerX, float bodyX, IReadOnlyList<float> legX) {
             if (!Reaches(playerX, bodyX, legX))
-                Enter(SpiderState.Reposition);
+                Enter(PinRule.MayReposition(_config.Pinned) ? SpiderState.Reposition : SpiderState.Idle);
             else if (Elapsed >= _config.AimDuration)
                 BeginTelegraph(playerX, bodyX, legX);
         }
