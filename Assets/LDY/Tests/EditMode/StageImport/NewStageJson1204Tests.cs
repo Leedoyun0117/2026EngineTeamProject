@@ -90,22 +90,28 @@ namespace LDY.Tests {
             var button = CellsNamed(file, stage, keys, "버튼");
             var sw = CellsNamed(file, stage, keys, "스위치");
 
-            // 툴 좌표(기획): 스위치 (28,15), 버튼 (3,9), 드래그 UI 앞 (0,8)(1,8)(1,9), 자르기 UI 앞 (17,8)(18,8)(17,9)
-            CollectionAssert.AreEquivalent(new[] { (28, 15) }, sw);
-            CollectionAssert.AreEquivalent(new[] { (3, 9) }, button);
-            CollectionAssert.AreEquivalent(new[] { (0, 8), (1, 8), (1, 9), (17, 8), (18, 8), (17, 9) }, disappear);
+            // 기대값은 툴 칸(기획, 위에서 아래로 y)으로 적고 ToolToSceneY로 씬 칸으로 바꿔 비교한다. CellsNamed가 돌려주는 값은 씬 칸이다.
+            // 툴 칸: 스위치 (28,15), 버튼 (3,9), 드래그 UI 앞 (0,8)(1,8)(1,9), 자르기 UI 앞 (17,8)(18,8)(17,9)
+            var h = stage.Height;
+            (int x, int y) ToScene((int x, int y) tool) => (tool.x, ToolToSceneY(tool.y, h));
+            CollectionAssert.AreEquivalent(new[] { ToScene((28, 15)) }, sw);
+            CollectionAssert.AreEquivalent(new[] { ToScene((3, 9)) }, button);
+            CollectionAssert.AreEquivalent(new[] {
+                ToScene((0, 8)), ToScene((1, 8)), ToScene((1, 9)), ToScene((17, 8)), ToScene((18, 8)), ToScene((17, 9))
+            }, disappear);
 
             var drag = disappear.Where(c => c.x <= 1).ToList();
             var cut = disappear.Where(c => c.x >= 17).ToList();
             Assert.AreEqual(3, drag.Count);
             Assert.AreEqual(3, cut.Count);
 
-            List<GridRect> ToScene(List<(int x, int y)> cells) => cells.Select(c => new GridRect(c.x, stage.Height - 1 - c.y, 1, 1)).ToList();
-            var dragRects = ToScene(drag);
-            var cutRects = ToScene(cut);
+            // 이미 씬 칸이라 그대로 사각형으로 만든다.
+            List<GridRect> ToRects(List<(int x, int y)> cells) => cells.Select(c => new GridRect(c.x, c.y, 1, 1)).ToList();
+            var dragRects = ToRects(drag);
+            var cutRects = ToRects(cut);
             var sources = new List<SignalSource> {
-                new SignalSource(0, SignalSourceKind.NormalButton, "버튼", button[0].x + 0.5f, stage.Height - 1 - button[0].y + 0.5f, null),
-                new SignalSource(1, SignalSourceKind.Switch, "스위치", sw[0].x + 0.5f, stage.Height - 1 - sw[0].y + 0.5f, null)
+                new SignalSource(0, SignalSourceKind.NormalButton, "버튼", button[0].x + 0.5f, button[0].y + 0.5f, null),
+                new SignalSource(1, SignalSourceKind.Switch, "스위치", sw[0].x + 0.5f, sw[0].y + 0.5f, null)
             };
 
             Assert.IsTrue(SignalFixedLinks.TryPin("1-5", dragRects, out var dragPin));
@@ -145,6 +151,9 @@ namespace LDY.Tests {
 
             Assert.IsEmpty(CellsNamed(file, stage, keys, "레버"));
         }
+
+        // 툴 칸(위에서 아래로 센 y) → 씬 칸(아래에서 위로 센 y): sceneY = h-1-toolY (h=20). 월드 중심은 씬 칸 + 0.5.
+        private static int ToolToSceneY(int toolY, int height) => height - 1 - toolY;
 
         private static List<(int x, int y)> CellsNamed(CursorStageFile file, ToolStage stage, StageGrid<string> keys, string name) {
             var found = new List<(int x, int y)>();

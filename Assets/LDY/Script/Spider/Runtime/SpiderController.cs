@@ -19,9 +19,11 @@ namespace LDY.Spider {
         [Tooltip("켜면 고정 모드의 공격 조건이 '플레이어가 아래 공격 구역 안에 있음'이 된다. 사거리 밖 목표는 닿는 곳까지만 찍는다")]
         [SerializeField] private bool useAttackZone = true;
         [Tooltip("공격 구역의 왼쪽 아래 모서리(월드 좌표)")]
-        [SerializeField] private Vector2 zoneMin = new Vector2(56f, 2f);
+        [SerializeField] private Vector2 zoneMin = new Vector2(60f, 2f);
         [Tooltip("공격 구역의 오른쪽 위 모서리(월드 좌표)")]
-        [SerializeField] private Vector2 zoneMax = new Vector2(68f, 8f);
+        [SerializeField] private Vector2 zoneMax = new Vector2(63.5f, 3.6f);
+        [Tooltip("구역에 처음 들어온 뒤 첫 공격(예고 표시)까지 기다리는 시간(초). 구역을 벗어나면 다시 센다")]
+        [SerializeField] [Min(0f)] private float zoneEntryDelay = 0.4f;
         [Tooltip("완전히 펴진 다리 끝을 피하는 여유(월드 거리)")]
         [SerializeField] [Min(0f)] private float reachMargin = 0.1f;
         [SerializeField] private UnityEvent onDefeated;
@@ -56,9 +58,11 @@ namespace LDY.Spider {
         private bool _hasPlayer;
         private bool _inZone;
         private bool _zoneGated;
+        private ZoneEntryGate _entryGate = new ZoneEntryGate(0.4f);
 
         public bool IsPinned => pinnedInPlace;
         public bool IsDead => _vitality.IsDead;
+        public bool AcceptsTrap(Collider2D trapTrigger) => CanBeCrushed;
         public bool CanBeCrushed => _vitality.CanBeKilled(_brain != null && _brain.IsFleeing);
 
         public event Action Defeated;
@@ -74,6 +78,7 @@ namespace LDY.Spider {
             }
 
             _zoneGated = pinnedInPlace && useAttackZone;
+            _entryGate = new ZoneEntryGate(zoneEntryDelay);
             var config = settings.ToBrainConfig(legs.Length, CurrentZone());
             config.Pinned = pinnedInPlace;
             config.ZoneGated = _zoneGated;
@@ -134,7 +139,7 @@ namespace LDY.Spider {
                 _playerY = y;
             }
 
-            UpdateZone();
+            UpdateZone(deltaTime);
 
             // 고정이면 추적기를 돌리지 않아 _tracker.X가 배치 x에 머문다. 위치도 매 틱 배치 위치로 되돌린다.
             if (!pinnedInPlace)
@@ -160,7 +165,7 @@ namespace LDY.Spider {
 
         private AttackZone Zone => new AttackZone(zoneMin.x, zoneMin.y, zoneMax.x, zoneMax.y);
 
-        private void UpdateZone() {
+        private void UpdateZone(float deltaTime) {
             var inside = _hasPlayer && Zone.Contains(_playerX, _playerY);
             if (inside != _inZone) {
                 _inZone = inside;
@@ -169,7 +174,8 @@ namespace LDY.Spider {
                     : $"공격 구역 이탈: 플레이어 ({_playerX:0.##},{_playerY:0.##})");
             }
 
-            _brain.PlayerInZone = inside;
+            // 구역에 처음 들어온 뒤 대기 시간이 지나야 공격을 시작한다.
+            _brain.PlayerInZone = _entryGate.Step(inside, deltaTime);
         }
 
         private CombatZone CurrentZone() {

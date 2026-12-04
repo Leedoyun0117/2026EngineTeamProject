@@ -31,11 +31,11 @@ namespace LDY.Tests.Flow {
         }
 
         [Test]
-        public void WorldTutorialOpensOnlyAfterPreviousWorldSix() {
-            ClearUpTo(_progress, _slots, "1-5");
+        public void WorldTutorialOpensOnlyAfterPreviousWorldLastStage() {
+            ClearUpTo(_progress, _slots, "1-4");
             Assert.AreEqual(StageStatus.Locked, Status("2-T"));
 
-            _progress.RecordClear("1-6", 5d);
+            _progress.RecordClear("1-5", 5d);
             Assert.AreEqual(StageStatus.Open, Status("2-T"));
             Assert.AreEqual(StageStatus.Locked, Status("2-1"));
         }
@@ -50,12 +50,12 @@ namespace LDY.Tests.Flow {
         }
 
         [Test]
-        public void EmptyThreeFiveIsNotReadyAndThreeSixStaysClosed() {
+        public void EmptyThreeFiveIsNotReadyAndIsTheLastSlot() {
             ClearUpTo(_progress, _slots, "3-4");
 
             Assert.AreEqual(StageStatus.NotReady, Status("3-5"));
-            Assert.AreEqual(StageStatus.NotReady, Status("3-6"));
-            Assert.IsFalse(UnlockPolicy.IsUnlocked(_slots, IndexOf(_slots, "3-6"), _progress));
+            Assert.AreEqual(_slots.Length - 1, IndexOf(_slots, "3-5"));
+            Assert.AreEqual(-1, IndexOf(_slots, "3-6"));
         }
 
         [Test]
@@ -70,7 +70,7 @@ namespace LDY.Tests.Flow {
         public void PrerequisiteIsThePreviousSlotAcrossWorlds() {
             Assert.IsNull(UnlockPolicy.PrerequisiteOf(_slots, 0));
             Assert.AreEqual("1-T", UnlockPolicy.PrerequisiteOf(_slots, IndexOf(_slots, "1-1")));
-            Assert.AreEqual("1-6", UnlockPolicy.PrerequisiteOf(_slots, IndexOf(_slots, "2-T")));
+            Assert.AreEqual("1-5", UnlockPolicy.PrerequisiteOf(_slots, IndexOf(_slots, "2-T")));
         }
 
         [Test]

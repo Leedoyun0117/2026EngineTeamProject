@@ -209,3 +209,42 @@ namespace LDY.Tests {
         }
     }
 }
+
+namespace LDY.Tests {
+    using LDY.Spider;
+
+    public class ZoneEntryGateTests {
+        [Test]
+        public void WaitsForTheDelayAfterEntering() {
+            var gate = new ZoneEntryGate(0.4f);
+            Assert.IsFalse(gate.Step(true, 0.2f));
+            Assert.IsFalse(gate.Step(true, 0.1f));
+            Assert.IsTrue(gate.Step(true, 0.2f));
+        }
+
+        [Test]
+        public void LeavingTheZoneRestartsTheWait() {
+            var gate = new ZoneEntryGate(0.4f);
+            gate.Step(true, 0.5f);
+            Assert.IsFalse(gate.Step(false, 0.1f));
+            Assert.IsFalse(gate.Step(true, 0.3f));
+            Assert.IsTrue(gate.Step(true, 0.2f));
+        }
+
+        [Test]
+        public void NeverReadyWhileOutside() {
+            var gate = new ZoneEntryGate(0.4f);
+            for (var i = 0; i < 20; i++)
+                Assert.IsFalse(gate.Step(false, 0.5f));
+        }
+
+        [Test]
+        public void NewDefaultZoneBoundaries() {
+            var zone = new AttackZone(60f, 2f, 63.5f, 3.6f);
+            Assert.IsTrue(zone.Contains(61f, 2.5f));
+            Assert.IsFalse(zone.Contains(56f, 2.5f));  // 예전 구역 왼쪽 끝은 이제 밖
+            Assert.IsFalse(zone.Contains(64f, 2.5f));  // 벽 뒤
+            Assert.IsFalse(zone.Contains(62f, 6f));    // 키+1칸 위
+        }
+    }
+}

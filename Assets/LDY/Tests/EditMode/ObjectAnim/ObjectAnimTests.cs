@@ -283,10 +283,28 @@ namespace LDY.Tests {
             foreach (var rule in ObjectAnimRules.All.Where(r => r.IsPress)) {
                 Assert.IsFalse(rule.Idle.IsEmpty, rule.Id);
                 Assert.IsFalse(rule.Pressed.IsEmpty, rule.Id);
-                if (rule.ComponentType == "ButtonBox") Assert.AreEqual(ObjectAnimRules.BoxTag, rule.TriggerTag, rule.Id);
-                else if (rule.ComponentType == ObjectAnimRules.TrapSpawnButtonType) Assert.AreEqual(ObjectAnimRules.PlayerTag, rule.TriggerTag, rule.Id);
+                if (IsLdyOnly(rule)) Assert.IsNotNull(rule.TriggerTag, rule.Id + ": LDY 전용 버튼은 반응 대상을 태그나 표시로 밝힌다");
+                else if (rule.ComponentType == "ButtonBox") Assert.AreEqual(ObjectAnimRules.BoxTag, rule.TriggerTag, rule.Id);
                 else Assert.IsNull(rule.TriggerTag, rule.Id + ": HES 버튼은 태그를 보지 않는다");
             }
+        }
+
+        [Test]
+        public void LdyOnlyButtonRulesDeclareTheirTrigger() {
+            var expected = new System.Collections.Generic.Dictionary<string, string> {
+                [ObjectAnimRules.BoxOnlyButtonType] = ObjectAnimRules.BoxOnlyTrigger,
+                [ObjectAnimRules.TrapSpawnButtonType] = ObjectAnimRules.PlayerTag
+            };
+            var ldyRules = ObjectAnimRules.All.Where(r => r.IsPress && IsLdyOnly(r)).ToList();
+
+            Assert.AreEqual(expected.Count, ldyRules.Count);
+            foreach (var rule in ldyRules)
+                Assert.AreEqual(expected[rule.ComponentType], rule.TriggerTag, rule.Id);
+        }
+
+        // LDY가 만든 전용 컴포넌트(네임스페이스 LDY.)에 거는 규칙. 팀원(HES) 컴포넌트는 타입 이름에 네임스페이스가 없다.
+        private static bool IsLdyOnly(ObjectAnimRule rule) {
+            return rule.ComponentType != null && rule.ComponentType.StartsWith("LDY.");
         }
 
         [Test]

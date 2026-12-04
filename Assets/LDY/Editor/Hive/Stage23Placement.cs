@@ -17,14 +17,20 @@ namespace LDY.HiveEditor {
         private const string SceneName = "Stage2-3_2-3";
 
         // 툴 기준 위치(월드 좌표, 칸 중심 x+0.5, 19.5-y)
-        private static readonly Vector2 SpiderTarget = new Vector2(67f, 10.9f);
+        // 거미 높이: 2-3 카메라(직교 5, 경계 y 0~20)는 플레이어가 바닥(y 2)에 있으면 화면 위가 y 10이다.
+        // 몸 높이 2.25(반 1.125)가 위 여유 0.4 이상으로 들어오려면 y <= 8.475 → 8.4. 소켓 y 약 7.9~8.0이라 바닥(y 2)과 낙차 약 5.9~6.0, 다리 길이 10으로 충분히 닿는다.
+        private static readonly Vector2 SpiderTarget = new Vector2(67f, 8.4f);
+        // 공격 구역(월드): 벽 바로 앞, 바닥(y 2)에서 플레이어 키(0.61)+1칸
+        private static readonly Vector2 ZoneMin = new Vector2(60f, 2f);
+        private static readonly Vector2 ZoneMax = new Vector2(63.5f, 3.6f);
+        private const float ZoneEntryDelay = 0.4f;
         private static readonly Vector2 RopeAnchor = new Vector2(44.5f, 10f);
         private static readonly Vector2 HiveCenter = new Vector2(44.5f, 5f);
         private static readonly Vector2 ButtonCenter = new Vector2(55.5f, 2.3375f);
         // 기획 확인 필요: 버튼이 곰덫을 만들 자리. 우선 벌집이 떨어질 쪽 바닥에 둔다. 씬의 TrapSpawnPoint를 옮겨 조절한다.
         private static readonly Vector2 DefaultTrapSpawn = new Vector2(47.5f, 2.5625f);
         // 거미 왼쪽 경계의 보이지 않는 벽. 플레이어 레이어만 막고, 거미가 처치되면 꺼진다.
-        private const float WallX = 62f;
+        private const float WallX = 63.5f;
         private const float WallBottomY = 0f;
         private const float WallTopY = 24f;
         private const string WallName = "SpiderBlockWall";
@@ -85,12 +91,18 @@ namespace LDY.HiveEditor {
 
             var spider = spiders[0].transform;
             log.Add($"{tag} 거미 '{spider.name}' (부모 {ParentName(spider)}) {Format(spider.position)} → ({SpiderTarget.x}, {SpiderTarget.y}). " +
-                    "몸 무게중심 기준이며 다리 끝이 y 5.5 근처인지 플레이로 확인 필요");
+                    $"공격 구역 x {ZoneMin.x}~{ZoneMax.x}, y {ZoneMin.y}~{ZoneMax.y}, 구역 진입 대기 {ZoneEntryDelay}초");
             if (!apply)
                 return;
 
             Undo.RecordObject(spider, "Move Spider");
             spider.position = new Vector3(SpiderTarget.x, SpiderTarget.y, spider.position.z);
+            var so = new SerializedObject(spiders[0]);
+            so.FindProperty("useAttackZone").boolValue = true;
+            so.FindProperty("zoneMin").vector2Value = ZoneMin;
+            so.FindProperty("zoneMax").vector2Value = ZoneMax;
+            so.FindProperty("zoneEntryDelay").floatValue = ZoneEntryDelay;
+            so.ApplyModifiedProperties();
         }
 
         // 분홍 임시 블록(Temp_공격하는 무언가?)을 지우고 그 부모(그룹)를 돌려준다.
@@ -112,8 +124,21 @@ namespace LDY.HiveEditor {
         }
 
         private static void PlaceHive(bool apply, string tag, List<string> log, Scene scene, GameObject prefab, Transform parent) {
-            if (Object.FindObjectsByType<HiveController>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length > 0) {
-                log.Add("[건너뜀] 벌집: 씬에 이미 HiveController가 있음");
+            var existingHives = Object.FindObjectsByType<HiveController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (existingHives.Length > 0) {
+                // 이미 있으면 건너뛰지 않고 스케일만 1로 맞춘다(PPU 40이면 1이어야 한다).
+                foreach (var placed in existingHives) {
+                    if (placed.transform.localScale == Vector3.one)
+                        continue;
+
+                    log.Add($"{tag} 벌집 '{placed.name}' 스케일 {placed.transform.localScale} → (1, 1, 1)");
+                    if (apply) {
+                        Undo.RecordObject(placed.transform, "Fix Hive Scale");
+                        placed.transform.localScale = Vector3.one;
+                    }
+                }
+
+                log.Add("[건너뜀] 벌집: 씬에 이미 HiveController가 있음(스케일만 확인)");
                 return;
             }
 
@@ -178,34 +203,46 @@ namespace LDY.HiveEditor {
         }
 
         private static void PlaceWall(bool apply, string tag, List<string> log, Scene scene) {
-            if (Object.FindObjectsByType<SpiderBlockWall>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length > 0) {
-                log.Add("[건너뜀] 거미 뒤 벽: 씬에 이미 SpiderBlockWall이 있음");
-                return;
-            }
-
+            var existingWalls = Object.FindObjectsByType<SpiderBlockWall>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var spiders = Object.FindObjectsByType<SpiderController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             if (spiders.Length != 1) {
                 log.Add($"[건너뜀] 거미 뒤 벽: SpiderController가 {spiders.Length}개라 연결할 수 없음(1개여야 함)");
                 return;
             }
 
-            log.Add($"{tag} 거미 뒤 벽 '{WallName}' 생성: x {WallX}, y {WallBottomY}~{WallTopY}, 플레이어 레이어만 막음(그 밖은 통과), 레이어 Ignore Raycast(Ground 아님), 거미 '{spiders[0].name}' 처치 시 꺼짐");
+            var verb = existingWalls.Length > 0 ? "갱신" : "생성";
+            log.Add($"{tag} 거미 뒤 벽 '{WallName}' {verb}: x {WallX}, y {WallBottomY}~{WallTopY}, 모든 물체를 막는 단순한 고체(레이어 오버라이드 없음), 레이어 Default(Ground 아님), 거미 '{spiders[0].name}' 처치 시 꺼짐");
             if (!apply)
                 return;
 
-            var wall = new GameObject(WallName);
-            Undo.RegisterCreatedObjectUndo(wall, "Create SpiderBlockWall");
-            SceneManager.MoveGameObjectToScene(wall, scene);
-            wall.layer = LayerMask.NameToLayer("Ignore Raycast");
+            GameObject wall;
+            if (existingWalls.Length > 0) {
+                wall = existingWalls[0].gameObject;
+                Undo.RecordObject(wall, "Update SpiderBlockWall");
+            }
+            else {
+                wall = new GameObject(WallName);
+                Undo.RegisterCreatedObjectUndo(wall, "Create SpiderBlockWall");
+                SceneManager.MoveGameObjectToScene(wall, scene);
+                Undo.AddComponent<SpiderBlockWall>(wall);
+            }
+
+            wall.layer = 0;
             wall.transform.position = new Vector3(WallX, (WallBottomY + WallTopY) * 0.5f, 0f);
-            var component = Undo.AddComponent<SpiderBlockWall>(wall);
+            var component = wall.GetComponent<SpiderBlockWall>();
             SerializedWire.Ref(component, "spider", spiders[0]);
             var so = new SerializedObject(component);
             so.FindProperty("wallX").floatValue = WallX;
             so.FindProperty("bottomY").floatValue = WallBottomY;
             so.FindProperty("topY").floatValue = WallTopY;
-            so.FindProperty("blockedLayers").intValue = LayerMask.GetMask("Player");
             so.ApplyModifiedPropertiesWithoutUndo();
+            var box = wall.GetComponent<BoxCollider2D>();
+            if (box != null) {
+                Undo.RecordObject(box, "Update SpiderBlockWall");
+                box.includeLayers = 0;
+                box.excludeLayers = 0;
+                box.isTrigger = false;
+            }
         }
 
         private static Transform FindRope() {
