@@ -1,4 +1,6 @@
 using System;
+using LDY.Audio;
+using LDY.Audio.Core;
 using UnityEngine;
 
 namespace HES.Script.Object.For2_1 {
@@ -12,8 +14,9 @@ namespace HES.Script.Object.For2_1 {
         private float _t;
         
         private void OnTriggerEnter2D(Collider2D other) {
-            if (other.CompareTag("Player") && _t + elevator.Duration > Time.time) return;
+            if (!other.CompareTag("Player") && _t + elevator.Duration > Time.time) return;
             _t = Time.time;
+            SfxPlayer.Play(SfxKey.LeverSwitch);
             OnPressed?.Invoke(ChangeElevatorRange);
             elevator.MoveElevator();
         }
