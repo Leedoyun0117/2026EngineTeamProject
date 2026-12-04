@@ -7,7 +7,8 @@ namespace LDY.Spider {
     public enum TrapOutcome {
         None,
         KillPlayer,
-        SeverLeg
+        SeverLeg,
+        KillSpider
     }
 
     public sealed class TrapState {
@@ -16,6 +17,8 @@ namespace LDY.Spider {
         public TrapOutcome PlayerTouched() => Trigger(TrapOutcome.KillPlayer);
 
         public TrapOutcome NeedleTouched() => Trigger(TrapOutcome.SeverLeg);
+
+        public TrapOutcome BodyTouched() => Trigger(TrapOutcome.KillSpider);
 
         private TrapOutcome Trigger(TrapOutcome outcome) {
             if (Phase == TrapPhase.Snapped)

@@ -7,6 +7,8 @@ namespace LDY.Spider {
         [SerializeField] private Sprite glitchSprite;
         [SerializeField] private Sprite hurtSpriteA;
         [SerializeField] private Sprite hurtSpriteB;
+        // 죽음 그림(그림 필요). 비어 있으면 기존 스프라이트를 그대로 두고 컨트롤러가 흐리게 만든다.
+        [SerializeField] private Sprite deathSprite;
 
         private SpiderSettings _settings;
         private GlitchClock _idleGlitch;
@@ -19,6 +21,28 @@ namespace LDY.Spider {
             _idleGlitch = new GlitchClock(settings.GlitchInterval, settings.GlitchDuration);
             _fleeGlitch = new GlitchClock(settings.FleeGlitchInterval, settings.FleeGlitchDuration);
             _basePosition = transform.localPosition;
+        }
+
+        // 곰덫이 몸에 닿는 것을 받는 트리거. 프리팹에는 몸 콜라이더가 없어서 코드로 만든다.
+        // Ignore Raycast 레이어라 조명 Linecast 같은 레이캐스트에는 걸리지 않고, 물리 충돌 행렬은 전부 켜져 있어 곰덫과는 닿는다.
+        public Collider2D CreateHitbox() {
+            var sprite = idleSprite != null ? idleSprite : bodyRenderer.sprite;
+            var hitbox = new GameObject("BodyHit") { layer = 2 };
+            hitbox.transform.SetParent(transform, false);
+            var box = hitbox.AddComponent<BoxCollider2D>();
+            box.isTrigger = true;
+            box.size = sprite.bounds.size;
+            box.offset = sprite.bounds.center;
+            return box;
+        }
+
+        // 죽음 그림이 있으면 바꾸고 true. 없으면 false(호출한 쪽이 흐리게 만든다).
+        public bool ShowDeath() {
+            if (deathSprite == null)
+                return false;
+
+            bodyRenderer.sprite = deathSprite;
+            return true;
         }
 
         public void Tick(float deltaTime, Vector2 offset, float leanDegrees, SpiderState state, float stateElapsed) {
