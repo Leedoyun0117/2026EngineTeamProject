@@ -27,6 +27,12 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
 
     public bool CanUse() => _canDrag && _groundCheck.IsGrounded;
 
+    public bool BoxPosCheck(GameObject dragBox)
+    {
+        float offset = dragBox.transform.localScale.x / 2;
+        return true;
+    }
+
     public void UseSkill()
     {
         if (!CanUse()) return;
@@ -49,6 +55,8 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
                 }
             }
         }
+
+        if (!BoxPosCheck(nearColl.gameObject)) return;
 
         if (nearColl.gameObject.TryGetComponent(out DragObj drag))
         {
