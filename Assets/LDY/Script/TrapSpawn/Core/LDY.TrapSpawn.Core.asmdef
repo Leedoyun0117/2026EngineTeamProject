@@ -1,0 +1,14 @@
+{
+    "name": "LDY.TrapSpawn.Core",
+    "rootNamespace": "LDY.TrapSpawn.Core",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

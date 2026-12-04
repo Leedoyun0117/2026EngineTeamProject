@@ -1,0 +1,19 @@
+{
+    "name": "LDY.Hive",
+    "rootNamespace": "LDY.Hive",
+    "references": [
+        "LDY.Hive.Core",
+        "LDY.Spider",
+        "LDY.PlayerLocate",
+        "LDY.Death.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

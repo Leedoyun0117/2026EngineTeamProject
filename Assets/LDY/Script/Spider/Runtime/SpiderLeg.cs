@@ -22,7 +22,10 @@ namespace LDY.Spider {
 
         public event Action<SpiderLeg> SeverRequested;
 
-        public Vec2 Socket => ((Vector2)upper.position).ToVec2();
+        public Vec2 Socket => ((Vector2)upper.position).ToVec2();
+
+        // 위·아래 마디를 편 길이(바늘 끝까지). Initialize 뒤에 쓴다.
+        public float Length => _upperLength + _lowerLength;
 
         public void Initialize(float tipRadius) {
             _upperLength = upperRenderer.sprite.bounds.size.x * upper.lossyScale.x;

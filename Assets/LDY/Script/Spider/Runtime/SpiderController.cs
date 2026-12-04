@@ -15,6 +15,15 @@ namespace LDY.Spider {
         [SerializeField] private TelegraphMarker marker;
         [SerializeField] private LayerMask groundMask;
         [SerializeField] private BoxCollider2D combatZone;
+        [Header("Attack Zone (고정 모드)")]
+        [Tooltip("켜면 고정 모드의 공격 조건이 '플레이어가 아래 공격 구역 안에 있음'이 된다. 사거리 밖 목표는 닿는 곳까지만 찍는다")]
+        [SerializeField] private bool useAttackZone = true;
+        [Tooltip("공격 구역의 왼쪽 아래 모서리(월드 좌표)")]
+        [SerializeField] private Vector2 zoneMin = new Vector2(56f, 2f);
+        [Tooltip("공격 구역의 오른쪽 위 모서리(월드 좌표)")]
+        [SerializeField] private Vector2 zoneMax = new Vector2(68f, 8f);
+        [Tooltip("완전히 펴진 다리 끝을 피하는 여유(월드 거리)")]
+        [SerializeField] [Min(0f)] private float reachMargin = 0.1f;
         [SerializeField] private UnityEvent onDefeated;
         [SerializeField] private UnityEvent onStabImpact;
         [SerializeField] private UnityEvent onHurt;
@@ -41,6 +50,12 @@ namespace LDY.Spider {
         private Color[] _fadeColors;
         private bool _fadeAlpha;
         private float _deathElapsed;
+        private readonly DefeatLatch _defeat = new DefeatLatch();
+        private float[] _legHorizontal;
+        private float _playerY;
+        private bool _hasPlayer;
+        private bool _inZone;
+        private bool _zoneGated;
 
         public bool IsPinned => pinnedInPlace;
         public bool IsDead => _vitality.IsDead;
@@ -53,8 +68,19 @@ namespace LDY.Spider {
         private void Awake() {
             var probe = new Physics2DGroundProbe(groundMask);
             _locator = new TagPlayerLocator();
+            foreach (var leg in legs) {
+                leg.Initialize(settings.TipRadius);
+                leg.SeverRequested += OnSeverRequested;
+            }
+
+            _zoneGated = pinnedInPlace && useAttackZone;
             var config = settings.ToBrainConfig(legs.Length, CurrentZone());
             config.Pinned = pinnedInPlace;
+            config.ZoneGated = _zoneGated;
+            if (_zoneGated) {
+                _legHorizontal = MeasureReach(probe);
+                config.LegHorizontal = _legHorizontal;
+            }
             _brain = new SpiderBrain(config, () => UnityEngine.Random.value * 2f - 1f);
             _anchorX = transform.position.x;
             if (pinnedInPlace && TryGetComponent<Rigidbody2D>(out var pinBody))
@@ -66,17 +92,33 @@ namespace LDY.Spider {
             _baseY = transform.position.y;
             _playerX = transform.position.x;
 
-            foreach (var leg in legs) {
-                leg.Initialize(settings.TipRadius);
-                leg.SeverRequested += OnSeverRequested;
-            }
-
             bodyView.Initialize(settings);
             _bodyHit = bodyView.CreateHitbox();
             marker.Initialize(settings.MarkerBlinkHz, settings.MarkerStartScale);
             CaptureFeet(probe);
             _brain.StateChanged += OnStateChanged;
             _brain.Defeated += OnBrainDefeated;
+            SpiderDbg.Log($"시작: 고정={pinnedInPlace} 구역판정={_zoneGated} 구역=({zoneMin.x},{zoneMin.y})~({zoneMax.x},{zoneMax.y}) 위치=({transform.position.x:0.##},{transform.position.y:0.##})");
+        }
+
+        // 다리마다 소켓에서 바닥까지 실제로 닿는 가로 거리를 잰다(소켓 아래 바닥을 Physics2D로 찾음).
+        private float[] MeasureReach(IGroundProbe probe) {
+            var result = new float[legs.Length];
+            for (var i = 0; i < legs.Length; i++) {
+                var socket = legs[i].Socket;
+                if (!probe.TryGetGroundY(socket.X, socket.Y, out var groundY)) {
+                    result[i] = float.PositiveInfinity;
+                    SpiderDbg.Log($"다리{i}: 소켓 아래 바닥을 못 찾음 → 가로 제한 없음");
+                    continue;
+                }
+
+                var drop = socket.Y - groundY;
+                result[i] = ReachGeometry.Horizontal(legs[i].Length, drop, reachMargin);
+                SpiderDbg.Log($"다리{i}: 길이 {legs[i].Length:0.###} 소켓 높이-바닥 {drop:0.###} → " +
+                              (result[i] < 0f ? "바닥에 닿지 못함" : $"소켓 x {socket.X:0.##} 기준 가로 ±{result[i]:0.##}까지 닿음"));
+            }
+
+            return result;
         }
 
         private void FixedUpdate() {
@@ -86,8 +128,13 @@ namespace LDY.Spider {
                 return;
             }
 
-            if (_locator.TryGetX(out var x))
+            _hasPlayer = _locator.TryGetPosition(out var x, out var y);
+            if (_hasPlayer) {
                 _playerX = x;
+                _playerY = y;
+            }
+
+            UpdateZone();
 
             // 고정이면 추적기를 돌리지 않아 _tracker.X가 배치 x에 머문다. 위치도 매 틱 배치 위치로 되돌린다.
             if (!pinnedInPlace)
@@ -109,6 +156,20 @@ namespace LDY.Spider {
             FlailRemainingLegs();
             DriveLegs();
             marker.Tick(deltaTime, _choreographer.ShowsMarker, _choreographer.TargetPoint, _choreographer.MarkerGrowth);
+        }
+
+        private AttackZone Zone => new AttackZone(zoneMin.x, zoneMin.y, zoneMax.x, zoneMax.y);
+
+        private void UpdateZone() {
+            var inside = _hasPlayer && Zone.Contains(_playerX, _playerY);
+            if (inside != _inZone) {
+                _inZone = inside;
+                SpiderDbg.Log(inside
+                    ? $"공격 구역 진입: 플레이어 ({_playerX:0.##},{_playerY:0.##})"
+                    : $"공격 구역 이탈: 플레이어 ({_playerX:0.##},{_playerY:0.##})");
+            }
+
+            _brain.PlayerInZone = inside;
         }
 
         private CombatZone CurrentZone() {
@@ -228,6 +289,11 @@ namespace LDY.Spider {
         }
 
         private void OnStateChanged(SpiderState state) {
+            // 구역 밖에서 Idle↔Aim이 계속 도는 것은 기록하지 않는다(진입/이탈 로그로 충분).
+            if (!(_zoneGated && !_inZone && (state == SpiderState.Idle || state == SpiderState.Aim)))
+                SpiderDbg.Log($"상태 → {state} (이유: {(string.IsNullOrEmpty(_brain.LastReason) ? "-" : _brain.LastReason)}) 플레이어 ({_playerX:0.##},{_playerY:0.##}) 구역안={_inZone}");
+            if (state == SpiderState.Stab)
+                SpiderDbg.Log($"찍기 목표 지점: 다리{_brain.ActiveLeg} → ({_choreographer.TargetPoint.X:0.##},{_choreographer.TargetPoint.Y:0.##}) 플레이어 x {_playerX:0.##}");
             if (state == SpiderState.Stuck) {
                 _impact.Trigger();
                 StabImpact?.Invoke();
@@ -259,6 +325,9 @@ namespace LDY.Spider {
         public void Crush() {
             if (!_vitality.TryKill(_brain.IsFleeing))
                 return;
+
+            SpiderDbg.Log("곰덫 몸 접촉으로 처치");
+            RaiseDefeated("곰덫 몸 접촉");
 
             _bodyHit.enabled = false;
             foreach (var leg in legs)
@@ -293,9 +362,33 @@ namespace LDY.Spider {
         }
 
         private void OnBrainDefeated() {
+            SpiderDbg.Log("도망 완료로 처치");
+            RaiseDefeated("도망 완료");
+            gameObject.SetActive(false);
+        }
+
+        // 어느 경로로 오든 처치 알림은 한 번만 나간다.
+        private void RaiseDefeated(string reason) {
+            if (!_defeat.TryRaise()) {
+                SpiderDbg.Log($"처치 알림 중복 무시({reason})");
+                return;
+            }
+
             Defeated?.Invoke();
             onDefeated?.Invoke();
-            gameObject.SetActive(false);
+        }
+
+        private void OnDrawGizmos() {
+            if (!(pinnedInPlace && useAttackZone))
+                return;
+
+            var zone = Zone;
+            var center = new Vector3((zone.MinX + zone.MaxX) * 0.5f, (zone.MinY + zone.MaxY) * 0.5f, 0f);
+            var size = new Vector3(zone.MaxX - zone.MinX, zone.MaxY - zone.MinY, 0.1f);
+            Gizmos.color = new Color(1f, 0.3f, 0.2f, 0.15f);
+            Gizmos.DrawCube(center, size);
+            Gizmos.color = new Color(1f, 0.3f, 0.2f, 1f);
+            Gizmos.DrawWireCube(center, size);
         }
     }
 }
