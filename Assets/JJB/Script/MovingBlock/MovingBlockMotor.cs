@@ -140,9 +140,6 @@ namespace JJB.Script.MovingBlock
 
             _rb.MovePosition(curPos + dir * allowedDistance);
             OnObstacleDetected?.Invoke(blockedCol);
-
-            if (blockedCol != null)
-                ReverseDirection();
         }
         
         private float TryPush(Collider2D obstacle, Vector2 dir, float pushDistance)

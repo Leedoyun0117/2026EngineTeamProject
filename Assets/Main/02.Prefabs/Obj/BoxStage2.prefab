@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 2100563071955216289}
   - component: {fileID: 941671724915739287}
   - component: {fileID: -6136427574229086956}
+  - component: {fileID: 8500402852964857309}
   m_Layer: 0
   m_Name: BoxStage2
   m_TagString: Untagged
@@ -196,7 +197,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ScalableObject_HTY
   <_smallScale>k__BackingField: 0.5
   <_largeScale>k__BackingField: 1.5
-  <_canStuck>k__BackingField: []
+  <_notStuck>k__BackingField: []
 --- !u!114 &-6136427574229086956
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -212,3 +213,18 @@ MonoBehaviour:
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 4294967295
+  _shadowColor: {r: 0.6627451, g: 0.6627451, b: 0.6627451, a: 1}
+  _originColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &8500402852964857309
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4617095401409104219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bff5de5b5db5c94bb98a65568281d9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Object_HTY
+  _myCan: 2
