@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using LDY.Flow.Core;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -29,8 +30,17 @@ namespace LDY.StageImportEditor {
             var list = new List<ImportedScene>();
             foreach (var g in AssetDatabase.FindAssets("t:Scene", new[] { Folder })) {
                 var path = AssetDatabase.GUIDToAssetPath(g);
-                var m = SceneName.Match(Path.GetFileName(path));
-                if (!m.Success || !path.StartsWith("Assets/LDY/")) continue;
+                if (!path.StartsWith("Assets/LDY/")) continue;
+                var file = Path.GetFileName(path);
+                // 스테이지 개편으로 파일 이름과 월드가 다른 씬(Stage1-5_1-5 = 새 1-5, Stage3-5_3-5 = 고아)은 흐름 id의 월드를 쓴다. 고아 씬은 건드리지 않는다.
+                if (StageLinkRule.TryPinnedId(file, out var pinnedId) && StageLinkRule.TryWorldOfId(pinnedId, out var pinnedWorld)) {
+                    list.Add(new ImportedScene(path, pinnedWorld));
+                    continue;
+                }
+
+                if (StageLinkRule.IsOrphan(file)) continue;
+                var m = SceneName.Match(file);
+                if (!m.Success) continue;
                 list.Add(new ImportedScene(path, int.Parse(m.Groups[1].Value)));
             }
 

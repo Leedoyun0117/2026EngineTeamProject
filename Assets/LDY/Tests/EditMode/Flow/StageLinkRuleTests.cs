@@ -1,3 +1,4 @@
+using System.Linq;
 using LDY.Flow.Core;
 using NUnit.Framework;
 
@@ -55,18 +56,21 @@ namespace LDY.Tests.Flow {
 
         [Test]
         public void SceneNamedWithoutSuffixIsMatchedById() {
-            var paths = new[] { "Assets/LDY/Scenes/Imported/Stage1-5.unity", "Assets/LDY/Scenes/Imported/Stage1-50.unity" };
-            var link = StageLinkRule.ForImported("1-5", paths);
+            var paths = new[] { "Assets/LDY/Scenes/Imported/Stage1-4.unity", "Assets/LDY/Scenes/Imported/Stage1-40.unity" };
+            var link = StageLinkRule.ForImported("1-4", paths);
 
             Assert.IsTrue(link.Ready);
             Assert.AreEqual(paths[0], link.ScenePath);
         }
 
-        // 스테이지 개편: 새 2-5·3-5는 기존 2-6·3-6 씬. 이름이 id와 같은 기존 2-5·3-5 씬은 연결하지 않는다.
+        // 스테이지 개편: 새 1-5 = 새 JSON에서 임포트한 Stage1-5_1-5 씬, 새 2-5 = 기존 2-6 씬, 새 3-5 = 기존 3-6 씬.
+        // 고아 씬(기존 1-5 Stage1-5.unity, 기존 2-5 Stage2-5_2-5.unity, 옛 3-5 Stage3-5_3-5.unity)은 어느 칸에도 연결하지 않는다.
+        [TestCase("1-5", "Stage1-5_1-5.unity")]
         [TestCase("2-5", "Stage2-6_2-6.unity")]
         [TestCase("3-5", "Stage3-6_3-6.unity")]
         public void RenumberedStagePinsToItsOldScene(string id, string file) {
             var paths = new[] {
+                "Assets/LDY/Scenes/Imported/Stage1-5.unity", "Assets/LDY/Scenes/Imported/Stage1-5_1-5.unity",
                 "Assets/LDY/Scenes/Imported/Stage2-5_2-5.unity", "Assets/LDY/Scenes/Imported/Stage2-6_2-6.unity",
                 "Assets/LDY/Scenes/Imported/Stage3-5_3-5.unity", "Assets/LDY/Scenes/Imported/Stage3-6_3-6.unity"
             };
@@ -76,11 +80,64 @@ namespace LDY.Tests.Flow {
             StringAssert.EndsWith(file, link.ScenePath);
         }
 
-        [Test]
-        public void PinnedSceneMissingIsHiddenEvenIfSameIdSceneExists() {
-            var link = StageLinkRule.ForImported("2-5", new[] { "Assets/LDY/Scenes/Imported/Stage2-5_2-5.unity" });
+        [TestCase("1-5", "Stage1-5.unity")]
+        [TestCase("2-5", "Stage2-5_2-5.unity")]
+        [TestCase("3-5", "Stage3-5_3-5.unity")]
+        public void PinnedSceneMissingIsHiddenEvenIfSameIdSceneExists(string id, string orphan) {
+            var link = StageLinkRule.ForImported(id, new[] { "Assets/LDY/Scenes/Imported/" + orphan });
 
             Assert.IsFalse(link.Ready);
+        }
+
+        [Test]
+        public void OrphanScenesAreNotLinkedToAnyStageId() {
+            var paths = new[] {
+                "Assets/LDY/Scenes/Imported/Stage1-5.unity", "Assets/LDY/Scenes/Imported/Stage2-5_2-5.unity",
+                "Assets/LDY/Scenes/Imported/Stage3-5_3-5.unity", "Assets/LDY/Scenes/Imported/Stage2-6_2-6.unity",
+                "Assets/LDY/Scenes/Imported/Stage3-6_3-6.unity", "Assets/LDY/Scenes/Imported/Stage1-5_1-5.unity"
+            };
+            var linked = new[] { "1-5", "2-5", "3-5" }.Select(id => StageLinkRule.ForImported(id, paths).ScenePath).ToList();
+
+            CollectionAssert.DoesNotContain(linked, paths[0]);
+            CollectionAssert.DoesNotContain(linked, paths[1]);
+            CollectionAssert.DoesNotContain(linked, paths[2]);
+            Assert.AreEqual(paths[5], linked[0]);
+            CollectionAssert.AllItemsAreUnique(linked);
+        }
+
+        // 파일 이름만 보고 id·월드를 추정하는 도구가 개편된 씬을 바로 알아보게 하는 보조 규칙.
+        [TestCase("Stage1-5_1-5.unity", "1-5", 1)]
+        [TestCase("Stage2-6_2-6.unity", "2-5", 2)]
+        [TestCase("Stage3-6_3-6.unity", "3-5", 3)]
+        public void PinnedFileNameResolvesToFlowIdAndWorld(string file, string id, int world) {
+            Assert.IsTrue(StageLinkRule.TryPinnedId(file, out var found));
+            Assert.AreEqual(id, found);
+            Assert.IsTrue(StageLinkRule.TryWorldOfId(found, out var w));
+            Assert.AreEqual(world, w);
+            Assert.IsFalse(StageLinkRule.IsOrphan(file));
+        }
+
+        [TestCase("Stage1-5.unity")]
+        [TestCase("Stage2-5_2-5.unity")]
+        [TestCase("Stage3-5_3-5.unity")]
+        public void OrphanFileNamesAreRecognized(string file) {
+            Assert.IsTrue(StageLinkRule.IsOrphan(file));
+            Assert.IsFalse(StageLinkRule.TryPinnedId(file, out _));
+        }
+
+        [TestCase("Stage1-4.unity")]
+        [TestCase("Stage2-2_2-2.unity")]
+        [TestCase("Stage3-4_3-4.unity")]
+        public void OrdinaryFileNamesAreNeitherPinnedNorOrphan(string file) {
+            Assert.IsFalse(StageLinkRule.TryPinnedId(file, out _));
+            Assert.IsFalse(StageLinkRule.IsOrphan(file));
+        }
+
+        [TestCase("", false)]
+        [TestCase("x", false)]
+        [TestCase("-5", false)]
+        public void WorldOfBadIdIsRejected(string id, bool ok) {
+            Assert.AreEqual(ok, StageLinkRule.TryWorldOfId(id, out _));
         }
 
         [Test]

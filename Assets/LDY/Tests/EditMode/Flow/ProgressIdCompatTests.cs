@@ -19,7 +19,9 @@ namespace LDY.Tests.Flow {
             "Assets/LDY/Scenes/Imported/Stage1-2_1-2.unity",
             "Assets/LDY/Scenes/Imported/Stage1-3_1-3.unity",
             "Assets/LDY/Scenes/Imported/Stage1-4_1-4.unity",
-            "Assets/LDY/Scenes/Imported/Stage1-5_1-5.unity",
+            "Assets/LDY/Scenes/Imported/Stage1-5.unity", // 기존 1-5(고아). 연결 안 됨
+            "Assets/LDY/Scenes/Imported/Stage3-5_3-5.unity", // 옛 3-5(고아). 연결 안 됨
+            "Assets/LDY/Scenes/Imported/Stage1-5_1-5.unity", // 새 1-5
             "Assets/LDY/Scenes/Imported/Stage2-1_2-1.unity"
         };
 
@@ -27,7 +29,7 @@ namespace LDY.Tests.Flow {
         private static StageSlot[] AfterSwitch() => WithHidden(FromPlan(_ => true), "1-T", "2-T", "3-T");
 
         [TestCase(1, "Assets/LDY/Scenes/Imported/Stage1-1_1-1.unity")]
-        [TestCase(5, "Assets/LDY/Scenes/Imported/Stage1-5_1-5.unity")]
+        [TestCase(5, "Assets/LDY/Scenes/Imported/Stage1-5_1-5.unity")] // 새 1-5 = 새 JSON에서 임포트한 씬
         public void PlanIdFindsImportedSceneAsWholeScene(int number, string expected) {
             var link = StageLinkRule.ForImported(StageNaming.Id(1, number), ImportedScenes);
 

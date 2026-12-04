@@ -27,6 +27,15 @@ namespace LDY.FlowEditor {
             }
 
             var outside = before.Where(scene => result.All(r => r.path != scene.path)).ToList();
+
+            // Imported 폴더의 씬인데 어느 칸에도 연결되지 않은 고아 씬(스테이지 개편으로 남은 기존 1-5·2-5 등)은 빌드에서만 뺀다.
+            // 파일은 지우지도 이름을 바꾸지도 않는다.
+            var orphans = outside.Where(s => s.path.StartsWith(StageCatalogSync.ImportedFolder + "/")).ToList();
+            foreach (var scene in orphans) {
+                log.Info("고아 씬, Build Settings에서 뺌(파일은 그대로): " + scene.path);
+                outside.Remove(scene);
+            }
+
             foreach (var scene in outside) {
                 result.Add(scene);
                 log.Info("흐름 밖 항목, 그대로 둠: " + scene.path);

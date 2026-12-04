@@ -50,7 +50,7 @@ namespace LDY.Tests.Flow {
         public void PrerequisiteSkipsHidden() {
             Assert.IsNull(UnlockPolicy.PrerequisiteOf(_slots, IndexOf(_slots, "1-1")));
             Assert.AreEqual("1-5", UnlockPolicy.PrerequisiteOf(_slots, IndexOf(_slots, "2-1")));
-            Assert.AreEqual("2-6", UnlockPolicy.PrerequisiteOf(_slots, IndexOf(_slots, "3-1")));
+            Assert.AreEqual("2-5", UnlockPolicy.PrerequisiteOf(_slots, IndexOf(_slots, "3-1")));
         }
 
         [Test]

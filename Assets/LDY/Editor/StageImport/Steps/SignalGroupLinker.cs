@@ -23,7 +23,10 @@ namespace LDY.StageImportEditor {
     internal static class SignalGroupLinker {
         private static readonly (string type, SignalSourceKind kind, string field)[] Types = {
             ("HES.Script.Object.Switch", SignalSourceKind.Switch, "door"),
+            ("LDY.LockSwitch.HorizontalLockSwitch", SignalSourceKind.Switch, "door"),
             ("HES.Script.Object.NormalButton", SignalSourceKind.NormalButton, "door"),
+            // 1-5 상자 전용 버튼: 필드 이름은 NormalButton과 같은 door라 같은 종류로 다룬다.
+            ("LDY.BoxButton.BoxOnlyButton", SignalSourceKind.NormalButton, "door"),
             ("HES.Script.Object.LongPressButton", SignalSourceKind.LongPressButton, "door"),
             ("HES.Script.Object.ButtonBox", SignalSourceKind.ButtonBox, "receiver")
         };
@@ -55,8 +58,28 @@ namespace LDY.StageImportEditor {
         public static SignalLinkResult Run(Scene scene, IReadOnlyList<AreaFillReport> reports, bool apply, string stageId) {
             var result = new SignalLinkResult();
             var bundles = Bundles(reports);
-            var existing = ExistingGroups(scene);
-            if (bundles.Count == 0 && existing.Count == 0) return result;
+            var allExisting = ExistingGroups(scene);
+            // 고정 연결(SignalFixedLinks, 1-5)에 걸리는 기존 "사라지는 블록" 묶음은 버튼 중계에 넣지 않고 정해 둔 스위치·버튼에 직접 연결한다.
+            // 같은 "사라지는 블록_group" 하나에 서로 다른 스위치·버튼이 맡을 덩어리가 섞여 있을 수 있어(1-5: 드래그 UI 앞 + 자르기 UI 앞),
+            // 고정 연결에 걸리는 덩어리는 SignalGroup_ 하위 묶음으로 갈라 각각 잇는다. 이미 갈라져 있으면 그대로 쓴다.
+            var pinnedExisting = new List<(GameObject sub, GameObject holder, string name, List<GridPoint> cells, (float x, float y) pin)>();
+            var existing = new List<(GameObject go, List<GridPoint> cells)>();
+            foreach (var (go, cells) in allExisting) {
+                var rest = new List<GridPoint>();
+                foreach (var cluster in Clusters(cells)) {
+                    if (!SignalFixedLinks.TryPin(stageId, cluster.Select(GridRect.Cell).ToList(), out var pin)) {
+                        rest.AddRange(cluster);
+                        continue;
+                    }
+
+                    var name = SubGroupName(go, cluster);
+                    var sub = apply ? EnsureSubGroup(go, name, cluster, result) : FindSubGroup(go, name);
+                    pinnedExisting.Add((sub, go, name, cluster, pin));
+                }
+
+                if (rest.Count > 0) existing.Add((go, rest));
+            }
+            if (bundles.Count == 0 && allExisting.Count == 0) return result;
 
             var found = FindSources(scene);
             var sources = found.Select(f => f.source).ToList();
@@ -85,7 +108,7 @@ namespace LDY.StageImportEditor {
 
                 // 같은 버튼이 가장 가까운 버튼 문·사라짐 묶음은 같은 중계가 끈다(버튼 door는 하나뿐).
                 foreach (var b in bundles.Where(b => b.Kind != AreaFillKind.AppearDoor)) {
-                    var request = Request(b);
+                    var request = Request(b, stageId);
                     if (!SignalRelayRules.JoinsRelay(request, relay, sources)) continue;
                     joined.Add(b);
                     var item = new Item { Member = Member(b, RelayRole.HideOnPress), Go = b.Group };
@@ -98,7 +121,7 @@ namespace LDY.StageImportEditor {
 
             // ---- 나머지 묶음: 가장 가까운 스위치·버튼 door ----
             var direct = bundles.Where(b => b.Kind != AreaFillKind.AppearDoor && !joined.Contains(b)).ToList();
-            var plans = SignalLinkRules.Assign(direct.Select(Request).ToList(), sources, claimed);
+            var plans = SignalLinkRules.Assign(direct.Select(b => Request(b, stageId)).ToList(), sources, claimed);
             foreach (var plan in plans) {
                 var bundle = direct.First(b => b.GroupName == plan.Request.Group);
                 if (apply && plan.Status == SignalLinkStatus.Link) {
@@ -150,6 +173,24 @@ namespace LDY.StageImportEditor {
                 }
             }
 
+            // ---- 고정 연결(SignalFixedLinks): 사라지는 블록 묶음 → 정해 둔 위치의 스위치 ----
+            foreach (var (sub, holder, name, cells, pin) in pinnedExisting) {
+                var rects = cells.Select(GridRect.Cell).ToList();
+                var request = new SignalRequest(name, AreaFillKind.DisappearDoor, rects, false, pin);
+                var plan = SignalLinkRules.Assign(new[] { request }, sources, claimed)[0];
+                if (apply && plan.Status == SignalLinkStatus.Link) {
+                    if (sub == null) Fail(result, $"{name}: 하위 묶음 오브젝트가 없어 연결하지 못함");
+                    else {
+                        Link(components[plan.Source.Id], plan.Source.Kind, sub);
+                        result.Changed = true;
+                    }
+                }
+
+                if (apply && sub != null && plan.Status != SignalLinkStatus.NeedsUser && !Contains(components[plan.Source.Id], plan.Source.Kind, sub))
+                    Fail(result, $"{name}: 연결 뒤 {plan.Source.Name}.{FieldOf(plan.Source.Kind)}에 들어 있지 않음");
+                result.PerGroup[name] = $"{holder.name} 중 블록 {cells.Count}개({CellBox(cells)}) → {name} → {plan.DescribeSource()} [{plan.DescribeStatus(apply)}] (고정 연결 {pin.x:0.#},{pin.y:0.#})";
+            }
+
             return result;
         }
 
@@ -172,8 +213,10 @@ namespace LDY.StageImportEditor {
             return list;
         }
 
-        private static SignalRequest Request(Bundle b) =>
-            new SignalRequest(b.GroupName, b.Kind, b.Pieces, b.Shared);
+        private static SignalRequest Request(Bundle b, string stageId) =>
+            SignalFixedLinks.TryPin(stageId, b.Pieces, out var pin)
+                ? new SignalRequest(b.GroupName, b.Kind, b.Pieces, b.Shared, pin)
+                : new SignalRequest(b.GroupName, b.Kind, b.Pieces, b.Shared);
 
         private static RelayMember Member(Bundle b, RelayRole role) => new RelayMember(b.GroupName, role, b.Pieces, b.Pieces.Count);
 
@@ -356,12 +399,57 @@ namespace LDY.StageImportEditor {
                 var kind = AreaFillRules.KindFor(name.Substring(0, name.Length - ExistingGroupSuffix.Length));
                 if (kind != AreaFillKind.DisappearDoor || t.childCount == 0) continue;
                 var cells = new HashSet<GridPoint>();
-                foreach (Transform child in t)
+                foreach (Transform child in t) {
+                    // 이미 갈라 둔 하위 묶음(SignalGroup_…)은 그 안의 인스턴스를 센다.
+                    if (child.name.StartsWith(AreaFillRules.GroupPrefix)) {
+                        foreach (Transform inner in child)
+                            cells.Add(new GridPoint(Mathf.FloorToInt(inner.position.x), Mathf.FloorToInt(inner.position.y)));
+                        continue;
+                    }
+
                     cells.Add(new GridPoint(Mathf.FloorToInt(child.position.x), Mathf.FloorToInt(child.position.y)));
+                }
                 list.Add((t.gameObject, cells.OrderBy(p => p.Y).ThenBy(p => p.X).ToList()));
             }
 
             return list;
+        }
+
+        private static string CellBox(List<GridPoint> c) =>
+            $"x{c.Min(q => q.X)}~{c.Max(q => q.X)} y{c.Min(q => q.Y)}~{c.Max(q => q.Y)}";
+
+        // 덩어리 하나의 하위 묶음 이름(왼쪽 아래 칸 기준이라 다시 실행해도 같다).
+        private static string SubGroupName(GameObject holder, List<GridPoint> cluster) =>
+            $"{AreaFillRules.GroupPrefix}{holder.name}_x{cluster.Min(p => p.X)}_y{cluster.Min(p => p.Y)}";
+
+        private static GameObject FindSubGroup(GameObject holder, string name) {
+            var t = holder.transform.Find(name);
+            return t != null ? t.gameObject : null;
+        }
+
+        // 하위 묶음을 만들고(없으면) 덩어리에 속한 인스턴스를 그 아래로 옮긴다. 월드 위치는 그대로.
+        private static GameObject EnsureSubGroup(GameObject holder, string name, List<GridPoint> cluster, SignalLinkResult result) {
+            var sub = FindSubGroup(holder, name);
+            if (sub == null) {
+                sub = new GameObject(name);
+                SceneManager.MoveGameObjectToScene(sub, holder.scene);
+                sub.transform.SetParent(holder.transform, false);
+                result.Changed = true;
+            }
+
+            var set = new HashSet<GridPoint>(cluster);
+            var move = new List<Transform>();
+            foreach (Transform child in holder.transform) {
+                if (child == sub.transform || child.name.StartsWith(AreaFillRules.GroupPrefix)) continue;
+                if (set.Contains(new GridPoint(Mathf.FloorToInt(child.position.x), Mathf.FloorToInt(child.position.y)))) move.Add(child);
+            }
+
+            foreach (var child in move) {
+                child.SetParent(sub.transform, true);
+                result.Changed = true;
+            }
+
+            return sub;
         }
 
         // 8방향으로 이어진 칸 덩어리.

@@ -74,7 +74,22 @@ namespace LDY.StageImportEditor {
         }
 
         // 월드 오브젝트 표에 연결된 칸이 있으면 그 월드 Variant(놓는 기준 포함), 없으면 대응표 프리팹.
-        private WorldPlacement Resolve(CustomBlockMap.Entry entry) => WorldPrefabResolver.For(entry, _context.Job.Assignment.World);
+        // 스테이지 전용 교체(StageObjectOverrides, 예: 1-5 스위치 → LDY LockSwitch)가 먼저다.
+        private WorldPlacement Resolve(CustomBlockMap.Entry entry) {
+            if (StageObjectOverrides.TryGet(_context.Job.Assignment.StageId, entry.name, out var key)) {
+                if (key == StageObjectOverrides.LockSwitchKey) {
+                    var prefab = LockSwitchPrefab.Ensure(_context.Log);
+                    if (prefab != null) return new WorldPlacement(prefab, PlaceAnchor.Center, true);
+                }
+                else if (key == StageObjectOverrides.BoxButtonKey) {
+                    // 놓는 기준은 NormalButton 기본과 같다(Center, 월드 표 밖).
+                    var prefab = BoxButtonPrefab.Ensure(_context.Log);
+                    if (prefab != null) return new WorldPlacement(prefab, PlaceAnchor.Center, false);
+                }
+            }
+
+            return WorldPrefabResolver.For(entry, _context.Job.Assignment.World);
+        }
 
         // 4방향 묶음. 늘리기는 묶음을 덮는 사각형마다 하나, 하나 계열은 GroupSpot이 고른 자리에 원래 크기로 하나.
         public void PlaceGroup(string key, IReadOnlyList<GridPoint> cells, Transform parent) {

@@ -56,6 +56,13 @@ namespace LDY.StageImportEditor {
                 }
             }
 
+            // 파일에서 먼저 빈 항목으로 생긴 것(AddNewNames)도 타일 대체는 채운다. 프리팹·장식이 있는 항목은 건드리지 않는다.
+            if (seed.Tile != CustomTileReplace.None && entry.tile == CustomTileReplace.None &&
+                entry.prefab == null && entry.decoration == null) {
+                entry.tile = seed.Tile;
+                changes++;
+            }
+
             if (entry.prefab == null) {
                 var prefab = SurePrefab(seed);
                 if (prefab != null) {

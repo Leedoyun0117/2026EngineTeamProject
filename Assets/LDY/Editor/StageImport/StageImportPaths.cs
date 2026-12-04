@@ -10,7 +10,7 @@ namespace LDY.StageImportEditor {
         public const string Settings = Data + "/StageImportSettings.asset";
         public const string CustomMap = Data + "/CustomBlockMap.asset";
 
-        // 설정 경로에 파일이 없을 때 차례로 찾아보는 곳. 실제 내보내기 파일이 Data/stages1.json에 있다.
+        // 설정 경로에 파일이 없을 때 차례로 찾아보는 곳. 실제 내보내기 파일은 Data에 있다(설정 경로는 새 JSON stages_1204.json).
         public static readonly string[] JsonCandidates = { DefaultJson, "Assets/LDY/Data/stages1.json" };
         public const string LegacyTileMap = "Assets/LDY/Data/Stage/StageTileMap.asset";
         public const string TempPrefabs = "Assets/LDY/Prefabs/StageImport";
@@ -34,6 +34,13 @@ namespace LDY.StageImportEditor {
             AssetDatabase.CreateAsset(settings, Settings);
             AssetDatabase.SaveAssets();
             return settings;
+        }
+
+        // StageImportSettings의 jsonPath(임포터가 읽는 파일). 없으면 후보 중 있는 것.
+        public static string ConfiguredJson() {
+            var settings = AssetDatabase.LoadAssetAtPath<StageImportSettings>(Settings);
+            if (settings != null && System.IO.File.Exists(settings.jsonPath)) return settings.jsonPath;
+            return FirstExistingJson();
         }
 
         public static string FirstExistingJson() {

@@ -159,8 +159,12 @@ namespace LDY.Hud {
                 if (hit == null)
                     continue;
 
-                if (hit.GetComponentInParent<IInteract>() is Component interactable && interactable != null)
+                if (hit.GetComponentInParent<IInteract>() is Component interactable && interactable != null) {
+                    // 점등 전의 스위치처럼 지금은 안내를 숨겨야 하는 대상은 건너뛴다.
+                    if (interactable is IInteractGate gate && !gate.PromptAvailable)
+                        continue;
                     return interactable;
+                }
             }
 
             return null;

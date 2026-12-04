@@ -39,8 +39,11 @@ namespace LDY.StageImport.Core {
 
     // 연결할 묶음 하나. Rects: 묶음이 덮는 칸(거리 계산용).
     public sealed class SignalRequest {
-        public SignalRequest(string group, AreaFillKind kind, IReadOnlyList<GridRect> rects, bool ignoreMaxDistance = false) {
+        public SignalRequest(string group, AreaFillKind kind, IReadOnlyList<GridRect> rects, bool ignoreMaxDistance = false,
+            (float x, float y)? pinnedPoint = null) {
             Group = group;
+            PinnedPoint = pinnedPoint;
+            if (pinnedPoint.HasValue) ignoreMaxDistance = true;
             Kind = kind;
             Rects = rects ?? Array.Empty<GridRect>();
             IgnoreMaxDistance = ignoreMaxDistance;
@@ -48,6 +51,9 @@ namespace LDY.StageImport.Core {
 
         // 같은 이름의 버튼문 영역들을 한 묶음으로 묶고 버튼이 하나뿐일 때(AreaBundleRules)만 12칸 제한을 무시한다.
         public bool IgnoreMaxDistance { get; }
+
+        // 1-5처럼 사용자가 정한 연결: 이 위치에 가장 가까운 스위치·버튼을 쓰고 거리 제한(12칸)은 보지 않는다(SignalFixedLinks).
+        public (float x, float y)? PinnedPoint { get; }
 
         public string Group { get; }
         public AreaFillKind Kind { get; }
@@ -132,11 +138,17 @@ namespace LDY.StageImport.Core {
             var plans = new List<SignalLinkPlan>();
             foreach (var request in requests) {
                 var plan = new SignalLinkPlan { Request = request, Distance = float.MaxValue };
-                foreach (var s in sources.OrderBy(s => s.Id)) {
-                    var d = Distance(s.X, s.Y, request.Rects);
-                    if (d >= plan.Distance) continue;
-                    plan.Source = s;
-                    plan.Distance = d;
+                if (request.PinnedPoint.HasValue) {
+                    plan.Source = SignalFixedLinks.NearestTo(request.PinnedPoint.Value, sources);
+                    plan.Distance = plan.Source == null ? float.MaxValue : Distance(plan.Source.X, plan.Source.Y, request.Rects);
+                }
+                else {
+                    foreach (var s in sources.OrderBy(s => s.Id)) {
+                        var d = Distance(s.X, s.Y, request.Rects);
+                        if (d >= plan.Distance) continue;
+                        plan.Source = s;
+                        plan.Distance = d;
+                    }
                 }
 
                 plans.Add(plan);

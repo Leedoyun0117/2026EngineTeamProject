@@ -20,6 +20,23 @@ MonoBehaviour:
   loadingMinSeconds: 0.6
   restartDelaySeconds: 0.8
   clearReturnDelaySeconds: 0
+  quickRestartHoldSeconds: 0.5
+  quickRestartShowDelaySeconds: 0.1
+  tvOffSeconds: 0.25
+  tvOnSeconds: 0.25
+  tvBlackHoldSeconds: 0.05
+  uiSlideSeconds: 0.15
+  uiSlidePixels: 24
+  loadingSlide: 0
+  clearAutoAdvance: 1
+  clearNodeSeconds: 2.5
+  clearFlashSeconds: 0.35
+  clearFlashColor: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
+  clearArrivalTv: 1
+  clearArrivalNode: 1
+  clearArrivalNodeSeconds: 1.2
+  clearPreloadWaitSeconds: 0.3
+  clearSkipArmSeconds: 0.2
   conflictingManagerTypes:
   - JJB.Script.Level.JJBLevelManager
   similarManagerHint: LevelManager

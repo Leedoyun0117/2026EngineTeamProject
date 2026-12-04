@@ -85,6 +85,8 @@ namespace LDY.StageImportEditor {
                 "지정값: LDY Spider(SpiderController), 묶음당 하나·묶음 가운데. 2-3에 42칸(7x11) 한 덩어리"),
             new CustomSeed("벽", Group4, Stretch, Sure, NoCandidates,
                 "지정값: Ground 타일로 대체. 1월드(1-3, 1-4)·2월드(2-2, 2-4)의 id 2개 모두") { Tile = CustomTileReplace.Ground },
+            new CustomSeed("죽는 블록", Group4, Stretch, Sure, NoCandidates,
+                "지정값: 월드 가시(spike) 타일로 대체(Hazard 레이어, 방향·콜라이더는 가시와 같다). 새 JSON(12-04)에서 바닥 줄과 가시 자리에 쓰임") { Tile = CustomTileReplace.Spike },
             new CustomSeed("어두울때만 보이는 블록", PerCell, Stretch, None, NoCandidates,
                 "dark_only_block 그림이 프로젝트에 없어 분홍 유지. 그림이 생기면 DarkOnlyBlock 프리팹(BoxCollider2D, 스크립트 없음)을 만들어 연결"),
             new CustomSeed("유리", PerCell, Stretch, Sure, P(MainObj + "Glass.prefab", Hes + "Glass.prefab"),

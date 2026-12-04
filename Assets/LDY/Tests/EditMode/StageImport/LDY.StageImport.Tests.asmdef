@@ -3,6 +3,7 @@
     "rootNamespace": "LDY.Tests",
     "references": [
         "LDY.StageImport.Core",
+        "LDY.Flow.Core",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

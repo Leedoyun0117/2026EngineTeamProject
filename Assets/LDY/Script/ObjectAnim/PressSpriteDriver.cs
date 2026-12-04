@@ -1,3 +1,4 @@
+using LDY.BoxButton;
 using LDY.Script;
 using UnityEngine;
 
@@ -22,7 +23,10 @@ namespace LDY.ObjectAnim {
             _rule = rule;
             _idle = idle;
             _pressed = pressed;
-            _mirror = new PressMirror(PressMirror.ModeOf(rule.Kind));
+            var mode = PressMirror.ModeOf(rule.Kind);
+            if (rule.TriggerTag == ObjectAnimRules.BoxOnlyTrigger && TryGetComponent<BoxOnlyButton>(out var boxButton))
+                mode = boxButton.Latch ? PressMode.Latch : PressMode.Hold;
+            _mirror = new PressMirror(mode);
 
             // 같은 오브젝트의 idle 반복 Animator가 스프라이트를 덮어쓰므로 끄고 같은 idle을 여기서 재생한다.
             if (TryGetComponent<Animator>(out var animator))
@@ -42,7 +46,11 @@ namespace LDY.ObjectAnim {
             Apply(_mirror.Exit());
         }
 
-        private bool Accepts(Collider2D other) => string.IsNullOrEmpty(_rule.TriggerTag) || other.CompareTag(_rule.TriggerTag);
+        private bool Accepts(Collider2D other) {
+            if (string.IsNullOrEmpty(_rule.TriggerTag)) return true;
+            if (_rule.TriggerTag == ObjectAnimRules.BoxOnlyTrigger) return BoxOnlyButton.Accepts(other, out _);
+            return other.CompareTag(_rule.TriggerTag);
+        }
 
         private void Apply(PressEdge edge) {
             if (edge == PressEdge.Pressed) Play(_pressed);

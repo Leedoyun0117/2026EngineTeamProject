@@ -9,10 +9,16 @@ namespace LDY.ObjectAnim {
         public const string PlayerTag = "Player";
         public const string BoxTag = "Box";       // HES ButtonBox가 확인하는 태그
         public const string SwitchType = "HES.Script.Object.Switch";
+        // 상자 전용 버튼(LDY BoxOnlyButton): 태그가 아니라 상자 컴포넌트로 판정하므로, 드라이버가 버튼 컴포넌트에 물어보라는 표시.
+        public const string BoxOnlyTrigger = "#box-only";
+        public const string BoxOnlyButtonType = "LDY.BoxButton.BoxOnlyButton";
 
         public static readonly IReadOnlyList<ObjectAnimRule> All = new[] {
             // 버튼류: 트리거 진입/이탈을 HES 코드와 같은 조건으로 따라간다.
             Press("NormalButton", "NormalButton", "w1.button", ObjectAnimKind.PressLatch, AnyCollider,
+                new ClipSpec("idle", true), new ClipSpec("pressed")),
+            // 상자 전용 버튼: 눌림 표시도 상자일 때만. 래치/홀드는 버튼 설정을 따른다(드라이버가 읽음).
+            Press("BoxOnlyButtonW1", BoxOnlyButtonType, "w1.button", ObjectAnimKind.PressLatch, BoxOnlyTrigger,
                 new ClipSpec("idle", true), new ClipSpec("pressed")),
             Press("LongPressButton", "LongPressButton", "w1.long_press_button", ObjectAnimKind.PressHold, AnyCollider,
                 new ClipSpec("idle", true), new ClipSpec("hold")),

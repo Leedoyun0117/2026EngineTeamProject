@@ -69,6 +69,7 @@ namespace LDY.StageImport.Core {
         public static readonly Dictionary<string, (float x, float y)> ButtonPicks = new Dictionary<string, (float x, float y)> {
             // 2-6: 나타남 영역 둘 가까이에 버튼이 둘(LongPress 10.5,9.34 / Normal 27.5,6.34)이라 사용자가 Normal로 확정(버튼 문도 같은 버튼).
             ["2-6"] = (27.5f, 6.34f)
+            // 1-5는 중계를 쓰지 않는다: 드래그 UI·자르기 UI 앞 세 칸 묶음이 모두 "사라지는 블록"이라 SignalFixedLinks가 위치로 직접 잇는다.
         };
 
         public static string RelayName(string stageId) => RelayPrefix + stageId;
@@ -130,6 +131,11 @@ namespace LDY.StageImport.Core {
         public static bool JoinsRelay(SignalRequest request, RelayPlan plan, IReadOnlyList<SignalSource> sources) {
             if (plan == null || plan.Source == null || plan.Status == SignalLinkStatus.NeedsUser) return false;
             if (request.Kind != AreaFillKind.ButtonDoor && request.Kind != AreaFillKind.DisappearDoor) return false;
+            if (request.PinnedPoint.HasValue) {
+                var pinned = SignalFixedLinks.NearestTo(request.PinnedPoint.Value, sources);
+                return pinned != null && pinned.Id == plan.Source.Id;
+            }
+
             SignalSource nearest = null;
             var best = float.MaxValue;
             foreach (var s in sources.OrderBy(s => s.Id)) {

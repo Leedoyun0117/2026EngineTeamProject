@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using LDY.Flow.Core;
 using LDY.StageImport.Core;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -148,9 +149,18 @@ namespace LDY.TilesEditor {
             var list = new List<Target>();
             foreach (string g in AssetDatabase.FindAssets("t:Scene", new[] { ImportedFolder })) {
                 string path = AssetDatabase.GUIDToAssetPath(g);
-                var m = SceneName.Match(Path.GetFileName(path));
-                if (!m.Success || !StageGroundRules.IsLdy(path)) continue;
-                int world = int.Parse(m.Groups[1].Value);
+                string file = Path.GetFileName(path);
+                if (!StageGroundRules.IsLdy(path)) continue;
+                int world;
+                // 스테이지 개편: 파일 이름과 월드가 다른 씬(Stage1-5_1-5 = 새 1-5, Stage3-5_3-5 = 고아)은 흐름 id의 월드를 쓴다. 고아 씬은 건드리지 않는다.
+                if (StageLinkRule.TryPinnedId(file, out string pinnedId)) {
+                    if (!StageLinkRule.TryWorldOfId(pinnedId, out world)) continue;
+                } else {
+                    if (StageLinkRule.IsOrphan(file)) continue;
+                    var m = SceneName.Match(file);
+                    if (!m.Success) continue;
+                    world = int.Parse(m.Groups[1].Value);
+                }
                 if (Worlds.Contains(world)) list.Add(new Target(path, world));
             }
             return list.OrderBy(t => t.ScenePath, System.StringComparer.Ordinal).ToList();

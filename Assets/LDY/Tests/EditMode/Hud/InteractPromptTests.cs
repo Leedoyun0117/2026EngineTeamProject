@@ -37,6 +37,12 @@ namespace LDY.Tests {
         }
 
         [Test]
+        public void LockSwitchUsesPressCaption() {
+            var names = new[] { "HorizontalLockSwitch", "JJBInteractable" };
+            Assert.AreEqual("스위치 누르기", InteractVerbTable.Resolve(names, false));
+        }
+
+        [Test]
         public void UnknownTypeFallsBackToGeneric() {
             var names = new[] { "SomethingNew", "JJBInteractable" };
             Assert.AreEqual(InteractVerbTable.Fallback, InteractVerbTable.Resolve(names, false));

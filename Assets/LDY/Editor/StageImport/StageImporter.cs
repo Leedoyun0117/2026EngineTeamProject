@@ -16,6 +16,7 @@ namespace LDY.StageImportEditor {
             ("프리팹", new PrefabStep()),
             ("시작·골", new StartGoalStep()),
             ("영역", new AreaStep()),
+            ("스위치 연결", new LockSwitchLinkStep()),
             ("메모", new NoteStep()),
             ("카메라·범위", new FrameStep())
         };

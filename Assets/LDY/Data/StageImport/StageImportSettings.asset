@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f11dc21479d19714da9a301d41d5c25b, type: 3}
   m_Name: StageImportSettings
   m_EditorClassIdentifier: LDY.StageImport.Editor::LDY.StageImportEditor.StageImportSettings
-  jsonPath: Assets/LDY/Data/stages1.json
+  jsonPath: Assets/LDY/Data/stages_1204.json
   sceneFolder: Assets/LDY/Scenes/Imported
   firstIsTutorial: 1
   tutorialSuffix: T

@@ -27,6 +27,16 @@ namespace LDY.StageImportEditor {
         [MenuItem(Root + "Report Unmapped Blocks", priority = 12)]
         private static void ReportUnmapped() => UnmappedBlockReport.Run();
 
+        [MenuItem(Root + "Report Unmapped Blocks (Choose JSON...)", priority = 13)]
+        private static void ReportUnmappedChoose() {
+            var path = EditorUtility.OpenFilePanel("블록 매핑을 점검할 맵 JSON", "Assets/LDY/Data", "json");
+            if (string.IsNullOrEmpty(path)) return;
+            var project = System.IO.Path.GetDirectoryName(Application.dataPath) ?? "";
+            var relative = System.IO.Path.GetFullPath(path).Replace('\\', '/');
+            var root = System.IO.Path.GetFullPath(project).Replace('\\', '/').TrimEnd('/') + "/";
+            UnmappedBlockReport.Run(relative.StartsWith(root) ? relative.Substring(root.Length) : relative);
+        }
+
         [MenuItem(Root + "Disable Unlinked (Open Scene)", priority = 11)]
         private static void DisableUnlinked() {
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
@@ -50,6 +60,17 @@ namespace LDY.StageImportEditor {
             var source = ImportSource.Load(log);
             log.Print();
             if (source == null) return;
+
+            // 번호 개편으로 흐름 id와 씬 파일이 따로 노는 칸(StageLinkRule 고정 목록)은 기본 이름이 고아 씬과 겹친다.
+            // 한꺼번에 만들면 고아 씬 옆에 _v2가 생기므로, 줄마다 확인하는 Import Selected로만 만든다.
+            var renumbered = source.Jobs.Select(j => j.Assignment.StageId)
+                .Where(id => LDY.Flow.Core.StageLinkRule.TryGetOverride(id, out _)).ToList();
+            if (renumbered.Count > 0) {
+                EditorUtility.DisplayDialog("Import All From Slots",
+                    $"번호 개편으로 씬 파일이 기존(고아) 씬과 겹치는 칸이 있다: {string.Join(", ", renumbered)}\n" +
+                    "Import Selected에서 필요한 줄만 하나씩 만든다.", "확인");
+                return;
+            }
 
             var existing = source.Jobs.Count(j => j.SceneExists);
             var jobs = source.Jobs.ToList();

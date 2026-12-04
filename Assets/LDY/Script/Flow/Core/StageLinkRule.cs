@@ -36,14 +36,50 @@ namespace LDY.Flow.Core {
         }
 
         // 스테이지 개편으로 씬 파일 이름과 id가 어긋난 칸. 씬 파일은 이름을 바꾸지 않으므로 id -> 파일 이름을 직접 적는다.
-        // 새 2-5 = 기존 2-6 씬, 새 3-5 = 기존 3-6 씬. (기존 2-5·3-5 씬은 어느 칸에도 연결하지 않는다.)
+        // 새 1-5 = 새 JSON(stages_1204)에서 임포트한 Stage1-5_1-5 씬, 새 2-5 = 기존 2-6 씬, 새 3-5 = 기존 3-6 씬.
+        // 고아(어느 칸에도 연결하지 않음): 기존 1-5(Stage1-5.unity), 기존 2-5(Stage2-5_2-5.unity), 옛 3-5(Stage3-5_3-5.unity).
         private static readonly Dictionary<string, string> SceneFileOverrides = new Dictionary<string, string> {
+            ["1-5"] = "Stage1-5_1-5.unity",
             ["2-5"] = "Stage2-6_2-6.unity",
             ["3-5"] = "Stage3-6_3-6.unity"
         };
 
         public static bool TryGetOverride(string id, out string fileName) =>
             SceneFileOverrides.TryGetValue(id ?? "", out fileName);
+
+        // 씬 파일 이름이 지정(고정) 목록의 파일이면 그 칸의 id. 파일 이름만 보고 id를 추정하면 틀리는 도구가 월드를 정할 때 쓴다.
+        // 예: Stage1-5_1-5.unity -> "1-5".
+        public static bool TryPinnedId(string fileName, out string id) {
+            id = null;
+            var name = fileName ?? "";
+            foreach (var pair in SceneFileOverrides) {
+                if (pair.Value != name) continue;
+                id = pair.Key;
+                return true;
+            }
+
+            return false;
+        }
+
+        // 파일 이름은 지정 id의 기본 이름(Stage{id}.unity, Stage{id}_*.unity)인데 그 칸에 연결된 파일은 따로 있는 고아 씬.
+        // 예: Stage1-5.unity(기존 1-5), Stage2-5_2-5.unity(기존 2-5), Stage3-5_3-5.unity(옛 3-5). 도구가 건드리지 않게 거를 때 쓴다.
+        public static bool IsOrphan(string fileName) {
+            var name = fileName ?? "";
+            if (TryPinnedId(name, out _)) return false;
+            foreach (var id in SceneFileOverrides.Keys)
+                if (name == ImportedPrefix + id + ".unity" ||
+                    name.StartsWith(ImportedPrefix + id + "_", StringComparison.Ordinal))
+                    return true;
+            return false;
+        }
+
+        // 스테이지 id의 월드 번호. "1-5" -> 1. 읽지 못하면 false.
+        public static bool TryWorldOfId(string id, out int world) {
+            world = 0;
+            var text = id ?? "";
+            var dash = text.IndexOf('-');
+            return dash > 0 && int.TryParse(text.Substring(0, dash), out world);
+        }
 
         // Imported 씬 이름은 Stage{id}_{맵 이름}.unity 또는 Stage{id}.unity. 정확히 하나일 때만 연결한다.
         // 파일 이름 지정(SceneFileOverrides)이 있는 id는 그 파일만 본다.

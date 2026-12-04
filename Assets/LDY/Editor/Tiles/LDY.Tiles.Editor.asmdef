@@ -3,6 +3,7 @@
     "rootNamespace": "LDY.TilesEditor",
     "references": [
         "LDY.StageImport.Core",
+        "LDY.Flow.Core",
         "Unity.2D.Sprite.Editor"
     ],
     "includePlatforms": [

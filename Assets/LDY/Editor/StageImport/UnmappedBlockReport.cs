@@ -26,8 +26,9 @@ namespace LDY.StageImportEditor {
             { "l", new[] { "lrdoor" } }
         };
 
-        public static void Run() {
-            var jsonPath = StageImportPaths.FirstExistingJson();
+        // jsonPath가 null이면 StageImportSettings의 경로(없으면 후보 중 있는 것)를 읽는다.
+        public static void Run(string jsonPathOverride = null) {
+            var jsonPath = jsonPathOverride ?? StageImportPaths.ConfiguredJson();
             var map = AssetDatabase.LoadAssetAtPath<CustomBlockMap>(StageImportPaths.CustomMap);
             var sb = new StringBuilder("## Unmapped Blocks\n\n");
             sb.AppendLine($"- CustomBlockMap: `{StageImportPaths.CustomMap}` ({(map != null ? "있음" : "없음")})");
@@ -39,11 +40,11 @@ namespace LDY.StageImportEditor {
 
             var file = CursorStageParser.Parse(System.IO.File.ReadAllText(jsonPath));
             var prefabs = AllPrefabs();
-            sb.AppendLine("| 이름 | col | 항목 | 매핑 프리팹 | 상태 | 기본 스프라이트 | 후보(소유) |");
-            sb.AppendLine("|---|---|---|---|---|---|---|");
+            sb.AppendLine("| id | 이름 | col | 항목 | 매핑 프리팹 | 상태 | 기본 스프라이트 | 후보(소유) | 쓰인 맵(칸) |");
+            sb.AppendLine("|---|---|---|---|---|---|---|---|---|");
             foreach (var custom in file.Customs) {
                 var entry = FindEntry(map, custom.Name, out var viaAlias);
-                sb.AppendLine(Row(custom, entry, viaAlias, prefabs));
+                sb.AppendLine(Row(custom, entry, viaAlias, prefabs) + " " + Usage(file, custom.Id) + " |");
             }
 
             AppendTempAbsorb(sb);
@@ -52,7 +53,7 @@ namespace LDY.StageImportEditor {
 
         private static string Row(CustomBlock custom, CustomBlockMap.Entry entry, bool viaAlias, List<string> prefabs) {
             if (entry == null)
-                return $"| {custom.Name} | {custom.Col} | (항목 없음) | | 분홍 임시 블록 | | {Candidates(custom.Name, prefabs)} |";
+                return $"| {custom.Id} | {custom.Name} | {custom.Col} | (항목 없음) | | 분홍 임시 블록 | | {Candidates(custom.Name, prefabs)} |";
 
             var path = entry.prefab != null ? AssetDatabase.GetAssetPath(entry.prefab) : "";
             var status = entry.tile != CustomTileReplace.None ? "타일 대체"
@@ -62,8 +63,19 @@ namespace LDY.StageImportEditor {
                 : entry.skipIfEmpty ? "건너뜀" : "비어 있음(분홍 임시 블록)";
             var alias = viaAlias ? " (별칭)" : "";
             var empty = entry.prefab == null && entry.decoration == null && entry.tile == CustomTileReplace.None;
-            return $"| {custom.Name} | {custom.Col} | {entry.name}{alias} | {path} | {status} | {DefaultSprite(entry.prefab)} | " +
+            return $"| {custom.Id} | {custom.Name} | {custom.Col} | {entry.name}{alias} | {path} | {status} | {DefaultSprite(entry.prefab)} | " +
                    $"{(empty ? Candidates(custom.Name, prefabs) : "")} |";
+        }
+
+        // 이 custom id가 쓰인 맵 이름과 칸 수("1-5 ×4, 2-3 ×42").
+        private static string Usage(CursorStageFile file, string customId) {
+            var parts = new List<string>();
+            foreach (var stage in file.Stages) {
+                var count = stage.Cells.Count(c => c == customId);
+                if (count > 0) parts.Add($"{stage.Name} ×{count}");
+            }
+
+            return string.Join(", ", parts);
         }
 
         private static CustomBlockMap.Entry FindEntry(CustomBlockMap map, string name, out bool viaAlias) {

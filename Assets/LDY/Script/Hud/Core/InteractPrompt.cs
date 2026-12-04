@@ -24,7 +24,8 @@ namespace LDY.Hud.Core {
         // IInteract 구현은 지금 RopeInteractable 하나뿐이다(레버·버튼·상자는 아직 코드에 없음).
         // 생기면 예: new InteractVerb("LeverInteractable", "레버 당기기", null), new InteractVerb("BoxInteractable", "상자 밀기", "놓기")
         public static readonly IReadOnlyList<InteractVerb> Entries = new[] {
-            new InteractVerb("RopeInteractable", "로프 잡기", "놓기")
+            new InteractVerb("RopeInteractable", "로프 잡기", "놓기"),
+            new InteractVerb("HorizontalLockSwitch", "스위치 누르기", "놓기")
         };
 
         // typeNames는 가장 구체적인 타입부터 기반 타입 순서.

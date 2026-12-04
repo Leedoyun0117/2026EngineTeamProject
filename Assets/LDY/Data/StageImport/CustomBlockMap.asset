@@ -507,3 +507,18 @@ MonoBehaviour:
       \uD45C\uC2DC. \uC774 \uCE78\uC758 \uC5F4\uB9C8\uB2E4 \uAE30\uB465\uC744 \uC138\uC6B0\uACE0(\uC5C6\uC73C\uBA74
       \uAC00\uC6B4\uB370 \uD558\uB098), \uCE78 \uC790\uCCB4\uC5D0\uB294 \uC544\uBB34\uAC83\uB3C4
       \uB193\uC9C0 \uC54A\uC74C."
+  - name: "\uC8FD\uB294 \uBE14\uB85D"
+    aliases: []
+    prefab: {fileID: 0}
+    binding: 1
+    sizing: 0
+    tile: 3
+    decoration: {fileID: 0}
+    skipIfEmpty: 0
+    needsLink: 0
+    linkFields: []
+    locked: 0
+    note: "[\uD655\uC2E4] \uC9C0\uC815\uAC12: \uC6D4\uB4DC \uAC00\uC2DC(spike) \uD0C0\uC77C\uB85C
+      \uB300\uCCB4(Hazard \uB808\uC774\uC5B4, \uBC29\uD5A5\xB7\uCF5C\uB77C\uC774\uB354\uB294
+      \uAC00\uC2DC\uC640 \uAC19\uB2E4). \uC0C8 JSON(12-04)\uC5D0\uC11C \uBC14\uB2E5
+      \uC904\uACFC \uAC00\uC2DC \uC790\uB9AC\uC5D0 \uC4F0\uC784."
