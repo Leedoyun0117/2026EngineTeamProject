@@ -34,15 +34,17 @@ namespace LDY.Hive {
         private HiveState _state;
         private SwingFilter _filter;
         private Rigidbody2D _body;
+        private int BreakFrames => breakSprites == null ? 0 : breakSprites.Length;
         private Transform _player;
         private float _playerRefresh;
         private float _clock;
         private float _breakClock;
         private float _hangX;
         private bool _hasHangX;
-        private bool _landPending;
-        private Collider2D _ignoredContact;
-        private const float LandProbeMargin = 0.3f;
+        private float _trapTopY;
+        private bool _hasTrapTop;
+        private bool _vanishing;
+        private const float CastInset = 0.02f;
 
         public HivePhase Phase => _state.Phase;
         public bool CanBeCrushed => _state != null && _state.CanBeCrushed;
@@ -65,10 +67,43 @@ namespace LDY.Hive {
             if (!_state.Crush())
                 return;
 
+            // 곰덫 윗면에서 부서지는 모습을 보이도록, 곰덫 속으로 파고들었으면 아래 끝이 윗면에 오게 올린다.
+            var bounds = bodyCollider.bounds;
+            var lift = 0f;
+                if (_hasTrapTop) {
+                lift = TrapContactRule.LiftToTop(bounds.min.y, _trapTopY);
+                if (lift > 0f)
+                    MoveBy(new Vector2(0f, lift));
+            }
+
+            HiveDbg.Log($"부서짐: 벌집 아래 끝 y {bounds.min.y + lift:0.###} / 곰덫 윗면 y {(_hasTrapTop ? _trapTopY.ToString("0.###") : "(없음)")} / 위치 ({transform.position.x:0.##},{transform.position.y:0.##})");
             StopBody();
             bodyCollider.enabled = false;
             _breakClock = 0f;
             UpdateLethal();
+        }
+
+        // 곰덫이 닿았을 때 MouseTrap이 먼저 묻는다: 벌집 콜라이더 아래 끝이 곰덫 트리거 위 끝까지 내려왔을 때만 부순다.
+        public bool AcceptsTrap(Collider2D trapTrigger) {
+            if (!CanBeCrushed || trapTrigger == null || !bodyCollider.enabled)
+                return false;
+
+            var bottom = bodyCollider.bounds.min.y;
+            var top = trapTrigger.bounds.max.y;
+            var accepted = TrapContactRule.BottomReachesTop(bottom, top, settings.TrapTouchTolerance);
+            if (accepted) {
+                _trapTopY = top;
+                _hasTrapTop = true;
+            }
+
+            HiveDbg.Log($"곰덫 접촉 검사: 벌집 아래 끝 y {bottom:0.###} / 곰덫 윗면 y {top:0.###} → {(accepted ? "부숨" : "아직 위(무시)")}");
+            return accepted;
+        }
+
+        private void MoveBy(Vector2 delta) {
+            var position = _body.position + delta;
+            transform.position = new Vector3(position.x, position.y, transform.position.z);
+            _body.position = position;
         }
 
         private void LateUpdate() {
@@ -77,6 +112,13 @@ namespace LDY.Hive {
                 return;
 
             _clock += deltaTime;
+            if (_state.Phase == HivePhase.Crushed && !_vanishing && BreakCleanup.IsDone(_breakClock, BreakFrames, settings.BreakFps, settings.BreakLingerSeconds)) {
+                _vanishing = true;
+                HiveDbg.Log("부서진 뒤 정리: 벌집을 없앱니다");
+                Destroy(gameObject);
+                return;
+            }
+
             var angle = 0f;
             if (_state.Phase == HivePhase.Hanging && TryReadRope(out var tip, out var anchor)) {
                 _filter.Step(tip.x, tip.y, deltaTime);
@@ -101,59 +143,53 @@ namespace LDY.Hive {
         }
 
         private void FixedUpdate() {
-            // 안전장치: 떨어지는 중인데 몸이 Dynamic이 아니면(착지 대기도 아님) 다시 떨어지게 되돌린다.
-            if (_state.Phase == HivePhase.Falling && !_landPending && _body.bodyType != RigidbodyType2D.Dynamic) {
+            // 안전장치: 떨어지는 중인데 몸이 Dynamic이 아니면 다시 떨어지게 되돌린다.
+            if (_state.Phase == HivePhase.Falling && _body.bodyType != RigidbodyType2D.Dynamic) {
                 _body.bodyType = RigidbodyType2D.Dynamic;
                 _body.gravityScale = settings.GravityScale;
                 _body.constraints = RigidbodyConstraints2D.FreezePositionX | RigidbodyConstraints2D.FreezeRotation;
                 _body.linearVelocity = new Vector2(DropRule.HorizontalVelocity, 0f);
             }
 
-            // 땅 접촉은 한 틱 미룬다: 같은 틱에 곰덫이 먼저 부쉈으면 곰덫에 부서진 것으로 남는다.
-            if (!_landPending)
+            if (_state.Phase == HivePhase.Falling)
+                TryLandOnGround();
+        }
+
+        // 바닥 착지: 벌집 콜라이더 아래 끝에서 아래로 쏜 캐스트가 '이번 물리 틱 이동량 + 여유' 안에서 Ground를 찾았을 때만 인정한다.
+        // 공중에서 옆·위의 Ground에 닿은 것은 착지가 아니다.
+        private void TryLandOnGround() {
+            var bounds = bodyCollider.bounds;
+            var distance = GroundCastRule.CastDistance(_body.linearVelocity.y, Time.fixedDeltaTime, settings.GroundCastMargin);
+            var filter = new ContactFilter2D { useLayerMask = true, layerMask = groundMask, useTriggers = false };
+            var origin = new Vector2(bounds.center.x, bounds.min.y + CastInset);
+            var size = new Vector2(bounds.size.x * 0.9f, 0.02f);
+            var count = Physics2D.BoxCast(origin, size, 0f, Vector2.down, filter, _castHits, distance + CastInset);
+            var best = -1;
+            for (var i = 0; i < count; i++)
+                if (best < 0 || _castHits[i].point.y > _castHits[best].point.y)
+                    best = i;
+
+            if (best < 0)
                 return;
 
-            _landPending = false;
+            var groundY = _castHits[best].point.y;
+            var gap = bounds.min.y - groundY;
+            if (!GroundCastRule.Lands(true, gap, distance))
+                return;
+
             if (!_state.LandOnGround())
                 return;
 
-            // 깨지지 않고 착지한 자리에 남는다: 통과 가능한 트리거 그대로 두고 바닥 표면에 맞춰 고정한다.
-            SnapToGround();
+            // 깨지지 않고 착지한 자리에 남는다: 통과 가능한 트리거 그대로 두고 아래 끝을 바닥 표면에 맞춰 고정한다.
+            var speed = _body.linearVelocity.y;
+            StopBody();
+            MoveBy(new Vector2(0f, -GroundCastRule.DropToGround(bounds.min.y, groundY)));
+            HiveDbg.Log($"착지: 벌집 아래 끝 y {bounds.min.y:0.###} → 바닥 y {groundY:0.###} (캐스트 거리 {distance:0.###}, 속도 {speed:0.##})");
             _clock = 0f;
             UpdateLethal();
         }
 
-        private void OnTriggerEnter2D(Collider2D other) {
-            TryLand(other);
-        }
-
-        // 놓친 진입(겹친 채 떨어짐)도 다시 판정한다.
-        private void OnTriggerStay2D(Collider2D other) {
-            TryLand(other);
-        }
-
-        // 착지는 "벌집 바로 아래에 Ground가 실제로 있을 때"만 인정한다.
-        // 옆·위의 Ground 레이어 물체(벽, 천장, 겹친 판)에 닿은 것만으로 멈추면 공중에 고정되기 때문이다. 인정 못 하면 계속 떨어진다.
-        private void TryLand(Collider2D other) {
-            if (_state.Phase != HivePhase.Falling || other.isTrigger || _landPending)
-                return;
-
-            if ((groundMask.value & (1 << other.gameObject.layer)) == 0)
-                return;
-
-            var bounds = bodyCollider.bounds;
-            var hit = Physics2D.Raycast(bounds.center, Vector2.down, bounds.extents.y + LandProbeMargin, groundMask);
-            if (hit.collider == null || hit.point.y > bounds.center.y) {
-                if (_ignoredContact != other) {
-                    _ignoredContact = other;
-                    Debug.LogWarning($"{nameof(HiveController)}: '{other.name}'(Ground 레이어)에 닿았지만 벌집 아래가 아니라서 착지로 보지 않고 계속 떨어집니다.", other);
-                }
-                return;
-            }
-
-            StopBody();
-            _landPending = true;
-        }
+        private readonly RaycastHit2D[] _castHits = new RaycastHit2D[8];
 
         private bool TryReadRope(out Vector2 tip, out Vector2 anchor) {
             tip = default;
@@ -180,18 +216,6 @@ namespace LDY.Hive {
             _body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             _body.linearVelocity = new Vector2(DropRule.HorizontalVelocity, 0f);
             _clock = 0f;
-        }
-
-        // 착지 틱까지 바닥에 살짝 파고들 수 있어, 벌집 위에서 아래로 쏜 선이 닿는 바닥 표면에 아래쪽을 맞춘다.
-        private void SnapToGround() {
-            var bounds = bodyCollider.bounds;
-            var hit = Physics2D.Raycast(new Vector2(bounds.center.x, bounds.max.y), Vector2.down, bounds.size.y + 2f, groundMask);
-            if (hit.collider == null)
-                return;
-
-            var position = new Vector2(_body.position.x, hit.point.y + bounds.extents.y);
-            transform.position = new Vector3(position.x, position.y, transform.position.z);
-            _body.position = position;
         }
 
         private void StopBody() {

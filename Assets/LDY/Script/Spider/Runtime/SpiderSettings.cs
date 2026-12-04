@@ -76,6 +76,39 @@ namespace LDY.Spider {
         [SerializeField] [Min(0f)] private float deathHold = 0.5f;
         [SerializeField] [Min(0f)] private float deathFade = 1f;
 
+        [Header("Life (제자리 고정 거미의 생동감)")]
+        [Tooltip("좌우 흔들림 진폭(칸). 몸은 고정점 기준 lifeMaxOffset 안에 머문다")]
+        [SerializeField] [Min(0f)] private float swayAmplitudeX = 0.12f;
+        [SerializeField] [Min(0.1f)] private float swayPeriodX = 4.3f;
+        [Tooltip("위아래 숨쉬기 진폭(칸)")]
+        [SerializeField] [Min(0f)] private float breathAmplitudeY = 0.08f;
+        [SerializeField] [Min(0.1f)] private float breathPeriodY = 2.6f;
+        [Tooltip("흔들림·숨쉬기·웅크림 합이 고정점에서 벗어날 수 있는 한계(칸)")]
+        [SerializeField] [Min(0f)] private float lifeMaxOffset = 0.3f;
+        [Tooltip("쉬는 동안 발끝을 살짝 드는 높이(칸)")]
+        [SerializeField] [Min(0f)] private float toeLiftHeight = 0.18f;
+        [Tooltip("한 다리가 발끝을 드는 간격(초). 다리마다 아래 차이가 더해져 박자가 다르다")]
+        [SerializeField] [Min(0.3f)] private float toeLiftPeriod = 2.8f;
+        [SerializeField] [Min(0f)] private float toePeriodSpread = 0.6f;
+        [SerializeField] [Min(0.05f)] private float toeLiftDuration = 0.45f;
+        [Tooltip("가끔 한 다리가 발 위치를 옮겨 딛는 간격 범위(초)")]
+        [SerializeField] [Min(0.5f)] private float restepMinSeconds = 3f;
+        [SerializeField] [Min(0.5f)] private float restepMaxSeconds = 6f;
+        [Tooltip("옮겨 딛을 때 원래 발 위치에서 벗어나는 최대 거리(칸)")]
+        [SerializeField] [Min(0f)] private float restepShift = 0.5f;
+        [Tooltip("플레이어 쪽으로 몸을 기울이는 최대 각도(도)")]
+        [SerializeField] [Min(0f)] private float lookLeanDegrees = 4f;
+        [Tooltip("이 거리(칸) 안에서 가까울수록 더 기울인다")]
+        [SerializeField] [Min(0.1f)] private float lookRange = 14f;
+        [Tooltip("공격 예고 중 몸을 낮추는 깊이(칸)")]
+        [SerializeField] [Min(0f)] private float crouchDepth = 0.25f;
+        [Tooltip("찍는 순간 튕기듯 오르는 높이(칸)와 걸리는 시간(초)")]
+        [SerializeField] [Min(0f)] private float springHeight = 0.2f;
+        [SerializeField] [Min(0.01f)] private float springRiseTime = 0.1f;
+        [SerializeField] [Min(0.01f)] private float springDecayTime = 0.35f;
+        [Tooltip("공격 구역을 벗어나도 이 시간(초) 안에 돌아오면 안에 있던 것으로 본다(경계 떨림 방지)")]
+        [SerializeField] [Min(0f)] private float zoneExitGrace = 0.3f;
+
         [Header("Telegraph Marker")]
         [SerializeField] [Min(0.1f)] private float markerBlinkHz = 6f;
         [SerializeField] [Range(0.05f, 1f)] private float markerStartScale = 0.25f;
@@ -110,6 +143,21 @@ namespace LDY.Spider {
         public float DeathFade => deathFade;
         public float MarkerBlinkHz => markerBlinkHz;
         public float MarkerStartScale => markerStartScale;
+
+        public float RestepShift => restepShift;
+        public float ZoneExitGrace => zoneExitGrace;
+
+        public LifeTuning ToLifeTuning() {
+            return new LifeTuning {
+                SwayAmplitudeX = swayAmplitudeX, SwayPeriodX = swayPeriodX,
+                BreathAmplitudeY = breathAmplitudeY, BreathPeriodY = breathPeriodY, MaxOffset = lifeMaxOffset,
+                ToeLiftHeight = toeLiftHeight, ToeLiftPeriod = toeLiftPeriod, ToePeriodSpread = toePeriodSpread,
+                ToeLiftDuration = toeLiftDuration, RestepMin = restepMinSeconds, RestepMax = restepMaxSeconds,
+                RestepShift = restepShift, LookLeanDegrees = lookLeanDegrees, LookRange = lookRange,
+                CrouchDepth = crouchDepth, SpringHeight = springHeight, SpringRiseTime = springRiseTime,
+                SpringDecayTime = springDecayTime
+            };
+        }
 
         public SpiderBrainConfig ToBrainConfig(int legCount, CombatZone zone) {
             return new SpiderBrainConfig {

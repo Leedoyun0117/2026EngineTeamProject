@@ -13,6 +13,7 @@ namespace LDY.Spider {
         [SerializeField] private MouseTrapView view;
 
         private readonly TrapState _state = new TrapState();
+        private Collider2D _trigger;
 
         public bool IsArmed => _state.Phase == TrapPhase.Armed;
 
@@ -21,6 +22,13 @@ namespace LDY.Spider {
             body.mass = settings.RestMass;
             body.gravityScale = settings.GravityScale;
             body.freezeRotation = true;
+            foreach (var candidate in GetComponents<Collider2D>()) {
+                if (!candidate.isTrigger)
+                    continue;
+
+                _trigger = candidate;
+                break;
+            }
         }
 
         private void OnTriggerEnter2D(Collider2D other) {
@@ -36,9 +44,21 @@ namespace LDY.Spider {
                 return;
             }
 
-            // 이미 죽었거나 도망 중인 거미에 닿으면 곰덫은 작동하지 않고 그대로 남는다.
+            TryCrushVictim(other);
+        }
+
+        // 몸이 겹쳐 있는 동안에도 다시 묻는다: 벌집처럼 '아래 끝이 윗면까지 내려와야' 부서지는 대상은 처음 닿은 순간에는 거절될 수 있다.
+        private void OnTriggerStay2D(Collider2D other) {
+            if (other.CompareTag(PlayerTag) || other.GetComponentInParent<ISeverable>() != null)
+                return;
+
+            TryCrushVictim(other);
+        }
+
+        // 이미 죽었거나 도망 중인 거미에 닿으면 곰덫은 작동하지 않고 그대로 남는다.
+        private void TryCrushVictim(Collider2D other) {
             var victim = other.GetComponentInParent<ITrapVictim>();
-            if (victim != null && victim.CanBeCrushed)
+            if (victim != null && victim.CanBeCrushed && victim.AcceptsTrap(_trigger))
                 Resolve(_state.BodyTouched(), null, null, victim);
         }
 

@@ -67,6 +67,10 @@ namespace LDY.HiveEditor {
         private const float ProjectPpu = 40f;
         // beehive.aseprite 캔버스 40x80픽셀 = 1x2칸, bee.aseprite 16x16픽셀 = 0.4칸
         private static readonly Vector2 HiveCanvasPixels = new Vector2(40f, 80f);
+        // 캔버스를 읽어 확인한 그림 영역(위 줄기 8줄 제외): 몸통 34x67픽셀, 몸통 아래 끝이 캔버스 아래에서 5픽셀 위.
+        // 모든 프레임 스프라이트의 피벗은 캔버스 아래 가운데라서, 그림은 프레임 오브젝트 위치에서 위로 자란다.
+        private static readonly Vector2 HiveBodyPixels = new Vector2(34f, 67f);
+        private const float HiveBodyBottomPixels = 5f;
         private const int HiveFrames = 6; // 태그: idle 0-1, fall 2, break 3-5 (파일에서 읽어 확인한 값)
         private const int BeeFrames = 2;  // 태그: fly_ 0-1
         private const float BeeRadius = 0.15f;
@@ -158,13 +162,16 @@ namespace LDY.HiveEditor {
             body.bodyType = RigidbodyType2D.Kinematic;
             body.gravityScale = 0f;
 
+            // 루트 = 캔버스 한가운데(로프 끝에서 캔버스 절반만큼 아래). 콜라이더는 줄기를 뺀 몸통 그림 영역에, 그림은 캔버스 아래 끝이 콜라이더 아래 끝 -5px에 오게 내린다.
             var size = HiveCanvasPixels / ProjectPpu;
             var box = root.AddComponent<BoxCollider2D>();
             box.isTrigger = true;
-            box.size = size;
+            box.size = HiveBodyPixels / ProjectPpu;
+            box.offset = new Vector2(0f, (-HiveCanvasPixels.y * 0.5f + HiveBodyBottomPixels + HiveBodyPixels.y * 0.5f) / ProjectPpu);
 
             var visual = new GameObject("Visual");
             visual.transform.SetParent(root.transform, false);
+            visual.transform.localPosition = new Vector3(0f, -size.y * 0.5f, 0f);
             visual.transform.localScale = Vector3.one * (frames[0].pixelsPerUnit / ProjectPpu);
             var renderer = visual.AddComponent<SpriteRenderer>();
             renderer.sprite = frames[0];

@@ -19,9 +19,11 @@ namespace LDY.Spider {
         [Tooltip("켜면 고정 모드의 공격 조건이 '플레이어가 아래 공격 구역 안에 있음'이 된다. 사거리 밖 목표는 닿는 곳까지만 찍는다")]
         [SerializeField] private bool useAttackZone = true;
         [Tooltip("공격 구역의 왼쪽 아래 모서리(월드 좌표)")]
-        [SerializeField] private Vector2 zoneMin = new Vector2(56f, 2f);
+        [SerializeField] private Vector2 zoneMin = new Vector2(60f, 2f);
         [Tooltip("공격 구역의 오른쪽 위 모서리(월드 좌표)")]
-        [SerializeField] private Vector2 zoneMax = new Vector2(68f, 8f);
+        [SerializeField] private Vector2 zoneMax = new Vector2(63.5f, 3.6f);
+        [Tooltip("구역에 처음 들어온 뒤 첫 공격(예고 표시)까지 기다리는 시간(초). 구역을 벗어나면 다시 센다")]
+        [SerializeField] [Min(0f)] private float zoneEntryDelay = 0.4f;
         [Tooltip("완전히 펴진 다리 끝을 피하는 여유(월드 거리)")]
         [SerializeField] [Min(0f)] private float reachMargin = 0.1f;
         [SerializeField] private UnityEvent onDefeated;
@@ -56,9 +58,14 @@ namespace LDY.Spider {
         private bool _hasPlayer;
         private bool _inZone;
         private bool _zoneGated;
+        private ZoneEntryGate _entryGate = new ZoneEntryGate(0.4f);
+        private LifeTuning _life;
+        private RestepClock _restep;
+        private float _lifeTime;
 
         public bool IsPinned => pinnedInPlace;
         public bool IsDead => _vitality.IsDead;
+        public bool AcceptsTrap(Collider2D trapTrigger) => CanBeCrushed;
         public bool CanBeCrushed => _vitality.CanBeKilled(_brain != null && _brain.IsFleeing);
 
         public event Action Defeated;
@@ -73,7 +80,10 @@ namespace LDY.Spider {
                 leg.SeverRequested += OnSeverRequested;
             }
 
+            _life = settings.ToLifeTuning();
+            _restep = new RestepClock(_life.RestepMin, _life.RestepMax, () => UnityEngine.Random.value);
             _zoneGated = pinnedInPlace && useAttackZone;
+            _entryGate = new ZoneEntryGate(zoneEntryDelay, settings.ZoneExitGrace);
             var config = settings.ToBrainConfig(legs.Length, CurrentZone());
             config.Pinned = pinnedInPlace;
             config.ZoneGated = _zoneGated;
@@ -134,7 +144,7 @@ namespace LDY.Spider {
                 _playerY = y;
             }
 
-            UpdateZone();
+            UpdateZone(deltaTime);
 
             // 고정이면 추적기를 돌리지 않아 _tracker.X가 배치 x에 머문다. 위치도 매 틱 배치 위치로 되돌린다.
             if (!pinnedInPlace)
@@ -147,11 +157,14 @@ namespace LDY.Spider {
 
             _brain.Tick(deltaTime, _playerX, _tracker.X, _socketX);
             var rise = RiseOffset();
-            var offset = new Vector2(RecoilOffset(), rise + _impact.Step(deltaTime));
+            _lifeTime += deltaTime;
+            var life = LifeBodyOffset();
+            var offset = new Vector2(RecoilOffset() + life.X, rise + _impact.Step(deltaTime) + life.Y);
             bodyView.Tick(deltaTime, offset, _lean.Step(LeanTarget(), settings.LeanRate, deltaTime), _brain.State,
                 _brain.Elapsed);
 
             PlaceFeet(deltaTime);
+            ApplyRestLegLife(deltaTime);
             DriveAttackLeg(deltaTime);
             FlailRemainingLegs();
             DriveLegs();
@@ -160,7 +173,7 @@ namespace LDY.Spider {
 
         private AttackZone Zone => new AttackZone(zoneMin.x, zoneMin.y, zoneMax.x, zoneMax.y);
 
-        private void UpdateZone() {
+        private void UpdateZone(float deltaTime) {
             var inside = _hasPlayer && Zone.Contains(_playerX, _playerY);
             if (inside != _inZone) {
                 _inZone = inside;
@@ -169,7 +182,46 @@ namespace LDY.Spider {
                     : $"공격 구역 이탈: 플레이어 ({_playerX:0.##},{_playerY:0.##})");
             }
 
-            _brain.PlayerInZone = inside;
+            // 구역에 처음 들어온 뒤 대기 시간이 지나야 공격을 시작한다.
+            _brain.PlayerInZone = _entryGate.Step(inside, deltaTime);
+        }
+
+        // 제자리 고정일 때만: 숨쉬기·좌우 흔들림에 공격 예고 중 웅크림과 찍는 순간의 튕김을 더하고, 합이 한계를 넘지 않게 한다.
+        private Vec2 LifeBodyOffset() {
+            if (!pinnedInPlace || _brain.IsFleeing || _brain.State == SpiderState.Hurt)
+                return Vec2.Zero;
+
+            var idle = LifeMotion.Idle(_lifeTime, _life);
+            var attackY = LifeMotion.AttackY(_brain.State, _brain.Progress, _brain.Elapsed, _life);
+            return LifeMotion.Clamp(new Vec2(idle.X, idle.Y + attackY), _life.MaxOffset);
+        }
+
+        private bool IsResting => pinnedInPlace && (_brain.State == SpiderState.Idle || _brain.State == SpiderState.Aim);
+
+        // 쉬는 동안: 다리마다 다른 박자로 발끝을 살짝 들었다 놓고, 가끔(3~6초) 한 다리씩 발 위치를 옮겨 딛는다.
+        private void ApplyRestLegLife(float deltaTime) {
+            if (!IsResting)
+                return;
+
+            for (var i = 0; i < legs.Length; i++) {
+                if (_planter.PhaseOf(i) != LegPhase.Planted || !_brain.IsLegAlive(i))
+                    continue;
+
+                var tip = _tips[i];
+                _tips[i] = new Vec2(tip.X, tip.Y + LifeMotion.ToeLift(_lifeTime, i, _life));
+            }
+
+            if (!_restep.Step(deltaTime, true, () => UnityEngine.Random.value))
+                return;
+
+            var leg = UnityEngine.Random.Range(0, legs.Length);
+            if (!_brain.IsLegAlive(leg))
+                return;
+
+            var shift = (UnityEngine.Random.value * 2f - 1f) * _life.RestepShift;
+            var target = new Vec2(_tracker.X + _restOffsetX[leg] + shift, _planter.Planted(leg).Y);
+            if (_planter.TryStepTo(leg, target))
+                SpiderDbg.Log($"발 옮겨 딛기: 다리{leg} → x {target.X:0.##} (원래 자리에서 {shift:0.##})");
         }
 
         private CombatZone CurrentZone() {
@@ -280,12 +332,21 @@ namespace LDY.Spider {
             return PinRule.Recoil(pinnedInPlace, _recoilDirection * settings.HurtRecoil * Easing.Pulse(progress));
         }
 
+        // 플레이어 쪽으로 몸을 약간 기울인다(가까울수록 더). 도망·피격 중에는 하지 않는다.
+        private float LookLean() {
+            if (!pinnedInPlace || !_hasPlayer || _brain.IsFleeing || _brain.State == SpiderState.Hurt)
+                return 0f;
+
+            return LifeMotion.LookLean(_playerX, _tracker.X, _life.LookRange, _life.LookLeanDegrees);
+        }
+
         private float LeanTarget() {
             var leg = _brain.ActiveLeg;
             if (!_brain.IsLegAlive(leg))
-                return 0f;
+                return LookLean();
 
-            return BodyPose.LeanTarget(_brain.State, legs[leg].Socket.X - _tracker.X, settings.LeanDegrees);
+            var attack = BodyPose.LeanTarget(_brain.State, legs[leg].Socket.X - _tracker.X, settings.LeanDegrees);
+            return attack != 0f ? attack : LookLean();
         }
 
         private void OnStateChanged(SpiderState state) {

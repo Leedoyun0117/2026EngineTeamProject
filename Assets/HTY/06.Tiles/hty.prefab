@@ -94,7 +94,7 @@ Tilemap:
     second:
       serializedVersion: 2
       m_TileIndex: 1
-      m_TileSpriteIndex: 1
+      m_TileSpriteIndex: 4294967295
       m_TileMatrixIndex: 0
       m_TileColorIndex: 0
       m_TileObjectToInstantiateIndex: 1
@@ -119,8 +119,6 @@ Tilemap:
   m_TileSpriteArray:
   - m_RefCount: 1
     m_Data: {fileID: 775604485424565145, guid: a811942150c84dc468a4c01c7e9835ab, type: 3}
-  - m_RefCount: 1
-    m_Data: {fileID: -1582149735, guid: a61f20ad0ad6e1d4c895ba50eeb008ee, type: 3}
   m_TileMatrixArray:
   - m_RefCount: 2
     m_Data:
@@ -437,7 +435,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7360392954210480623, guid: 021ac7a6196d7a548a2d98f1d336e10b, type: 3}
   m_PrefabInstance: {fileID: 8745525589525889685}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &4878933640509282650
+--- !u!114 &5595374577157920993
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

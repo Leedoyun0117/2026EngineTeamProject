@@ -60,6 +60,14 @@ namespace LDY.Hive {
         [Tooltip("새로 나오는 벌이 벌집 중심에서 퍼지는 반지름")]
         [SerializeField] [Min(0f)] private float beeSpawnSpread = 0.4f;
 
+        [Header("부서짐·착지")]
+        [Tooltip("벌집 콜라이더 아래 끝이 곰덫 트리거 위 끝에서 이만큼(칸) 위에만 와도 닿은 것으로 본다")]
+        [SerializeField] [Min(0f)] private float trapTouchTolerance = 0.05f;
+        [Tooltip("바닥 착지 판정: 아래 캐스트가 '이번 물리 틱 이동량 + 이 여유(칸)' 안에서 Ground를 찾으면 착지")]
+        [SerializeField] [Min(0f)] private float groundCastMargin = 0.05f;
+        [Tooltip("break 애니메이션이 끝난 뒤 벌집이 사라지기까지의 시간(초)")]
+        [SerializeField] [Min(0f)] private float breakLingerSeconds = 0.3f;
+
         [Header("그림 재생")]
         [SerializeField] [Min(0.1f)] private float idleFps = 3f;
         [SerializeField] [Min(0.1f)] private float breakFps = 10f;
@@ -76,6 +84,9 @@ namespace LDY.Hive {
         public int GroundBeeMax => Mathf.Max(groundBeeMax, decorBeeCount);
         public float GroundBeeInterval => groundBeeInterval;
         public float BeeSpawnSpread => beeSpawnSpread;
+        public float TrapTouchTolerance => trapTouchTolerance;
+        public float GroundCastMargin => groundCastMargin;
+        public float BreakLingerSeconds => breakLingerSeconds;
         public float IdleFps => idleFps;
         public float BreakFps => breakFps;
         public float BeeFlapFps => beeFlapFps;

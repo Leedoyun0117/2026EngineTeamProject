@@ -50,3 +50,35 @@ namespace LDY.Spider {
         public void OnDefeated() => Blocking = false;
     }
 }
+
+namespace LDY.Spider {
+    // 공격 구역에 처음 들어온 뒤 delay초가 지나야 공격을 시작하게 한다(예고를 볼 시간). 구역을 벗어나면 다시 센다.
+    public sealed class ZoneEntryGate {
+        private readonly float _delay;
+        private readonly float _exitGrace;
+        private float _inside;
+        private float _outside;
+
+        public ZoneEntryGate(float delay, float exitGrace = 0f) {
+            _delay = delay;
+            _exitGrace = exitGrace;
+        }
+
+        public bool Ready => _inside >= _delay && _inside > 0f;
+
+        public bool Step(bool inZone, float deltaTime) {
+            // 경계에서 잠깐 벗어났다 돌아오는 것(발 y가 구역 밑변에 걸치는 등)은 안에 있던 것으로 본다.
+            if (inZone) {
+                _outside = 0f;
+                _inside += deltaTime;
+            }
+            else {
+                _outside += deltaTime;
+                if (_outside > _exitGrace)
+                    _inside = 0f;
+            }
+
+            return _inside >= _delay && _inside > 0f;
+        }
+    }
+}
