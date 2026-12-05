@@ -34,6 +34,8 @@ public class CursorLighting_HTY : MonoBehaviour, ISkill_HTY
     public void Enter()
     {
         _isLight = false;
+        _light.pointLightInnerRadius = 0.7f;
+        _light.pointLightOuterRadius = 2f;
     }
 
     public void UpdateState()
@@ -46,8 +48,8 @@ public class CursorLighting_HTY : MonoBehaviour, ISkill_HTY
 
     public void Exit()
     {
-        _light.pointLightInnerRadius = 0.3f;
-        _light.pointLightOuterRadius = 0.7f;
+        _light.pointLightInnerRadius = 0.7f;
+        _light.pointLightOuterRadius = 2f;
         _isLight = false;
     }
 }
