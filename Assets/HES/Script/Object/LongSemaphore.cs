@@ -9,6 +9,7 @@ namespace HES.Script.Object {
             if (collision.CompareTag("Player") || collision.CompareTag("Box")) {
                 SfxPlayer.Play(SfxKey.ButtonPress);
                 Receiver.Instance.response = true;
+                Receiver.Instance.Response();
             }
         }
 
