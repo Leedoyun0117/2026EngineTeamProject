@@ -39,6 +39,7 @@ namespace HTY._01.Scripts.Skill
 
         private void Start()
         {
+            _utilityCompo = GetComponent<Utility_HTY>();
             SetStateDict();
             StartCoroutine(Init());
         }
