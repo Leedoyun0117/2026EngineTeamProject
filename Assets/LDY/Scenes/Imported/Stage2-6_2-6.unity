@@ -1638,6 +1638,10 @@ PrefabInstance:
       value: SignalBlockStage2_LDY (3)
       objectReference: {fileID: 0}
     - target: {fileID: 5990095619530639401, guid: f27d4c4081423d948807d92454c033f3, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 5990095619530639401, guid: f27d4c4081423d948807d92454c033f3, type: 3}
       propertyPath: m_TagString
       value: Visible
       objectReference: {fileID: 0}
@@ -1744,6 +1748,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7203451307560380818, guid: 8240c818878f51f4e85a7217cf3686a3, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 6200000, guid: 019de775d98a4c648ace45e888bef39e, type: 2}
     - target: {fileID: 7579932944574373311, guid: 8240c818878f51f4e85a7217cf3686a3, type: 3}
       propertyPath: m_Name
       value: LongPressButton
@@ -5515,6 +5523,18 @@ PrefabInstance:
     - target: {fileID: 1253588707160130633, guid: c1217f84f15d3c44fbbf85b4721bab52, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4102763686284581718, guid: c1217f84f15d3c44fbbf85b4721bab52, type: 3}
+      propertyPath: m_Size.x
+      value: 0.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 4102763686284581718, guid: c1217f84f15d3c44fbbf85b4721bab52, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 6200000, guid: 019de775d98a4c648ace45e888bef39e, type: 2}
+    - target: {fileID: 4709209619373614783, guid: c1217f84f15d3c44fbbf85b4721bab52, type: 3}
+      propertyPath: whatIsGround.m_Bits
+      value: 576
       objectReference: {fileID: 0}
     - target: {fileID: 7202616200412562949, guid: c1217f84f15d3c44fbbf85b4721bab52, type: 3}
       propertyPath: m_Name
