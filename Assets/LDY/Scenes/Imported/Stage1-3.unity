@@ -409,7 +409,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7917946741821938371, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -909,6 +909,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 43275021777933603, guid: b3b9af77302f1f440b225084917adcb4, type: 3}
+      propertyPath: groundLayer.m_Bits
+      value: 2112
+      objectReference: {fileID: 0}
     - target: {fileID: 3378044624333713872, guid: b3b9af77302f1f440b225084917adcb4, type: 3}
       propertyPath: m_ConnectedAnchor.x
       value: 2.5
@@ -1508,6 +1512,10 @@ PrefabInstance:
       propertyPath: m_UseOneWay
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6411965524741227506, guid: 097cddffc8df6164c999290151892189, type: 3}
+      propertyPath: moveDistance
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7097063604153172094, guid: 097cddffc8df6164c999290151892189, type: 3}
       propertyPath: m_LocalPosition.x
       value: 32.6
@@ -2011,7 +2019,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6411965524741227506, guid: 097cddffc8df6164c999290151892189, type: 3}
       propertyPath: moveDistance
-      value: 3
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 6411965524741227506, guid: 097cddffc8df6164c999290151892189, type: 3}
       propertyPath: moveDirection.x
@@ -5466,7 +5474,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6411965524741227506, guid: 097cddffc8df6164c999290151892189, type: 3}
       propertyPath: moveDistance
-      value: 3
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 6411965524741227506, guid: 097cddffc8df6164c999290151892189, type: 3}
       propertyPath: moveDirection.x
@@ -5594,7 +5602,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6411965524741227506, guid: 097cddffc8df6164c999290151892189, type: 3}
       propertyPath: moveDistance
-      value: 3
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6411965524741227506, guid: 097cddffc8df6164c999290151892189, type: 3}
       propertyPath: moveDirection.x
