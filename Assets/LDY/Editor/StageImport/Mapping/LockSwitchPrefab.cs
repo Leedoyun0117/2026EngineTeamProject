@@ -41,8 +41,9 @@ namespace LDY.StageImportEditor {
                 var renderer = root.AddComponent<SpriteRenderer>();
                 var art = AssetDatabase.LoadAssetAtPath<GameObject>(ArtSource);
                 var artRenderer = art != null ? art.GetComponent<SpriteRenderer>() : null;
+                var w1Art = LoadFrame0(); // W1 전용 그림(lockswitch_w1.aseprite)이 있으면 그것을 쓴다
                 if (artRenderer != null) {
-                    renderer.sprite = artRenderer.sprite;
+                    renderer.sprite = w1Art != null ? w1Art : artRenderer.sprite;
                     renderer.sharedMaterial = artRenderer.sharedMaterial;
                     renderer.sortingLayerID = artRenderer.sortingLayerID;
                     renderer.sortingOrder = artRenderer.sortingOrder;
@@ -51,6 +52,7 @@ namespace LDY.StageImportEditor {
                 var box = root.AddComponent<BoxCollider2D>();
                 box.isTrigger = true;
                 box.size = renderer.sprite != null ? (Vector2)renderer.sprite.bounds.size : Vector2.one;
+                box.offset = renderer.sprite != null ? (Vector2)renderer.sprite.bounds.center : Vector2.zero; // 피벗이 아래 가운데인 그림
 
                 var component = root.AddComponent(type);
                 var so = new SerializedObject(component);
@@ -65,6 +67,14 @@ namespace LDY.StageImportEditor {
             finally {
                 Object.DestroyImmediate(root);
             }
+        }
+
+        public const string ArtPath = "Assets/LDY/Sprites/stage1_music_objects/lockswitch_w1.aseprite";
+
+        private static Sprite LoadFrame0() {
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(ArtPath))
+                if (asset is Sprite sprite && sprite.name == "Frame_0") return sprite;
+            return null;
         }
 
         private static Type FindType(string fullName) {

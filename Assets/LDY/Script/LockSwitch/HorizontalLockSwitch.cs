@@ -58,6 +58,14 @@ namespace LDY.LockSwitch {
             return true;
         }
 
+        private bool _externalArt;
+
+        // ObjectAnim이 body 그림을 태그로 재생한다. 램프 색 표시는 숨기고 더 쓰지 않는다.
+        public void UseExternalArt() {
+            _externalArt = true;
+            if (_lamp != null) _lamp.gameObject.SetActive(false);
+        }
+
         private bool HasArt => offSprite != null && litSprite != null && pressedSprite != null;
 
         private void BuildLamp() {
@@ -74,6 +82,7 @@ namespace LDY.LockSwitch {
 
         private void Refresh() {
             var phase = Phase;
+            if (_externalArt) return;
             if (HasArt && body != null) {
                 body.sprite = phase == LockSwitchPhase.Pressed ? pressedSprite : phase == LockSwitchPhase.Lit ? litSprite : offSprite;
                 return;

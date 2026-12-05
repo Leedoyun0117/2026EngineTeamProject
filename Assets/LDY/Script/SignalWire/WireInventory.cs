@@ -47,6 +47,8 @@ namespace LDY.SignalWire {
                 inventory.Links.Add(link);
             }
 
+            DropInactiveTwins(inventory.Links);
+
             // 같은 소스가 항상 같은 색을 받도록 위치 순으로 정렬한다.
             inventory.Links.Sort((a, b) => {
                 var pa = a.Source.transform.position;
@@ -55,6 +57,29 @@ namespace LDY.SignalWire {
                 return c != 0 ? c : pa.y.CompareTo(pb.y);
             });
             return inventory;
+        }
+
+        // 꺼 둔 원래 소스(예: 포탄 스위치로 바꾸고 비활성으로 남긴 레버)가 같은 자리·같은 대상의 켜진 소스와 겹치면 한 줄만 남긴다.
+        private static void DropInactiveTwins(List<WireLink> links) {
+            for (var i = links.Count - 1; i >= 0; i--) {
+                var a = links[i];
+                if (a.Source == null || a.Source.gameObject.activeInHierarchy) continue;
+                foreach (var b in links) {
+                    if (ReferenceEquals(a, b) || b.Source == null || !b.Source.gameObject.activeInHierarchy) continue;
+                    if (((Vector2)a.Source.transform.position - (Vector2)b.Source.transform.position).sqrMagnitude > 0.0025f) continue;
+                    if (!SameTargets(a, b)) continue;
+                    links.RemoveAt(i);
+                    break;
+                }
+            }
+        }
+
+        private static bool SameTargets(WireLink a, WireLink b) {
+            if (a.Targets.Count != b.Targets.Count) return false;
+            foreach (var t in a.Targets)
+                if (!b.Targets.Contains(t))
+                    return false;
+            return true;
         }
     }
 }

@@ -35,6 +35,24 @@ namespace LDY.StageFixTools {
         private static void OpacityReport() =>
             StageFixScenes.Print("다른 스테이지의 이어진 투명화 블록 (적용 안 함)", OpacityUnmerger.ReportOtherStages(StageFixScenes.Stage15));
 
+        [MenuItem(Root + "1-5 Blank Art (Dry Run)", priority = 50)]
+        private static void BlankDry() => StageFixScenes.Print("1-5 Blank Art Dry Run", BlankArtTool.Run(false));
+
+        [MenuItem(Root + "1-5 Blank Art (Apply)", priority = 51)]
+        private static void BlankApply() {
+            if (StageFixScenes.Confirm("1-5 빈 그림 고치기", "프리팹 원본에는 그림이 있는데 씬에서 비워진 렌더러의 오버라이드를 되돌립니다(씬은 저장하지 않음)."))
+                StageFixScenes.Print("1-5 Blank Art Apply", BlankArtTool.Run(true));
+        }
+
+        [MenuItem(Root + "1-5 LockSwitch Art (Dry Run)", priority = 52)]
+        private static void LockArtDry() => StageFixScenes.Print("1-5 LockSwitch Art Dry Run", LockSwitchArtTool.Run(false));
+
+        [MenuItem(Root + "1-5 LockSwitch Art (Apply)", priority = 53)]
+        private static void LockArtApply() {
+            if (StageFixScenes.Confirm("1-5 LockSwitch 그림 연결", "LockSwitch_LDY 프리팹 그림을 lockswitch_w1로 바꾸고 ObjectAnim 라이브러리를 다시 굽습니다(그림 PPU가 40이 아니면 그 파일의 PPU만 40으로 바꿈). 씬은 건드리지 않습니다."))
+                StageFixScenes.Print("1-5 LockSwitch Art Apply", LockSwitchArtTool.Run(true));
+        }
+
         [MenuItem(Root + "1-5 Platform Range (Dry Run)", priority = 60)]
         private static void PlatformDry() => StageFixScenes.Print("1-5 Platform Range Dry Run", PlatformRangeTool.RunScene(StageFixScenes.Stage15, false));
 

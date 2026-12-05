@@ -5,6 +5,7 @@ namespace LDY.ObjectAnim {
     public readonly struct ObjectAnimArt {
         public const float ProjectPpu = 40f;
         private const string W1 = "Assets/LDY/Sprites/stage1_music_objects/stage1_music_objects/";
+        private const string W1Root = "Assets/LDY/Sprites/stage1_music_objects/";
         private const string W2 = "Assets/LDY/Sprites/stage2_explorer_objects/stage2_explorer_objects/";
         private const string W3 = "Assets/LDY/Sprites/stage3_recycle_objects (1)/stage3_recycle_objects/";
 
@@ -35,7 +36,9 @@ namespace LDY.ObjectAnim {
             new ObjectAnimArt("w2.tree_row_block", W2 + "tree_row_block.aseprite", 6),
             new ObjectAnimArt("w1.wall_barrier", W1 + "wall_barrier.aseprite", 5, 4),
             new ObjectAnimArt("w2.lever", W2 + "lever.aseprite", 2),
-            new ObjectAnimArt("w3.lever", W3 + "lever.aseprite", 2)
+            new ObjectAnimArt("w3.lever", W3 + "lever.aseprite", 2),
+            // 1-5 LockSwitch: off 0 / lit 1-2 / pressed 3-4. 파일은 stage1_music_objects 바로 아래에 있다.
+            new ObjectAnimArt("w1.lockswitch", W1Root + "lockswitch_w1.aseprite", 5)
         };
 
         public static bool TryFind(string id, out ObjectAnimArt art) {

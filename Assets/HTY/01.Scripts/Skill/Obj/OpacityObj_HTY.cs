@@ -29,8 +29,8 @@ public class OpacityObj_HTY : MonoBehaviour
 
     private OpacityOutline _outline;
     private float _flashUntil;
-    private TargetSelector_HTY _selector;
-    private bool _mirroring;
+    private OpacityCue _cue;
+    private int _cueFrame = -10;
 
     public bool IsGhost => _state != null && !_state.BlocksMovement;
     public OpacityPhase Phase => _state.Phase;
@@ -73,8 +73,26 @@ public class OpacityObj_HTY : MonoBehaviour
     {
         All.Remove(this);
         _registryVersion++;
-        RestoreMirror();
     }
+
+    // 조준 표시(HUD가 매 프레임 부른다). 하얀 하이라이트 대신 점선 테두리로 알린다: 범위 안은 옅게, 조준된 묶음은 진하게 깜빡인다.
+    // 맞닿은 칸 전체가 같은 단계를 갖는다. 몇 프레임 동안 다시 불리지 않으면 표시가 사라진다.
+    public void SetCue(OpacityCue cue)
+    {
+        foreach (OpacityObj_HTY member in GetGroup())
+            member.ApplyCue(cue);
+    }
+
+    private void ApplyCue(OpacityCue cue)
+    {
+        int frame = Time.frameCount;
+        _cue = _cueFrame == frame ? OpacityCueRules.Max(_cue, cue) : cue;
+        _cueFrame = frame;
+        if (cue != OpacityCue.None)
+            EnsureOutline();
+    }
+
+    private OpacityCue ActiveCue => Time.frameCount - _cueFrame <= 2 ? _cue : OpacityCue.None;
 
     // 능력(C)이 부르는 진입점. 맞닿은 칸 전체가 같이 바뀐다.
     public void ChangeOpacity()
@@ -132,11 +150,6 @@ public class OpacityObj_HTY : MonoBehaviour
         UpdateOutline();
     }
 
-    private void LateUpdate()
-    {
-        MirrorSelection();
-    }
-
     private void ApplyPhysics()
     {
         if (_coll != null)
@@ -156,7 +169,8 @@ public class OpacityObj_HTY : MonoBehaviour
     private void UpdateOutline()
     {
         bool flashing = Time.time < _flashUntil;
-        if (!_state.ShowsOutline && !flashing)
+        OpacityCue cue = ActiveCue;
+        if (!_state.ShowsOutline && !flashing && cue == OpacityCue.None)
         {
             if (_outline != null)
                 _outline.SetVisible(false, 0f, Color.white);
@@ -164,9 +178,16 @@ public class OpacityObj_HTY : MonoBehaviour
         }
 
         EnsureOutline();
-        float pulse = 0.38f + 0.2f * Mathf.Sin(Time.time * 5f);
-        if (_state.Phase == OpacityPhase.FadingOut)
-            pulse *= 1f - _state.Alpha * 0.5f;
+        // 투명 상태의 은은한 깜빡임(없으면 0). 조준 단계가 더 진하면 그쪽을 따른다.
+        float pulse = 0f;
+        if (_state.ShowsOutline)
+        {
+            pulse = 0.38f + 0.2f * Mathf.Sin(Time.time * 5f);
+            if (_state.Phase == OpacityPhase.FadingOut)
+                pulse *= 1f - _state.Alpha * 0.5f;
+        }
+
+        pulse = Mathf.Max(pulse, OpacityCueRules.Alpha(cue, Time.unscaledTime));
 
         Color tint = new Color(0.75f, 0.92f, 1f);
         if (flashing)
@@ -203,41 +224,6 @@ public class OpacityObj_HTY : MonoBehaviour
 
         _outline = OpacityOutline.Create(transform, _coll != null ? _coll.bounds.size : Vector3.one, _baseMaterial,
             _sp != null ? _sp.sortingLayerID : 0, _sp != null ? _sp.sortingOrder + 1 : 1, !left, !right, !bottom, !top);
-    }
-
-    // 하이라이트는 선택된 칸 하나에만 걸리므로, 같은 묶음의 다른 칸에도 같은 머티리얼을 입힌다.
-    private void MirrorSelection()
-    {
-        if (_sp == null)
-            return;
-
-        if (_selector == null)
-            _selector = FindFirstObjectByType<TargetSelector_HTY>();
-
-        Transform target = _selector != null ? _selector._currentTarget : null;
-        bool sameGroup = false;
-        if (target != null && target != transform && target.TryGetComponent(out OpacityObj_HTY other))
-            sameGroup = GetGroup().Contains(other);
-
-        if (sameGroup && _selector._outLineMat != null)
-        {
-            _sp.sharedMaterial = _selector._outLineMat;
-            _mirroring = true;
-        }
-        else if (_mirroring)
-        {
-            RestoreMirror();
-        }
-    }
-
-    private void RestoreMirror()
-    {
-        if (!_mirroring)
-            return;
-
-        if (_sp != null)
-            _sp.sharedMaterial = _baseMaterial;
-        _mirroring = false;
     }
 
     // ---- 묶음 ----

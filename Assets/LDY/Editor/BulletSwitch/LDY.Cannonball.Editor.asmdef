@@ -1,0 +1,21 @@
+{
+    "name": "LDY.Cannonball.Editor",
+    "rootNamespace": "LDY.CannonballEditor",
+    "references": [
+        "LDY.Cannonball",
+        "LDY.Cannonball.Core",
+        "LDY.Piston",
+        "LDY.PistonLogic"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

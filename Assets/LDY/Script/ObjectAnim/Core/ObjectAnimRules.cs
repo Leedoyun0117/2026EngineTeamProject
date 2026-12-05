@@ -14,6 +14,14 @@ namespace LDY.ObjectAnim {
         public const string BoxOnlyButtonType = "LDY.BoxButton.BoxOnlyButton";
         // 2-3 곰덫 생성 버튼(LDY TrapSpawnButton): 플레이어가 올라설 때만 반응하고 월드 2 버튼과 같은 그림을 쓴다. 벌·곰덫에는 반응하지 않아야 해서 태그를 본다.
         public const string TrapSpawnButtonType = "LDY.TrapSpawn.TrapSpawnButton";
+        // 2-2 포탄 스위치(LDY BulletSwitch): 레버와 같은 이름의 private bool _isActive를 읽어 off/on 그림을 바꾼다. 월드 2 레버 그림을 임시로 쓴다(과녁 그림 필요).
+        public const string BulletSwitchType = "LDY.Cannonball.BulletSwitch";
+        // 상태 없는 이벤트형 레버: 플레이어가 닿을 때마다 한 번 동작한다(2-2 대포 발사 레버, 2-1 엘리베이터 레버). 닿으면 on 그림을 PulseSeconds 보였다가 off로 돌아온다.
+        public const string CannonLeverType = "HES.Script.Object.For2_2.Switch";
+        public const string ElevatorLeverType = "HES.Script.Object.For2_1.Switch";
+        public const float LeverPulseSeconds = 0.3f;
+        // 1-5 스위치(LDY HorizontalLockSwitch): 꺼짐/점등/눌림 3상태는 컴포넌트의 Phase를 읽어 따라간다.
+        public const string LockSwitchType = "LDY.LockSwitch.HorizontalLockSwitch";
 
         public static readonly IReadOnlyList<ObjectAnimRule> All = new[] {
             // 버튼류: 트리거 진입/이탈을 HES 코드와 같은 조건으로 따라간다.
@@ -40,7 +48,16 @@ namespace LDY.ObjectAnim {
 
             // 레버: HES Switch(풀 네임으로만 찾는다. For2_2.Switch도 클래스 이름이 Switch라 짧은 이름으로는 구분이 안 된다).
             Toggle("LeverW2", SwitchType, "w2.lever", "off", "on"),
-            Toggle("LeverW3", SwitchType, "w3.lever", "off", "on")
+            Toggle("LeverW3", SwitchType, "w3.lever", "off", "on"),
+            Toggle("BulletSwitchW2", BulletSwitchType, "w2.lever", "off", "on"),
+
+            // 이벤트형 레버(HES 코드는 상태를 저장하지 않고 닿을 때 이벤트만 낸다): 트리거 미러링으로 0.3초 on.
+            Pulse("CannonLeverW2", CannonLeverType, "w2.lever", "off", "on", PlayerTag, LeverPulseSeconds),
+            Pulse("ElevatorLeverW2", ElevatorLeverType, "w2.lever", "off", "on", PlayerTag, LeverPulseSeconds),
+
+            // 1-5 LockSwitch: off(0) / lit(1-2 반복) / pressed(3-4)
+            new ObjectAnimRule("LockSwitchW1", LockSwitchType, "w1.lockswitch", ObjectAnimKind.Phase, null,
+                new ClipSpec("off"), new ClipSpec("pressed"), new ClipSpec("lit", true), default)
         };
 
         // (컴포넌트 타입 이름, 그림 ID)에 맞는 규칙. 컴포넌트가 없는 규칙은 componentType을 null로 찾는다.
@@ -79,6 +96,9 @@ namespace LDY.ObjectAnim {
 
         private static ObjectAnimRule Toggle(string id, string component, string art, string off, string on) =>
             new ObjectAnimRule(id, component, art, ObjectAnimKind.Toggle, AnyCollider, new ClipSpec(off), new ClipSpec(on), default, default);
+
+        private static ObjectAnimRule Pulse(string id, string component, string art, string off, string on, string tag, float seconds) =>
+            new ObjectAnimRule(id, component, art, ObjectAnimKind.Pulse, tag, new ClipSpec(off), new ClipSpec(on), default, default, seconds);
 
         private static ObjectAnimRule Fade(string id, string component, string art, string on, string appear, string disappear) =>
             new ObjectAnimRule(id, component, art, ObjectAnimKind.Visibility, null,

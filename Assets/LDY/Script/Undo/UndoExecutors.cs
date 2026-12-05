@@ -76,7 +76,8 @@ namespace LDY.Script {
             // UseSkill은 "선택이 없을 때만" 현재 고정을 푼다. 다른 대상을 고르고 있었다면 선택만 비운다(외곽선도 원래대로).
             var selector = skill.GetComponentInParent<TargetSelector_HTY>();
             if (selector != null && selector._currentTarget != null) {
-                if (selector._currentTarget.TryGetComponent(out SpriteRenderer sr) && selector._originMat != null)
+                if (selector._currentTarget.TryGetComponent(out SpriteRenderer sr) && selector._originMat != null
+                    && !selector._currentTarget.TryGetComponent(out OpacityObj_HTY _))
                     sr.material = selector._originMat;
                 selector.ExitTarget();
             }

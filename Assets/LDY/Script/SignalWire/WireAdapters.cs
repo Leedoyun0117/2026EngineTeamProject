@@ -13,6 +13,7 @@ namespace LDY.SignalWire {
             new FieldTargetAdapter("ButtonBox", WireTypeNames.ButtonBox, "receiver"),
             new FieldTargetAdapter("BoxOnlyButton", WireTypeNames.BoxOnlyButton, "door"),
             new FieldTargetAdapter("LockSwitch", WireTypeNames.LockSwitch, "door"),
+            new FieldTargetAdapter("BulletSwitch", WireTypeNames.BulletSwitch, "door"),
             new LrButtonAdapter("LButton", WireTypeNames.LButton),
             new LrButtonAdapter("RButton", WireTypeNames.RButton),
             new SemaphoreAdapter("Semaphore", WireTypeNames.Semaphore),
