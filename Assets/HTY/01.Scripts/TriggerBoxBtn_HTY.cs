@@ -8,6 +8,9 @@ public class TriggerBoxBtn_HTY : MonoBehaviour
     [SerializeField] private List<GameObject> receiver;
     private static int count = 0;
     public int wantInt = 3;
+    public string wantTag = "PushBlock";
+
+    public bool reverse = true;
 
     private void Start()
     {
@@ -16,7 +19,7 @@ public class TriggerBoxBtn_HTY : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag("PushBlock"))
+        if (other.CompareTag(wantTag))
         {
             SfxPlayer.Play(SfxKey.ButtonPress);
             count++;
@@ -27,7 +30,7 @@ public class TriggerBoxBtn_HTY : MonoBehaviour
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        if (other.CompareTag("PushBlock"))
+        if (other.CompareTag(wantTag))
         {
             SfxPlayer.Play(SfxKey.ButtonPress);
             count--;
@@ -40,7 +43,14 @@ public class TriggerBoxBtn_HTY : MonoBehaviour
     {
         foreach (var item in receiver)
         {
-            item.SetActive(count != wantInt);
+            if (reverse)
+            {
+                item.SetActive(count !=wantInt);
+            }
+            else
+            {
+                if(count ==wantInt) item.SetActive(false);
+            }
         }
     }
 }

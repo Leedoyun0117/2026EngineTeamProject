@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
@@ -8,15 +7,13 @@ namespace HES.Script.Object {
         [field: SerializeField] public float Duration { get; private set; }
         [SerializeField] private float moveY;
         [SerializeField] private bool flip;
-        [SerializeField] private List<For2_1.Switch> switches;
-        public float LastWork { get; private set; }
-        
+        [SerializeField] private List<OtherSwitch_HTY> switches;
+
         private bool _isWorked;
+        public float LastWork { get; private set; }
 
         private void Awake() {
-            foreach (var item in switches) {
-                item.OnPressed += MoveValueChange;
-            }
+            foreach (var item in switches) item.OnPressed += MoveValueChange;
         }
 
         private void MoveValueChange(int obj) {

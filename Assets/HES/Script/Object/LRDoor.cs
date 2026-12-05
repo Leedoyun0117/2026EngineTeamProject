@@ -24,7 +24,7 @@ namespace HES.Script.Object {
                     break;
             }
         }
-        
+
         public void UnPress(int choose) {
             switch (choose) {
                 case 0:

@@ -6,7 +6,7 @@ namespace HES.Script.Object {
     public class LongPressButton : ButtonParent {
         [SerializeField] private GameObject door;
         [SerializeField] private bool reverse;
-        
+
         protected override void OnTriggerEnter2D(Collider2D other) {
             base.OnTriggerEnter2D(other);
             if (door == null) return;

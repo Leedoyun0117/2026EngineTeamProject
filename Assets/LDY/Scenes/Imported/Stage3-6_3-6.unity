@@ -127,6 +127,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1037266515775396704, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4287135872
+      objectReference: {fileID: 0}
     - target: {fileID: 1116216970926718164, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_AdditionalShaderChannelsFlag
       value: 25
@@ -171,13 +175,57 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3218852362909098339, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279767056
+      objectReference: {fileID: 0}
+    - target: {fileID: 3218852362909098339, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 3467240893988786351, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279767056
+      objectReference: {fileID: 0}
+    - target: {fileID: 3467240893988786351, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 4357941213888237678, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4287135872
+      objectReference: {fileID: 0}
+    - target: {fileID: 4892854769271754917, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279767056
+      objectReference: {fileID: 0}
+    - target: {fileID: 5547404998374397451, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4287135872
+      objectReference: {fileID: 0}
     - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_Name
       value: HUD
       objectReference: {fileID: 0}
     - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7917946741821938371, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279767056
+      objectReference: {fileID: 0}
+    - target: {fileID: 8124274802596954375, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279767056
+      objectReference: {fileID: 0}
+    - target: {fileID: 8354351067230577040, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4287135872
+      objectReference: {fileID: 0}
+    - target: {fileID: 8736212669056048300, guid: 57cd991d0f427034684df74294d83934, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4279767056
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2187,106 +2235,76 @@ CompositeCollider2D:
     m_ColliderPaths:
     - - X: 380000000
         Y: 200000000
-      - X: 360000000
+      - X: 370000000
         Y: 200000000
-      - X: 360000000
-        Y: 190000000
       - X: 370000000
         Y: 190000000
-      - X: 370000000
-        Y: 50000000
-      - X: 220000000
-        Y: 50000000
-      - X: 220000000
-        Y: 120000000
-      - X: 210000000
-        Y: 120000000
-      - X: 210000000
-        Y: 40000000
       - X: 380000000
-        Y: 40000000
-    - - X: 360000000
-        Y: 160000000
-      - X: 180000000
-        Y: 160000000
-      - X: 180000000
-        Y: 150000000
-      - X: 360000000
-        Y: 150000000
+        Y: 190000000
+    - - X: 10000000
+        Y: 200000000
+      - X: 0
+        Y: 200000000
+      - X: 0
+        Y: 190000000
+      - X: 10000000
+        Y: 190000000
     - - X: 40000000
         Y: 160000000
-      - X: 0
+      - X: 30000000
         Y: 160000000
-      - X: 0
-        Y: 150000000
       - X: 30000000
         Y: 150000000
-      - X: 30000000
-        Y: 140000000
       - X: 40000000
-        Y: 140000000
-    - - X: 50000000
-        Y: 120000000
-      - X: 0
-        Y: 120000000
-      - X: 0
-        Y: 110000000
-      - X: 50000000
-        Y: 110000000
-    - - X: 400000000
-        Y: 10000000
-      - X: 50000000
-        Y: 10000000
-      - X: 50000000
+        Y: 150000000
+    - - X: 220000000
+        Y: 50000000
+      - X: 210000000
+        Y: 50000000
+      - X: 210000000
         Y: 40000000
-      - X: 40000000
+      - X: 220000000
         Y: 40000000
-      - X: 40000000
-        Y: 20000000
-      - X: 30000000
-        Y: 20000000
-      - X: 30000000
+    - - X: 380000000
+        Y: 10000000
+      - X: 370000000
+        Y: 10000000
+      - X: 370000000
+        Y: 0
+      - X: 380000000
+        Y: 0
+    - - X: 10000000
         Y: 10000000
       - X: 0
         Y: 10000000
       - X: 0
         Y: 0
-      - X: 400000000
+      - X: 10000000
         Y: 0
   m_CompositePaths:
     m_Paths:
-    - - {x: 37.999973, y: 4}
+    - - {x: 37.999973, y: 19}
       - {x: 37.999973, y: 20}
-      - {x: 36, y: 19.999971}
-      - {x: 36.00003, y: 19}
-      - {x: 37, y: 18.999971}
-      - {x: 36.999973, y: 5}
-      - {x: 22, y: 5.0000296}
-      - {x: 21.999971, y: 12}
-      - {x: 21, y: 11.99997}
-      - {x: 21.000029, y: 4}
-    - - {x: 35.999973, y: 15}
-      - {x: 35.999973, y: 16}
-      - {x: 18, y: 15.999971}
-      - {x: 18.000029, y: 15}
-    - - {x: 3.999971, y: 14}
+      - {x: 37, y: 19.999971}
+      - {x: 37.00003, y: 19}
+    - - {x: 0.99997073, y: 19}
+      - {x: 0.99997073, y: 20}
+      - {x: 0, y: 19.999971}
+      - {x: 0.000029300001, y: 19}
+    - - {x: 3.999971, y: 15}
       - {x: 3.999971, y: 16}
-      - {x: 0, y: 15.999971}
-      - {x: 0.000029300001, y: 15}
-      - {x: 3, y: 14.999971}
-      - {x: 3.0000293, y: 14}
-    - - {x: 4.999971, y: 11}
-      - {x: 4.999971, y: 12}
-      - {x: 0, y: 11.99997}
-      - {x: 0.000029300001, y: 11}
-    - - {x: 39.999973, y: 0}
-      - {x: 39.999973, y: 1}
-      - {x: 5, y: 1.0000294}
-      - {x: 4.999971, y: 4}
-      - {x: 4, y: 3.999971}
-      - {x: 3.9999704, y: 2}
-      - {x: 3, y: 1.9999708}
-      - {x: 2.9999707, y: 1}
+      - {x: 3, y: 15.999971}
+      - {x: 3.0000293, y: 15}
+    - - {x: 21.999971, y: 4}
+      - {x: 21.999971, y: 5}
+      - {x: 21, y: 4.999971}
+      - {x: 21.000029, y: 4}
+    - - {x: 37.999973, y: 0}
+      - {x: 37.999973, y: 1}
+      - {x: 37, y: 0.99997073}
+      - {x: 37.00003, y: 0}
+    - - {x: 0.99997073, y: 0}
+      - {x: 0.99997073, y: 1}
       - {x: 0, y: 0.99997073}
       - {x: 0.000029300001, y: 0}
   m_VertexDistance: 0.0005
@@ -5163,6 +5181,8 @@ MonoBehaviour:
   receiver:
   - {fileID: 164300875}
   wantInt: 2
+  wantTag: PushBlock
+  reverse: 1
 --- !u!4 &729354667 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7550323134680937864, guid: 30fe4198c497b44469799591c60bc166, type: 3}
@@ -8310,6 +8330,8 @@ MonoBehaviour:
   receiver:
   - {fileID: 164300875}
   wantInt: 2
+  wantTag: PushBlock
+  reverse: 1
 --- !u!4 &1936528348 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7550323134680937864, guid: 30fe4198c497b44469799591c60bc166, type: 3}

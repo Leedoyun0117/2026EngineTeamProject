@@ -11,7 +11,7 @@ namespace HES.Script.Enemy {
 
         [SerializeField] private Vector2 cantMoveSize;
         [SerializeField] private Vector2 cantMoveDetectPos;
-        
+
         private bool _isFlip;
 
         private Rigidbody2D _rb;
@@ -42,7 +42,7 @@ namespace HES.Script.Enemy {
             Gizmos.color = Color.red;
             Gizmos.DrawWireCube(
                 transform.position + new Vector3(_isFlip ? -cantMoveDetectPos.x : cantMoveDetectPos.x,
-                    cantMoveDetectPos.y), cantMoveSize); 
+                    cantMoveDetectPos.y), cantMoveSize);
         }
 
         private IEnumerator FlipCoroutine() {

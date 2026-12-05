@@ -5,12 +5,12 @@ using UnityEngine;
 
 namespace HES.Script.Object.For2_2 {
     public class Switch : MonoBehaviour {
-        public event Action Onpress;
-
         private void OnTriggerEnter2D(Collider2D other) {
-            if(!other.CompareTag("Player")) return;
+            if (!other.CompareTag("Player")) return;
             SfxPlayer.Play(SfxKey.LeverSwitch);
             Onpress?.Invoke();
         }
+
+        public event Action Onpress;
     }
 }
