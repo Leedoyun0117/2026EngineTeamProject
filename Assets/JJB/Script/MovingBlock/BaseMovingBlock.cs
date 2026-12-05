@@ -10,29 +10,25 @@ namespace JJB.Script.MovingBlock
         [SerializeField] private float moveSpeed = 3f;
 
         private Vector2 _dir;
-        private Tween _moveTween;
-
-        private void Start()
+        private void Awake()
         {
             _dir = moveDir.normalized;
-            Move();
         }
 
-        private void Move()
+        private void Update()
         {
-            _moveTween?.Kill();
-
-            Vector3 target = transform.position + (Vector3)(_dir * 100000f);
-
-            _moveTween = transform.DOMove(target, moveSpeed)
-                .SetSpeedBased()
-                .SetEase(Ease.Linear);
+            Move(Time.deltaTime);
         }
+
+        private void Move(float dt)
+        {
+            transform.position += (Vector3)(_dir * (moveSpeed * dt));
+        }
+
 
         private void Reverse()
         {
             _dir *= -1f;
-            Move();
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -41,11 +37,6 @@ namespace JJB.Script.MovingBlock
                 return;
 
             Reverse();
-        }
-
-        private void OnDisable()
-        {
-            _moveTween?.Kill();
         }
     }
 }
