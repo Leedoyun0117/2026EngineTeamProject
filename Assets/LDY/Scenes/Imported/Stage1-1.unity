@@ -266,7 +266,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: Stage1_MovingPlatformV
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 90625317268698286, guid: 940bc2e1694463f48bfb1b0e13a14dc4, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -1141,7 +1142,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: Stage1_GoalMusicFile
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 8380332392373253233, guid: 6877409d867d6264cb99e6448cc1cbb6, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -1849,7 +1851,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: RotateBlock
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 3164542571898205684, guid: 9aa8b76d5b5cdb44cb68e69677c7dbeb, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -2414,7 +2417,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: Stage1_MovingPlatformV
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 90625317268698286, guid: 940bc2e1694463f48bfb1b0e13a14dc4, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -2530,7 +2534,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7917946741821938371, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -4345,7 +4349,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: Stage1_MovingPlatformV
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 90625317268698286, guid: 940bc2e1694463f48bfb1b0e13a14dc4, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
