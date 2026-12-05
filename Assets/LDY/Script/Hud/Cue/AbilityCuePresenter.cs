@@ -112,8 +112,14 @@ namespace LDY.Hud {
                 } else {
                     var level = CuePulse.For(look.Thick, brightness);
                     var color = new Color(baseColor.r * level, baseColor.g * level, baseColor.b * level, baseColor.a * alpha);
-                    _outlines.Show(target.Sprite, settings.outlineMaterial, color,
-                        OutlineStyleRules.Width(look.Thick, settings.outlineWidth, settings.selectedExtraWidth));
+                    var width = OutlineStyleRules.Width(look.Thick, settings.outlineWidth, settings.selectedExtraWidth);
+                    // 투명한 부모(콜라이더만 쓰는 벽 덩어리)는 자기 그림 대신 자식 블록마다 바깥선을 단다.
+                    if (target.Parts != null) {
+                        foreach (var part in target.Parts)
+                            _outlines.Show(part, settings.outlineMaterial, color, width);
+                    } else {
+                        _outlines.Show(target.Sprite, settings.outlineMaterial, color, width);
+                    }
                 }
 
                 // 말풍선은 지금 C로 실제 쓰일 대상 하나에만. 나머지는 외곽선만.

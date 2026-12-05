@@ -3,6 +3,7 @@
     "rootNamespace": "LDY.Tests",
     "references": [
         "LDY.PlayerAnim",
+        "LDY.BoxMove.Core",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -94,7 +94,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 20
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -8302945863932863107, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
+  m_Sprite: {fileID: 3220240561437027344, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
   m_Color: {r: 0.95, g: 0.95, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -283,6 +283,7 @@ MonoBehaviour:
     standUpEntryBySitFrame: ffffffff0100000000000000
   resolveSourcesOnAwake: 1
   flipSprite: 1
+  pixelSnap: 0
 --- !u!114 &349617167283290981
 MonoBehaviour:
   m_ObjectHideFlags: 0

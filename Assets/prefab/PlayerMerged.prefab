@@ -172,7 +172,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -8302945863932863107, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
+  m_Sprite: {fileID: 3220240561437027344, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -234,6 +234,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CopyPlayer_HTY
   _playerPrefab: {fileID: 2048797120991681292, guid: c80ad4cd3d466ab46b7402196a78c6f1, type: 3}
+  _cineCam: {fileID: 0}
 --- !u!114 &2747089708549915933
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -630,6 +631,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JJB.Script.JJBPlayerJump
   settings: {fileID: 0}
+  coyoteTime: 0.12
   groundCheck: {fileID: 6222975266774883053}
   groundCheckSize: {x: 0.5, y: 0.25}
   groundLayer:

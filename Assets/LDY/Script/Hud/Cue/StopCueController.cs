@@ -13,6 +13,7 @@ namespace LDY.Hud {
         private readonly List<StopCueEvent> _events = new List<StopCueEvent>();
         private readonly Dictionary<int, GameObject> _targets = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, StopCueView> _holding = new Dictionary<int, StopCueView>();
+        private readonly Dictionary<int, StopIndicatorView> _indicators = new Dictionary<int, StopIndicatorView>();
         private readonly List<StopCueView> _active = new List<StopCueView>();
         private readonly List<int> _dead = new List<int>();
         private readonly List<Vector3> _origins = new List<Vector3>();
@@ -59,6 +60,7 @@ namespace LDY.Hud {
                 }
             }
 
+            TickIndicators(now);
             _debris.Tick(now);
             if (_hitStop.Active && now >= _hitStopEnd)
                 _hitStop.End();
@@ -78,6 +80,32 @@ namespace LDY.Hud {
                     Recycle(_active[i]);
             _active.Clear();
             _debris.HideAll();
+            foreach (var indicator in _indicators.Values)
+                if (indicator != null)
+                    Object.Destroy(indicator.gameObject);
+            _indicators.Clear();
+        }
+
+        // 꺾쇠 표시: 끝났거나(풀림 후 페이드 완료) 대상이 파괴됐으면 지운다.
+        private void TickIndicators(float now) {
+            if (_indicators.Count == 0)
+                return;
+
+            _dead.Clear();
+            foreach (var pair in _indicators)
+                if (pair.Value == null || !pair.Value.Tick(now))
+                    _dead.Add(pair.Key);
+            foreach (var id in _dead)
+                RemoveIndicator(id);
+        }
+
+        private void RemoveIndicator(int id) {
+            if (!_indicators.TryGetValue(id, out var indicator))
+                return;
+
+            _indicators.Remove(id);
+            if (indicator != null)
+                Object.Destroy(indicator.gameObject);
         }
 
         public void Dispose() {
@@ -121,6 +149,12 @@ namespace LDY.Hud {
             if (!_targets.TryGetValue(id, out var target) || target == null)
                 return;
 
+            // "멈춰있음" 꺾쇠 표시(보이는 렌더러 경계 기준). 틴트·링 연출과 별개라 스프라이트를 못 찾아도 붙인다.
+            RemoveIndicator(id);
+            var indicator = StopIndicatorView.Create(target, settings.outlineMaterial, Root());
+            if (indicator != null)
+                _indicators[id] = indicator;
+
             var sprite = FindSprite(target);
             if (sprite == null)
                 return;
@@ -140,6 +174,11 @@ namespace LDY.Hud {
         }
 
         private void OnReleased(int id, AbilityCueSettings settings, float now) {
+            // 영구 멈춤(PermanentStopLatch) 대상은 스킬이 풀려도 계속 멈춰 있으므로 꺾쇠 표시를 남긴다. 링 연출은 아래에서 평소대로 끝낸다.
+            _targets.TryGetValue(id, out var released);
+            var latched = LDY.StageFix.PermanentStopLatch.IsLatched(released);
+            if (!latched && _indicators.TryGetValue(id, out var indicator) && indicator != null)
+                indicator.Release(now);
             _targets.Remove(id);
             if (!_holding.TryGetValue(id, out var view))
                 return;
@@ -148,9 +187,12 @@ namespace LDY.Hud {
             if (view == null)
                 return;
 
-            SpawnDebris(view, settings, now);
+            // 영구 멈춤 벽은 계속 멈춰 있으니 풀림 파편·소리는 내지 않는다(링·틴트만 끈다).
+            if (!latched)
+                SpawnDebris(view, settings, now);
             view.Release(now);
-            PlaySound(SfxKey.AbilityPauseRelease);
+            if (!latched)
+                PlaySound(SfxKey.AbilityPauseRelease);
         }
 
         private void SpawnDebris(StopCueView view, AbilityCueSettings settings, float now) {

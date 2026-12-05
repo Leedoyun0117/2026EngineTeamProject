@@ -1,0 +1,14 @@
+{
+    "name": "LDY.BoxMove.Core",
+    "rootNamespace": "LDY.BoxMove.Core",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

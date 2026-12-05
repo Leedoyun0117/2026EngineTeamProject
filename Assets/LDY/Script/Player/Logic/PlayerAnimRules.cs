@@ -1,4 +1,5 @@
 using System;
+using LDY.BoxMove.Core;
 using UnityEngine;
 
 namespace LDY.Script {
@@ -19,6 +20,8 @@ namespace LDY.Script {
         [Min(0f)] public float speedScaleMax = 1.3f;
 
         [Header("Sit Interrupt")] public int[] standUpEntryBySitFrame = { -1, 1, 0 };
+
+        [Header("Box (push/pull)")] public BoxMoveSettings box = new BoxMoveSettings();
 
         public float SpeedScale(float speed) {
             return Mathf.Clamp(speed / speedScaleReference, speedScaleMin, speedScaleMax);

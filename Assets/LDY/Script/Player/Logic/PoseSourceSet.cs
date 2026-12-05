@@ -1,3 +1,5 @@
+using LDY.BoxMove.Core;
+
 namespace LDY.Script {
     public sealed class NoPoseSource : IGrabStateSource, IRowMoveSource, IRopeStateSource, IBoxPoseSource {
         public static readonly NoPoseSource Instance = new();
@@ -8,8 +10,8 @@ namespace LDY.Script {
         public bool IsGrabbing => false;
         public bool IsRopeHanging => false;
         public RowMoveDirection RowMove => RowMoveDirection.None;
-        public BoxPose BoxPose => BoxPose.None;
-        public int BoxSide => 0;
+        public BoxMoveFacts BoxFacts => default;
+        public string BoxLabel => "";
     }
 
     public readonly struct PoseSourceSet {
@@ -29,7 +31,7 @@ namespace LDY.Script {
         public bool IsGrabbing => (_grab ?? NoPoseSource.Instance).IsGrabbing;
         public bool IsRopeHanging => (_rope ?? NoPoseSource.Instance).IsRopeHanging;
         public RowMoveDirection RowMove => (_rowMove ?? NoPoseSource.Instance).RowMove;
-        public BoxPose BoxPose => (_box ?? NoPoseSource.Instance).BoxPose;
-        public int BoxSide => (_box ?? NoPoseSource.Instance).BoxSide;
+        public BoxMoveFacts BoxFacts => (_box ?? NoPoseSource.Instance).BoxFacts;
+        public string BoxLabel => (_box ?? NoPoseSource.Instance).BoxLabel;
     }
 }

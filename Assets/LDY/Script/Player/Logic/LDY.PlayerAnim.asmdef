@@ -1,7 +1,9 @@
 {
     "name": "LDY.PlayerAnim",
     "rootNamespace": "LDY.Script",
-    "references": [],
+    "references": [
+        "LDY.BoxMove.Core"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

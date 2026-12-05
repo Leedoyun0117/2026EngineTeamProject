@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LDY.BoxMove.Core;
 using LDY.PlayerMotion;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -25,6 +26,12 @@ namespace LDY.Script {
         private bool _landAvailable;
 
         private IPlayerMotionSource _source;
+        private BoxMoveTracker _box;
+        private BoxMoveDecision _boxLogged;
+        private PlayerAnimId _idLogged;
+        private bool _frozenLogged;
+        private bool _boxFlipApplied;
+        private bool _baseFlipX;
 
         public SpriteRenderer Target => target;
 
@@ -107,7 +114,12 @@ namespace LDY.Script {
             _source = source;
             _alt = alt;
             _pose = new PoseSourceSet(grab, rowMove, rope, box);
+            _box = new BoxMoveTracker(rules.box);
+            _baseFlipX = target.flipX;
+            _idLogged = _machine.Current;
             _ready = true;
+            if (box == null)
+                AnimDbg.Log("상자 센서(IBoxPoseSource) 없음: push/pull을 고를 수 없음", this);
             _landAvailable = animSet.Has(PlayerAnimId.Land);
             Play(_machine.Current, 0);
         }
@@ -125,20 +137,60 @@ namespace LDY.Script {
             var dt = Time.deltaTime;
             var velocity = _source.Velocity;
 
-            var input = new PlayerAnimInput(velocity, _source.IsGrounded, _source.IsInputLocked, dt,
+            var grounded = _source.IsGrounded;
+            var facts = _pose.BoxFacts.WithBody(grounded, _pose.IsRopeHanging);
+            var box = _box.Step(facts, dt);
+
+            var input = new PlayerAnimInput(velocity, grounded, _source.IsInputLocked, dt,
                 _player.Finished, _player.Frame, _pose.IsGrabbing, _pose.RowMove, _pose.IsRopeHanging,
-                _landAvailable, boxPose: _pose.BoxPose);
+                _landAvailable, boxPose: BoxPoseRules.PoseFor(box.Kind), boxHoldPull: box.HoldPull);
             var id = _machine.Tick(input);
             if (_machine.Changed)
                 Play(id, _machine.EntryFrame);
 
-            _player.Tick(dt, PlaybackScale(id, velocity.x));
+            // 잡고 정지면 첫 프레임에 멈춰 있는다.
+            if (!_machine.Frozen)
+                _player.Tick(dt, PlaybackScale(id, velocity.x));
             ApplySprite();
-            if (flipSprite)
-                _flip.Apply(Facing(id), id == PlayerAnimId.Grab || RopePose.IsRope(id));
+            ApplyFacing(id, box);
+            LogBoxChoice(facts, box, id);
         }
 
-        private int Facing(PlayerAnimId id) => BoxPoseRules.Facing(id, _pose.BoxSide, _source.FacingSign);
+        // 상자 애니 중에는 상자 쪽을 본다(당길 때는 뒷걸음). 몸(루트)은 JJBPlayer가 속도 방향으로 Y 180 회전시키므로
+        // 그 회전을 감안해 flipX를 정한다. 상자 애니가 끝나면 원래 flipX로 돌려놓는다.
+        private void ApplyFacing(PlayerAnimId id, in BoxMoveDecision box) {
+            if (box.Active && box.Side != 0 && BoxPoseRules.IsBoxAnim(id)) {
+                var t = target.transform;
+                var mirrored = BoxMoveRules.IsMirrored(t.right.x < 0f, t.lossyScale.x < 0f);
+                target.flipX = BoxMoveRules.FlipXToFace(box.Side, mirrored);
+                _boxFlipApplied = true;
+                return;
+            }
+
+            if (_boxFlipApplied) {
+                target.flipX = _baseFlipX;
+                _boxFlipApplied = false;
+            }
+
+            if (flipSprite)
+                _flip.Apply(BoxPoseRules.Facing(id, box.Side, _source.FacingSign),
+                    id == PlayerAnimId.Grab || RopePose.IsRope(id));
+        }
+
+        // 판정이나 고른 클립이 바뀔 때만 한 줄 남긴다.
+        private void LogBoxChoice(in BoxMoveFacts facts, in BoxMoveDecision box, PlayerAnimId id) {
+            if (box.SameAs(_boxLogged) && id == _idLogged && _machine.Frozen == _frozenLogged)
+                return;
+
+            _boxLogged = box;
+            _idLogged = id;
+            _frozenLogged = _machine.Frozen;
+            AnimDbg.Log($"드래그 {(facts.Dragging ? "O" : "X")}"
+                        + (facts.Dragging ? $" 상자-플레이어 x {facts.DragOffsetX:0.00}" : $" 옆면 접촉 {facts.TouchSide}")
+                        + $" [{_pose.BoxLabel}] 입력 {facts.InputX:0.00} 땅 {(facts.Grounded ? "O" : "X")}"
+                        + $" 로프 {(facts.OnRope ? "O" : "X")} → {box} → 클립 {id}{(_machine.Frozen ? " (첫 프레임 정지)" : "")}",
+                this);
+        }
 
         private float PlaybackScale(PlayerAnimId id, float velocityX) {
             var scaled = id == PlayerAnimId.Walk || id == PlayerAnimId.Run;

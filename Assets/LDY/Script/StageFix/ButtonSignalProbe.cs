@@ -29,6 +29,10 @@ namespace LDY.StageFix {
             if (DoorField == null || door == null)
                 return false;
 
+            // 영구 멈춤 벽은 신호를 받지 않는다(고정이 풀려도 사라지지 않음).
+            if (PermanentStopLatch.BlocksSignal(door))
+                return false;
+
             if (Time.unscaledTime - _refreshedAt > RefreshSeconds) {
                 _refreshedAt = Time.unscaledTime;
                 _buttons = Object.FindObjectsByType<NormalBtnofCanon_HTY>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);

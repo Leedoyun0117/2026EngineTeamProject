@@ -113,6 +113,8 @@ namespace LDY.Hud {
                 return false;
 
             var visible = _source.enabled && _source.gameObject.activeInHierarchy && _source.sprite != null;
+            // 틴트·번쩍임은 원본 모습을 복제하므로 알파 0인 투명 부모에선 그리지 않는다(큰 단색 판이 됨). 테두리 링은 경계만 쓰므로 그대로.
+            var drawn = SpriteOutline.IsDrawn(_source);
             var intensity = settings.stopCueIntensity;
             var flashSeconds = StopCueMotion.FlashSeconds(settings.stopFlashSeconds);
 
@@ -121,15 +123,15 @@ namespace LDY.Hud {
                 _tint.enabled = false;
                 _ring.enabled = false;
                 _burst.enabled = false;
-                var on = visible && intensity > 0f && StopCueMotion.Flash(elapsed, flashSeconds) > 0f;
+                var on = drawn && intensity > 0f && StopCueMotion.Flash(elapsed, flashSeconds) > 0f;
                 Mirror(_flash, on, new Color(1f, 1f, 1f, intensity), 2);
                 return elapsed < flashSeconds;
             }
 
             var held = now - _startTime;
             var tint = settings.stopTintColor;
-            Mirror(_tint, visible && _tint.sharedMaterial != null, new Color(tint.r, tint.g, tint.b, StopTintRules.Alpha(tint.a)), 1);
-            var flashOn = visible && intensity > 0f && StopCueMotion.Flash(held, flashSeconds) > 0f;
+            Mirror(_tint, drawn && _tint.sharedMaterial != null, new Color(tint.r, tint.g, tint.b, StopTintRules.Alpha(tint.a)), 1);
+            var flashOn = drawn && intensity > 0f && StopCueMotion.Flash(held, flashSeconds) > 0f;
             Mirror(_flash, flashOn, new Color(1f, 1f, 1f, intensity), 2);
 
             if (!visible || !Layout(out var cellsW, out var cellsH, out var ppu)) {
