@@ -16,11 +16,15 @@ namespace LDY.Script {
         public readonly bool Dead;
         public readonly BoxPose BoxPose;
 
+        // BoxPose.Grip(잡고 정지)일 때 멈출 클립이 pull인지(아니면 push).
+        public readonly bool BoxHoldPull;
+
         public PlayerAnimInput(Vector2 velocity, bool grounded, bool locked, float deltaTime,
             bool clipFinished, int clipFrame, bool grabbing = false, RowMoveDirection rowMove = RowMoveDirection.None,
             bool ropeHanging = false, bool landAvailable = false, bool trapped = false, bool dead = false,
-            BoxPose boxPose = BoxPose.None) {
+            BoxPose boxPose = BoxPose.None, bool boxHoldPull = false) {
             BoxPose = boxPose;
+            BoxHoldPull = boxHoldPull;
             LandAvailable = landAvailable;
             Trapped = trapped;
             Dead = dead;
@@ -51,9 +55,14 @@ namespace LDY.Script {
         public bool Changed { get; private set; }
         public int EntryFrame { get; private set; }
 
+        // true면 Current 클립의 EntryFrame에서 멈춰 있어야 한다(잡고 정지).
+        public bool Frozen { get; private set; }
+
         public PlayerAnimId Tick(in PlayerAnimInput input) {
             Changed = false;
             EntryFrame = 0;
+            var wasFrozen = Frozen;
+            Frozen = false;
 
             if (input.Dead || input.Trapped) {
                 _air.Reset();
@@ -76,11 +85,20 @@ namespace LDY.Script {
                 return Current;
             }
 
-            // 드래그 중 포즈는 공중이어도 이긴다. 몸으로 밀기는 규칙상 땅 위에서만 나온다.
+            // 상자 포즈는 들어오면 그대로 쓴다. 점프·낙하·로프 중 제외는 BoxMoveTracker가 미리 None으로 걸러 준다.
+            // 잡고 정지(Grip)는 마지막 push/pull 클립의 첫 프레임에서 멈춘다.
             if (input.BoxPose != BoxPose.None) {
                 _air.Reset();
                 _airborne = false;
-                Enter(BoxPoseRules.AnimFor(input.BoxPose));
+                var hold = input.BoxPose == BoxPose.Grip;
+                var id = hold ? (input.BoxHoldPull ? PlayerAnimId.Pull : PlayerAnimId.Push) : BoxPoseRules.AnimFor(input.BoxPose);
+                Frozen = hold;
+                if (id != Current || hold != wasFrozen) {
+                    Current = id;
+                    Changed = true;
+                    _idleTimer = 0f;
+                }
+
                 return Current;
             }
 

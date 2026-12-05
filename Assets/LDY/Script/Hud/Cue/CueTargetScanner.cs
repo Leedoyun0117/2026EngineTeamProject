@@ -5,17 +5,21 @@ using UnityEngine;
 
 namespace LDY.Hud {
     public readonly struct CueTarget {
-        public CueTarget(Component owner, Collider2D collider, SpriteRenderer sprite, AbilityId ability) {
+        public CueTarget(Component owner, Collider2D collider, SpriteRenderer sprite, AbilityId ability,
+            IReadOnlyList<SpriteRenderer> parts = null) {
             Owner = owner;
             Collider = collider;
             Sprite = sprite;
             Ability = ability;
+            Parts = parts;
         }
 
         public Component Owner { get; }
         public Collider2D Collider { get; }
         public SpriteRenderer Sprite { get; }
         public AbilityId Ability { get; }
+        // 대상 자신의 그림이 투명(알파 0)이라 바깥선을 대신 받을 자식 그림들. null이면 Sprite 하나에 바깥선을 단다.
+        public IReadOnlyList<SpriteRenderer> Parts { get; }
         public bool Alive => Owner != null && Collider != null;
     }
 
@@ -51,8 +55,20 @@ namespace LDY.Hud {
                 var sprite = hit.GetComponent<SpriteRenderer>();
                 if (sprite == null)
                     sprite = hit.GetComponentInChildren<SpriteRenderer>();
-                results.Add(new CueTarget(owner, hit, sprite, held));
+                results.Add(new CueTarget(owner, hit, sprite, held, OutlineParts(hit.gameObject, sprite)));
             }
+        }
+
+        // 자신의 SpriteRenderer가 투명한 묶음(StopBlack 벽 덩어리 등)이면 자식 블록들을 돌려준다. 우리 표시용(DontSave) 렌더러는 뺀다.
+        private static IReadOnlyList<SpriteRenderer> OutlineParts(GameObject owner, SpriteRenderer sprite) {
+            if (sprite == null || sprite.gameObject != owner || sprite.color.a >= SpriteOutline.HiddenAlpha)
+                return null;
+
+            var parts = new List<SpriteRenderer>();
+            foreach (var child in owner.GetComponentsInChildren<SpriteRenderer>(true))
+                if (child.gameObject != owner && (child.hideFlags & HideFlags.DontSave) == 0)
+                    parts.Add(child);
+            return parts;
         }
 
         public static Rect ViewRect(Camera camera) {

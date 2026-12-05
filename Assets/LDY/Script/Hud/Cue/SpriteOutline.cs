@@ -51,7 +51,8 @@ namespace LDY.Hud {
             if (_source == null || _material == null)
                 return;
 
-            var visible = _source.enabled && _source.gameObject.activeInHierarchy && _source.sprite != null;
+            // 원본이 꺼졌거나 알파가 0에 가까우면(콜라이더만 쓰는 투명 부모 등) 바깥선도 재그리기도 하지 않는다.
+            var visible = IsDrawn(_source);
             while (_copies.Count < _offsets.Count)
                 _copies.Add(CreateCopy(_copies.Count));
 
@@ -79,8 +80,16 @@ namespace LDY.Hud {
                 copy.size = _source.size;
             copy.sortingLayerID = _source.sortingLayerID;
             copy.sortingOrder = EdgeOrder;
-            copy.color = _color;
+            copy.color = new Color(_color.r, _color.g, _color.b, _color.a * _source.color.a);
         }
+
+        // 이 알파 미만이면 눈에 안 보이는 렌더러로 본다(알파 0 또는 0.01 미만).
+        public const float HiddenAlpha = 0.01f;
+
+        // 화면에 실제로 그려지는 렌더러인가: 켜져 있고, 활성이고, 스프라이트가 있고, 알파가 보일 만큼 있다.
+        public static bool IsDrawn(SpriteRenderer renderer) =>
+            renderer != null && renderer.enabled && renderer.gameObject.activeInHierarchy &&
+            renderer.sprite != null && renderer.color.a >= HiddenAlpha;
 
         // 안내 표시는 월드 오브젝트보다 항상 앞, 화면 UI(월드 캔버스 590~600, Overlay)보다는 뒤.
         // 바깥선(EdgeOrder) 위에 대상 자신의 모습(FillOrder)을 한 번 더 그려 대상이 단색으로 덮이지 않게 한다. 다른 오브젝트의 정렬값은 건드리지 않는다.

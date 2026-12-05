@@ -22,6 +22,12 @@ namespace LDY.StageFixTools {
         [MenuItem(Root + "1-4 Box Start (Apply)", priority = 21)]
         private static void BoxApply() => StageFixScenes.Print("1-4 Box Start Apply", BoxStartTool.Run(true));
 
+        [MenuItem(Root + "1-4 AAA Permanent Stop (Dry Run)", priority = 22)]
+        private static void PermanentStopDry() => StageFixScenes.Print("1-4 AAA Permanent Stop Dry Run", PermanentStopTool.Run(false));
+
+        [MenuItem(Root + "1-4 AAA Permanent Stop (Apply)", priority = 23)]
+        private static void PermanentStopApply() => StageFixScenes.Print("1-4 AAA Permanent Stop Apply", PermanentStopTool.Run(true));
+
         [MenuItem(Root + "1-5 Opacity Unmerge (Dry Run)", priority = 40)]
         private static void UnmergeDry() => StageFixScenes.Print("1-5 Opacity Unmerge Dry Run", OpacityUnmerger.RunScene(StageFixScenes.Stage15, false));
 

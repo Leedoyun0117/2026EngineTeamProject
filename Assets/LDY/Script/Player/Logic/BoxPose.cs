@@ -1,39 +1,36 @@
-using System;
+using LDY.BoxMove.Core;
 
 namespace LDY.Script {
     public enum BoxPose {
         None,
         Push,
         Pull,
+
+        // 잡고 정지. 상태기계가 마지막 push/pull 첫 프레임에서 멈춘다.
         Grip
     }
 
+    // 상자 센서. 판정은 하지 않고 사실(잡았는지, 잡은 상자 위치, 닿은 옆면, 입력)만 준다.
+    // 판정은 LDY.BoxMove.Core.BoxMoveTracker가 한다.
     public interface IBoxPoseSource {
-        BoxPose BoxPose { get; }
+        BoxMoveFacts BoxFacts { get; }
 
-        // 상자가 있는 쪽(-1 왼쪽, 1 오른쪽, 0 모름). 밀기·당기기·잡고 서기 중 그림이 상자를 보게 한다.
-        int BoxSide { get; }
+        // [AnimDbg] 로그용 상자 이름(없으면 빈 문자열).
+        string BoxLabel { get; }
     }
 
-    // 드래그 관절이 켜져 있으면 입력 방향으로 밀기/당기기/잡고 서기를 나눈다(공중이어도 그대로).
-    // 잡지 않았으면 땅 위에서 상자 옆면에 닿은 채 그쪽으로 입력할 때만 밀기(몸으로 밀기).
     public static class BoxPoseRules {
-        public const float InputDeadZone = 0.1f;
-
-        // boxSide: 드래그 중이면 잡은 상자 쪽, 아니면 접촉한 옆면 쪽(-1, 0, 1).
-        public static BoxPose Resolve(bool dragJointActive, bool grounded, int boxSide, float inputX) {
-            var hasInput = Math.Abs(inputX) >= InputDeadZone;
-            if (dragJointActive) {
-                if (!hasInput || boxSide == 0)
+        public static BoxPose PoseFor(BoxMoveKind kind) {
+            switch (kind) {
+                case BoxMoveKind.Push:
+                    return BoxPose.Push;
+                case BoxMoveKind.Pull:
+                    return BoxPose.Pull;
+                case BoxMoveKind.Hold:
                     return BoxPose.Grip;
-
-                return Math.Sign(inputX) == boxSide ? BoxPose.Push : BoxPose.Pull;
+                default:
+                    return BoxPose.None;
             }
-
-            if (!grounded || boxSide == 0 || !hasInput)
-                return BoxPose.None;
-
-            return Math.Sign(inputX) == boxSide ? BoxPose.Push : BoxPose.None;
         }
 
         public static PlayerAnimId AnimFor(BoxPose pose) {

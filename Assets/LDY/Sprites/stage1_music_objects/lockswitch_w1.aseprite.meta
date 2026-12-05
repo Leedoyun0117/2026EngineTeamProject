@@ -102,7 +102,7 @@ ScriptedImporter:
     generateIndividualEvents: 1
     generateSpriteAtlas: 1
   importFileNodeState: 1
-  platformSettingsDirtyTick: 639320874737505613
+  platformSettingsDirtyTick: 639320872732132351
   textureAssetName: 
   singleSpriteImportData:
   - name: 
@@ -139,7 +139,7 @@ ScriptedImporter:
       y: 4
       width: 30
       height: 37
-    spriteID: ca2ed85f5dfbe3243878eb869d8811ff
+    spriteID: 11fb89287da9ab14295680388ed3a857
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -160,7 +160,7 @@ ScriptedImporter:
       y: 49
       width: 30
       height: 37
-    spriteID: e9144b0af80faae428e2b85922809b27
+    spriteID: 61d75591f511a1644b9d6a6bbff88d9c
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -181,7 +181,7 @@ ScriptedImporter:
       y: 4
       width: 30
       height: 39
-    spriteID: f81cf6ce039a08e4c8981784863eb9eb
+    spriteID: 54f53a8862fecc14db2594504ceff1e6
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -202,7 +202,7 @@ ScriptedImporter:
       y: 4
       width: 30
       height: 37
-    spriteID: bac28c67fd07553419f611de62b1089a
+    spriteID: 6c131bf86b288694eb09eed16610d80a
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -223,7 +223,7 @@ ScriptedImporter:
       y: 51
       width: 30
       height: 39
-    spriteID: c2673c3df4fe01d4eae042bc7ed1b1f2
+    spriteID: a5e79fb035d616b44a568e7f90b5b3c3
     spriteBone: []
     spriteOutline: []
     vertices: []
@@ -255,7 +255,7 @@ ScriptedImporter:
         y: 0
         width: 40
         height: 40
-      spriteId: ca2ed85f5dfbe3243878eb869d8811ff
+      spriteId: 11fb89287da9ab14295680388ed3a857
     - name: Frame_1
       frameIndex: 1
       additiveSortOrder: 0
@@ -264,7 +264,7 @@ ScriptedImporter:
         y: 0
         width: 40
         height: 40
-      spriteId: e9144b0af80faae428e2b85922809b27
+      spriteId: 61d75591f511a1644b9d6a6bbff88d9c
     - name: Frame_2
       frameIndex: 2
       additiveSortOrder: 0
@@ -273,7 +273,7 @@ ScriptedImporter:
         y: 0
         width: 40
         height: 40
-      spriteId: f81cf6ce039a08e4c8981784863eb9eb
+      spriteId: 54f53a8862fecc14db2594504ceff1e6
     - name: Frame_3
       frameIndex: 3
       additiveSortOrder: 0
@@ -282,7 +282,7 @@ ScriptedImporter:
         y: 0
         width: 40
         height: 40
-      spriteId: bac28c67fd07553419f611de62b1089a
+      spriteId: 6c131bf86b288694eb09eed16610d80a
     - name: Frame_4
       frameIndex: 4
       additiveSortOrder: 0
@@ -291,7 +291,7 @@ ScriptedImporter:
         y: 0
         width: 40
         height: 40
-      spriteId: c2673c3df4fe01d4eae042bc7ed1b1f2
+      spriteId: a5e79fb035d616b44a568e7f90b5b3c3
     linkedCells: []
     tileCells: []
     tileSetIndex: 0
