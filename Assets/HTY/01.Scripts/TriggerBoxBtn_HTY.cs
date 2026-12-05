@@ -7,6 +7,7 @@ public class TriggerBoxBtn_HTY : MonoBehaviour
 {
     [SerializeField] private List<GameObject> receiver;
     private static int count = 0;
+    public int wantInt = 3;
 
     private void Start()
     {
@@ -39,7 +40,7 @@ public class TriggerBoxBtn_HTY : MonoBehaviour
     {
         foreach (var item in receiver)
         {
-            item.SetActive(count != 3);
+            item.SetActive(count != wantInt);
         }
     }
 }
