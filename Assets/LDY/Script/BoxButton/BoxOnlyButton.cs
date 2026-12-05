@@ -16,11 +16,18 @@ namespace LDY.BoxButton {
         [SerializeField] private bool latch = true;
 
         private BoxPressState _state;
+        private readonly RejectGate _reject = new RejectGate();
+        private BoxButtonFeedback _feedback;
 
         public bool Latch => latch;
         public bool IsPressed => _state != null && _state.IsPressed;
 
-        private void Awake() => _state = new BoxPressState(latch);
+        private void Awake() {
+            _state = new BoxPressState(latch);
+            _feedback = GetComponent<BoxButtonFeedback>();
+            if (_feedback == null)
+                _feedback = gameObject.AddComponent<BoxButtonFeedback>();
+        }
 
         // 이 콜라이더가 버튼을 누르는 상자인가(그림 드라이버도 같은 판정을 쓴다).
         public static bool Accepts(Collider2D other, out int boxId) {
@@ -34,10 +41,34 @@ namespace LDY.BoxButton {
         }
 
         private void OnTriggerEnter2D(Collider2D other) {
-            if (_state == null || !Accepts(other, out var id)) return;
+            if (_state == null) return;
+            if (!Accepts(other, out var id)) {
+                TryReject(other);
+                return;
+            }
+
             if (!_state.Enter(id)) return;
             SfxPlayer.Play(SfxKey.ButtonPress);
             Apply();
+        }
+
+        // 같은 사람이 계속 서 있어도 1초에 한 번까지만 거절 반응을 한다.
+        private void OnTriggerStay2D(Collider2D other) {
+            if (_state != null && !Accepts(other, out _))
+                TryReject(other);
+        }
+
+        private void TryReject(Collider2D other) {
+            var player = other.GetComponentInParent<JJBPlayerMovement>();
+            var hasBox = other.GetComponentInParent<PushableBlock>() != null;
+            if (!BoxPressRules.IsRejected(hasBox, player != null, other.tag)) return;
+
+            var who = player != null ? player.gameObject.GetInstanceID() : other.gameObject.GetInstanceID();
+            if (!_reject.TryReact(who, Time.unscaledTime)) return;
+
+            SfxPlayer.Play(SfxKey.MenuClick, 0.3f);
+            _feedback.PlayReject();
+            LDY.StageFix.FixDbg.Log("box-button rejected " + other.name + " (only boxes press this)");
         }
 
         private void OnTriggerExit2D(Collider2D other) {
@@ -49,6 +80,8 @@ namespace LDY.BoxButton {
             foreach (var target in door)
                 if (target != null)
                     target.SetActive(!_state.IsPressed);
+            if (_feedback != null)
+                _feedback.SetPressed(_state.IsPressed);
         }
     }
 }

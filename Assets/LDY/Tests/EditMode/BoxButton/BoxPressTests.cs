@@ -58,3 +58,24 @@ namespace LDY.Tests {
         public void Nothing_IsNotPressed() => Assert.IsFalse(new BoxPressState().IsPressed);
     }
 }
+
+namespace LDY.Tests {
+    public class BoxRejectTests {
+        [Test]
+        public void PlayerAndCloneAreRejected_BoxIsNot() {
+            Assert.IsTrue(LDY.BoxButton.Core.BoxPressRules.IsRejected(false, true, "Player"));
+            Assert.IsTrue(LDY.BoxButton.Core.BoxPressRules.IsRejected(false, false, "Player"));
+            Assert.IsFalse(LDY.BoxButton.Core.BoxPressRules.IsRejected(true, false, "PushBlock"));
+            Assert.IsFalse(LDY.BoxButton.Core.BoxPressRules.IsRejected(false, false, "Untagged"));
+        }
+
+        [Test]
+        public void SamePerson_ReactsOncePerSecond() {
+            var gate = new LDY.BoxButton.Core.RejectGate();
+            Assert.IsTrue(gate.TryReact(7, 0f));
+            Assert.IsFalse(gate.TryReact(7, 0.5f));
+            Assert.IsTrue(gate.TryReact(8, 0.5f));
+            Assert.IsTrue(gate.TryReact(7, 1.0f));
+        }
+    }
+}

@@ -20,11 +20,17 @@ public class OpacitySkill_HTY : MonoBehaviour, ISkill_HTY
 
     public void UseSkill()
     {
-        if (CanUse())
+        if (!CanUse() || _targetSelector == null || _targetSelector._currentTarget == null)
         {
-            _targetSelector._currentTarget.gameObject.GetComponent<OpacityObj_HTY>().ChangeOpacity();
-            _targetSelector.ExitTarget();
+            LDY.StageFix.FixDbg.Log("opacity use ignored: no aimed target (R로 먼저 조준)");
+            return;
         }
+
+        // 투명 상태에서도 다시 조준해 쓸 수 있다(점선 테두리로 위치를 알 수 있다). 맞닿은 칸 전체가 같이 바뀐다.
+        if (_targetSelector._currentTarget.TryGetComponent(out OpacityObj_HTY block))
+            block.ChangeOpacity();
+
+        _targetSelector.ExitTarget();
     }
 
     public void Enter()
