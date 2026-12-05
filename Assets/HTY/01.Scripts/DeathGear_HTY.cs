@@ -2,7 +2,6 @@ using LDY.Death;
 using LDY.Flow;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
-using HES.Script.Object;
 using System.Collections;
 
 public class DeathGear_HTY : MonoBehaviour

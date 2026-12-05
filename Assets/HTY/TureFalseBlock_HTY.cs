@@ -19,11 +19,17 @@ public class TureFalseBlock_HTY : MonoBehaviour
 
     private void Start()
     {
+        StartCoroutine(Init());
+    }
+
+    private IEnumerator Init()
+    {
+        yield return new WaitForSeconds(0.1f);
         spriteRenderer = GetComponent<SpriteRenderer>();
         sceneLights = FindObjectsByType<Light2D>(FindObjectsSortMode.None);
         StartCoroutine(Col());
 
-        _originColor = GetComponent<Block>().GetIsReal() ? Color.blue:Color.softRed;
+        _originColor = GetComponent<Block>().GetIsReal() ? Color.blue : Color.softRed;
     }
 
     private IEnumerator Col()

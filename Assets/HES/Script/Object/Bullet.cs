@@ -22,13 +22,7 @@ namespace HES.Script.Object {
         private void OnEnable() {
             _rb.linearVelocity = transform.right * speed;
         }
-
-        private void OnCollisionEnter2D(Collision2D other) {
-            if (other.gameObject.CompareTag("Visible")) Destroy(gameObject);
-
-            if (other.gameObject.CompareTag("Invisible")) Destroy(gameObject);
-        }
-
+        
         private void OnTriggerEnter2D(Collider2D other) {
             if (other.CompareTag("Glass")) {
                 Destroy(gameObject);
@@ -41,6 +35,10 @@ namespace HES.Script.Object {
             }
 
             if (other.CompareTag("Finish")) Destroy(gameObject);
+            
+            if (other.gameObject.CompareTag("Visible")) Destroy(gameObject);
+            
+            if (other.gameObject.CompareTag("Invisible")) Destroy(gameObject);
         }
     }
 }
