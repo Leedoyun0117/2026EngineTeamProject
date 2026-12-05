@@ -13,6 +13,7 @@ namespace HES.Script.Object {
 
         protected override void OnTriggerEnter2D(Collider2D other) {
             base.OnTriggerEnter2D(other);
+            if(other.CompareTag("Player")) return;
             SfxPlayer.Play(SfxKey.ButtonPress);
             try {
                 _door.Press(0);
@@ -24,6 +25,7 @@ namespace HES.Script.Object {
 
         protected override void OnTriggerExit2D(Collider2D other) {
             base.OnTriggerExit2D(other);
+            if(other.CompareTag("Player")) return;
             SfxPlayer.Play(SfxKey.ButtonPress);
             try {
                 _door.UnPress(0);
