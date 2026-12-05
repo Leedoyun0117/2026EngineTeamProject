@@ -37,6 +37,7 @@ namespace LDY.StageSelect {
         public const string TimerOn = "켜기";
         public const string TimerOff = "끄기";
         public const string SettingsMissing = "설정을 불러올 수 없습니다.";
+        public const string KeyGuide = "조작 가이드";
 
         public static string Summary(int total, int cleared, int locked) =>
             $"{total}개 개체   {cleared}개 완료   {locked}개 잠김";

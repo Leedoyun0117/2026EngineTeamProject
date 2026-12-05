@@ -1,0 +1,23 @@
+{
+    "name": "LDY.KeyGuide",
+    "rootNamespace": "LDY.KeyGuide",
+    "references": [
+        "LDY.KeyGuide.Core",
+        "LDY.Pause.Core",
+        "LDY.Flow",
+        "LDY.Audio",
+        "LDY.Audio.Core",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

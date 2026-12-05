@@ -1,0 +1,19 @@
+{
+    "name": "LDY.KeyGuide.Editor",
+    "rootNamespace": "LDY.KeyGuideEditor",
+    "references": [
+        "LDY.KeyGuide",
+        "LDY.Pause.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
