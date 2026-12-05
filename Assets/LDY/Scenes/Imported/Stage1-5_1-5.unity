@@ -124,6 +124,27 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1847342600780511383, guid: 35f3ef6c898578f47bb363190b488ea9, type: 3}
   m_PrefabInstance: {fileID: 1976188344}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &50082200 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6636535285203381885, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
+  m_PrefabInstance: {fileID: 554536019}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &50082202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50082200}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81bd9b3526f50794a8f842d09ccdd9eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TriggerBoxBtn_HTY
+  receiver: []
+  wantInt: 3
+  wantTag: PushBlock
+  reverse: 1
 --- !u!1 &78474049
 GameObject:
   m_ObjectHideFlags: 0
@@ -527,7 +548,7 @@ Tilemap:
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
       m_AllTileFlags: 1073741826
-  - first: {x: 33, y: 14, z: 0}
+  - first: {x: 32, y: 14, z: 0}
     second:
       serializedVersion: 2
       m_TileIndex: 0
@@ -537,7 +558,7 @@ Tilemap:
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
       m_AllTileFlags: 1073741826
-  - first: {x: 34, y: 14, z: 0}
+  - first: {x: 33, y: 14, z: 0}
     second:
       serializedVersion: 2
       m_TileIndex: 0
@@ -5002,6 +5023,27 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!1 &293825885 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5092903245674877101, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
+  m_PrefabInstance: {fileID: 554536019}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &293825887
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 293825885}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81bd9b3526f50794a8f842d09ccdd9eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TriggerBoxBtn_HTY
+  receiver: []
+  wantInt: 3
+  wantTag: PushBlock
+  reverse: 1
 --- !u!1001 &332145873
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5280,6 +5322,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 9213685168508995484, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
       insertIndex: -1
       addedObject: {fileID: 993286122}
+    - targetCorrespondingSourceObject: {fileID: 6636535285203381885, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 50082202}
+    - targetCorrespondingSourceObject: {fileID: 5092903245674877101, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 293825887}
   m_SourcePrefab: {fileID: 100100000, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
 --- !u!4 &554536020 stripped
 Transform:
@@ -6460,7 +6508,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7917946741821938371, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_fontColor32.rgba
