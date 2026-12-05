@@ -1,0 +1,51 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+namespace LDY.StageFixTools {
+    // 피드백 수정 메뉴. 모두 Dry Run(보고만) → Apply(적용) 순서. 씬은 저장하지 않으니 Apply 뒤 사용자가 저장한다.
+    internal static class StageFixMenu {
+        private const string Root = "LDY/Stage Fix/";
+
+        [MenuItem(Root + "1-4 Bullet_CD (Dry Run)", priority = 0)]
+        private static void BulletDry() => StageFixScenes.Print("Bullet_CD Dry Run", BulletPrefabTool.Run(false));
+
+        [MenuItem(Root + "1-4 Bullet_CD (Apply)", priority = 1)]
+        private static void BulletApply() {
+            if (StageFixScenes.Confirm("Bullet_CD 적용", "팀원(Main) 프리팹 Bullet_CD를 고칩니다(트리거, speed 12, BulletSweeper).\n소유자 허락을 받았습니까?"))
+                StageFixScenes.Print("Bullet_CD Apply", BulletPrefabTool.Run(true));
+        }
+
+        [MenuItem(Root + "1-4 Box Start (Dry Run)", priority = 20)]
+        private static void BoxDry() => StageFixScenes.Print("1-4 Box Start Dry Run", BoxStartTool.Run(false));
+
+        [MenuItem(Root + "1-4 Box Start (Apply)", priority = 21)]
+        private static void BoxApply() => StageFixScenes.Print("1-4 Box Start Apply", BoxStartTool.Run(true));
+
+        [MenuItem(Root + "1-5 Opacity Unmerge (Dry Run)", priority = 40)]
+        private static void UnmergeDry() => StageFixScenes.Print("1-5 Opacity Unmerge Dry Run", OpacityUnmerger.RunScene(StageFixScenes.Stage15, false));
+
+        [MenuItem(Root + "1-5 Opacity Unmerge (Apply)", priority = 41)]
+        private static void UnmergeApply() {
+            if (StageFixScenes.Confirm("1-5 투명화 합치기 취소", "합친 투명화 블록을 칸별 OpacityBlock으로 되돌립니다(씬은 저장하지 않음)."))
+                StageFixScenes.Print("1-5 Opacity Unmerge Apply", OpacityUnmerger.RunScene(StageFixScenes.Stage15, true));
+        }
+
+        [MenuItem(Root + "Opacity Groups in Other Stages (Report)", priority = 42)]
+        private static void OpacityReport() =>
+            StageFixScenes.Print("다른 스테이지의 이어진 투명화 블록 (적용 안 함)", OpacityUnmerger.ReportOtherStages(StageFixScenes.Stage15));
+
+        [MenuItem(Root + "1-5 Platform Range (Dry Run)", priority = 60)]
+        private static void PlatformDry() => StageFixScenes.Print("1-5 Platform Range Dry Run", PlatformRangeTool.RunScene(StageFixScenes.Stage15, false));
+
+        [MenuItem(Root + "1-5 Platform Range (Apply)", priority = 61)]
+        private static void PlatformApply() {
+            if (StageFixScenes.Confirm("1-5 발판 범위 적용", "1-5 씬의 움직이는 발판에 PlatformRangeLimiter를 붙이고 지형에서 계산한 범위를 넣습니다(씬은 저장하지 않음)."))
+                StageFixScenes.Print("1-5 Platform Range Apply", PlatformRangeTool.RunScene(StageFixScenes.Stage15, true));
+        }
+
+        [MenuItem(Root + "Platforms in Other Stages (Report)", priority = 62)]
+        private static void PlatformReport() =>
+            StageFixScenes.Print("다른 스테이지의 움직이는 발판 (적용 안 함)", PlatformRangeTool.ReportOtherStages(StageFixScenes.Stage15));
+    }
+}

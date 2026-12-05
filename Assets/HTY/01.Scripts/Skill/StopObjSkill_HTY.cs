@@ -65,13 +65,6 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
 
     private void StopObject(GameObject target)
     {
-        if (target.TryGetComponent(out StopBlack_HTY obj))
-        {
-            obj._isStop = true;
-            _targetSelector.ExitTarget();
-            return;
-        }
-
         // 고정은 한 번에 하나. 새 대상을 고정하면 이전 대상은 바로 푼다.
         if (_isStop)
         {
@@ -92,6 +85,10 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
         }
 
         _stopObj = target;
+
+        // 신호로 사라지는 벽(StopBlack_HTY)도 다른 대상과 똑같이 고정한다. 고정된 동안은 버튼 신호가 와도 사라지지 않는다.
+        if (target.TryGetComponent(out StopBlack_HTY stopBlack))
+            stopBlack.Hold();
         target.transform.DOPause();
 
         ICanMove canMove = target.GetComponent<ICanMove>();
@@ -166,7 +163,9 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
                 gT.transform.DOPlay();
             }
         }
-        if(target.TryGetComponent(out StopBlack_HTY stopB)) stopB._isStop = true;
+        // 고정이 풀리면 그때의 신호 상태를 따른다(버튼이 이미 눌렸다면 지금 사라진다).
+        if (target.TryGetComponent(out StopBlack_HTY stopB))
+            stopB.Release();
 
         if (_stopObj == target)
         {
@@ -223,7 +222,9 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
     {
         if (_isStop)
         {
-            if (_stopObj == null || !IsVisible(_stopObj))
+            // 고정한 벽(StopBlack_HTY)은 크고 멀리 있어도 화면 이탈로 풀지 않는다. 능력을 해제하거나 다시 쓸 때만 푼다.
+            bool keepOffScreen = _stopObj != null && _stopObj.GetComponent<StopBlack_HTY>() != null;
+            if (_stopObj == null || (!keepOffScreen && !IsVisible(_stopObj)))
             {
                 ReSetObject(_stopObj);
             }

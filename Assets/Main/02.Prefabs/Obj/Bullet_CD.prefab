@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 5918263155983276967}
   - component: {fileID: 6941113482015283638}
   - component: {fileID: 7509318712880604130}
+  - component: {fileID: 3604424695003600272}
   m_Layer: 0
   m_Name: Bullet_CD
   m_TagString: Bullet
@@ -125,7 +126,7 @@ CircleCollider2D:
   m_CallbackLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  m_IsTrigger: 0
+  m_IsTrigger: 1
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
@@ -170,7 +171,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe3cc73f6e9e45c098e58b0aaa31edba, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.Bullet
-  speed: 3
+  speed: 12
   whatIsGround:
     serializedVersion: 2
     m_Bits: 64
@@ -189,3 +190,19 @@ MonoBehaviour:
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 4294967295
+  _shadowColor: {r: 0.6627451, g: 0.6627451, b: 0.6627451, a: 1}
+  _originColor: {r: 1, g: 1, b: 1, a: 1}
+--- !u!114 &3604424695003600272
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2311837144848100932}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad39f8eff0178324298337ddaf365649, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LDY.StageFix.BulletSweeper
+  maxAge: 20
+  viewMargin: 0.1

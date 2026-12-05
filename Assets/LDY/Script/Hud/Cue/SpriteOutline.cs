@@ -8,6 +8,7 @@ namespace LDY.Hud {
     public sealed class SpriteOutline : MonoBehaviour {
         private readonly List<SpriteRenderer> _copies = new List<SpriteRenderer>();
         private SpriteRenderer _source;
+        private SpriteRenderer _fill;
         private Material _material;
         private IReadOnlyList<PixelCell> _offsets = OutlineStyleRules.Offsets(1);
         private Color _color;
@@ -37,6 +38,8 @@ namespace LDY.Hud {
             foreach (var copy in _copies)
                 if (copy != null)
                     copy.enabled = false;
+            if (_fill != null)
+                _fill.enabled = false;
         }
 
         private void LateUpdate() {
@@ -53,6 +56,7 @@ namespace LDY.Hud {
                 _copies.Add(CreateCopy(_copies.Count));
 
             var pixel = visible ? 1f / _source.sprite.pixelsPerUnit : 0f;
+            SyncFill(visible);
             for (var i = 0; i < _copies.Count; i++) {
                 var copy = _copies[i];
                 var on = visible && i < _offsets.Count;
@@ -74,8 +78,37 @@ namespace LDY.Hud {
             if (_source.drawMode != SpriteDrawMode.Simple)
                 copy.size = _source.size;
             copy.sortingLayerID = _source.sortingLayerID;
-            copy.sortingOrder = _source.sortingOrder - 1;
+            copy.sortingOrder = EdgeOrder;
             copy.color = _color;
+        }
+
+        // 안내 표시는 월드 오브젝트보다 항상 앞, 화면 UI(월드 캔버스 590~600, Overlay)보다는 뒤.
+        // 바깥선(EdgeOrder) 위에 대상 자신의 모습(FillOrder)을 한 번 더 그려 대상이 단색으로 덮이지 않게 한다. 다른 오브젝트의 정렬값은 건드리지 않는다.
+        public const int EdgeOrder = 480;
+        public const int FillOrder = 481;
+
+        private void SyncFill(bool visible) {
+            if (_fill == null) {
+                var go = new GameObject("Fill") { hideFlags = HideFlags.DontSave };
+                go.transform.SetParent(transform, false);
+                _fill = go.AddComponent<SpriteRenderer>();
+            }
+
+            _fill.enabled = visible;
+            if (!visible)
+                return;
+
+            _fill.sprite = _source.sprite;
+            _fill.flipX = _source.flipX;
+            _fill.flipY = _source.flipY;
+            _fill.drawMode = _source.drawMode;
+            if (_source.drawMode != SpriteDrawMode.Simple)
+                _fill.size = _source.size;
+            _fill.sharedMaterial = _source.sharedMaterial;
+            _fill.color = _source.color;
+            _fill.sortingLayerID = _source.sortingLayerID;
+            _fill.sortingOrder = FillOrder;
+            _fill.transform.localPosition = Vector3.zero;
         }
 
         private SpriteRenderer CreateCopy(int index) {

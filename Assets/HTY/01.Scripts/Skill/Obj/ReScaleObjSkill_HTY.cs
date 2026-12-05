@@ -83,5 +83,7 @@ public class ReScaleObjSkill_HTY : MonoBehaviour, ISkill_HTY
     public void Exit()
     {
         _targetSelector.ExitTarget();
+        // 능력을 해제하면(Q 또는 다른 UI 흡수) 크기를 바꾼 모든 물체가 원래 크기로 돌아간다.
+        ReScaleObject_HTY.RestoreAll();
     }
 }

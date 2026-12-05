@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using LDY.StageFix;
+using LDY.StageFix.Core;
 using UnityEngine;
 
 public class TargetSelector_HTY : MonoBehaviour
@@ -80,20 +82,54 @@ public class TargetSelector_HTY : MonoBehaviour
 
             return distanceA.CompareTo(distanceB);
         });
+        DedupeByGroup();
         if( _targets.Count == 0)
         {
             Debug.Log($"사용가능한 오브젝트 없음");
             return;
         }
 
-        if(_currentTarget == null)
+        // 처음 누르면 가장 가까운 대상, 다시 누르면 다음 대상(예전에는 처음에도 두 번째 대상이 골라졌다).
+        if (_currentTarget == null)
+            SelectAt(0);
+        else
+            SelectNextTarget();
+
+        FixDbg.Log("aim " + want + " candidates=" + _targets.Count + " selected=" + (_currentTarget != null ? _currentTarget.name : "none")
+            + " group=" + GroupSizeOf(_currentTarget));
+
+    }
+
+    // 이어진 투명화 블록처럼 묶음으로 동작하는 대상은 묶음에서 하나만 후보로 남긴다(칸마다 R을 눌러야 하는 일을 막는다).
+    private void DedupeByGroup()
+    {
+        var keys = new List<int>(_targets.Count);
+        int preferred = -1;
+        for (int i = 0; i < _targets.Count; i++)
         {
-            _currentTarget = _targets[0];
+            keys.Add(_targets[i].TryGetComponent(out OpacityObj_HTY block) ? block.GroupId : -1);
+            if (_targets[i] == _currentTarget) preferred = i;
         }
-        Debug.Log(_currentTarget);
 
-        SelectNextTarget();
+        List<int> kept = GroupDedupe.Pick(keys, preferred);
+        if (kept.Count == _targets.Count) return;
 
+        var reduced = new List<Transform>(kept.Count);
+        foreach (int index in kept) reduced.Add(_targets[index]);
+        FixDbg.Log("aim grouped " + _targets.Count + " -> " + reduced.Count);
+        _targets.Clear();
+        _targets.AddRange(reduced);
+    }
+
+    private static int GroupSizeOf(Transform t) =>
+        t != null && t.TryGetComponent(out OpacityObj_HTY block) ? block.GroupSize : 1;
+
+    private void SelectAt(int index)
+    {
+        _currentIndex = index;
+        _currentTarget = _targets[index];
+        if (_currentTarget.TryGetComponent(out SpriteRenderer sr))
+            sr.material = _outLineMat;
     }
 
     public void ExitTarget()
@@ -129,4 +165,4 @@ public class TargetSelector_HTY : MonoBehaviour
 
         Gizmos.DrawWireSphere(transform.position,_detectRange);
     }
-}
+}

@@ -83,6 +83,9 @@ namespace LDY.Audio {
         }
 
         private void PlayInternal(SfxKey key, float volumeScale) {
+            if (!OnScreenSources.AllowPlay(key))
+                return;
+
             if (!_bank.TryGet(key, out var entry) || entry.clips == null || entry.clips.Length == 0)
                 return;
 
@@ -95,7 +98,7 @@ namespace LDY.Audio {
                 return;
 
             // timeScale과 무관하게 실제 시간으로 간격을 잰다.
-            if (!_gate.TryPlay((int)key, Time.unscaledTime, clip.length, entry.minInterval, entry.maxVoices))
+            if (!_gate.TryPlay((int)key, Time.unscaledTime, clip.length, SfxTuning.MinInterval(key, entry.minInterval), entry.maxVoices))
                 return;
 
             var source = Free();
@@ -104,7 +107,7 @@ namespace LDY.Audio {
 
             _last[key] = index;
             source.pitch = 1f + Random.Range(-entry.pitchVariance, entry.pitchVariance);
-            source.PlayOneShot(clip, Mathf.Clamp01(entry.volume * _bank.masterVolume * volumeScale));
+            source.PlayOneShot(clip, Mathf.Clamp01(entry.volume * _bank.masterVolume * volumeScale * SfxTuning.VolumeScale(key)));
         }
 
         private AudioSource Free() {
