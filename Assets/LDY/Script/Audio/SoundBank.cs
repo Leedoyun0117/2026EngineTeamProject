@@ -38,6 +38,9 @@ namespace LDY.Audio {
             return _map.TryGetValue(key, out entry);
         }
 
+        // 에디터 메뉴가 entries를 코드로 바꾼 뒤 부른다(OnValidate가 안 불리는 경우 대비).
+        public void InvalidateCache() => _map = null;
+
         private void OnValidate() => _map = null;
     }
 }

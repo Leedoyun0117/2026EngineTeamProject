@@ -64,6 +64,7 @@ public class ReScaleObjSkill_HTY : MonoBehaviour, ISkill_HTY
             }
 
             reScale.ChangeScale();
+            LDY.Audio.SkillUseSignal.Raise(LDY.Audio.Core.SfxKey.AbilityZoom); // 크기 변경 성공(막힘·대상 없음이면 위에서 return)
             _targetSelector.ExitTarget();
         }
     }

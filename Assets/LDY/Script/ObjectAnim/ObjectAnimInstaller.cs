@@ -41,6 +41,7 @@ namespace LDY.ObjectAnim {
             // 팀원 컴포넌트가 붙은 오브젝트(버튼, 레버, LRDoor)
             foreach (var behaviour in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None)) {
                 if (behaviour == null || behaviour.gameObject.scene != scene) continue;
+                ObjectAnimDbg.Inspect(behaviour, library);
                 var key = ComponentKey(behaviour.GetType());
                 if (key == null) continue;
                 if (!behaviour.TryGetComponent<SpriteRenderer>(out var sr)) continue;
@@ -72,6 +73,7 @@ namespace LDY.ObjectAnim {
                 if (AttachFade(library, art, rule, sr)) fades++;
             }
 
+            ObjectAnimDbg.Flush(scene);
             if (presses + fades + levers > 0)
                 Debug.Log($"[ObjectAnim] {scene.name}: 버튼 {presses}개, 레버 {levers}개, 사라짐/나타남 {fades}개 연결");
         }

@@ -45,7 +45,7 @@ namespace LDY.Script {
                 var foreign = frames.Count(f => f != null && !spriteSet.Contains(f));
                 var bad = missing + foreign > 0;
                 if (bad) ok = false;
-                report.Add($"{(bad ? "깨짐" : "정상")} {CursorTagSpecs.NameOf(entry.id)}: 프레임 {frames.Length}, 끊어진 참조 {missing}, 다른 파일 {foreign}");
+                report.Add($"{(bad ? "깨짐" : "정상")} {CursorTagSpecs.Label(entry.id)}: 프레임 {frames.Length}, 끊어진 참조 {missing}, 다른 파일 {foreign}");
             }
 
             foreach (var spec in CursorTagSpecs.All)

@@ -90,7 +90,10 @@ namespace LDY.Script {
             foreach (var spec in source.Specs)
                 (spec.Optional ? optional : names).Add(spec.Name);
 
-            var errors = TagRangeValidator.Validate(info, present, names, optional);
+            // 쓰지 않는 태그(push 등)는 파일에 있어도 오류가 아니다. 없어도 경고하지 않도록 MissingOptional에는 넣지 않는다.
+            var allowed = new List<string>(optional);
+            allowed.AddRange(CursorTagSpecs.Ignored);
+            var errors = TagRangeValidator.Validate(info, present, names, allowed);
             if (errors.Count == 0) {
                 var missing = TagRangeValidator.MissingOptional(info, optional);
                 if (missing.Count > 0)

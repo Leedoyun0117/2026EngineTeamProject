@@ -22,6 +22,7 @@ namespace LDY.Script {
         private void Awake() {
             _settings = PlayerDeathSettings.Load();
             _body = GetComponent<Rigidbody2D>();
+            SfxHookLog.Connected("PlayerDeath", $"{name} → Death, Die() 호출 시");
         }
 
         public bool Die(DeathCause cause, float? pullToX = null) {

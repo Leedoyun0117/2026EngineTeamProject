@@ -22,7 +22,8 @@ namespace LDY.ObjectAnim {
     // 오브젝트 한 종류의 연결 규칙. ComponentType은 팀원 컴포넌트의 타입 이름(문자열, 어셈블리 참조 없음), null이면 그림만으로 찾는다.
     public sealed class ObjectAnimRule {
         public ObjectAnimRule(string id, string componentType, string artId, ObjectAnimKind kind, string triggerTag,
-            ClipSpec idle, ClipSpec pressed, ClipSpec appear, ClipSpec disappear, float pulseSeconds = 0f) {
+            ClipSpec idle, ClipSpec pressed, ClipSpec appear, ClipSpec disappear, float pulseSeconds = 0f,
+            bool playsPressSfx = false) {
             Id = id;
             ComponentType = componentType;
             ArtId = artId;
@@ -33,6 +34,7 @@ namespace LDY.ObjectAnim {
             Appear = appear;
             Disappear = disappear;
             PulseSeconds = pulseSeconds > 0f ? pulseSeconds : 0.3f;
+            PlaysPressSfx = playsPressSfx;
         }
 
         public string Id { get; }
@@ -49,6 +51,9 @@ namespace LDY.ObjectAnim {
 
         // Pulse 종류: on 그림을 보이는 시간(초).
         public float PulseSeconds { get; }
+
+        // 눌림 종류: 팀원 버튼 코드에 효과음 호출이 없어 드라이버가 대신 버튼 소리를 내야 하는가(HTY NormalBtnofCanon_HTY).
+        public bool PlaysPressSfx { get; }
 
         public bool IsPress => Kind == ObjectAnimKind.PressLatch || Kind == ObjectAnimKind.PressHold;
         public bool IsToggle => Kind == ObjectAnimKind.Toggle;
