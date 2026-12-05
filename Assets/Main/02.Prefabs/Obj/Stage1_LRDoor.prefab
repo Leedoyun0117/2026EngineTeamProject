@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 7498635982981764196}
   - component: {fileID: 5961990790416219920}
   m_Layer: 0
-  m_Name: Square (1)
+  m_Name: R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -164,7 +164,7 @@ GameObject:
   - component: {fileID: 65461218555716051}
   - component: {fileID: 4190365397557038829}
   m_Layer: 0
-  m_Name: Square
+  m_Name: L
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -334,8 +334,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 295543577443342034}
   - {fileID: 3322142221997679699}
+  - {fileID: 295543577443342034}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7646713820924645388
@@ -424,3 +424,5 @@ MonoBehaviour:
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 4294967295
+  _shadowColor: {r: 0.6627451, g: 0.6627451, b: 0.6627451, a: 1}
+  _originColor: {r: 1, g: 1, b: 1, a: 1}
