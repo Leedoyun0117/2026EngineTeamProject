@@ -409,7 +409,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7917946741821938371, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -1514,11 +1514,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6411965524741227506, guid: 097cddffc8df6164c999290151892189, type: 3}
       propertyPath: moveDistance
-      value: 1
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: 7097063604153172094, guid: 097cddffc8df6164c999290151892189, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 32.6
+      value: 32.67
       objectReference: {fileID: 0}
     - target: {fileID: 7097063604153172094, guid: 097cddffc8df6164c999290151892189, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5559,10 +5559,10 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1672208578}
-  - {fileID: 390900132}
-  - {fileID: 1113796764}
   - {fileID: 1946328020}
+  - {fileID: 390900132}
   - {fileID: 2047987780}
+  - {fileID: 1113796764}
   - {fileID: 1634108304}
   m_Father: {fileID: 792966538}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -5602,7 +5602,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6411965524741227506, guid: 097cddffc8df6164c999290151892189, type: 3}
       propertyPath: moveDistance
-      value: 1
+      value: 2.5
       objectReference: {fileID: 0}
     - target: {fileID: 6411965524741227506, guid: 097cddffc8df6164c999290151892189, type: 3}
       propertyPath: moveDirection.x
