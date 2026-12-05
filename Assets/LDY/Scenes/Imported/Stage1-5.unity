@@ -5013,7 +5013,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 295543577443342034, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4
+      value: -2
       objectReference: {fileID: 0}
     - target: {fileID: 295543577443342034, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5021,7 +5021,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3322142221997679699, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -8
+      value: -10
       objectReference: {fileID: 0}
     - target: {fileID: 3322142221997679699, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
       propertyPath: m_LocalPosition.y
@@ -6213,7 +6213,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7917946741821938371, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -6426,6 +6426,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 5067076145770003339, guid: b3b9af77302f1f440b225084917adcb4, type: 3}
   m_PrefabInstance: {fileID: 1133391788}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1207255593 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2376546021725306813, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
+  m_PrefabInstance: {fileID: 1355897019}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1208691100
 GameObject:
@@ -6980,6 +6985,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1355897019
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1976223237}
+    m_Modifications:
+    - target: {fileID: 938297847385247349, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
+      propertyPath: m_Name
+      value: Stage1_UiDrag (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 2376546021725306813, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 40.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2376546021725306813, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 13.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2376546021725306813, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2376546021725306813, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2376546021725306813, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2376546021725306813, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2376546021725306813, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2376546021725306813, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2376546021725306813, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2376546021725306813, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: edc727a9cc2449c4fb2d11aab31cb6f8, type: 3}
 --- !u!1 &1369029534
 GameObject:
   m_ObjectHideFlags: 0
@@ -8242,6 +8304,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 997813984}
+  - {fileID: 1207255593}
   m_Father: {fileID: 929044141}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2103861803
@@ -8322,6 +8385,7 @@ GameObject:
   - component: {fileID: 2120583370}
   - component: {fileID: 2120583369}
   - component: {fileID: 2120583368}
+  - component: {fileID: 2120583372}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -8435,6 +8499,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2120583372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2120583367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 0
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
 --- !u!1001 &2121560614
 PrefabInstance:
   m_ObjectHideFlags: 0

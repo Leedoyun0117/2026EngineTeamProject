@@ -30,7 +30,14 @@ namespace JJB.Script.Player
             if (target == null)
                 return;
 
-            target.Interact(this);
+            try
+            {
+                target.Interact(this);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"Interact failed on {target}: {e.Message}");
+            }
         }
 
         private IInteract FindTarget()
