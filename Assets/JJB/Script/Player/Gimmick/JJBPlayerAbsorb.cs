@@ -6,7 +6,7 @@ namespace JJB.Script.Player
 {
     public class JJBPlayerAbsorb : MonoBehaviour
     {
-        [Header("Absorb")] [SerializeField] private Transform absorbPoint;
+        [Header("Absorb")][SerializeField] private Transform absorbPoint;
         [SerializeField] private LayerMask absorbLayer;
         [SerializeField] private float absorbSize = 0.5f;
 
@@ -20,6 +20,9 @@ namespace JJB.Script.Player
         public void Trigger()
         {
             if (_playerGimmick == null)
+                return;
+
+            if (SkillManager_HTY.Instance != null && SkillManager_HTY.Instance.CurrentSkill != null)
                 return;
 
             if (_playerGimmick.HasGimmick)
@@ -44,6 +47,9 @@ namespace JJB.Script.Player
 
             foreach (var hit in hits)
             {
+                if (!hit.gameObject.activeInHierarchy)
+                    continue;
+
                 var components = hit.GetComponentsInParent<MonoBehaviour>();
 
                 var isAbsorb = false;
@@ -60,7 +66,7 @@ namespace JJB.Script.Player
 
                 var provider = hit.GetComponentInParent<GimmickSkillProvider>();
 
-                if (provider == null || provider.SkillData == null)
+                if (provider == null || provider.SkillData == null || !provider.gameObject.activeInHierarchy)
                     continue;
 
                 var manager = SkillManager_HTY.Instance;
@@ -68,10 +74,13 @@ namespace JJB.Script.Player
                 if (manager == null)
                     return;
 
+                if (!manager.ChangeSkillState(provider.SkillData))
+                    return;
+
                 if (!_playerGimmick.TryAbsorb(provider.SkillData))
                     return;
 
-                manager.ChangeSkillState(provider.SkillData);
+                provider.gameObject.SetActive(false);
                 Destroy(provider.gameObject);
                 return;
             }
