@@ -527,7 +527,7 @@ Tilemap:
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
       m_AllTileFlags: 1073741826
-  - first: {x: 31, y: 14, z: 0}
+  - first: {x: 33, y: 14, z: 0}
     second:
       serializedVersion: 2
       m_TileIndex: 0
@@ -537,7 +537,7 @@ Tilemap:
       m_TileObjectToInstantiateIndex: 65535
       dummyAlignment: 0
       m_AllTileFlags: 1073741826
-  - first: {x: 32, y: 14, z: 0}
+  - first: {x: 34, y: 14, z: 0}
     second:
       serializedVersion: 2
       m_TileIndex: 0
@@ -616,7 +616,7 @@ Tilemap:
   m_AnimationFrameRate: 1
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Origin: {x: 0, y: 0, z: 0}
-  m_Size: {x: 33, y: 16, z: 1}
+  m_Size: {x: 35, y: 16, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
   m_TileOrientation: 0
   m_TileOrientationMatrix:
@@ -5207,7 +5207,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 295543577443342034, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.9799995
+      value: -3
       objectReference: {fileID: 0}
     - target: {fileID: 295543577443342034, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
       propertyPath: m_LocalPosition.y
@@ -5215,7 +5215,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3322142221997679699, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -10.98
+      value: -11
       objectReference: {fileID: 0}
     - target: {fileID: 3322142221997679699, guid: 935a590cffb5d8f419bbfe5b97533eca, type: 3}
       propertyPath: m_LocalPosition.y
@@ -6460,7 +6460,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7917946741821938371, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -6626,7 +6626,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5067076145770003339, guid: b3b9af77302f1f440b225084917adcb4, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.0084963
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5067076145770003339, guid: b3b9af77302f1f440b225084917adcb4, type: 3}
       propertyPath: m_LocalPosition.z
