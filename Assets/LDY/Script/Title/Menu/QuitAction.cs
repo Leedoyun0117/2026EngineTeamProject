@@ -1,12 +1,10 @@
-using UnityEditor;
-
 namespace LDY.Script {
     public class QuitAction : MenuActionBehaviour {
         public override void Execute() {
 #if UNITY_EDITOR
-            EditorApplication.isPlaying = false;
+            UnityEditor.EditorApplication.isPlaying = false;
 #else
-            Application.Quit();
+            UnityEngine.Application.Quit();
 #endif
         }
     }

@@ -1,6 +1,5 @@
 using System;
 using TMPro;
-using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
@@ -22,7 +21,7 @@ namespace LDY.Script {
 #if UNITY_EDITOR
         // 인스펙터에서 값을 바꾸면 바로 반영한다. 플레이 중에는 플레이어 위치를 건드리지 않는다.
         private void OnValidate() {
-            EditorApplication.delayCall += () => {
+            UnityEditor.EditorApplication.delayCall += () => {
                 if (this != null)
                     Apply(!Application.isPlaying);
             };

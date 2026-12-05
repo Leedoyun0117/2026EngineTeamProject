@@ -41,7 +41,10 @@ namespace JJB.Script.MovingBlock
         }
 
         public void StartMoving()
-        {
+        {            
+            if (_rb == null)
+                _rb = GetComponent<Rigidbody2D>();
+
             if (!CanMove(moveDirection))
                 return;
 
