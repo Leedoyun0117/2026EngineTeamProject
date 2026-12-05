@@ -13,6 +13,12 @@ namespace LDY.Audio {
         [Tooltip("피치를 1 ± 이 값 안에서 흔든다. 0이면 고정")] [Range(0f, 0.5f)] public float pitchVariance;
         [Tooltip("같은 키의 시작 사이 최소 간격(초). 0이면 제한 없음")] [Min(0f)] public float minInterval = 0.05f;
         [Tooltip("같은 키가 동시에 울리는 최대 수. 0이면 제한 없음")] [Min(0)] public int maxVoices = 3;
+
+        // 선택 항목. 둘 다 0이면 지금처럼 클립 전체를 재생한다. 원본 파일은 건드리지 않고 재생할 때만 자른다.
+        [Header("재생 구간 (선택)")]
+        [Tooltip("클립의 이 위치(초)부터 재생한다. 앞 무음을 건너뛸 때. 0이면 처음부터")] [Min(0f)] public float startOffset;
+        [Tooltip("시작 후 이 시간(초)이 지나면 fadeOut 동안 줄이고 멈춘다. 0이면 제한 없음(끝까지)")] [Min(0f)] public float maxDuration;
+        [Tooltip("maxDuration 뒤 볼륨을 0으로 줄이는 시간(초). maxDuration이 0이면 쓰지 않는다")] [Min(0f)] public float fadeOut = 0.08f;
     }
 
     // 이벤트 키 → 클립/볼륨/피치/간격/동시 수. LDY/Audio/Build Sound Bank 메뉴가 만든다. Resources/LDY/SoundBank 에 있어야 SfxPlayer가 찾는다.

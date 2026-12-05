@@ -28,6 +28,7 @@ public class CursorLighting_HTY : MonoBehaviour, ISkill_HTY
             _light.pointLightInnerRadius = _isLight ? 0.7f : 3f;
             _light.pointLightOuterRadius = _isLight ? 2f : 6f;
             _isLight = !_isLight;
+            LDY.Audio.SkillUseSignal.Raise(LDY.Audio.Core.SfxKey.AbilityLight);
         }
     }
 

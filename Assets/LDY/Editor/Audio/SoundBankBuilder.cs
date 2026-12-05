@@ -90,11 +90,15 @@ namespace LDY.AudioEditor {
             foreach (var rule in Rules)
                 ruleKeys.Add(rule.Key);
             var keep = new List<SfxEntry>();
+            // 재생 구간(startOffset/maxDuration/fadeOut)은 인스펙터에서 맞춘 값이라 다시 만들어도 키별로 그대로 옮긴다.
+            var trims = new Dictionary<SfxKey, SfxEntry>();
             var outside = 0;
             if (!created && bank.entries != null)
                 foreach (var e in bank.entries) {
                     if (e == null)
                         continue;
+                    if (ruleKeys.Contains(e.key) && !trims.ContainsKey(e.key))
+                        trims[e.key] = e;
                     if (!ruleKeys.Contains(e.key))
                         keep.Add(e);
                     else if (e.clips != null && e.clips.Any(c => c != null && !AssetDatabase.GetAssetPath(c).StartsWith(SfxFolder + "/")))
@@ -119,6 +123,14 @@ namespace LDY.AudioEditor {
                     minInterval = rule.Interval,
                     maxVoices = rule.Voices
                 };
+
+                if (trims.TryGetValue(rule.Key, out var old)) {
+                    entry.startOffset = old.startOffset;
+                    entry.maxDuration = old.maxDuration;
+                    entry.fadeOut = old.fadeOut;
+                    if (SfxTrim.IsTrimmed(old.startOffset, old.maxDuration))
+                        report.AppendLine($"  재생 구간 유지: {rule.Key} (start {old.startOffset:0.###}s, max {old.maxDuration:0.###}s, fade {old.fadeOut:0.###}s) ※ 클립이 바뀌면 구간이 안 맞을 수 있다");
+                }
 
                 if (rule.File == null) {
                     entry.clips = new AudioClip[0];

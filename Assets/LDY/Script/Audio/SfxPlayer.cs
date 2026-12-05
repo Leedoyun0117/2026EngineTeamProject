@@ -14,6 +14,7 @@ namespace LDY.Audio {
         private readonly PlaybackGate _gate = new PlaybackGate();
         private readonly Dictionary<SfxKey, int> _last = new Dictionary<SfxKey, int>();
         private readonly List<AudioSource> _pool = new List<AudioSource>(PoolSize);
+        private readonly List<Trimmed> _trimmed = new List<Trimmed>(PoolSize);
         private SoundBank _bank;
         private int _next;
 
@@ -115,7 +116,10 @@ namespace LDY.Audio {
             }
 
             // timeScale과 무관하게 실제 시간으로 간격을 잰다.
-            if (!_gate.TryPlay((int)key, Time.unscaledTime, SfxTuning.VoiceSeconds(key, clip.length),SfxTuning.MinInterval(key, entry.minInterval), entry.maxVoices)) {
+            // 동시 수는 실제로 들리는 길이로 센다(재생 구간이 있으면 maxDuration + fadeOut).
+            var trimmed = SfxTrim.IsTrimmed(entry.startOffset, entry.maxDuration);
+            var voiceSeconds = SfxTuning.VoiceSeconds(key, SfxTrim.VoiceSeconds(clip.length, entry.startOffset, entry.maxDuration, entry.fadeOut));
+            if (!_gate.TryPlay((int)key, Time.unscaledTime, voiceSeconds, SfxTuning.MinInterval(key, entry.minInterval), entry.maxVoices)) {
                 DbgBlocked(key, entry.maxVoices > 0 && _gate.Active((int)key, Time.unscaledTime) >= entry.maxVoices ? "동시 수 제한" : "최소 간격");
                 return;
             }
@@ -129,8 +133,70 @@ namespace LDY.Audio {
             _last[key] = index;
             source.pitch = 1f + Random.Range(-entry.pitchVariance, entry.pitchVariance);
             var volume = Mathf.Clamp01(entry.volume * _bank.masterVolume * volumeScale * SfxTuning.VolumeScale(key));
-            source.PlayOneShot(clip, volume);
+            Untrack(source);
+            if (trimmed) {
+                // PlayOneShot은 시작 위치를 못 바꾸고 따로 멈출 수도 없어 clip으로 재생한다.
+                source.clip = clip;
+                source.volume = volume;
+                source.time = SfxTrim.ClampOffset(entry.startOffset, clip.length);
+                source.Play();
+                if (entry.maxDuration > 0f)
+                    _trimmed.Add(new Trimmed(source, Time.unscaledTime, volume, entry.maxDuration, entry.fadeOut));
+            }
+            else {
+                // 구간 재생에 썼던 소스일 수 있으니 볼륨을 되돌린다(PlayOneShot 볼륨은 source.volume에 곱해진다).
+                source.volume = 1f;
+                source.PlayOneShot(clip, volume);
+            }
+
             DbgPlayed(key, clip, volume, source);
+        }
+
+        // 일시정지(timeScale 0)에도 소스는 울리므로 실제 시간으로 줄인다.
+        private void Update() {
+            if (_trimmed.Count == 0)
+                return;
+
+            var now = Time.unscaledTime;
+            for (var i = _trimmed.Count - 1; i >= 0; i--) {
+                var t = _trimmed[i];
+                if (t.Source == null || !t.Source.isPlaying) {
+                    _trimmed.RemoveAt(i);
+                    continue;
+                }
+
+                var gain = SfxTrim.Gain(now - t.StartedAt, t.MaxDuration, t.FadeOut, out var done);
+                if (done) {
+                    t.Source.Stop();
+                    t.Source.volume = 1f;
+                    _trimmed.RemoveAt(i);
+                }
+                else {
+                    t.Source.volume = t.Volume * gain;
+                }
+            }
+        }
+
+        private void Untrack(AudioSource source) {
+            for (var i = _trimmed.Count - 1; i >= 0; i--)
+                if (_trimmed[i].Source == source)
+                    _trimmed.RemoveAt(i);
+        }
+
+        private readonly struct Trimmed {
+            public Trimmed(AudioSource source, float startedAt, float volume, float maxDuration, float fadeOut) {
+                Source = source;
+                StartedAt = startedAt;
+                Volume = volume;
+                MaxDuration = maxDuration;
+                FadeOut = fadeOut;
+            }
+
+            public AudioSource Source { get; }
+            public float StartedAt { get; }
+            public float Volume { get; }
+            public float MaxDuration { get; }
+            public float FadeOut { get; }
         }
 
         private AudioSource Free() {

@@ -1,18 +1,21 @@
 using LDY.Flow;
 using LDY.Flow.Core;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace LDY.Bgm {
     // 월드별 배경음. 첫 씬이 로드되기 전에 스스로 만들어지고 씬을 넘어 남는다(씬 수정 없음).
     // 지금 스테이지(SceneFlow.CurrentStageId)의 월드를 카탈로그에서 읽어 곡을 고른다.
     // 같은 곡이면 그대로 이어서 재생(같은 월드 안 이동·재시작), 다른 곡이면 크로스페이드.
-    // 스테이지가 아닌 씬(타이틀·선택 화면)에서는 자기 곡만 줄여 끄고, 다른 오디오는 건드리지 않는다.
+    // 스테이지가 아니면 화면 곡: FlowSettings의 타이틀 씬 경로 → Title 곡, 선택 화면 씬 경로 → Menu 곡
+    // (경로가 안 맞으면 BgmLibrary 화면 항목의 추가 씬 이름 목록). 그 밖의 씬에서는 자기 곡만 줄여 끄고, 다른 오디오는 건드리지 않는다.
     public sealed class BgmPlayer : MonoBehaviour {
         private static BgmPlayer _instance;
         private static bool _warned;
 
         private readonly AudioSource[] _sources = new AudioSource[2];
         private BgmLibrary _library;
+        private FlowSettings _flowSettings;
         private int _active;
         private AudioClip _target;
         private float _fade = 1f;
@@ -20,9 +23,17 @@ namespace LDY.Bgm {
         private float _outFrom;
         private string _lastId;
         private int _world;
+        private float _targetVolume;
+        private bool _sceneKnown;
+        private int _sceneHandle;
+        private BgmScreen _sceneScreen;
+        private BgmScreen _screen;
 
         // 지금 고른 월드(스테이지 밖이면 0)
         public static int World => _instance != null ? _instance._world : 0;
+
+        // 지금 고른 화면(스테이지 안이거나 판별 불가면 None)
+        public static BgmScreen ScreenKind =>_instance != null ? _instance._screen : BgmScreen.None;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() {
@@ -47,11 +58,13 @@ namespace LDY.Bgm {
             var go = new GameObject("[LDY BgmPlayer]");
             DontDestroyOnLoad(go);
             _instance = go.AddComponent<BgmPlayer>();
-            _instance.Init(library);
+            _instance.Init(library, Resources.Load<FlowSettings>(FlowSettings.ResourcePath));
         }
 
-        private void Init(BgmLibrary library) {
+        private void Init(BgmLibrary library, FlowSettings flowSettings) {
             _library = library;
+            _flowSettings = flowSettings;
+            _targetVolume = library.volume;
             for (var i = 0; i < _sources.Length; i++) {
                 var source = gameObject.AddComponent<AudioSource>();
                 source.playOnAwake = false;
@@ -70,9 +83,21 @@ namespace LDY.Bgm {
             if (_instance == this) _instance = null;
         }
 
+        // 판별 순서: 스테이지(월드 곡) → 타이틀(Title 곡) → 메뉴(Menu 곡) → 그 외(무음으로 페이드아웃).
         private void Update() {
             _world = CurrentWorld();
-            var clip = _library.ClipFor(_world);
+            AudioClip clip;
+            if (_world > 0) {
+                _screen = BgmScreen.None;
+                clip = _library.ClipFor(_world);
+                _targetVolume = _library.volume;
+            } else {
+                _screen = CurrentScreenKind();
+                var track = _library.TrackFor(_screen);
+                clip = track?.clip;
+                _targetVolume = track != null ? track.volume : _library.volume;
+            }
+
             if (clip != _target) SwitchTo(clip);
             StepFade();
         }
@@ -88,6 +113,29 @@ namespace LDY.Bgm {
             if (entry != null && entry.world > 0) return entry.world;
             return StageNaming.TryParse(id, out var world, out _) ? world : 0;
         }
+
+        // 활성 씬이 바뀔 때만 다시 판정한다. FlowSettings 경로가 먼저, 다음이 라이브러리의 추가 씬 이름.
+        private BgmScreen CurrentScreenKind() {
+            var scene = SceneManager.GetActiveScene();
+            if (_sceneKnown && scene.handle == _sceneHandle) return _sceneScreen;
+            _sceneKnown = true;
+            _sceneHandle = scene.handle;
+            _sceneScreen = ScreenOf(scene);
+            return _sceneScreen;
+        }
+
+        private BgmScreen ScreenOf(Scene scene) {
+            if (_flowSettings != null) {
+                if (SamePath(scene.path, _flowSettings.titleScenePath)) return BgmScreen.Title;
+                if (SamePath(scene.path, _flowSettings.selectScenePath)) return BgmScreen.Menu;
+            }
+
+            return _library.ScreenByExtraName(scene.name);
+        }
+
+        private static bool SamePath(string a, string b) =>
+            !string.IsNullOrEmpty(a) && !string.IsNullOrEmpty(b) &&
+            string.Equals(a, b, System.StringComparison.OrdinalIgnoreCase);
 
         private void SwitchTo(AudioClip clip) {
             _target = clip;
@@ -117,13 +165,17 @@ namespace LDY.Bgm {
         }
 
         private void StepFade() {
-            var target = _library.volume;
+            var target = _targetVolume;
             var incoming = _sources[_active];
             var outgoing = _sources[1 - _active];
             var seconds = _library.crossfadeSeconds;
+            var fading = _fade < 1f;
             _fade = seconds <= 0f ? 1f : Mathf.Min(1f, _fade + Time.unscaledDeltaTime / seconds);
 
-            incoming.volume = _target != null ? Mathf.Lerp(_inFrom, target, _fade) : 0f;
+            // 페이드가 끝난 뒤 음량 값만 바뀌면(인스펙터 조정, 같은 곡을 쓰는 다른 항목) 같은 속도로 따라간다.
+            if (_target == null) incoming.volume = 0f;
+            else if (fading || seconds <= 0f) incoming.volume = Mathf.Lerp(_inFrom, target, _fade);
+            else incoming.volume = Mathf.MoveTowards(incoming.volume, target, Time.unscaledDeltaTime / seconds);
             outgoing.volume = Mathf.Lerp(_outFrom, 0f, _fade);
 
             if (_fade < 1f) return;
