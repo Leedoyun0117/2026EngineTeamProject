@@ -5,18 +5,29 @@ using UnityEngine;
 
 namespace HES.Script.Object {
     public class Block : MonoBehaviour {
-        [SerializeField] private bool isReal;
-        private bool _isPressed;
+        public bool isReal { get; set; }
+        public bool _isPressed { get; private set; } = false;
 
-        private void OnTriggerEnter2D(Collider2D other) {
-            if (other.CompareTag("Player")) {
+        private void OnTriggerEnter2D(Collider2D collision)
+        {
+            if (collision.CompareTag("PushBlock"))
+            {
                 SfxPlayer.Play(SfxKey.ButtonPress);
-                _isPressed = !_isPressed;
-                if (isReal)
-                    OnPressReal?.Invoke(!_isPressed);
+                _isPressed = true;
+            }
+        }
+
+        private void OnTriggerExit2D(Collider2D collision)
+        {
+            if (collision.CompareTag("PushBlock"))
+            {
+                SfxPlayer.Play(SfxKey.ButtonPress);
+                _isPressed = false;
             }
         }
 
         public event Action<bool> OnPressReal;
+
+        public bool GetIsReal() => isReal;
     }
 }
