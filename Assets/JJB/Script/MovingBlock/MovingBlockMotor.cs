@@ -31,17 +31,29 @@ namespace JJB.Script.MovingBlock
 
         public event Action<Collider2D> OnObstacleDetected;
 
+        private bool _isInitialized;
+
         private void Awake()
         {
-            _rb = GetComponent<Rigidbody2D>();
+            EnsureInitialized();
+        }
 
+        private void EnsureInitialized()
+        {
+            if (_isInitialized)
+                return;
+
+            _rb = GetComponent<Rigidbody2D>();
             _filter = new ContactFilter2D();
             _filter.useTriggers = false;
             _filter.SetLayerMask(blockLayer);
+            _isInitialized = true;
         }
 
         public void StartMoving()
         {
+            EnsureInitialized();
+            
             if (!CanMove(moveDirection))
                 return;
 
