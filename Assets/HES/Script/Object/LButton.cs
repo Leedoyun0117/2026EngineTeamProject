@@ -5,18 +5,32 @@ using UnityEngine;
 
 namespace HES.Script.Object {
     public class LButton : ButtonParent {
+        private LRDoor _door;
+
+        private void Awake() {
+            var door = GetComponentInParent<LRDoor>();
+        }
+
         protected override void OnTriggerEnter2D(Collider2D other) {
             base.OnTriggerEnter2D(other);
             SfxPlayer.Play(SfxKey.ButtonPress);
-            var door = transform.root.GetComponent<LRDoor>();
             try {
-                door.Press(0);
+                _door.Press(0);
             }
             catch (Exception e) {
                 Debug.Log($"{e}");
             }
+        }
 
-            gameObject.SetActive(false);
+        protected override void OnTriggerExit2D(Collider2D other) {
+            base.OnTriggerExit2D(other);
+            SfxPlayer.Play(SfxKey.ButtonPress);
+            try {
+                _door.Press(0);
+            }
+            catch (Exception e) {
+                Debug.Log($"{e}");
+            }
         }
     }
 }

@@ -11,12 +11,7 @@ namespace HES.Script.Enemy {
 
         [SerializeField] private Vector2 cantMoveSize;
         [SerializeField] private Vector2 cantMoveDetectPos;
-
-        [Header("What is Ground")] [SerializeField]
-        private LayerMask whatIsGround;
-
-        [SerializeField] private Vector2 isGroundSize;
-        [SerializeField] private Vector2 isGroundPos;
+        
         private bool _isFlip;
 
         private Rigidbody2D _rb;
@@ -35,11 +30,7 @@ namespace HES.Script.Enemy {
                 Physics2D.OverlapBox(
                     transform.position + new Vector3(_isFlip ? -cantMoveDetectPos.x : cantMoveDetectPos.x,
                         cantMoveDetectPos.y), cantMoveSize, 0f, whatIsCantMove);
-            var isGroundHit =
-                Physics2D.OverlapBox(
-                    transform.position + new Vector3(_isFlip ? -isGroundPos.x : isGroundPos.x, isGroundPos.y),
-                    isGroundSize, 0f, whatIsGround);
-            if (isGroundHit && !cantMoveHit) {
+            if (!cantMoveHit) {
                 _rb.linearVelocityX = _isFlip ? -speed : speed;
                 return;
             }
@@ -51,11 +42,7 @@ namespace HES.Script.Enemy {
             Gizmos.color = Color.red;
             Gizmos.DrawWireCube(
                 transform.position + new Vector3(_isFlip ? -cantMoveDetectPos.x : cantMoveDetectPos.x,
-                    cantMoveDetectPos.y), cantMoveSize);
-            Gizmos.color = Color.green;
-            Gizmos.DrawWireCube(
-                transform.position + new Vector3(_isFlip ? -isGroundPos.x : isGroundPos.x, isGroundPos.y),
-                isGroundSize);
+                    cantMoveDetectPos.y), cantMoveSize); 
         }
 
         private IEnumerator FlipCoroutine() {

@@ -316,16 +316,39 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 4600139404752172691, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 543358752255725054, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 206528113}
   m_SourcePrefab: {fileID: 100100000, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
 --- !u!4 &206528111 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6336363028894849319, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
   m_PrefabInstance: {fileID: 206528110}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &206528112 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 543358752255725054, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
+  m_PrefabInstance: {fileID: 206528110}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &206528113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 206528112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e879adf37cd1454bb0739372635809d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.LongPressButton
+  door: {fileID: 29927342}
+  reverse: 0
 --- !u!1 &256610143
 GameObject:
   m_ObjectHideFlags: 0
@@ -414,16 +437,39 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 4600139404752172691, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 543358752255725054, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 341907999}
   m_SourcePrefab: {fileID: 100100000, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
 --- !u!4 &341907997 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6336363028894849319, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
   m_PrefabInstance: {fileID: 341907996}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &341907998 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 543358752255725054, guid: 68e9f470b7c4da740b227251fa4de291, type: 3}
+  m_PrefabInstance: {fileID: 341907996}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &341907999
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 341907998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e879adf37cd1454bb0739372635809d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.LongPressButton
+  door: {fileID: 581018674}
+  reverse: 0
 --- !u!1 &351493522
 GameObject:
   m_ObjectHideFlags: 0
@@ -594,6 +640,10 @@ PrefabInstance:
     - target: {fileID: 1060778526454433471, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
       propertyPath: m_Name
       value: LeverStage2_LDY (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 1060778526454433471, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
+      propertyPath: m_Layer
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 5716092289281846991, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3375,6 +3425,10 @@ PrefabInstance:
       value: ElevatorStage2_LDY
       objectReference: {fileID: 0}
     - target: {fileID: 8827024389702028529, guid: 18d43aee19baef54892585c53b2da098, type: 3}
+      propertyPath: moveY
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827024389702028529, guid: 18d43aee19baef54892585c53b2da098, type: 3}
       propertyPath: switches.Array.size
       value: 1
       objectReference: {fileID: 0}
@@ -4013,7 +4067,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7917946741821938371, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -4344,6 +4398,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: LeverStage2_LDY (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 1060778526454433471, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
     - target: {fileID: 5716092289281846991, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
       propertyPath: m_LocalPosition.x
       value: 19.5
@@ -4541,6 +4599,10 @@ PrefabInstance:
     - target: {fileID: 1060778526454433471, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
       propertyPath: m_Name
       value: LeverStage2_LDY
+      objectReference: {fileID: 0}
+    - target: {fileID: 1060778526454433471, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
+      propertyPath: m_Layer
+      value: 9
       objectReference: {fileID: 0}
     - target: {fileID: 5716092289281846991, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
       propertyPath: m_LocalPosition.x
