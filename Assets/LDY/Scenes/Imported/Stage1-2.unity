@@ -346,7 +346,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: RotateBlock
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 3164542571898205684, guid: 9aa8b76d5b5cdb44cb68e69677c7dbeb, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -408,7 +409,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: Stage1_GoalMusicFile
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 8380332392373253233, guid: 6877409d867d6264cb99e6448cc1cbb6, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -3121,7 +3123,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: Stage1_MovingPlatformV
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 90625317268698286, guid: 940bc2e1694463f48bfb1b0e13a14dc4, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -3183,7 +3186,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: CuttingBlock
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: -3262637022208931411, guid: e0bf36cf465b4264cb5c7579b2c51dad, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 3232154511787126952, guid: e0bf36cf465b4264cb5c7579b2c51dad, type: 3}
@@ -4041,7 +4045,8 @@ PrefabInstance:
       propertyPath: m_Name
       value: Guillotine
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: -4275079686915114465, guid: a4c22b95562086b46ad2369df6970af2, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
