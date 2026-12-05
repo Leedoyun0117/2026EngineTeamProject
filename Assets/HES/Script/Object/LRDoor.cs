@@ -24,5 +24,16 @@ namespace HES.Script.Object {
                     break;
             }
         }
+        
+        public void UnPress(int choose) {
+            switch (choose) {
+                case 0:
+                    _LPress = false;
+                    break;
+                case 1:
+                    _RPress = false;
+                    break;
+            }
+        }
     }
 }
