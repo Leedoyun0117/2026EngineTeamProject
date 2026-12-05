@@ -26,7 +26,7 @@ namespace LDY.StageImportEditor {
         }
 
         // 영역마다 묶음 부모 이름과(같은 부모를 쓰는 영역이면) 다른 영역들이 놓을 자리 이름. 규칙: AreaBundleRules.
-        private static Dictionary<GameObject, AreaBundle> Bundles(List<GameObject> markers, string stageId, int sourceCount, int world) {
+        internal static Dictionary<GameObject, AreaBundle> Bundles(List<GameObject> markers, string stageId, int sourceCount, int world) {
             var inputs = markers.Select(m => new AreaBundleInput(m.name, AreaFiller.AreaName(m), AreaFiller.KindOf(m))).ToList();
             var names = AreaBundleRules.GroupNames(inputs, stageId, sourceCount);
             var pieceNames = markers.ToDictionary(m => m, m => {

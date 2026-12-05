@@ -65,6 +65,13 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
 
     private void StopObject(GameObject target)
     {
+        if (target.TryGetComponent(out StopBlack_HTY obj))
+        {
+            obj._isStop = true;
+            _targetSelector.ExitTarget();
+            return;
+        }
+
         // 고정은 한 번에 하나. 새 대상을 고정하면 이전 대상은 바로 푼다.
         if (_isStop)
         {
@@ -99,14 +106,12 @@ public class StopObjSkill_HTY : MonoBehaviour, ISkill_HTY
         {
             mbm.StopMoving();
         }
-        if (target.TryGetComponent(out RotateBlock rB))
+        else if (target.TryGetComponent(out RotateBlock rB))
         {
             rB.StopObj();
             Debug.Log("멈춤");
         }
-        if(target.TryGetComponent(out StopBlack_HTY obj)) obj._isStop = true;
-
-        if (target.transform.parent != null && target.transform.parent.parent != null)
+        else if (target.transform.parent != null && target.transform.parent.parent != null)
         {
             if (target.transform.parent.parent.gameObject.TryGetComponent(out Guillotine gT))
             {

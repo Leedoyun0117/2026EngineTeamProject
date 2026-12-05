@@ -1,0 +1,20 @@
+{
+    "name": "LDY.SignalWire.Editor",
+    "rootNamespace": "LDY.SignalWireEditor",
+    "references": [
+        "LDY.SignalWire",
+        "LDY.SignalWire.Core",
+        "LDY.Flow"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

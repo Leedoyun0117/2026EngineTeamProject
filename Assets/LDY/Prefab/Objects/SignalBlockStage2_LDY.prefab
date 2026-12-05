@@ -56,6 +56,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SignalBlockStage2_LDY
       objectReference: {fileID: 0}
+    - target: {fileID: 1103507426519293029, guid: 35f8ea409b1587e4b904ae787520a7f6, type: 3}
+      propertyPath: m_Layer
+      value: 9
+      objectReference: {fileID: 0}
     - target: {fileID: 6778842677063722476, guid: 35f8ea409b1587e4b904ae787520a7f6, type: 3}
       propertyPath: m_Sprite
       value: 

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3947652959871531997}
   - component: {fileID: 4407103358488541406}
   - component: {fileID: -1115977973939448912}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: Cannon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -124,6 +124,8 @@ MonoBehaviour:
   obstacleLayer:
     serializedVersion: 2
     m_Bits: 4294967295
+  _shadowColor: {r: 0.6627451, g: 0.6627451, b: 0.6627451, a: 1}
+  _originColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &4378896018035039156
 GameObject:
   m_ObjectHideFlags: 0
@@ -133,7 +135,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 282502799951511438}
-  m_Layer: 0
+  m_Layer: 9
   m_Name: GameObject
   m_TagString: Untagged
   m_Icon: {fileID: 0}
