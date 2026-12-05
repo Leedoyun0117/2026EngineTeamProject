@@ -344,11 +344,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 206528112}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e879adf37cd1454bb0739372635809d0, type: 3}
+  m_Script: {fileID: 11500000, guid: 81bd9b3526f50794a8f842d09ccdd9eb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.LongPressButton
-  door: {fileID: 29927342}
-  reverse: 0
+  m_EditorClassIdentifier: Assembly-CSharp::TriggerBoxBtn_HTY
+  receiver:
+  - {fileID: 1110520465}
+  wantInt: 2
 --- !u!1 &256610143
 GameObject:
   m_ObjectHideFlags: 0
@@ -465,11 +466,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 341907998}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e879adf37cd1454bb0739372635809d0, type: 3}
+  m_Script: {fileID: 11500000, guid: 81bd9b3526f50794a8f842d09ccdd9eb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::HES.Script.Object.LongPressButton
-  door: {fileID: 581018674}
-  reverse: 0
+  m_EditorClassIdentifier: Assembly-CSharp::TriggerBoxBtn_HTY
+  receiver:
+  - {fileID: 1110520465}
+  wantInt: 2
 --- !u!1 &351493522
 GameObject:
   m_ObjectHideFlags: 0
@@ -4071,7 +4073,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7917946741821938371, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_fontColor32.rgba
