@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
 using LDY.Audio;
 using LDY.Audio.Core;
@@ -84,6 +85,30 @@ namespace LDY.AudioEditor {
                 AssetDatabase.CreateAsset(bank, BankPath);
             }
 
+            // 규칙에 없는 키(BeeSwarm·MoveLoop 등 다른 메뉴가 넣은 엔트리)는 지우지 않고 뒤에 그대로 붙인다.
+            var ruleKeys = new HashSet<SfxKey>();
+            foreach (var rule in Rules)
+                ruleKeys.Add(rule.Key);
+            var keep = new List<SfxEntry>();
+            var outside = 0;
+            if (!created && bank.entries != null)
+                foreach (var e in bank.entries) {
+                    if (e == null)
+                        continue;
+                    if (!ruleKeys.Contains(e.key))
+                        keep.Add(e);
+                    else if (e.clips != null && e.clips.Any(c => c != null && !AssetDatabase.GetAssetPath(c).StartsWith(SfxFolder + "/")))
+                        outside++;
+                }
+
+            // SFX2 교체 등으로 SFX 폴더 밖 클립을 쓰는 키가 있으면 되돌리기 전에 묻는다.
+            if (outside > 0 && !EditorUtility.DisplayDialog("Build Sound Bank",
+                    $"{SfxFolder} 밖의 클립(SFX2 교체 등)을 쓰는 키가 {outside}개 있다.\n계속하면 이 키들이 {SfxFolder} 기준으로 되돌아간다.\n(다시 적용: LDY/Audio/Swap SFX2 (Apply))",
+                    "계속", "취소")) {
+                Debug.Log("[SoundBank] 취소: 뱅크를 바꾸지 않았다");
+                return;
+            }
+
             bank.mixerGroup = FindGroup(report);
             bank.entries = new List<SfxEntry>();
             foreach (var rule in Rules) {
@@ -111,6 +136,12 @@ namespace LDY.AudioEditor {
                 bank.entries.Add(entry);
             }
 
+            foreach (var e in keep) {
+                bank.entries.Add(e);
+                report.AppendLine("  규칙 밖 키 유지: " + e.key);
+            }
+
+            bank.InvalidateCache();
             foreach (var pair in files)
                 if (!used.Contains(pair.Key))
                     Debug.LogWarning($"[SoundBank] 어떤 키에도 연결되지 않은 파일: {pair.Value.name}");

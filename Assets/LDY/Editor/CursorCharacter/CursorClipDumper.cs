@@ -19,7 +19,7 @@ namespace LDY.Script {
             var rows = new List<ClipSheetRow>();
             foreach (var entry in set.Clips) {
                 var sprites = entry.clip?.frames ?? new Sprite[0];
-                var name = CursorTagSpecs.NameOf(entry.id);
+                var name = CursorTagSpecs.Label(entry.id);
                 rows.Add(new ClipSheetRow(name, sprites));
                 report.Add($"{entry.id} → {name} → {Describe(sprites)}");
             }

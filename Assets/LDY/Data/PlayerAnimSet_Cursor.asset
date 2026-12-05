@@ -152,15 +152,19 @@ MonoBehaviour:
   - id: 12
     clip:
       frames:
-      - {fileID: -7924767180054904249, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
-      - {fileID: 8878091323956475821, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
-      - {fileID: -1306298562003459023, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
-      - {fileID: -226300054841955412, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
+      - {fileID: -2452454261442574447, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
+      - {fileID: 1183013292150864249, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
+      - {fileID: 8967371794806048942, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
+      - {fileID: -68358324033127586, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
+      - {fileID: -8767558000756275955, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
+      - {fileID: 2074939974324540487, guid: 91c8d95151a21924b8afb82002d35d6b, type: 3}
       durations:
-      - 0.13
-      - 0.13
-      - 0.13
-      - 0.13
+      - 0.09
+      - 0.09
+      - 0.09
+      - 0.09
+      - 0.09
+      - 0.09
       loop: 1
   - id: 17
     clip:

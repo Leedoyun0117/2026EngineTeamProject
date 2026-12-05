@@ -5,7 +5,7 @@ using UnityEngine;
 namespace LDY.Audio {
     // 효과음 재생 서비스. 첫 씬이 로드되기 전에 스스로 만들어지고 씬을 넘어 남는다(씬 수정 없음).
     // 팀원은 SfxPlayer.Play(SfxKey.ButtonPress); 한 줄이면 된다. 뱅크가 없거나 키에 클립이 없으면 조용히 무시한다.
-    public sealed class SfxPlayer : MonoBehaviour {
+    public sealed partial class SfxPlayer : MonoBehaviour {
         private const int PoolSize = 16;
 
         private static SfxPlayer _instance;
@@ -26,6 +26,8 @@ namespace LDY.Audio {
             var player = Instance();
             if (player != null)
                 player.PlayInternal(key, 1f);
+            else
+                DbgNoPlayer(key);
         }
 
         // 볼륨 배율(0~1)을 더 줄이고 싶을 때(예: 잦은 소리를 작게).
@@ -36,12 +38,15 @@ namespace LDY.Audio {
             var player = Instance();
             if (player != null)
                 player.PlayInternal(key, Mathf.Clamp01(volumeScale));
+            else
+                DbgNoPlayer(key);
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() {
             _instance = null;
             _warned = false;
+            _noPlayerLoggedAt = -100f;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -83,31 +88,49 @@ namespace LDY.Audio {
         }
 
         private void PlayInternal(SfxKey key, float volumeScale) {
-            if (!OnScreenSources.AllowPlay(key))
+            DbgEnvironment();
+            if (!OnScreenSources.AllowPlay(key)) {
+                DbgBlocked(key, "화면 밖 대포");
                 return;
+            }
 
-            if (!_bank.TryGet(key, out var entry) || entry.clips == null || entry.clips.Length == 0)
+            if (!_bank.TryGet(key, out var entry)) {
+                DbgBlocked(key, "뱅크에 키 없음");
                 return;
+            }
+
+            if (entry.clips == null || entry.clips.Length == 0) {
+                DbgBlocked(key, "클립 비어 있음");
+                return;
+            }
 
             _last.TryGetValue(key, out var last);
             if (!_last.ContainsKey(key))
                 last = -1;
             var index = ClipPicker.Pick(entry.clips.Length, last, Random.value);
             var clip = index >= 0 ? entry.clips[index] : null;
-            if (clip == null)
+            if (clip == null) {
+                DbgBlocked(key, "클립 참조 깨짐(null)");
                 return;
+            }
 
             // timeScale과 무관하게 실제 시간으로 간격을 잰다.
-            if (!_gate.TryPlay((int)key, Time.unscaledTime, clip.length, SfxTuning.MinInterval(key, entry.minInterval), entry.maxVoices))
+            if (!_gate.TryPlay((int)key, Time.unscaledTime, SfxTuning.VoiceSeconds(key, clip.length),SfxTuning.MinInterval(key, entry.minInterval), entry.maxVoices)) {
+                DbgBlocked(key, entry.maxVoices > 0 && _gate.Active((int)key, Time.unscaledTime) >= entry.maxVoices ? "동시 수 제한" : "최소 간격");
                 return;
+            }
 
             var source = Free();
-            if (source == null)
+            if (source == null) {
+                DbgBlocked(key, "빈 AudioSource 없음");
                 return;
+            }
 
             _last[key] = index;
             source.pitch = 1f + Random.Range(-entry.pitchVariance, entry.pitchVariance);
-            source.PlayOneShot(clip, Mathf.Clamp01(entry.volume * _bank.masterVolume * volumeScale * SfxTuning.VolumeScale(key)));
+            var volume = Mathf.Clamp01(entry.volume * _bank.masterVolume * volumeScale * SfxTuning.VolumeScale(key));
+            source.PlayOneShot(clip, volume);
+            DbgPlayed(key, clip, volume, source);
         }
 
         private AudioSource Free() {

@@ -12,6 +12,13 @@ namespace LDY.Audio.Core {
         public static float MinInterval(SfxKey key, float bankInterval) =>
             key == SfxKey.CannonFire && bankInterval < CannonMinInterval ? CannonMinInterval : bankInterval;
 
+        // 동시 수(maxVoices) 계산에 쓰는 한 번 재생의 길이. SFX2 버튼 클립은 2.84초인데 소리는 0.34초까지고 뒤는 무음이라,
+        // 파일 길이로 세면 밟기·떼기 몇 번에 동시 수 3이 차서 다음 버튼 소리가 막힌다. 들리는 부분까지만 센다.
+        public const float ButtonPressVoiceSeconds = 0.4f;
+
+        public static float VoiceSeconds(SfxKey key, float clipLength) =>
+            key == SfxKey.ButtonPress && clipLength > ButtonPressVoiceSeconds ? ButtonPressVoiceSeconds : clipLength;
+
         // 소리 내는 물체가 화면 안에 있을 때만 재생해야 하는 키인가.
         public static bool NeedsOnScreenSource(SfxKey key) => key == SfxKey.CannonFire;
 

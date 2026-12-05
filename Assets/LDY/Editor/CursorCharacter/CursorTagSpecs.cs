@@ -33,7 +33,8 @@ namespace LDY.Script {
             new("rope_hang", PlayerAnimId.RopeHang, true),
             new("rope_climb", PlayerAnimId.RopeClimb, true),
             new("rope_climb_down", PlayerAnimId.RopeClimbDown, true),
-            new("push", PlayerAnimId.Push, true),
+            // 밀기와 당기기는 같은 그림을 쓴다: Push 클립도 pull 태그(새 그림)로 굽는다. 파일의 push 태그는 쓰지 않는다(Ignored).
+            new("pull", PlayerAnimId.Push, true),
             new("pull", PlayerAnimId.Pull, true, true),
             new("grip", PlayerAnimId.Grip, true, true),
             new("land", PlayerAnimId.Land, false),
@@ -41,7 +42,19 @@ namespace LDY.Script {
             new("death", PlayerAnimId.Death, false)
         };
 
-        public static IReadOnlyCollection<string> Names => All.Select(s => s.Name).ToArray();
+        // 파일에 있어도 빌드에 쓰지 않는 태그. 검증에서 "기대한 이름이 아님" 오류로 멈추지 않게 허용한다.
+        public static readonly string[] Ignored = { "push" };
+
+        // 자기 이름과 다른 태그를 빌려 쓰는 클립과 그 클립 본래 이름(보고 표시용).
+        private static readonly Dictionary<PlayerAnimId, string> Borrowed = new() { [PlayerAnimId.Push] = "push" };
+
+        public static IReadOnlyCollection<string> Names => All.Select(s => s.Name).Distinct().ToArray();
+
+        // 보고용 이름. 다른 태그를 빌려 쓰는 클립은 "push(=pull 태그)"처럼 표시한다.
+        public static string Label(PlayerAnimId id) =>
+            Borrowed.TryGetValue(id, out var own) ? $"{own}(={NameOf(id)} 태그)" : NameOf(id);
+
+        public static bool IsIgnored(string tagName) => Ignored.Contains(tagName);
 
         public static string NameOf(PlayerAnimId id) {
             foreach (var spec in All)

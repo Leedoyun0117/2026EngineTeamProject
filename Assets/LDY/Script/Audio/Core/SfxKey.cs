@@ -37,6 +37,10 @@ namespace LDY.Audio.Core {
         CannonFire = 45,
         BearTrap = 46,
         GlassBreak = 47,
-        PathBlockBreak = 48
+        PathBlockBreak = 48,
+
+        // 루프(SfxLoop로 재생. SfxPlayer.Play 원샷용이 아님)
+        BeeSwarm = 49,
+        MoveLoop = 50
     }
 }
