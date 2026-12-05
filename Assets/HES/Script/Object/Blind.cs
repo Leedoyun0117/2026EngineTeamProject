@@ -15,12 +15,12 @@ namespace HES.Script.Object {
         }
 
         private void OnTriggerEnter2D(Collider2D other) {
-            if(other.CompareTag("Player")) 
+            if (other.CompareTag("Player"))
                 _renderer.DOColor(_unblind, time).SetEase(ease);
         }
 
         private void OnTriggerExit2D(Collider2D other) {
-            if(other.CompareTag("Player")) 
+            if (other.CompareTag("Player"))
                 _renderer.DOColor(_blindColor, time).SetEase(ease);
         }
     }

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
@@ -9,14 +8,12 @@ namespace HES.Script.Object {
         [SerializeField] private float moveY;
         [SerializeField] private bool flip;
         [SerializeField] private List<OtherSwitch_HTY> switches;
-        public float LastWork { get; private set; }
-        
+
         private bool _isWorked;
+        public float LastWork { get; private set; }
 
         private void Awake() {
-            foreach (var item in switches) {
-                item.OnPressed += MoveValueChange;
-            }
+            foreach (var item in switches) item.OnPressed += MoveValueChange;
         }
 
         private void MoveValueChange(int obj) {

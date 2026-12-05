@@ -1,5 +1,4 @@
-﻿using System;
-using LDY.Audio;
+﻿using LDY.Audio;
 using LDY.Audio.Core;
 using UnityEngine;
 

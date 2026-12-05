@@ -16,6 +16,7 @@ namespace HES.Script.Object {
                 Debug.Log(e);
                 return;
             }
+
             SfxPlayer.Play(SfxKey.CrusherHit);
         }
     }
