@@ -11,6 +11,19 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
     [SerializeField] private GameObject _playerPrefab;
     [SerializeField] private CinemachineCamera _cineCam;
 
+    [Header("Input Setting")]
+    [SerializeField] private Key _cancelKey = Key.X;
+
+    [Header("Offset Range Setting (-2 ~ 2)")]
+    [SerializeField] private float _minOffset = -2f;
+    [SerializeField] private float _maxOffset = 2f;
+    [SerializeField] private float _moveSpeed = 5f;
+    [SerializeField] private Color _ghostColor = new Color(0.3f, 0.8f, 1f, 0.55f);
+
+    private GameObject _ghostObj;
+    private SpriteRenderer _ghostRenderer;
+    private float _currentOffset = 0f;
+
     private bool _canCopy = true;
     private GameObject _currentCopyObj;
     private CopyState _currentState;
@@ -21,7 +34,8 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
 
     public enum CopyState
     {
-        Copy,
+        Idle,
+        Placing,
         Paste
     }
 
@@ -40,24 +54,93 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
         {
             _cineCam = FindFirstObjectByType<CinemachineCamera>();
         }
+
+        CreateGhostObject();
+    }
+
+    // 프리팹 복제 대신 순수 SpriteRenderer만 가진 빈 오브젝트로 고스트 생성 (의존성 에러 방지)
+    private void CreateGhostObject()
+    {
+        if (_ghostObj != null) return;
+
+        _ghostObj = new GameObject("CopyPreviewGhost");
+        _ghostRenderer = _ghostObj.AddComponent<SpriteRenderer>();
+        _ghostRenderer.color = _ghostColor;
+
+        _ghostObj.SetActive(false);
+    }
+
+    // 본체의 현재 스프라이트, 좌우 반전, 크기, 정렬 순서 복사
+    private void SyncGhostPoseWithPlayer()
+    {
+        if (_ghostObj == null || _ghostRenderer == null || _playerObj == null) return;
+
+        SpriteRenderer playerSr = _playerObj.GetComponentInChildren<SpriteRenderer>();
+        if (playerSr != null)
+        {
+            _ghostRenderer.sprite = playerSr.sprite;
+            _ghostRenderer.flipX = playerSr.flipX;
+            _ghostRenderer.flipY = playerSr.flipY;
+            _ghostRenderer.sortingLayerID = playerSr.sortingLayerID;
+            _ghostRenderer.sortingOrder = playerSr.sortingOrder + 10;
+            _ghostRenderer.color = _ghostColor;
+
+            _ghostObj.transform.localScale = playerSr.transform.lossyScale;
+        }
+    }
+
+    private void StartPlacingMode()
+    {
+        if (_ghostObj == null) CreateGhostObject();
+
+        _currentState = CopyState.Placing;
+        _currentOffset = 0f;
+
+        SetCharacterControl(_playerObj, false);
+
+        if (_ghostObj != null)
+        {
+            SyncGhostPoseWithPlayer();
+            _ghostObj.SetActive(true);
+            UpdateGhostPosition();
+        }
+    }
+
+    private void CancelPlacingMode()
+    {
+        _currentState = CopyState.Idle;
+        _currentOffset = 0f;
+
+        if (_ghostObj != null)
+        {
+            _ghostObj.SetActive(false);
+        }
+
+        ApplyControlState();
     }
 
     public void UseSkill()
     {
         if (!CanUse()) return;
+
         if (_copyObj != null)
         {
             Destroy(_copyObj);
             _copyObj = null;
         }
 
-        Vector2 pointer = SkillManager_HTY.Instance.GetPointerPos();
+        Vector2 spawnPos = (Vector2)_playerObj.transform.position + new Vector2(_currentOffset, 0f);
 
-        _currentCopyObj = Instantiate(_playerPrefab, pointer, Quaternion.identity);
+        _currentCopyObj = Instantiate(_playerPrefab, spawnPos, Quaternion.identity);
         _copyObj = _currentCopyObj;
 
         _canCopy = false;
         _currentState = CopyState.Paste;
+
+        if (_ghostObj != null)
+        {
+            _ghostObj.SetActive(false);
+        }
 
         _isPlayerControll = true;
         ApplyControlState();
@@ -76,11 +159,19 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
 
     public void Enter()
     {
+        if (_ghostObj == null) CreateGhostObject();
+
         _canCopy = (_copyObj == null);
         _isPlayerControll = true;
-        _currentState = (_copyObj == null) ? CopyState.Copy : CopyState.Paste;
+        _currentState = (_copyObj == null) ? CopyState.Idle : CopyState.Paste;
+        _currentOffset = 0f;
+
+        if (_ghostObj != null)
+        {
+            _ghostObj.SetActive(false);
+        }
+
         ApplyControlState();
-        SkillManager_HTY.Instance._utilityCompo.OnPointer();
     }
 
     public void UpdateState()
@@ -90,9 +181,31 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
             HandleCopyDeath();
         }
 
+        if (_currentState == CopyState.Placing)
+        {
+            HandleOffsetInput();
+            UpdateGhostPosition();
+
+            bool isCancelPressed = Keyboard.current[_cancelKey].wasPressedThisFrame ||
+                                   (Mouse.current != null && Mouse.current.rightButton.wasPressedThisFrame);
+
+            if (isCancelPressed)
+            {
+                CancelPlacingMode();
+                return;
+            }
+        }
+
         if (Keyboard.current.cKey.wasPressedThisFrame)
         {
-            UseSkill();
+            if (_currentState == CopyState.Idle && CanUse())
+            {
+                StartPlacingMode();
+            }
+            else if (_currentState == CopyState.Placing)
+            {
+                UseSkill();
+            }
         }
         else if (Keyboard.current.tabKey.wasPressedThisFrame)
         {
@@ -104,8 +217,43 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
         }
     }
 
+    private void HandleOffsetInput()
+    {
+        float inputDir = 0f;
+
+        if (Keyboard.current.aKey.isPressed) inputDir -= 1f;
+        if (Keyboard.current.dKey.isPressed) inputDir += 1f;
+
+        if (inputDir != 0f)
+        {
+            _currentOffset += inputDir * _moveSpeed * Time.deltaTime;
+            _currentOffset = Mathf.Clamp(_currentOffset, _minOffset, _maxOffset);
+        }
+    }
+
+    private void UpdateGhostPosition()
+    {
+        if (_ghostObj != null && _playerObj != null)
+        {
+            _ghostObj.transform.position = (Vector2)_playerObj.transform.position + new Vector2(_currentOffset, 0f);
+        }
+    }
+
     private void ApplyControlState()
     {
+        if (_currentState == CopyState.Placing)
+        {
+            SetCharacterControl(_playerObj, false);
+            return;
+        }
+
+        if (_currentState == CopyState.Idle)
+        {
+            SetCharacterControl(_playerObj, true);
+            UpdateCameraTarget();
+            return;
+        }
+
         SetCharacterControl(_playerObj, _isPlayerControll);
         SetCharacterControl(_copyObj, !_isPlayerControll);
 
@@ -157,7 +305,13 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
         _currentCopyObj = null;
         _copyObj = null;
         _canCopy = true;
-        _currentState = CopyState.Copy;
+        _currentState = CopyState.Idle;
+        _currentOffset = 0f;
+
+        if (_ghostObj != null)
+        {
+            _ghostObj.SetActive(false);
+        }
 
         _isPlayerControll = true;
         ApplyControlState();
@@ -170,6 +324,11 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
             Destroy(_currentCopyObj);
         }
 
+        if (_ghostObj != null)
+        {
+            _ghostObj.SetActive(false);
+        }
+
         _currentCopyObj = null;
         _copyObj = null;
 
@@ -179,7 +338,14 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
         _canCopy = true;
         UpdateCameraTarget();
 
-        SkillManager_HTY.Instance._utilityCompo.OffPointer();
-        _currentState = CopyState.Copy;
+        _currentState = CopyState.Idle;
+    }
+
+    private void OnDestroy()
+    {
+        if (_ghostObj != null)
+        {
+            Destroy(_ghostObj);
+        }
     }
 }
