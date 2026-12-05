@@ -7,7 +7,7 @@ namespace HES.Script.Object {
         protected override void OnTriggerEnter2D(Collider2D other) {
             base.OnTriggerEnter2D(other);
             SfxPlayer.Play(SfxKey.ButtonPress);
-            var door = transform.root.GetComponent<LRDoor>();
+            var door = GetComponentInParent<LRDoor>();
             Debug.Assert(door != null, $"{door} is null or empty");
             door.Press(1);
             gameObject.SetActive(false);
