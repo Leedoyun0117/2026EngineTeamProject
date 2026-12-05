@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2418727569238491802}
   - component: {fileID: 5483150246751146713}
   - component: {fileID: 1933470359921533854}
+  - component: {fileID: 5080095674549466412}
   m_Layer: 10
   m_Name: Stage1_Gear
   m_TagString: Untagged
@@ -151,3 +152,25 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
   m_Radius: 0.45
+--- !u!114 &5080095674549466412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7512981137130647134}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c234d465cbb31f4caa3bdaf4500bf8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DeathGear_HTY
+  player:
+    playerTag: Player
+    playerLayer: Player
+  cause: 0
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  _originColor: {r: 1, g: 1, b: 1, a: 1}
+  _minSafeInnerRadius: 1
+  _safeBrightnessThreshold: 0.6
