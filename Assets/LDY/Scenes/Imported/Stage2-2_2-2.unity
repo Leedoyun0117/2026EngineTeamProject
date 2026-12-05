@@ -892,6 +892,10 @@ PrefabInstance:
       propertyPath: m_Size.y
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 2972213100562936594, guid: fb6c9b99f1ebf964691a86baf493e488, type: 3}
+      propertyPath: settings
+      value: 
+      objectReference: {fileID: 11400000, guid: da7b9fe4bc6fa9f4da83c7067ce5eab1, type: 2}
     - target: {fileID: 5357256965912784226, guid: fb6c9b99f1ebf964691a86baf493e488, type: 3}
       propertyPath: m_LocalPosition.x
       value: 44.5
@@ -8978,6 +8982,10 @@ PrefabInstance:
       propertyPath: m_Size.y
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 2972213100562936594, guid: fb6c9b99f1ebf964691a86baf493e488, type: 3}
+      propertyPath: settings
+      value: 
+      objectReference: {fileID: 11400000, guid: da7b9fe4bc6fa9f4da83c7067ce5eab1, type: 2}
     - target: {fileID: 5357256965912784226, guid: fb6c9b99f1ebf964691a86baf493e488, type: 3}
       propertyPath: m_LocalPosition.x
       value: 38.5
