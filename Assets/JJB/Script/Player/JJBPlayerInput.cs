@@ -33,7 +33,7 @@ namespace JJB.Script.Player
             if (value.isPressed) OnInteractPressed?.Invoke();
         }
 
-        // J키
+        // E키
         private void OnAbsorb(InputValue value)
         {
             IsAbsorb = value.isPressed;
