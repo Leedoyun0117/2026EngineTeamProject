@@ -8,7 +8,7 @@ namespace HES.Script.Object {
         [field: SerializeField] public float Duration { get; private set; }
         [SerializeField] private float moveY;
         [SerializeField] private bool flip;
-        [SerializeField] private List<For2_1.Switch> switches;
+        [SerializeField] private List<OtherSwitch_HTY> switches;
         public float LastWork { get; private set; }
         
         private bool _isWorked;
