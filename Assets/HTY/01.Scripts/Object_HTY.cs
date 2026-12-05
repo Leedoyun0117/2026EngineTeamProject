@@ -6,7 +6,8 @@ public enum CanIf
     CanStop,
     CanResize,
     CanDrag,
-    CanOpacity
+    CanOpacity,
+    CanTp
 }
 
 public class Object_HTY : MonoBehaviour
