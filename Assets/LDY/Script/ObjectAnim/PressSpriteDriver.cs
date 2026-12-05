@@ -1,3 +1,5 @@
+using LDY.Audio;
+using LDY.Audio.Core;
 using LDY.BoxButton;
 using LDY.Script;
 using UnityEngine;
@@ -6,6 +8,7 @@ namespace LDY.ObjectAnim {
     // 버튼 그림을 눌림 상태에 맞춰 바꾼다. 팀원 버튼 컴포넌트와 같은 오브젝트에 런타임으로 붙고,
     // 같은 트리거 메시지를 받아 같은 조건(태그)으로 진입/이탈을 따라간다. 스프라이트만 바꾸고 color는 건드리지 않는다
     // (RangeLighttingSkill_HTY가 매 프레임 덮어쓴다).
+    // 팀원 버튼 코드에 효과음 호출이 없는 규칙(PlaysPressSfx)이면 HES NormalButton과 같게 진입·이탈마다 버튼 소리를 대신 낸다.
     public sealed class PressSpriteDriver : MonoBehaviour {
         private readonly SpriteFramePlayer _player = new SpriteFramePlayer();
 
@@ -38,12 +41,18 @@ namespace LDY.ObjectAnim {
 
         private void OnTriggerEnter2D(Collider2D other) {
             if (!_ready || !Accepts(other)) return;
-            Apply(_mirror.Enter());
+            var edge = _mirror.Enter();
+            Apply(edge);
+            if (_rule.PlaysPressSfx) SfxPlayer.Play(SfxKey.ButtonPress);
+            ObjectAnimDbg.LogEdge(this, _rule, "밟힘", other, edge);
         }
 
         private void OnTriggerExit2D(Collider2D other) {
             if (!_ready || !Accepts(other)) return;
-            Apply(_mirror.Exit());
+            var edge = _mirror.Exit();
+            Apply(edge);
+            if (_rule.PlaysPressSfx) SfxPlayer.Play(SfxKey.ButtonPress);
+            ObjectAnimDbg.LogEdge(this, _rule, "뗌", other, edge);
         }
 
         private bool Accepts(Collider2D other) {

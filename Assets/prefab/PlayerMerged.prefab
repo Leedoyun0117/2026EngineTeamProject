@@ -60,6 +60,10 @@ MonoBehaviour:
     speedScaleMin: 0.7
     speedScaleMax: 1.3
     standUpEntryBySitFrame: ffffffff0100000000000000
+    box:
+      inputDeadZone: 0.2
+      sideDeadZone: 0.08
+      groundGrace: 0.1
   resolveSourcesOnAwake: 0
   flipSprite: 0
   pixelSnap: 0

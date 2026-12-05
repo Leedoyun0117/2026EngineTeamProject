@@ -22,6 +22,11 @@ namespace LDY.ObjectAnim {
         public const float LeverPulseSeconds = 0.3f;
         // 1-5 스위치(LDY HorizontalLockSwitch): 꺼짐/점등/눌림 3상태는 컴포넌트의 Phase를 읽어 따라간다.
         public const string LockSwitchType = "LDY.LockSwitch.HorizontalLockSwitch";
+        // 짧은 이름으로 찾는 팀원 버튼(ButtonParent 계열). 같은 짧은 이름의 다른 클래스는 프로젝트에 없다.
+        public const string AlwaysButtonType = "AlwaysButton";        // JJB.Script.AlwaysButton
+        public const string LButtonType = "LButton";                  // HES.Script.Object.LButton
+        public const string RButtonType = "RButton";                  // HES.Script.Object.RButton
+        public const string CanonButtonType = "NormalBtnofCanon_HTY"; // 전역 네임스페이스
 
         public static readonly IReadOnlyList<ObjectAnimRule> All = new[] {
             // 버튼류: 트리거 진입/이탈을 HES 코드와 같은 조건으로 따라간다.
@@ -34,6 +39,21 @@ namespace LDY.ObjectAnim {
                 new ClipSpec("idle", true), new ClipSpec("hold")),
             Press("BoxButtonW2", "ButtonBox", "w2.drop_zone", ObjectAnimKind.PressHold, BoxTag,
                 new ClipSpec("idle", true), new ClipSpec("pressed")),
+            // 1-3·1-4·1-5에 실제로 놓인 버튼 중 위 규칙에 없던 것(전엔 그림이 안 바뀌었다). 모두 태그를 보지 않는다.
+            // JJB AlwaysButton(1-3 Button 프리팹, 긴 버튼 그림): 들어올 때마다 block을 켜고/끔 → 밟는 동안만 눌림 그림.
+            Press("AlwaysButtonLong", AlwaysButtonType, "w1.long_press_button", ObjectAnimKind.PressHold, AnyCollider,
+                new ClipSpec("idle", true), new ClipSpec("hold")),
+            Press("AlwaysButtonW1", AlwaysButtonType, "w1.button", ObjectAnimKind.PressHold, AnyCollider,
+                new ClipSpec("idle", true), new ClipSpec("pressed")),
+            // HES LButton·RButton(Stage1_LRDoor 프리팹의 L/R): 진입·이탈마다 문에 신호 → 밟는 동안만 눌림 그림.
+            Press("LButtonW1", LButtonType, "w1.button", ObjectAnimKind.PressHold, AnyCollider,
+                new ClipSpec("idle", true), new ClipSpec("pressed")),
+            Press("RButtonW1", RButtonType, "w1.button", ObjectAnimKind.PressHold, AnyCollider,
+                new ClipSpec("idle", true), new ClipSpec("pressed")),
+            // HTY NormalBtnofCanon_HTY(1-4: 씬에서 NormalButton 컴포넌트를 지우고 이것을 붙임): 한 번 밟으면 문이 꺼진 채 → 래치.
+            // 이 코드에는 효과음 호출이 없어 드라이버가 HES NormalButton과 같게(진입·이탈마다) 버튼 소리를 낸다.
+            new ObjectAnimRule("CanonButtonW1", CanonButtonType, "w1.button", ObjectAnimKind.PressLatch, AnyCollider,
+                new ClipSpec("idle", true), new ClipSpec("pressed"), default, default, playsPressSfx: true),
             // 곰덫 생성 버튼: 월드 2 버튼(drop_zone)과 같은 그림, 밟는 동안만 눌림.
             Press("TrapSpawnButtonW2", TrapSpawnButtonType, "w2.drop_zone", ObjectAnimKind.PressHold, PlayerTag,
                 new ClipSpec("idle", true), new ClipSpec("pressed")),

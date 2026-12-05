@@ -78,14 +78,15 @@ namespace LDY.Script {
                 var previous = PreviousTags.Where(p => p.Name == spec.Name).ToList();
                 var before = previous.Count == 1 ? $"{previous[0].From}-{previous[0].To}" : "없음";
 
+                var label = CursorTagSpecs.Label(spec.Id);
                 if (found.Count == 0) {
-                    report.Add($"  {(spec.Optional ? "참고" : "누락")} {spec.Name}: 파일에 없음 (이전 {before})");
+                    report.Add($"  {(spec.Optional ? "참고" : "누락")} {label}: 파일에 없음 (이전 {before})");
                     ok &= spec.Optional;
                     continue;
                 }
 
                 if (found.Count > 1) {
-                    report.Add($"  중복 {spec.Name}: {found.Count}개");
+                    report.Add($"  중복 {label}: {found.Count}개");
                     ok = false;
                     continue;
                 }
@@ -95,11 +96,13 @@ namespace LDY.Script {
                 var inRange = tag.From >= 0 && tag.To >= tag.From && tag.To < info.FrameCount;
                 ok &= inRange;
                 var state = !inRange ? "범위 오류" : now == before ? "같음" : "변경";
-                report.Add($"  {state} {spec.Name}: {now} (이전 {before})");
+                report.Add($"  {state} {label}: {now} (이전 {before})");
             }
 
             foreach (var tag in info.Tags.Where(t => CursorTagSpecs.All.All(s => s.Name != t.Name)))
-                report.Add($"  참고 표에 없는 태그 {tag.Name}: {tag.From}-{tag.To} (빌드에서 무시)");
+                report.Add(CursorTagSpecs.IsIgnored(tag.Name)
+                    ? $"  참고 {tag.Name} 태그: {tag.From}-{tag.To} 사용 안 함 (Push 클립은 pull 태그 사용)"
+                    : $"  참고 표에 없는 태그 {tag.Name}: {tag.From}-{tag.To} (빌드에서 무시)");
 
             return ok;
         }
@@ -145,7 +148,7 @@ namespace LDY.Script {
                     : "-";
                 var bad = broken + foreign > 0;
                 ok &= !bad;
-                lines.Add($"  {(bad ? "깨짐" : "정상")} {CursorTagSpecs.NameOf(entry.id)}: 프레임 {frames.Length}, "
+                lines.Add($"  {(bad ? "깨짐" : "정상")} {CursorTagSpecs.Label(entry.id)}: 프레임 {frames.Length}, "
                           + $"끊긴 참조 {broken}, 다른 파일 {foreign}, {range}");
             }
 

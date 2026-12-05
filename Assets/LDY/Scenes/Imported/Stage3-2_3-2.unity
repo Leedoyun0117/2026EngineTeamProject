@@ -3220,7 +3220,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7917946741821938371, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -3700,6 +3700,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TriggerBoxBtn_HTY
   receiver:
   - {fileID: 1518925570}
+  wantInt: 3
+  wantTag: PushBlock
+  reverse: 1
 --- !u!1 &1183804353 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2014944184174341606, guid: 30fe4198c497b44469799591c60bc166, type: 3}
@@ -3736,6 +3739,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TriggerBoxBtn_HTY
   receiver:
   - {fileID: 1518925570}
+  wantInt: 3
+  wantTag: PushBlock
+  reverse: 1
 --- !u!1 &1195171056 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8510999666134130624, guid: d65027e26059c1144899ac2ab0733a5d, type: 3}
@@ -4608,6 +4614,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TriggerBoxBtn_HTY
   receiver:
   - {fileID: 1518925570}
+  wantInt: 3
+  wantTag: PushBlock
+  reverse: 1
 --- !u!1001 &2068059664
 PrefabInstance:
   m_ObjectHideFlags: 0

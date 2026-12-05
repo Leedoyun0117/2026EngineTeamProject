@@ -27,6 +27,7 @@ namespace LDY.Script {
 
         private IPlayerMotionSource _source;
         private BoxMoveTracker _box;
+        private BoxPoseProbe _probe;
         private BoxMoveDecision _boxLogged;
         private PlayerAnimId _idLogged;
         private bool _frozenLogged;
@@ -115,13 +116,39 @@ namespace LDY.Script {
             _alt = alt;
             _pose = new PoseSourceSet(grab, rowMove, rope, box);
             _box = new BoxMoveTracker(rules.box);
+            _probe = box as BoxPoseProbe;
             _baseFlipX = target.flipX;
             _idLogged = _machine.Current;
             _ready = true;
             if (box == null)
                 AnimDbg.Log("상자 센서(IBoxPoseSource) 없음: push/pull을 고를 수 없음", this);
             _landAvailable = animSet.Has(PlayerAnimId.Land);
+            WarnMissingPushFrames();
             Play(_machine.Current, 0);
+        }
+
+        private static bool _pushFramesWarned;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetWarnings() => _pushFramesWarned = false;
+
+        // Push 클립에 참조가 끊긴(null) 프레임이 있으면 한 번만 경고한다. 고치지는 않는다(Cursor Relink 메뉴로 다시 굽는다).
+        private void WarnMissingPushFrames() {
+            if (_pushFramesWarned || !animSet.Has(PlayerAnimId.Push))
+                return;
+
+            var clip = animSet.Resolve(PlayerAnimId.Push);
+            var missing = new List<int>();
+            for (var i = 0; i < clip.frames.Length; i++)
+                if (clip.frames[i] == null)
+                    missing.Add(i);
+            if (missing.Count == 0)
+                return;
+
+            _pushFramesWarned = true;
+            Debug.LogWarning($"[PlayerRenderer] {animSet.name}의 Push 클립 {clip.frames.Length}프레임 중 {missing.Count}개가 비어 있음"
+                             + $"(프레임 {string.Join(", ", missing)}). 밀기 그림이 멈춰 보일 수 있음. "
+                             + "LDY/Cursor Character/Relink After Overwrite로 다시 굽는다.", animSet);
         }
 
         private void Update() {
@@ -177,19 +204,47 @@ namespace LDY.Script {
                     id == PlayerAnimId.Grab || RopePose.IsRope(id));
         }
 
-        // 판정이나 고른 클립이 바뀔 때만 한 줄 남긴다.
+        private const float BoxLogInterval = 0.25f;
+        private float _nextBoxLog;
+
+        // 판정이나 고른 클립이 바뀔 때, 그리고 상자에 붙어 있는 동안 0.25초마다 한 줄 남긴다.
+        // 한 줄: 센서 사실(드래그/옆면/입력/땅) → 판정 → 클립, 실제 재생 클립(대체 여부, 빈 프레임 수), 센서 진단(overlap, 간격, 실제 접촉).
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
         private void LogBoxChoice(in BoxMoveFacts facts, in BoxMoveDecision box, PlayerAnimId id) {
-            if (box.SameAs(_boxLogged) && id == _idLogged && _machine.Frozen == _frozenLogged)
+            if (!AnimDbg.Enabled)
                 return;
 
+            var changed = !box.SameAs(_boxLogged) || id != _idLogged || _machine.Frozen != _frozenLogged;
+            var now = Time.unscaledTime;
+            var near = facts.Dragging || facts.TouchSide != 0 || (_probe != null && _probe.NearBox);
+            if (!changed && !(near && now >= _nextBoxLog))
+                return;
+
+            _nextBoxLog = now + BoxLogInterval;
             _boxLogged = box;
             _idLogged = id;
             _frozenLogged = _machine.Frozen;
-            AnimDbg.Log($"드래그 {(facts.Dragging ? "O" : "X")}"
-                        + (facts.Dragging ? $" 상자-플레이어 x {facts.DragOffsetX:0.00}" : $" 옆면 접촉 {facts.TouchSide}")
-                        + $" [{_pose.BoxLabel}] 입력 {facts.InputX:0.00} 땅 {(facts.Grounded ? "O" : "X")}"
-                        + $" 로프 {(facts.OnRope ? "O" : "X")} → {box} → 클립 {id}{(_machine.Frozen ? " (첫 프레임 정지)" : "")}",
+            var inputSign = BoxMoveRules.InputSign(facts.InputX, rules.box.InputDeadZone);
+            AnimDbg.Log($"{(changed ? "변경" : "유지")} | 드래그 {(facts.Dragging ? "O" : "X")}"
+                        + (facts.Dragging ? $" 상자-플레이어 x {facts.DragOffsetX:0.00}" : $" 옆면 {facts.TouchSide}")
+                        + $" [{_pose.BoxLabel}] 입력 {facts.InputX:0.00}(부호 {inputSign}) 땅 {(facts.Grounded ? "O" : "X")}"
+                        + $" 로프 {(facts.OnRope ? "O" : "X")} 속도x {_source.Velocity.x:0.00} → {box} → 클립 {id}{(_machine.Frozen ? " (첫 프레임 정지)" : "")}"
+                        + $" | {ClipInfo(id)}"
+                        + (_probe != null ? " | " + _probe.Diagnose() : " | 센서 없음"),
                 this);
+        }
+
+        // 세트에 그 클립이 있는지(없으면 대체 클립), 프레임 수, 비어 있는(참조 끊긴) 프레임 수.
+        private string ClipInfo(PlayerAnimId id) {
+            var clip = animSet.Resolve(id);
+            if (clip == null || clip.frames == null)
+                return $"재생 클립 없음({id})";
+
+            var missing = 0;
+            foreach (var frame in clip.frames)
+                if (frame == null)
+                    missing++;
+            return $"{(animSet.Has(id) ? "세트 클립" : "대체 클립")} {clip.frames.Length}프레임 빈 {missing}";
         }
 
         private float PlaybackScale(PlayerAnimId id, float velocityX) {

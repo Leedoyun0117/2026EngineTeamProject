@@ -67,8 +67,10 @@ namespace LDY.Hud.Adapters {
 
             Unsubscribe();
             _manager = manager;
-            if (_manager != null)
+            if (_manager != null) {
                 _manager.SkillChanged += OnSkillChanged;
+                SfxHookLog.Connected("SkillManager_HTY.SkillChanged", "AbilityDiscard 직접, AbilityAbsorb는 HUD AcquireSfx 경유");
+            }
         }
 
         private void Unsubscribe() {

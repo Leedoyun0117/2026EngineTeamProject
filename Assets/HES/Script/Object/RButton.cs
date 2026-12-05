@@ -10,10 +10,10 @@ namespace HES.Script.Object {
         private void Awake() {
             _door = GetComponentInParent<LRDoor>();
         }
-        
+
         protected override void OnTriggerEnter2D(Collider2D other) {
             base.OnTriggerEnter2D(other);
-            if(other.CompareTag("Player")) return;
+            if (other.CompareTag("Player")) return;
             SfxPlayer.Play(SfxKey.ButtonPress);
             try {
                 _door.Press(1);
@@ -22,10 +22,10 @@ namespace HES.Script.Object {
                 Debug.Log($"{e}");
             }
         }
-        
+
         protected override void OnTriggerExit2D(Collider2D other) {
             base.OnTriggerExit2D(other);
-            if(other.CompareTag("Player")) return;
+            if (other.CompareTag("Player")) return;
             SfxPlayer.Play(SfxKey.ButtonPress);
             try {
                 _door.UnPress(1);

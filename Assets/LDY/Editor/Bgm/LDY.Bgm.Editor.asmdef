@@ -1,0 +1,19 @@
+{
+    "name": "LDY.Bgm.Editor",
+    "rootNamespace": "LDY.BgmEditor",
+    "references": [
+        "LDY.Bgm",
+        "LDY.Flow"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

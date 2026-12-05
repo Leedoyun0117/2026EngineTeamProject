@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections;
-using LDY.Audio;
+﻿using LDY.Audio;
 using LDY.Audio.Core;
 using UnityEngine;
 
@@ -10,7 +8,7 @@ namespace HES.Script.Object.For2_2 {
         [SerializeField] private GameObject bulletPrefab;
         [SerializeField] private Transform firePos;
         [SerializeField] private Switch switch1;
-        
+
         private void Awake() {
             switch1.Onpress += StartShoot;
         }

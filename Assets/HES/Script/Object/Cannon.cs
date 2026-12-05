@@ -8,7 +8,7 @@ namespace HES.Script.Object {
         [SerializeField] private float coolTime;
         [SerializeField] private GameObject bulletPrefab;
         [SerializeField] private Transform firePos;
-        
+
         private void Awake() {
             StartCoroutine(Shoot());
         }

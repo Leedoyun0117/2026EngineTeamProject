@@ -1,0 +1,285 @@
+{
+    "bankPath": "Assets/LDY/Resources/LDY/SoundBank.asset",
+    "entries": [
+        {
+            "key": 1,
+            "keyName": "Jump",
+            "clipGuids": [
+                "2cfa0d7cbcecf0347bf8dab720abe9d1"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/점프.mp3"
+            ]
+        },
+        {
+            "key": 2,
+            "keyName": "Death",
+            "clipGuids": [
+                "7d1fd2bce682c0648973f4d35eb77ead"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/사망.mp3"
+            ]
+        },
+        {
+            "key": 3,
+            "keyName": "Restart",
+            "clipGuids": [
+                "ea03c460221c2224089c485d6c46abee"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/재시작.mp3"
+            ]
+        },
+        {
+            "key": 4,
+            "keyName": "AbilityAbsorb",
+            "clipGuids": [
+                "1e2365219bb4e584b8da78acc9b56283"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/능력 흡수·교체.mp3"
+            ]
+        },
+        {
+            "key": 5,
+            "keyName": "AbilityDiscard",
+            "clipGuids": [
+                "cb35d7f973cbec842aee4595c11699e8"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/능력 버리기.mp3"
+            ]
+        },
+        {
+            "key": 6,
+            "keyName": "FileClear",
+            "clipGuids": [
+                "60e253364a1cfee47a4c686c15cdf5da"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/파일 획득·클리어.mp3"
+            ]
+        },
+        {
+            "key": 7,
+            "keyName": "MenuClick",
+            "clipGuids": [
+                "2362273a9a8eeb84c87e06210822700c"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/메뉴 클릭·뒤로.mp3"
+            ]
+        },
+        {
+            "key": 8,
+            "keyName": "MenuMove",
+            "clipGuids": [
+                "2362273a9a8eeb84c87e06210822700c"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/메뉴 클릭·뒤로.mp3"
+            ]
+        },
+        {
+            "key": 9,
+            "keyName": "StageRun",
+            "clipGuids": [
+                "ce27fdc600016ed48b848f3e8939e55f"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/스테이지 실행.mp3"
+            ]
+        },
+        {
+            "key": 10,
+            "keyName": "AltEnter",
+            "clipGuids": [
+                "efc9d44ef5430734693edde53c1dc090"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/Alt 진입·복귀.mp3"
+            ]
+        },
+        {
+            "key": 11,
+            "keyName": "AltReturn",
+            "clipGuids": [
+                "efc9d44ef5430734693edde53c1dc090"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/Alt 진입·복귀.mp3"
+            ]
+        },
+        {
+            "key": 20,
+            "keyName": "AbilityPause",
+            "clipGuids": [
+                "ad3f3d37cdcab654b850b80278c4f1e2"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/일시정지.mp3"
+            ]
+        },
+        {
+            "key": 21,
+            "keyName": "AbilityPauseRelease",
+            "clipGuids": [
+                "ad3f3d37cdcab654b850b80278c4f1e2"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/일시정지.mp3"
+            ]
+        },
+        {
+            "key": 22,
+            "keyName": "AbilityCut",
+            "clipGuids": [
+                "76a5375856e9a884baf2ad9052eedd8c"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/자르기.mp3"
+            ]
+        },
+        {
+            "key": 23,
+            "keyName": "AbilityDrag",
+            "clipGuids": [
+                "ecfa7d1928856a945bbb47f15704accc"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/상자 끌기.mp3"
+            ]
+        },
+        {
+            "key": 24,
+            "keyName": "AbilityZoom",
+            "clipGuids": [
+                "4a1d3e46f215cbf41a4c211c18e21f84"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/확대·축소.mp3"
+            ]
+        },
+        {
+            "key": 25,
+            "keyName": "AbilityAlpha",
+            "clipGuids": [
+                "c8e6644a043b8754c8dcf3609e3fc756"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/투명도.mp3"
+            ]
+        },
+        {
+            "key": 26,
+            "keyName": "AbilityCopy",
+            "clipGuids": [
+                "0cb84d89c2dc1d64698796b4051e250d"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/복사·붙여넣기.mp3"
+            ]
+        },
+        {
+            "key": 27,
+            "keyName": "AbilityTab",
+            "clipGuids": [
+                "77d0bdfbd6a3d5542a10b32ed58c0b06"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/탭 전환.mp3"
+            ]
+        },
+        {
+            "key": 28,
+            "keyName": "AbilityLight",
+            "clipGuids": [
+                "68552c54fd9a32445aa36a155c1b6064"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/밝기.mp3"
+            ]
+        },
+        {
+            "key": 40,
+            "keyName": "ButtonPress",
+            "clipGuids": [
+                "6ddfee1f9e80e564288f9851d88720ff"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/버튼 누름·해제.mp3"
+            ]
+        },
+        {
+            "key": 41,
+            "keyName": "LeverSwitch",
+            "clipGuids": [
+                "92341781b1ab5394fa0e1f06cd120c5f"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/레버·스위치.mp3"
+            ]
+        },
+        {
+            "key": 42,
+            "keyName": "SignalBlock",
+            "clipGuids": [
+                "5563572179c0e8843ae2d705739c91fa"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/신호 블록.mp3"
+            ]
+        },
+        {
+            "key": 43,
+            "keyName": "ConditionDone",
+            "clipGuids": [
+                "6bcf942615c04934c940eb7b5cc406bd"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/조건 완료·출구 개방.mp3"
+            ]
+        },
+        {
+            "key": 44,
+            "keyName": "CrusherHit",
+            "clipGuids": [
+                "4066fc55e5a2962478e184eedc32c25d"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/기요틴·피스톤 타격.mp3"
+            ]
+        },
+        {
+            "key": 45,
+            "keyName": "CannonFire",
+            "clipGuids": [
+                "cc5a21e513f42fd489f3ebde6fd9cc84"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/대포 발사.mp3"
+            ]
+        },
+        {
+            "key": 46,
+            "keyName": "BearTrap",
+            "clipGuids": [
+                "cb558a111a4fda7408b4b36d9384e26b"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/곰덫 작동.mp3"
+            ]
+        },
+        {
+            "key": 47,
+            "keyName": "GlassBreak",
+            "clipGuids": [
+                "083249a304945d74580f760cc70d17cb"
+            ],
+            "clipPaths": [
+                "Assets/LDY/SFX/유리 파괴.mp3"
+            ]
+        }
+    ]
+}

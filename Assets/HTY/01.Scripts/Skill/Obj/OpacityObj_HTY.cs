@@ -110,6 +110,7 @@ public class OpacityObj_HTY : MonoBehaviour
 
         foreach (OpacityObj_HTY member in members)
             member.SetHidden(hide);
+        LDY.Audio.SkillUseSignal.Raise(LDY.Audio.Core.SfxKey.AbilityAlpha); // 실제 적용 성공(겹침 거부면 위에서 return)
 
         FixDbg.Log("opacity " + (hide ? "hide" : "show") + " group=" + _groupId + " cells=" + members.Count + " fade=" + _fadeSeconds);
     }

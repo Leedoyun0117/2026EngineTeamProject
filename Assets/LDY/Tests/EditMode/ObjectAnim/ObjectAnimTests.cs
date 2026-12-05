@@ -320,9 +320,49 @@ namespace LDY.Tests {
             Assert.IsTrue(ObjectAnimRules.TryMatch("NormalButton", "w1.button", out var button));
             Assert.AreEqual(ObjectAnimKind.PressLatch, button.Kind);
             Assert.IsFalse(ObjectAnimRules.TryMatch(null, "w1.button", out _));
-            Assert.IsFalse(ObjectAnimRules.TryMatch("LButton", "w1.button", out _));
+            // 같은 그림이라도 규칙에 없는 컴포넌트면 매칭하지 않는다. 이 이름이 나중에 규칙이 되면 여기서 먼저 알린다.
+            const string unruledComponent = "NoRuleComponentForTest";
+            Assert.IsFalse(ObjectAnimRules.UsesComponentType(unruledComponent), "테스트용 이름이 실제 규칙과 겹침: 다른 이름으로 바꿀 것");
+            Assert.IsFalse(ObjectAnimRules.TryMatch(unruledComponent, "w1.button", out _));
             Assert.IsTrue(ObjectAnimRules.TryMatch(null, "w1.signal_block", out var block));
             Assert.AreEqual(ObjectAnimKind.Visibility, block.Kind);
+        }
+
+        // 1-3·1-4·1-5 버튼 5종: 컴포넌트 이름 + 그림으로 매칭되고, 모두 태그를 보지 않는다.
+        [Test]
+        public void TryMatchAlwaysButtonOnLongPressArt() {
+            AssertButtonMatch(ObjectAnimRules.AlwaysButtonType, "w1.long_press_button", "AlwaysButtonLong", ObjectAnimKind.PressHold);
+        }
+
+        [Test]
+        public void TryMatchAlwaysButtonOnNormalButtonArt() {
+            AssertButtonMatch(ObjectAnimRules.AlwaysButtonType, "w1.button", "AlwaysButtonW1", ObjectAnimKind.PressHold);
+        }
+
+        [Test]
+        public void TryMatchLButton() {
+            AssertButtonMatch(ObjectAnimRules.LButtonType, "w1.button", "LButtonW1", ObjectAnimKind.PressHold);
+        }
+
+        [Test]
+        public void TryMatchRButton() {
+            AssertButtonMatch(ObjectAnimRules.RButtonType, "w1.button", "RButtonW1", ObjectAnimKind.PressHold);
+        }
+
+        [Test]
+        public void TryMatchCanonButtonLatchesAndPlaysPressSfx() {
+            var rule = AssertButtonMatch(ObjectAnimRules.CanonButtonType, "w1.button", "CanonButtonW1", ObjectAnimKind.PressLatch);
+            Assert.IsTrue(rule.PlaysPressSfx, "HTY 코드에 효과음 호출이 없어 드라이버가 소리를 낸다");
+        }
+
+        private static ObjectAnimRule AssertButtonMatch(string component, string art, string expectedId, ObjectAnimKind expectedKind) {
+            Assert.IsTrue(ObjectAnimRules.TryMatch(component, art, out var rule), component + " + " + art);
+            Assert.AreEqual(expectedId, rule.Id);
+            Assert.AreEqual(expectedKind, rule.Kind, expectedId);
+            Assert.IsNull(rule.TriggerTag, expectedId + ": 태그를 보지 않는다");
+            Assert.IsFalse(rule.Idle.IsEmpty, expectedId);
+            Assert.IsFalse(rule.Pressed.IsEmpty, expectedId);
+            return rule;
         }
 
         // 규칙 표와 실제 파일 대조: 프레임 수, 규칙의 클립 이름, 그 태그의 프레임 범위가 프레임 수 안에 있는지.

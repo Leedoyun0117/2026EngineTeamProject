@@ -5,7 +5,9 @@
         "LDY.Hive.Core",
         "LDY.Spider",
         "LDY.PlayerLocate",
-        "LDY.Death.Core"
+        "LDY.Death.Core",
+        "LDY.Audio",
+        "LDY.Audio.Core"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

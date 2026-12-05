@@ -16,6 +16,8 @@ namespace LDY.Script {
             var source = GetOrAdd<JJBPlayerMotionSource>(root);
             var pose = GetOrAdd<PlayerPoseRelay>(root);
             var box = GetOrAdd<BoxPoseProbe>(root);
+            GetOrAdd<PlayerMoveLoop>(root);
+            GetOrAdd<PlayerJumpSfx>(root);
             GetComponent<PlayerRenderer>().Initialize(source, null, pose, pose, pose, box);
         }
 

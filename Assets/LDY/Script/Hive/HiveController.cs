@@ -57,6 +57,10 @@ namespace LDY.Hive {
             _body.gravityScale = 0f;
             bodyCollider.isTrigger = true;
             swarm.Initialize(settings);
+            // 벌 소리 루프는 런타임에 붙인다(프리팹 수정 없음).
+            if (!TryGetComponent<HiveBuzz>(out var buzz))
+                buzz = gameObject.AddComponent<HiveBuzz>();
+            buzz.Bind(this, swarm);
             UpdateLethal();
             if (ropeLine == null)
                 Debug.LogError($"{nameof(HiveController)}: ropeLine(매달릴 로프의 LineRenderer)이 비었습니다. 매달리지 않고 제자리에 있습니다.", this);
