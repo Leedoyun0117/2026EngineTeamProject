@@ -90,7 +90,7 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
             HandleCopyDeath();
         }
 
-        if (Keyboard.current.fKey.wasPressedThisFrame)
+        if (Keyboard.current.cKey.wasPressedThisFrame)
         {
             UseSkill();
         }

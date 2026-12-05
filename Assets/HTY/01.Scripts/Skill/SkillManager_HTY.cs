@@ -12,7 +12,7 @@ namespace HTY._01.Scripts.Skill
     {
         public static SkillManager_HTY Instance { get; private set; }
         public event Action OnSkillDropped;
-        
+
         public List<ISkill_HTY> _skillList = new();
         public Dictionary<SkillSo_HTY, ISkill_HTY> _skillDict = new();
         public Dictionary<SkillState, SkillSo_HTY> _stateToSoDict = new();
@@ -23,9 +23,14 @@ namespace HTY._01.Scripts.Skill
         public Utility_HTY _utilityCompo;
         private PlayerAbilityGate _playerAbilityGate;
 
+        // 딜레이 및 동시 입력 제어용 변수
+        private bool _canChangeSkill = true;
+        private Coroutine _delayCoroutine;
+        private int _lastActionFrame = -1;
+
         private void Awake()
         {
-            if(Instance == null)
+            if (Instance == null)
             {
                 Instance = this;
             }
@@ -101,24 +106,34 @@ namespace HTY._01.Scripts.Skill
                 SkillDrop();
         }
 
-        public void ChangeSkillState(SkillSo_HTY changeSkill)
+        public bool ChangeSkillState(SkillSo_HTY changeSkill)
         {
-            var previousSkill = _currentSkill;
+            // 딜레이 중이거나, 이미 스킬이 있거나, 같은 프레임에 이미 다른 행동(드랍)을 했다면 차단
+            if (!_canChangeSkill || _currentSkill != null || _lastActionFrame == Time.frameCount)
+                return false;
 
-            if(previousSkill == null)
-            {
-                _currentSkill = changeSkill;
-                if (_currentSkill != null)
-                    _skillDict[_currentSkill].Enter();
-            }
-            if (previousSkill != _currentSkill)
-                SkillChanged?.Invoke(previousSkill, _currentSkill);
+            if (changeSkill == null)
+                return false;
+
+            _lastActionFrame = Time.frameCount;
+
+            var previousSkill = _currentSkill;
+            _currentSkill = changeSkill;
+
+            _skillDict[_currentSkill].Enter();
+            StartSkillDelay();
+
+            SkillChanged?.Invoke(previousSkill, _currentSkill);
+            return true;
         }
 
         public void SkillDrop()
         {
-            if (_currentSkill == null)
+            // 딜레이 중이거나, 스킬이 없거나, 같은 프레임에 이미 다른 행동(습득)을 했다면 차단
+            if (!_canChangeSkill || _currentSkill == null || _lastActionFrame == Time.frameCount)
                 return;
+
+            _lastActionFrame = Time.frameCount;
 
             SkillSo_HTY droppedSkill = _currentSkill;
 
@@ -135,6 +150,24 @@ namespace HTY._01.Scripts.Skill
             SkillChanged?.Invoke(droppedSkill, null);
 
             OnSkillDropped?.Invoke();
+
+            StartSkillDelay();
+        }
+
+        private void StartSkillDelay()
+        {
+            if (_delayCoroutine != null)
+                StopCoroutine(_delayCoroutine);
+
+            _delayCoroutine = StartCoroutine(SkillDelayRoutine());
+        }
+
+        private IEnumerator SkillDelayRoutine()
+        {
+            _canChangeSkill = false;
+            yield return new WaitForSeconds(0.3f);
+            _canChangeSkill = true;
+            _delayCoroutine = null;
         }
 
         public Vector2 GetPointerPos() => _utilityCompo.Pointer_HTY.transform.position;

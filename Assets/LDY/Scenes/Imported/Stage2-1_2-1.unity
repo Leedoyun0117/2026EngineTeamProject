@@ -685,6 +685,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7035326201586247732, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -2710288637729083007, guid: 9563198eb7183834cbbcfa4b15a6c405, type: 3}
     m_RemovedComponents:
     - {fileID: 3418106660808763154, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
     m_RemovedGameObjects: []
@@ -3504,19 +3508,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
       propertyPath: m_LocalScale.x
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 49.995
+      value: 49.495
       objectReference: {fileID: 0}
     - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 16
+      value: 15.5
       objectReference: {fileID: 0}
     - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
       propertyPath: m_LocalPosition.z
@@ -4442,6 +4446,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7035326201586247732, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -2710288637729083007, guid: 9563198eb7183834cbbcfa4b15a6c405, type: 3}
     m_RemovedComponents:
     - {fileID: 3418106660808763154, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
     m_RemovedGameObjects: []
@@ -4644,6 +4652,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7035326201586247732, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -2710288637729083007, guid: 9563198eb7183834cbbcfa4b15a6c405, type: 3}
     m_RemovedComponents:
     - {fileID: 3418106660808763154, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
     m_RemovedGameObjects: []
