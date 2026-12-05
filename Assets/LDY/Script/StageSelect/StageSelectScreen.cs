@@ -2,6 +2,7 @@ using LDY.Audio;
 using LDY.Audio.Core;
 using LDY.Flow;
 using LDY.Flow.Core;
+using LDY.KeyGuide;
 using UnityEngine;
 
 namespace LDY.StageSelect {
@@ -25,7 +26,7 @@ namespace LDY.StageSelect {
 
         private ProgressModel Progress => _flow.Progress.Model;
         private bool SettingsOpen => settings != null && settings.IsOpen;
-        private bool ModalOpen => dialog.IsOpen || SettingsOpen;
+        private bool ModalOpen => dialog.IsOpen || SettingsOpen || KeyGuideOverlay.BlocksInput;
         private bool HasSettings => settings != null && settingsSource is IStageSelectSettings;
 
         private void Start() {
@@ -47,10 +48,15 @@ namespace LDY.StageSelect {
             statusBar.Build(ui);
             taskbar.Build(ui, StageSelectText.TaskTitle);
             dialog.Build(ui);
-            if (HasSettings) settings.Build(ui, (IStageSelectSettings)settingsSource);
+            if (HasSettings) {
+                settings.Build(ui, (IStageSelectSettings)settingsSource);
+                settings.AddExtraButton("KeyGuide", StageSelectText.KeyGuide, OpenKeyGuide);
+            }
+
             Subscribe();
             Render();
             if (_flow.TryTakeLoadFailure(out var failedId)) ShowFileNotFound(failedId);
+            KeyGuideOverlay.ShowFirstRunIfNeeded(); // 처음 실행이면 들어오는 연출이 끝난 뒤 뜬다
         }
 
         private void OnDestroy() {
@@ -73,7 +79,9 @@ namespace LDY.StageSelect {
                 _model.MoveSelection(step);
                 Render();
             };
+            // 키 가이드가 열려 있거나 방금 닫힌 프레임이면 Enter/ESC는 가이드 몫이다(뒤의 설정창·대화상자를 같이 닫지 않게)
             input.Executed += () => {
+                if (KeyGuideOverlay.BlocksInput) return;
                 if (SettingsOpen) settings.Close();
                 else if (dialog.IsOpen) dialog.Close();
                 else if (_model.SelectedId != null) Execute(_model.SelectedId);
@@ -87,6 +95,7 @@ namespace LDY.StageSelect {
                 if (world >= 0) OpenWorld(world);
             };
             input.Back += () => {
+                if (KeyGuideOverlay.BlocksInput) return;
                 if (SettingsOpen) settings.Close();
                 else if (dialog.IsOpen) dialog.Close();
                 else GoToTitle();
@@ -162,6 +171,12 @@ namespace LDY.StageSelect {
             SfxPlayer.Play(SfxKey.MenuClick);
             if (HasSettings) settings.Open();
             else dialog.Show(StageSelectText.SettingsFile, StageSelectText.SettingsMissing, _flow.Skin.iconError);
+        }
+
+        // 설정.ini 창의 "조작 가이드" 버튼. 설정 창은 열어 둔 채 위에 띄우고, 가이드를 닫으면 설정 창으로 돌아온다.
+        private void OpenKeyGuide() {
+            if (dialog.IsOpen || KeyGuideOverlay.BlocksInput) return;
+            KeyGuideOverlay.OpenReview();
         }
 
         private void GoToTitle() {

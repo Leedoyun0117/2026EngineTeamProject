@@ -38,6 +38,8 @@ namespace LDY.StageSelect {
         private Image _timerOn;
         private Image _timerOff;
         private TextMeshProUGUI _okCaption;
+        private UiFactory _factory;
+        private RectTransform _window;
         private int _focus = -1;
 
         public bool IsOpen => _root != null && _root.activeSelf;
@@ -102,6 +104,8 @@ namespace LDY.StageSelect {
             window.anchorMin = window.anchorMax = window.pivot = new Vector2(0.5f, 0.5f);
             window.sizeDelta = new Vector2(Width, Height);
             window.gameObject.AddComponent<UiSlideIn>(); // 창이 열릴 때마다 위에서 내려온다
+            _factory = ui;
+            _window = window;
             BuildTitle(ui, window);
 
             AddVolume(ui, window, VolumeKind.Master, StageSelectText.MasterVolume, 0);
@@ -124,6 +128,15 @@ namespace LDY.StageSelect {
             UiFactory.Place(okMark.rectTransform, Width * 0.5f - 34f, Height - 8f - 18f - 2f, 68f, 22f);
 
             _root.SetActive(false);
+        }
+
+        // 왼쪽 아래에 버튼 하나를 더한다(선택 화면의 "조작 가이드"). 마우스 전용이라 키보드 포커스 줄(FocusCount)은 그대로다.
+        // 부르지 않으면(일시정지 메뉴의 설정 창) 버튼이 없다. Build 뒤에 한 번만 부른다.
+        public void AddExtraButton(string name, string caption, Action onClick) {
+            if (_factory == null || _window == null || _window.Find(name) != null) return;
+            var button = _factory.NewButton(name, _window, caption);
+            UiFactory.Place((RectTransform)button.transform, 8f, Height - 8f - 18f, 72f, 18f);
+            button.onClick.AddListener(() => onClick?.Invoke());
         }
 
         public void Open() {

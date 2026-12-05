@@ -7,6 +7,7 @@
         "LDY.Audio.Core",
         "LDY.StageSelect.Core",
         "LDY.Flow",
+        "LDY.KeyGuide",
         "Unity.TextMeshPro",
         "Unity.InputSystem",
         "UnityEngine.UI"
