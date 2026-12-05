@@ -28,11 +28,20 @@ namespace LDY.PlayerMotion {
             go.AddComponent<MotionTuningOverlay>();
         }
 
+        // 다른 코드가 읽기만 한다(예: F2 창이 켜져 있으면 OS 마우스 포인터를 보이게).
+        public static bool IsVisible { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics() => IsVisible = false;
+
         private void Update() {
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f2Key.wasPressedThisFrame)
                 _visible = !_visible;
+            IsVisible = _visible;
         }
+
+        private void OnDestroy() => IsVisible = false;
 
         private void FixedUpdate() {
             _probe.Sample(MotionReadouts.Current);

@@ -22,6 +22,10 @@ MonoBehaviour:
     - "\uC804\uC9C0\uBE48"
     - "\uD55C\uD0DC\uC601"
     - "\uC774\uB3C4\uC724"
+    - "\uD55C\uC758\uC2B9"
   - role: "\uC544\uD2B8"
     names:
     - "\uC774\uB3C4\uC724"
+  - role: Special Thanks
+    names:
+    - "\uC804\uCD08\uC5F0"

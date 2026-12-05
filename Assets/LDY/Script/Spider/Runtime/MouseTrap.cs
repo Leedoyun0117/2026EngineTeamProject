@@ -9,6 +9,9 @@ namespace LDY.Spider {
     public sealed class MouseTrap : MonoBehaviour {
         private const string PlayerTag = PrimaryPlayerLocator.Tag;
 
+        // 드래그용 solid 콜라이더 폭. DragSkill_HTY가 폭 1 상자를 가정하므로 조절 값이 아니다.
+        public const float DragSolidWidth = 1f;
+
         [SerializeField] private TrapSettings settings;
         [SerializeField] private MouseTrapView view;
 
@@ -29,9 +32,51 @@ namespace LDY.Spider {
                 _trigger = candidate;
                 break;
             }
+
+            FitColliders();
+        }
+
+        // 프리팹·씬 값과 상관없이 실행 시 두 콜라이더 폭을 정한다(에셋 저장 없이 씬 곰덫과 버튼이 만드는 곰덫 모두에 적용).
+        // solid: 태영 DragSkill_HTY의 위치 판정(BoxPosCheck)이 대상 폭을 localScale.x(=1)로 가정해서, 폭이 1이어야 맞닿은 채 잡힌다.
+        // 트리거(공격 범위): 곰덫 가운데만. 높이·y 위치는 프리팹 값을 유지한다(벌집이 윗면에 닿는 판정이 트리거 윗면을 쓴다).
+        private void FitColliders() {
+            BoxCollider2D solid = null;
+            foreach (var box in GetComponents<BoxCollider2D>()) {
+                if (box.isTrigger || box == _trigger)
+                    continue;
+                solid = box;
+                break;
+            }
+
+            if (solid != null) {
+                solid.size = new Vector2(DragSolidWidth, solid.size.y);
+                solid.offset = new Vector2(0f, solid.offset.y);
+            }
+
+            if (_trigger is BoxCollider2D hazard) {
+                hazard.size = new Vector2(settings.HazardWidth, hazard.size.y);
+                hazard.offset = new Vector2(0f, hazard.offset.y);
+            }
+
+            SpiderDbg.Log($"곰덫 '{name}' 콜라이더: solid 폭 {(solid != null ? solid.size.x.ToString("0.###") : "없음")}, " +
+                          $"공격 범위(트리거) 폭 {(_trigger is BoxCollider2D h ? h.size.x.ToString("0.###") : "없음")}");
+        }
+
+        // 트리거 콜백은 몸(Rigidbody2D) 단위라, 상대 트리거(거미 몸·바늘, 벌집)가 넓은 solid(드래그용 폭 1)에만 닿아도 불린다.
+        // 공격 범위는 좁은 트리거 콜라이더뿐이어야 하므로, 트리거와 실제로 겹친 상대만 받는다.
+        private bool InHazard(Collider2D other) {
+            if (_trigger == null || other == null)
+                return true;
+            var d = _trigger.Distance(other);
+            return d.isValid && d.distance <= 0f;
         }
 
         private void OnTriggerEnter2D(Collider2D other) {
+            if (!InHazard(other)) {
+                SpiderDbg.Log($"곰덫 solid에만 닿음(공격 범위 밖, 무시): '{other.name}'");
+                return;
+            }
+
             if (other.CompareTag(PlayerTag)) {
                 Resolve(_state.PlayerTouched(), other, null, null);
                 return;
@@ -49,7 +94,7 @@ namespace LDY.Spider {
 
         // 몸이 겹쳐 있는 동안에도 다시 묻는다: 벌집처럼 '아래 끝이 윗면까지 내려와야' 부서지는 대상은 처음 닿은 순간에는 거절될 수 있다.
         private void OnTriggerStay2D(Collider2D other) {
-            if (other.CompareTag(PlayerTag) || other.GetComponentInParent<ISeverable>() != null)
+            if (other.CompareTag(PlayerTag) || other.GetComponentInParent<ISeverable>() != null || !InHazard(other))
                 return;
 
             TryCrushVictim(other);
