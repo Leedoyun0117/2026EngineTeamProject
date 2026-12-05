@@ -17,11 +17,11 @@ MonoBehaviour:
   crossfadeSeconds: 0.5
   tracks:
   - world: 1
-    clip: {fileID: 8300000, guid: dab1d3c5b62e98b47820ad0893213fd9, type: 3}
+    clip: {fileID: 8300000, guid: d3d1529642bea4e45a85e5b2964d0ce5, type: 3}
   - world: 2
-    clip: {fileID: 8300000, guid: 56d13a06c81fa17439de8535fdacca55, type: 3}
+    clip: {fileID: 8300000, guid: 4e36a78935f35c44ca8581db47357849, type: 3}
   - world: 3
-    clip: {fileID: 8300000, guid: 99a13bb29c2054945be4142a103e1bbe, type: 3}
+    clip: {fileID: 8300000, guid: 52758c8b8045a0844abe7320d28c99a9, type: 3}
   screens:
   - screen: 1
     clip: {fileID: 8300000, guid: 85dd2d7c285d6574795748fe25417b3f, type: 3}

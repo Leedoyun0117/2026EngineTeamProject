@@ -24,6 +24,9 @@ namespace LDY.Hud {
         private AbilitySlotState _held;
         private float _scanTimer;
         private Camera _camera;
+        private int _longBubbleOwner;
+        private Vector2 _longBubbleOffset;
+        private float _longBubbleTime;
 
         public void Bind(HudPorts ports) {
             _ability = ports.Ability;
@@ -141,17 +144,58 @@ namespace LDY.Hud {
                 var stopped = _held.Id == AbilityId.Pause && _stopCue.IsStopped(bubbleTarget.Owner.gameObject);
                 var ppu = bubbleTarget.Sprite != null && bubbleTarget.Sprite.sprite != null ? bubbleTarget.Sprite.sprite.pixelsPerUnit : 100f;
                 var clearance = CueBubbleRules.RingClearance(stopped, settings.stopRingMargin, ppu, bubbleRotating);
+                var targetRect = bubbleRect;
                 bubbleRect = bubbleRotating
                     ? CueBubbleRules.AnchorAbovePivot(bubbleRect, bubbleTarget.Owner.transform.position.x,
                         bubbleTarget.Owner.transform.position.y, MaxReach(bubbleTarget) + clearance)
                     : CueBubbleRules.RaiseTop(bubbleRect, clearance);
-                if (bubble.WorldExtent(camera, height, out var halfWidth, out var reach))
+                var hasExtent = bubble.WorldExtent(camera, height, out var halfWidth, out var reach);
+                // 긴 대상: 가운데 대신 화면∩대상의 오른쪽 안쪽 x를 기준으로 쌓기 계산을 하고, 말풍선이 화면 위·아래 밖으로 나가지 않게 한다.
+                var viewRect = new HudRect(view.x, view.y, view.width, view.height);
+                var isLong = !bubbleRotating && camera != null && LongTargetAnchor.IsLong(targetRect, viewRect);
+                if (isLong && LongTargetAnchor.TryOverlap(targetRect, viewRect, out var overlap)) {
+                    var x = LongTargetAnchor.RightInsideX(overlap, LongTargetAnchor.Inset);
+                    bubbleRect = new HudRect(x, bubbleRect.Y, 0f, bubbleRect.Height);
+                } else {
+                    isLong = false;
+                }
+
+                if (hasExtent)
                     bubbleRect = CueStack.Lift(bubbleRect, _others, halfWidth, reach);
+                if (isLong)
+                    bubbleRect = FollowLongAnchor(bubbleTarget.Owner.gameObject, bubbleRect, viewRect, hasExtent ? reach : 0f);
+                else
+                    _longBubbleOwner = 0;
                 bubble.Show(camera, bubbleRect, icon, height, bubbleAlpha, glyph, CueBubbleRules.IconBrightness(stopped));
+            } else {
+                _longBubbleOwner = 0;
             }
 
             if (bubbles != null)
                 bubbles.HideFrom(bubble != null ? 1 : 0);
+        }
+
+        // 긴 대상 말풍선 기준점(아래 가운데)을 화면 안으로 제한하고, 카메라 중심 기준 오프셋을 부드럽게 따라가게 한다(같은 대상인 동안).
+        private HudRect FollowLongAnchor(GameObject owner, HudRect anchor, HudRect view, float reach) {
+            var x = anchor.CenterX;
+            var top = LongTargetAnchor.ClampBottom(anchor.Top, reach, view, LongTargetAnchor.VerticalMargin);
+            var wantedX = x - view.CenterX;
+            var wantedY = top - view.CenterY;
+            var id = owner != null ? owner.GetInstanceID() : 0;
+            var now = Time.unscaledTime;
+            if (id == 0 || id != _longBubbleOwner) {
+                _longBubbleOwner = id;
+                _longBubbleOffset = new Vector2(wantedX, wantedY);
+            } else {
+                var dt = Mathf.Max(0f, now - _longBubbleTime);
+                _longBubbleOffset = new Vector2(
+                    LongTargetAnchor.Follow(_longBubbleOffset.x, wantedX, dt, LongTargetAnchor.FollowRate),
+                    LongTargetAnchor.Follow(_longBubbleOffset.y, wantedY, dt, LongTargetAnchor.FollowRate));
+            }
+
+            _longBubbleTime = now;
+            // 말풍선 배치는 CenterX·Top만 읽는다.
+            return new HudRect(view.CenterX + _longBubbleOffset.x, view.CenterY + _longBubbleOffset.y, 0f, 0f);
         }
 
         private static readonly float[] CornerBuffer = new float[8];

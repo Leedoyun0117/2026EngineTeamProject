@@ -50,6 +50,15 @@ namespace LDY.StageFixTools {
                 StageFixScenes.Print("1-5 Blank Art Apply", BlankArtTool.Run(true));
         }
 
+        [MenuItem(Root + "1-5 Fill Blank Art (Dry Run)", priority = 54)]
+        private static void FillDry() => StageFixScenes.Print("1-5 Fill Blank Art Dry Run", BlankArtFillTool.Run(false));
+
+        [MenuItem(Root + "1-5 Fill Blank Art (Apply)", priority = 55)]
+        private static void FillApply() {
+            if (StageFixScenes.Confirm("1-5 흰 네모에 그림 넣기", "매칭이 확정된 항목만 열린 1-5 씬 인스턴스의 스프라이트를 바꿉니다(프리팹·.meta는 그대로, 씬은 저장하지 않음)."))
+                StageFixScenes.Print("1-5 Fill Blank Art Apply", BlankArtFillTool.Run(true));
+        }
+
         [MenuItem(Root + "1-5 LockSwitch Art (Dry Run)", priority = 52)]
         private static void LockArtDry() => StageFixScenes.Print("1-5 LockSwitch Art Dry Run", LockSwitchArtTool.Run(false));
 
@@ -57,6 +66,21 @@ namespace LDY.StageFixTools {
         private static void LockArtApply() {
             if (StageFixScenes.Confirm("1-5 LockSwitch 그림 연결", "LockSwitch_LDY 프리팹 그림을 lockswitch_w1로 바꾸고 ObjectAnim 라이브러리를 다시 굽습니다(그림 PPU가 40이 아니면 그 파일의 PPU만 40으로 바꿈). 씬은 건드리지 않습니다."))
                 StageFixScenes.Print("1-5 LockSwitch Art Apply", LockSwitchArtTool.Run(true));
+        }
+
+        [MenuItem(Root + "Spike Collider Shrink (Dry Run)", priority = 70)]
+        private static void SpikeDry() => StageFixScenes.Print("Spike Collider Shrink Dry Run", SpikeColliderTool.Run(false));
+
+        [MenuItem(Root + "Spike Collider Shrink (Apply)", priority = 71)]
+        private static void SpikeApply() {
+            if (StageFixScenes.Confirm("가시 콜라이더 줄이기", "tileset_stage1.png의 가시 4방향 스프라이트에 사용자 물리 모양을 넣습니다(이 타일을 쓰는 모든 스테이지에 적용, 이전 모양은 UserSettings에 백업, 씬은 건드리지 않음)."))
+                StageFixScenes.Print("Spike Collider Shrink Apply", SpikeColliderTool.Run(true));
+        }
+
+        [MenuItem(Root + "Spike Collider Shrink (Revert)", priority = 72)]
+        private static void SpikeRevert() {
+            if (StageFixScenes.Confirm("가시 콜라이더 되돌리기", "백업한 이전 물리 모양으로 되돌립니다."))
+                StageFixScenes.Print("Spike Collider Shrink Revert", SpikeColliderTool.Revert());
         }
 
         [MenuItem(Root + "1-5 Platform Range (Dry Run)", priority = 60)]

@@ -1,10 +1,13 @@
 using System.Collections.Generic;
+using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
     // 멈춘(StopObjSkill_HTY) 오브젝트를 감싸는 실선 네 모서리 꺾쇠 + 오른쪽 위 "||" 아이콘.
     // 투명화의 점선 테두리(OpacityOutline)와 헷갈리지 않게 실선으로 그린다. StopCueController가 멈춤/풀림 때 만들고 Tick을 부른다.
     // 멈춘 순간의 월드 경계로 한 번 배치하고(대상의 자식이 아니라 따로 둠) 멈춘 동안은 움직이지 않는다. 풀리면 0.15초 동안 사라진다.
+    // 긴 대상(화면 폭의 40% 초과, LongTargetAnchor)은 "||"만 화면과 대상이 겹친 영역의 오른쪽 안쪽으로 옮겨 카메라를 부드럽게 따라가고,
+    // 대상이 완전히 화면 밖이면 "||"를 숨긴다. 꺾쇠는 항상 대상 경계 그대로.
     internal sealed class StopIndicatorView : MonoBehaviour {
         public const int Order = 482; // 바깥선(480)·대상 재그리기(481) 위
         private const float Thickness = 1f / 40f; // 1px (PPU 40)
@@ -24,6 +27,15 @@ namespace LDY.Hud {
         private readonly List<Color> _colors = new List<Color>();
         private GameObject _target;
         private float _releaseTime = -1f;
+        private Bounds _bounds;
+        private Transform _icon;
+        private Vector2 _iconHome;     // 작은 대상일 때 "||" 오른쪽 아래 모서리(원래 자리)
+        private Vector2 _iconOffset;   // 긴 대상일 때 카메라 중심 기준 현재 오프셋(부드럽게 따라감)
+        private bool _iconFollowing;
+        private float _lastTick = -1f;
+        private Camera _camera;
+
+        private static float IconWidth => BarWidth * 2f + BarGap;
 
         // 그릴 경계가 없으면(보이는 렌더러가 하나도 없으면) null.
         public static StopIndicatorView Create(GameObject target, Material material, Transform root) {
@@ -48,6 +60,7 @@ namespace LDY.Hud {
             if (_target == null)
                 return false;
 
+            UpdateIcon(now);
             var alpha = 1f;
             if (_releaseTime >= 0f) {
                 alpha = 1f - Mathf.Clamp01((now - _releaseTime) / FadeSeconds);
@@ -61,6 +74,67 @@ namespace LDY.Hud {
             }
 
             return true;
+        }
+
+        // 작은 대상: 원래 자리(경계 오른쪽 위) 고정. 긴 대상: 화면∩대상의 오른쪽 끝에서 안쪽, 화면 위아래 여백 안. 카메라 기준 오프셋을 부드럽게 따라간다.
+        private void UpdateIcon(float now) {
+            if (_icon == null)
+                return;
+
+            var dt = _lastTick < 0f ? 0f : Mathf.Max(0f, now - _lastTick);
+            _lastTick = now;
+            var camera = WorldCamera();
+            var target = new HudRect(_bounds.min.x, _bounds.min.y, _bounds.size.x, _bounds.size.y);
+            if (camera == null || !camera.orthographic) {
+                PlaceIconHome();
+                return;
+            }
+
+            var rect = CueTargetScanner.ViewRect(camera);
+            var view = new HudRect(rect.x, rect.y, rect.width, rect.height);
+            if (!LongTargetAnchor.IsLong(target, view)) {
+                PlaceIconHome();
+                return;
+            }
+
+            if (!LongTargetAnchor.TryOverlap(target, view, out var overlap)) {
+                _iconFollowing = false;
+                if (_icon.gameObject.activeSelf)
+                    _icon.gameObject.SetActive(false);
+                return;
+            }
+
+            // 오른쪽 끝(아이콘 오른쪽 모서리) x, 아래 y. 원래 높이(대상 윗변 위)를 화면 안으로 제한한다.
+            var right = LongTargetAnchor.RightInsideX(overlap, LongTargetAnchor.Inset);
+            var bottom = LongTargetAnchor.ClampBottom(_iconHome.y, BarHeight, view, LongTargetAnchor.VerticalMargin);
+            var center = new Vector2(view.CenterX, view.CenterY);
+            var wanted = new Vector2(right, bottom) - center;
+            if (!_iconFollowing) {
+                _iconOffset = wanted;
+                _iconFollowing = true;
+            } else {
+                _iconOffset = new Vector2(
+                    LongTargetAnchor.Follow(_iconOffset.x, wanted.x, dt, LongTargetAnchor.FollowRate),
+                    LongTargetAnchor.Follow(_iconOffset.y, wanted.y, dt, LongTargetAnchor.FollowRate));
+            }
+
+            var p = center + _iconOffset;
+            _icon.position = new Vector3(p.x, p.y, 0f);
+            if (!_icon.gameObject.activeSelf)
+                _icon.gameObject.SetActive(true);
+        }
+
+        private void PlaceIconHome() {
+            _iconFollowing = false;
+            _icon.position = new Vector3(_iconHome.x, _iconHome.y, 0f);
+            if (!_icon.gameObject.activeSelf)
+                _icon.gameObject.SetActive(true);
+        }
+
+        private Camera WorldCamera() {
+            if (_camera == null || !_camera.isActiveAndEnabled)
+                _camera = Camera.main;
+            return _camera;
         }
 
         // 대상 자신과 자식 중 실제로 보이는 렌더러(SpriteOutline.IsDrawn)의 월드 경계. 우리 표시용(DontSave) 렌더러는 뺀다.
@@ -101,11 +175,15 @@ namespace LDY.Hud {
             Corner(minX, maxY, 1f, -1f, arm, t, material, layer);
             Corner(maxX, maxY, -1f, -1f, arm, t, material, layer);
 
-            // "||": 오른쪽 위 꺾쇠 바로 위, 오른쪽 끝 맞춤.
-            var bottom = maxY + t + BarGap;
-            var right = maxX + t;
-            AddBar(right - BarWidth, bottom, BarWidth, BarHeight, IconColor, material, layer);
-            AddBar(right - BarWidth * 2f - BarGap, bottom, BarWidth, BarHeight, IconColor, material, layer);
+            // "||": 오른쪽 위 꺾쇠 바로 위, 오른쪽 끝 맞춤. 긴 대상이면 UpdateIcon이 묶음(Icon)만 옮긴다.
+            _bounds = bounds;
+            _iconHome = new Vector2(maxX + t, maxY + t + BarGap);
+            var icon = new GameObject("Icon") { hideFlags = HideFlags.DontSave };
+            icon.transform.SetParent(transform, false);
+            icon.transform.position = new Vector3(_iconHome.x, _iconHome.y, 0f);
+            _icon = icon.transform;
+            AddBar(-BarWidth, 0f, BarWidth, BarHeight, IconColor, material, layer, _icon);
+            AddBar(-IconWidth, 0f, BarWidth, BarHeight, IconColor, material, layer, _icon);
         }
 
         // (x, y) 모서리에서 dx, dy 방향(안쪽)으로 팔을 뻗는다.
@@ -118,10 +196,15 @@ namespace LDY.Hud {
             AddBar(ox, vy, t, arm + t, BracketColor, material, layer);
         }
 
-        private void AddBar(float x, float y, float width, float height, Color color, Material material, int layer) {
+        // parent가 있으면 (x, y)는 그 묶음 기준 로컬 좌표, 없으면 월드 좌표.
+        private void AddBar(float x, float y, float width, float height, Color color, Material material, int layer, Transform parent = null) {
             var go = new GameObject("Seg") { hideFlags = HideFlags.DontSave };
-            go.transform.SetParent(transform, false);
-            go.transform.position = new Vector3(x + width * 0.5f, y + height * 0.5f, 0f);
+            go.transform.SetParent(parent != null ? parent : transform, false);
+            var center = new Vector3(x + width * 0.5f, y + height * 0.5f, 0f);
+            if (parent != null)
+                go.transform.localPosition = center;
+            else
+                go.transform.position = center;
             go.transform.localScale = new Vector3(width, height, 1f);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = Pixel();
