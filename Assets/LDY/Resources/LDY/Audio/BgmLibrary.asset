@@ -22,3 +22,12 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 56d13a06c81fa17439de8535fdacca55, type: 3}
   - world: 3
     clip: {fileID: 8300000, guid: 99a13bb29c2054945be4142a103e1bbe, type: 3}
+  screens:
+  - screen: 1
+    clip: {fileID: 8300000, guid: 85dd2d7c285d6574795748fe25417b3f, type: 3}
+    volume: 0.38
+    extraSceneNames: []
+  - screen: 2
+    clip: {fileID: 8300000, guid: 562307e43dc09154dbc5b9c5e78317f4, type: 3}
+    volume: 0.38
+    extraSceneNames: []

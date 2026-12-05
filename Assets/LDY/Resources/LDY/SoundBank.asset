@@ -113,6 +113,9 @@ MonoBehaviour:
     pitchVariance: 0.05
     minInterval: 0.1
     maxVoices: 2
+    startOffset: 1
+    maxDuration: 0.4
+    fadeOut: 0.08
   - key: 23
     clips:
     - {fileID: 8300000, guid: f187c0ffbf8132d4dbf3bf1d51d1b082, type: 3}

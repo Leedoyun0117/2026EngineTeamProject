@@ -27,6 +27,8 @@ public class TpPlayer_HTY : MonoBehaviour, ISkill_HTY
                 if (coll2d.gameObject.TryGetComponent<TpObj_HTY>(out _))
                 {
                     transform.parent.position = pointer;
+                    LDY.Audio.SkillUseSignal.Raise(LDY.Audio.Core.SfxKey.AbilityTab);
+                    break;
                 }
             }
         }

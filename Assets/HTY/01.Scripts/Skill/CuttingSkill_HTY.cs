@@ -23,6 +23,7 @@ public class CuttingSkill_HTY : MonoBehaviour, ISkill_HTY
         if (_targetSelector._currentTarget != null)//나중에 canskill로 이전하기
         {
             Destroy(_targetSelector._currentTarget.gameObject);
+            LDY.Audio.SkillUseSignal.Raise(LDY.Audio.Core.SfxKey.AbilityCut);
             _targetSelector.TargetDetectAndSelect(CanIf.CanCut);
         }
     }
