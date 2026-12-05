@@ -3425,6 +3425,10 @@ PrefabInstance:
       value: ElevatorStage2_LDY
       objectReference: {fileID: 0}
     - target: {fileID: 8827024389702028529, guid: 18d43aee19baef54892585c53b2da098, type: 3}
+      propertyPath: moveY
+      value: 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 8827024389702028529, guid: 18d43aee19baef54892585c53b2da098, type: 3}
       propertyPath: switches.Array.size
       value: 1
       objectReference: {fileID: 0}
