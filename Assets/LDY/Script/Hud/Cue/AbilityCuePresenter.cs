@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using LDY.Hud.Core;
+using LDY.StageFix.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
@@ -105,10 +106,15 @@ namespace LDY.Hud {
                 }
 
                 var alpha = look.Dimmed ? settings.outOfRangeAlpha : 1f;
-                var level = CuePulse.For(look.Thick, brightness);
-                var color = new Color(baseColor.r * level, baseColor.g * level, baseColor.b * level, baseColor.a * alpha);
-                _outlines.Show(target.Sprite, settings.outlineMaterial, color,
-                    OutlineStyleRules.Width(look.Thick, settings.outlineWidth, settings.selectedExtraWidth));
+                // 투명화 블록은 단색 복제(하얗게 보임) 대신 블록 자신의 점선 테두리로 알린다: 범위 안 옅게, 조준됨 진하게 깜빡임.
+                if (target.Owner.TryGetComponent<OpacityObj_HTY>(out var opacityBlock)) {
+                    opacityBlock.SetCue(OpacityCueRules.Resolve(!look.Dimmed, look.Thick));
+                } else {
+                    var level = CuePulse.For(look.Thick, brightness);
+                    var color = new Color(baseColor.r * level, baseColor.g * level, baseColor.b * level, baseColor.a * alpha);
+                    _outlines.Show(target.Sprite, settings.outlineMaterial, color,
+                        OutlineStyleRules.Width(look.Thick, settings.outlineWidth, settings.selectedExtraWidth));
+                }
 
                 // 말풍선은 지금 C로 실제 쓰일 대상 하나에만. 나머지는 외곽선만.
                 if (look.ShowKey && !hasBubble) {

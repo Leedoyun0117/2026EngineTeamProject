@@ -89,6 +89,7 @@ namespace LDY.SignalWire {
         public const string BoxOnlyButton = "LDY.BoxButton.BoxOnlyButton";
         public const string LockSwitch = "LDY.LockSwitch.HorizontalLockSwitch";
         public const string TrapSpawnButton = "LDY.TrapSpawn.TrapSpawnButton";
+        public const string BulletSwitch = "LDY.Cannonball.BulletSwitch";
         public const string DarkOnlyBlock = "LDY.Stage.DarkOnlyBlock";
     }
 }

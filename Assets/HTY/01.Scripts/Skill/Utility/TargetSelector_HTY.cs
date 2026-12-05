@@ -68,7 +68,8 @@ public class TargetSelector_HTY : MonoBehaviour
         {
             if (_currentTarget != null && _currentTarget == tran)
             {
-                _currentTarget.GetComponent<SpriteRenderer>().material = _originMat;
+                if (!_currentTarget.TryGetComponent(out OpacityObj_HTY _))//투명화 블록은 재질을 바꾸지 않는다(점선 테두리로 표시)
+                    _currentTarget.GetComponent<SpriteRenderer>().material = _originMat;
                 _currentTarget = null;
                 _targets.Remove(tran);
             }
@@ -128,7 +129,15 @@ public class TargetSelector_HTY : MonoBehaviour
     {
         _currentIndex = index;
         _currentTarget = _targets[index];
-        if (_currentTarget.TryGetComponent(out SpriteRenderer sr))
+        Highlight(_currentTarget);
+    }
+
+    // 하얀 외곽선 재질 입히기. 투명화 블록은 제외한다(점선 테두리는 OpacityObj_HTY.SetCue가 그린다).
+    private void Highlight(Transform target)
+    {
+        if (target.TryGetComponent(out OpacityObj_HTY _))
+            return;
+        if (target.TryGetComponent(out SpriteRenderer sr))
             sr.material = _outLineMat;
     }
 
@@ -155,8 +164,7 @@ public class TargetSelector_HTY : MonoBehaviour
 
         _currentTarget = _targets[_currentIndex];
 
-        if (_currentTarget.TryGetComponent(out SpriteRenderer sr))
-            sr.material = _outLineMat;
+        Highlight(_currentTarget);
     }
 
     private void OnDrawGizmos()

@@ -36,7 +36,8 @@ namespace LDY.StageFix {
             if (_selector == null)
                 return;
 
-            var selected = _selector._currentTarget == transform;
+            // 투명화 블록은 하얀 하이라이트를 쓰지 않는다(점선 테두리).
+            var selected = _selector._currentTarget == transform && !TryGetComponent<OpacityObj_HTY>(out _);
             if (selected && _selector._outLineMat != null) {
                 for (var i = 0; i < _children.Count; i++)
                     if (_children[i] != null)

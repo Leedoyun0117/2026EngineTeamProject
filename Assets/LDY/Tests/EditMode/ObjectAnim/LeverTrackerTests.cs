@@ -77,7 +77,7 @@ namespace LDY.Tests {
         [Test]
         public void ShortNameSwitchDoesNotMatch() {
             Assert.IsFalse(ObjectAnimRules.UsesComponentType("Switch"));
-            Assert.IsFalse(ObjectAnimRules.UsesComponentType("HES.Script.Object.For2_2.Switch"));
+            Assert.IsTrue(ObjectAnimRules.UsesComponentType("HES.Script.Object.For2_2.Switch"), "이벤트형 대포 레버는 Pulse 규칙으로 따로 연결된다");
             Assert.IsTrue(ObjectAnimRules.UsesComponentType("HES.Script.Object.Switch"));
         }
 

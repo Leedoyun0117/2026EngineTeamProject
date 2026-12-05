@@ -1,0 +1,14 @@
+{
+    "name": "LDY.Cannonball.Core",
+    "rootNamespace": "LDY.Cannonball.Core",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

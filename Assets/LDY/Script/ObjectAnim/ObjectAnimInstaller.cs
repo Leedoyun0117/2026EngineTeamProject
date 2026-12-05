@@ -50,6 +50,12 @@ namespace LDY.ObjectAnim {
                 if (rule.IsToggle) {
                     if (AttachLever(library, art, rule, sr, behaviour)) levers++;
                 }
+                else if (rule.IsPulse) {
+                    if (AttachPulse(library, art, rule, sr)) levers++;
+                }
+                else if (rule.IsPhase) {
+                    if (AttachPhase(library, art, rule, sr, behaviour)) levers++;
+                }
                 else if (rule.IsPress) {
                     if (AttachPress(library, art, rule, sr)) presses++;
                 }
@@ -84,6 +90,29 @@ namespace LDY.ObjectAnim {
                 return false;
 
             go.AddComponent<LeverSpriteDriver>().Configure(sr, rule, switchComponent, off, on);
+            return true;
+        }
+
+        private static bool AttachPhase(ObjectClipLibrary library, ObjectClipLibrary.ArtData art, ObjectAnimRule rule,
+            SpriteRenderer sr, Component component) {
+            var go = sr.gameObject;
+            if (go.TryGetComponent<LockSwitchSpriteDriver>(out _)) return false;
+            if (!(component is LDY.LockSwitch.HorizontalLockSwitch lockSwitch)) return false;
+            if (!library.TryGetClip(art, rule.Idle, out var off) || !library.TryGetClip(art, rule.Appear, out var lit)
+                || !library.TryGetClip(art, rule.Pressed, out var pressed))
+                return false;
+
+            go.AddComponent<LockSwitchSpriteDriver>().Configure(sr, lockSwitch, off, lit, pressed);
+            return true;
+        }
+
+        private static bool AttachPulse(ObjectClipLibrary library, ObjectClipLibrary.ArtData art, ObjectAnimRule rule, SpriteRenderer sr) {
+            var go = sr.gameObject;
+            if (go.TryGetComponent<PulseSpriteDriver>(out _)) return false;
+            if (!library.TryGetClip(art, rule.ToggleClip(false), out var off) || !library.TryGetClip(art, rule.ToggleClip(true), out var on))
+                return false;
+
+            go.AddComponent<PulseSpriteDriver>().Configure(sr, rule, off, on);
             return true;
         }
 

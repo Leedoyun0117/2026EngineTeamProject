@@ -57,6 +57,7 @@ namespace LDY.StageImportEditor {
             public List<string> Warnings = new List<string>();
             public GameObject Existing;
             public bool Blocked;   // 겹치는 다른 피스톤이 있어 놓지 않음
+            public bool Reactivate;   // 이미 놓인 피스톤이 꺼져 있어(activeSelf=false) Apply에서 켠다
         }
 
         private static void Run(bool apply) {
@@ -146,6 +147,11 @@ namespace LDY.StageImportEditor {
                     var r = rig.HeadWorldRect();
                     if (SameRect(r, headRect)) {
                         c.Existing = p;
+                        if (!p.activeSelf) {
+                            c.Reactivate = true;
+                            c.Warnings.Add($"놓인 피스톤 '{p.name}'이 꺼져 있다(비활성) → Apply에서 켠다");
+                        }
+                        else if (!p.activeInHierarchy) c.Warnings.Add($"놓인 피스톤 '{p.name}'은 켜져 있지만 부모가 꺼져 있다 → 직접 확인할 것");
                         if (rig.Direction != c.Direction) c.Warnings.Add($"놓인 피스톤 방향 {rig.Direction} ≠ 이번 판단 {c.Direction} → 놓인 것을 그대로 둠");
                         break;
                     }
@@ -209,7 +215,7 @@ namespace LDY.StageImportEditor {
                 log.AppendLine($"   방향: {c.DirectionLine}");
                 log.AppendLine($"   피스톤: 루트({(c.Direction == PistonDirection.Up ? "바닥" : "천장")} 고정점) ({c.Layout.AnchorX:0.##}, {c.Layout.AnchorY:0.##}), 머리 {h.Width}×{h.Height}, 기둥 길이 {c.Layout.RodLength:0.##}");
                 log.AppendLine($"   기둥 x: {string.Join(", ", c.Layout.RodXs.Select(x => x.ToString("0.##")))} ({c.Layout.RodXs.Count}개, 기둥 칸이 없으면 가운데 하나)");
-                if (c.Existing != null) log.AppendLine($"   ✓ 이미 있음: '{c.Existing.name}' → 건너뜀");
+                if (c.Existing != null) log.AppendLine(c.Reactivate ? $"   ✓ 이미 있음(꺼져 있음): '{c.Existing.name}' → Apply에서 켬" : $"   ✓ 이미 있음: '{c.Existing.name}' → 건너뜀");
                 else if (c.Blocked) log.AppendLine("   ✗ 겹치는 피스톤이 있어 건너뜀");
                 else {
                     log.AppendLine($"   지울 것 {c.ToDelete.Count}개" + (c.ToDelete.Count == 0 ? " (범위에 상자 없음 → 피스톤만 놓음)" : ":"));
@@ -226,7 +232,8 @@ namespace LDY.StageImportEditor {
                 return;
             }
 
-            if (work.Count == 0) {
+            var reactivate = clusters.Where(c => c.Reactivate && c.Existing != null).ToList();
+            if (work.Count == 0 && reactivate.Count == 0) {
                 log.AppendLine("\n놓을 피스톤 없음 (모두 이미 있거나 건너뜀).");
                 Debug.Log(log.ToString());
                 return;
@@ -234,13 +241,13 @@ namespace LDY.StageImportEditor {
 
             int deleteCount = work.Sum(c => c.ToDelete.Count);
             if (!apply) {
-                log.AppendLine($"\n요약: 피스톤 {work.Count}개 놓기, 오브젝트 {deleteCount}개 지우기. 문제 없으면 (Apply) 실행 → 확인 후 직접 Ctrl+S.");
+                log.AppendLine($"\n요약: 피스톤 {work.Count}개 놓기, 꺼진 피스톤 {reactivate.Count}개 켜기, 오브젝트 {deleteCount}개 지우기. 문제 없으면 (Apply) 실행 → 확인 후 직접 Ctrl+S.");
                 if (clusters.Any(c => c.Warnings.Count > 0)) Debug.LogWarning(log.ToString()); else Debug.Log(log.ToString());
                 return;
             }
 
             if (!EditorUtility.DisplayDialog("맵 piston 칸 → 씬",
-                    $"{scene.name}: Piston_LDY {work.Count}개를 놓고 상자·임시 오브젝트 {deleteCount}개를 지웁니다.\n" +
+                    $"{scene.name}: Piston_LDY {work.Count}개를 놓고, 꺼진 피스톤 {reactivate.Count}개를 켜고, 상자·임시 오브젝트 {deleteCount}개를 지웁니다.\n" +
                     "Ctrl+Z 한 번으로 되돌릴 수 있고, 씬은 저장하지 않습니다.", "적용", "취소")) return;
 
             // ---- Apply ----
@@ -266,11 +273,18 @@ namespace LDY.StageImportEditor {
                 foreach (var d in c.ToDelete.Where(d => d != null)) Undo.DestroyObjectImmediate(d);
             }
 
+            foreach (var c in reactivate) {
+                Undo.RecordObject(c.Existing, "Activate Piston");
+                c.Existing.SetActive(true);
+                EditorUtility.SetDirty(c.Existing);
+                placed.Add(c.Existing);
+            }
+
             Undo.CollapseUndoOperations(group);
             EditorSceneManager.MarkSceneDirty(scene);
             Selection.objects = placed.Cast<UnityEngine.Object>().ToArray();
 
-            log.AppendLine($"\n결과: 피스톤 {placed.Count}개 놓음, 오브젝트 {deleteCount}개 지움. 씬은 저장하지 않았다(확인 후 Ctrl+S, 되돌리려면 Ctrl+Z).");
+            log.AppendLine($"\n결과: 피스톤 {work.Count}개 놓음, 꺼진 피스톤 {reactivate.Count}개 켬, 오브젝트 {deleteCount}개 지움. 씬은 저장하지 않았다(확인 후 Ctrl+S, 되돌리려면 Ctrl+Z).");
             Debug.Log(log.ToString());
         }
 
