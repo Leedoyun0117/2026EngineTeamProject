@@ -58,7 +58,7 @@ namespace JJB.Script.Player
                 if (target == null)
                     continue;
 
-                float sqrDistance = (hit.ClosestPoint(origin) - origin).sqrMagnitude;
+                float sqrDistance = ((Vector2)hit.bounds.center - origin).sqrMagnitude;
                 if (sqrDistance < minSqrDistance)
                 {
                     minSqrDistance = sqrDistance;
