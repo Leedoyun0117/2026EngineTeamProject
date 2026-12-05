@@ -8,7 +8,7 @@ namespace HES.Script.Object {
         [SerializeField] private List<GameObject> receiver;
 
         private void OnTriggerEnter2D(Collider2D other) {
-            if (other.CompareTag("Box"))
+            if (other.CompareTag("PushBlock"))
                 foreach (var item in receiver) {
                     SfxPlayer.Play(SfxKey.ButtonPress);
                     item.SetActive(false);
@@ -16,7 +16,7 @@ namespace HES.Script.Object {
         }
 
         private void OnTriggerExit2D(Collider2D other) {
-            if (other.CompareTag("Box"))
+            if (other.CompareTag("PushBlock"))
                 foreach (var item in receiver) {
                     SfxPlayer.Play(SfxKey.ButtonPress);
                     item.SetActive(true);
