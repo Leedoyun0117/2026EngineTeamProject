@@ -5,7 +5,11 @@ using UnityEngine.InputSystem;
 
 public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
 {
-    private float dragSpeedMultiplier = 0.98f;
+    private float dragSpeedMultiplier = 1;
+
+    [Header("낙하 시 해제 지연 시간")]
+    [SerializeField] private float _releaseDelay = 0.5f;
+    private float _airborneTimer;
 
     private bool _canDrag;
     public float _detectRange { get; private set; } = 0.7f;
@@ -25,6 +29,7 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
     private float _prevPlayerX;
 
     private readonly RaycastHit2D[] _hitBuffer = new RaycastHit2D[8];
+    private readonly Collider2D[] _overlapBuffer = new Collider2D[8];
     private ContactFilter2D _wallFilter;
 
     public void Init()
@@ -46,12 +51,18 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
 
     public bool CanUse() => _canDrag && _groundCheck.IsGrounded;
 
-    public bool BoxPosCheck(GameObject dragBox)
+    public bool BoxPosCheck(Collider2D boxColl)
     {
-        float offset1 = dragBox.transform.localScale.x / 2;
-        float offset2 = Mathf.Abs(_playerRb.transform.localScale.x) / 2;
+        Bounds pBounds = _playerCollider.bounds;
+        Bounds bBounds = boxColl.bounds;
 
-        return Mathf.Abs(_playerRb.position.x - dragBox.transform.position.x) + 0.1f > offset1 + offset2;
+        // 1. 발밑이나 머리 위에 있는 블록은 잡지 못하도록 Y축 높이 겹침 검사
+        float overlapY = Mathf.Min(pBounds.max.y, bBounds.max.y) - Mathf.Max(pBounds.min.y, bBounds.min.y);
+        if (overlapY < 0.15f) return false;
+
+        // 2. X축으로 나란히 옆에 있는지 검사
+        float minDistX = pBounds.extents.x + bBounds.extents.x - 0.05f;
+        return Mathf.Abs(pBounds.center.x - bBounds.center.x) >= minDistX;
     }
 
     public void UseSkill()
@@ -79,12 +90,22 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
         }
 
         if (nearColl == null) return;
-        if (!BoxPosCheck(nearColl.gameObject)) return;
+        if (!BoxPosCheck(nearColl)) return;
 
         if (nearColl.gameObject.TryGetComponent(out DragObj drag))
         {
+            float dirToBox = Mathf.Sign(drag._rb.position.x - _playerRb.position.x);
+            float minSafeDist = _playerCollider.bounds.extents.x + nearColl.bounds.extents.x + 0.04f;
+            float currentDist = Mathf.Abs(drag._rb.position.x - _playerRb.position.x);
+            float targetOffsetX = Mathf.Max(currentDist, minSafeDist) * dirToBox;
+
+            // 잡는 순간 블록 위치가 벽/바닥 속으로 파고드는지 사전 검사
+            Vector2 targetBoxCenter = new Vector2(_playerRb.transform.position.x + targetOffsetX, nearColl.bounds.center.y);
+            if (IsBoxOverlappingWall(nearColl, targetBoxCenter)) return;
+
             _dragObj = drag;
             _boxCollider = nearColl;
+            _airborneTimer = 0f;
 
             _saveMass = drag._rb.mass;
             _saveBodyType = drag._rb.bodyType;
@@ -96,11 +117,7 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
             if (_playerCollider != null && _boxCollider != null)
                 Physics2D.IgnoreCollision(_playerCollider, _boxCollider, true);
 
-            float dirToBox = Mathf.Sign(drag._rb.position.x - _playerRb.position.x);
-            float minSafeDist = _playerCollider.bounds.extents.x + _boxCollider.bounds.extents.x + 0.04f;
-            float currentDist = Mathf.Abs(drag._rb.position.x - _playerRb.position.x);
-            _grabOffsetX = Mathf.Max(currentDist, minSafeDist) * dirToBox;
-
+            _grabOffsetX = targetOffsetX;
             _prevPlayerX = _playerRb.transform.position.x;
 
             Vector3 scale = _playerRb.transform.localScale;
@@ -110,6 +127,21 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
 
             _canDrag = false;
         }
+    }
+
+    // 블록이 바닥이나 벽 타일 내부와 겹치는지 확인
+    private bool IsBoxOverlappingWall(Collider2D boxColl, Vector2 targetCenter)
+    {
+        Vector2 checkSize = (Vector2)boxColl.bounds.size - new Vector2(0.06f, 0.06f);
+        if (checkSize.x <= 0.01f || checkSize.y <= 0.01f) return false;
+
+        int count = Physics2D.OverlapBox(targetCenter, checkSize, 0f, _wallFilter, _overlapBuffer);
+        for (int i = 0; i < count; i++)
+        {
+            if (_overlapBuffer[i] != _playerCollider && _overlapBuffer[i] != boxColl)
+                return true;
+        }
+        return false;
     }
 
     private void ReleaseDrag(bool canDragAfter)
@@ -122,15 +154,18 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
         _dragObj._rb.bodyType = _saveBodyType;
         _dragObj._rb.mass = _saveMass;
         _dragObj._rb.linearVelocity = Vector2.zero;
+        _dragObj._rb.WakeUp();
 
         _dragObj = null;
         _boxCollider = null;
+        _airborneTimer = 0f;
         _canDrag = canDragAfter;
     }
 
     public void Enter()
     {
         _dragObj = null;
+        _airborneTimer = 0f;
         _canDrag = true;
     }
 
@@ -144,7 +179,24 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
         if (Keyboard.current.cKey.isPressed)
         {
             if (_dragObj == null)
+            {
                 UseSkill();
+            }
+            else
+            {
+                if (!_groundCheck.IsGrounded)
+                {
+                    _airborneTimer += Time.deltaTime;
+                    if (_airborneTimer >= _releaseDelay)
+                    {
+                        ReleaseDrag(true);
+                    }
+                }
+                else
+                {
+                    _airborneTimer = 0f;
+                }
+            }
         }
         else
         {
@@ -161,7 +213,7 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
         scale.x = _lockedScaleX;
         _playerRb.transform.localScale = scale;
 
-        // 2. 이번 프레임 플레이어가 이동한 거리 계산 및 감속 배율(dragSpeedMultiplier) 적용
+        // 2. 이번 프레임 플레이어가 이동한 거리 계산 및 감속 배율 적용
         float currentPlayerX = _playerRb.transform.position.x;
         float rawDeltaX = currentPlayerX - _prevPlayerX;
         float scaledDeltaX = rawDeltaX * dragSpeedMultiplier;
@@ -180,7 +232,6 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
                 var hit = _hitBuffer[i];
                 if (hit.collider == _playerCollider || hit.collider == _boxCollider) continue;
 
-                // 바닥(법선이 위를 향함)은 무시하고 수직 벽(법선 X가 큼)만 차단
                 if (Mathf.Abs(hit.normal.x) > 0.5f)
                 {
                     dist = Mathf.Max(0f, hit.distance - 0.03f);
@@ -191,10 +242,18 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
             }
         }
 
-        // 3. 감속 및 벽 제한이 적용된 최종 X 좌표로 플레이어와 상자를 동시에 이동
+        // 3. 이동 후 블록이 지형(바닥/벽) 속으로 파고들게 되면 즉시 잡기 해제
         float finalPlayerX = _prevPlayerX + scaledDeltaX;
         float finalBoxX = finalPlayerX + _grabOffsetX;
+        Vector2 nextBoxCenter = new Vector2(finalBoxX, _boxCollider.bounds.center.y);
 
+        if (IsBoxOverlappingWall(_boxCollider, nextBoxCenter))
+        {
+            ReleaseDrag(true);
+            return;
+        }
+
+        // 4. 최종 X 좌표 갱신
         Vector3 pPos = _playerRb.transform.position;
         pPos.x = finalPlayerX;
         _playerRb.transform.position = pPos;
