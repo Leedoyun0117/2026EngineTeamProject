@@ -209,7 +209,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6646531332806353127, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7917946741821938371, guid: 57cd991d0f427034684df74294d83934, type: 3}
       propertyPath: m_fontColor32.rgba
@@ -5313,9 +5313,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: LDY.CameraFollow::LDY.CameraFollow.ZoneCameraAdjust
   zoneMin: {x: 55, y: 0}
   zoneMax: {x: 70, y: 20}
-  zoomSize: 4.2
   centerY: 5.6
-  transitionSeconds: 0.6
   playerMargin: 0.5
 --- !u!4 &1737111445
 Transform:
