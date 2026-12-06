@@ -20,15 +20,26 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
     [SerializeField] private float _moveSpeed = 5f;
     [SerializeField] private Color _ghostColor = new Color(0.3f, 0.8f, 1f, 0.55f);
 
+    [Header("Placement Validation Setting")]
+    [SerializeField] private Color _invalidGhostColor = new Color(1f, 0.25f, 0.25f, 0.65f);
+    [Tooltip("값이 클수록 벽에 조금만 닿아도 설치 불가로 붉게 표시됩니다 (0.3 ~ 0.98)")]
+    [Range(0.3f, 0.98f)]
+    [SerializeField] private float _overlapCheckScale = 0.75f;
+
     private GameObject _ghostObj;
     private SpriteRenderer _ghostRenderer;
     private float _currentOffset = 0f;
+    private bool _isPlacementValid = true;
 
     private bool _canCopy = true;
     private GameObject _currentCopyObj;
     private CopyState _currentState;
 
     private GameObject _playerObj;
+    private Collider2D _playerCollider;
+    private ContactFilter2D _obstacleFilter;
+    private readonly Collider2D[] _overlapBuffer = new Collider2D[8];
+
     private GameObject _copyObj;
     private bool _isPlayerControll = true;
 
@@ -47,8 +58,14 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
     public void Init()
     {
         _playerObj = transform.parent.gameObject;
+        _playerCollider = _playerObj.GetComponent<Collider2D>();
+
         _skillState = SkillState.Copy;
         _skillSO = SkillManager_HTY.Instance._stateToSoDict[_skillState];
+
+        _obstacleFilter = new ContactFilter2D();
+        _obstacleFilter.useTriggers = false;
+        _obstacleFilter.SetLayerMask(Physics2D.GetLayerCollisionMask(_playerObj.layer));
 
         if (_cineCam == null)
         {
@@ -58,7 +75,6 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
         CreateGhostObject();
     }
 
-    // 프리팹 복제 대신 순수 SpriteRenderer만 가진 빈 오브젝트로 고스트 생성 (의존성 에러 방지)
     private void CreateGhostObject()
     {
         if (_ghostObj != null) return;
@@ -70,7 +86,6 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
         _ghostObj.SetActive(false);
     }
 
-    // 본체의 현재 스프라이트, 좌우 반전, 크기, 정렬 순서 복사
     private void SyncGhostPoseWithPlayer()
     {
         if (_ghostObj == null || _ghostRenderer == null || _playerObj == null) return;
@@ -122,6 +137,7 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
     public void UseSkill()
     {
         if (!CanUse()) return;
+        if (!_isPlacementValid) return;
 
         if (_copyObj != null)
         {
@@ -233,10 +249,38 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
 
     private void UpdateGhostPosition()
     {
-        if (_ghostObj != null && _playerObj != null)
+        if (_ghostObj == null || _playerObj == null) return;
+
+        Vector2 targetPos = (Vector2)_playerObj.transform.position + new Vector2(_currentOffset, 0f);
+        _ghostObj.transform.position = targetPos;
+
+        _isPlacementValid = CheckPlacementValid(targetPos);
+
+        if (_ghostRenderer != null)
         {
-            _ghostObj.transform.position = (Vector2)_playerObj.transform.position + new Vector2(_currentOffset, 0f);
+            _ghostRenderer.color = _isPlacementValid ? _ghostColor : _invalidGhostColor;
         }
+    }
+
+    private bool CheckPlacementValid(Vector2 targetPos)
+    {
+        if (_playerCollider == null) return true;
+
+        Vector2 centerOffset = (Vector2)_playerCollider.bounds.center - (Vector2)_playerObj.transform.position;
+        Vector2 checkCenter = targetPos + centerOffset;
+        Vector2 checkSize = (Vector2)_playerCollider.bounds.size * _overlapCheckScale;
+
+        int hitCount = Physics2D.OverlapBox(checkCenter, checkSize, 0f, _obstacleFilter, _overlapBuffer);
+        for (int i = 0; i < hitCount; i++)
+        {
+            Collider2D hit = _overlapBuffer[i];
+            if (hit == null) continue;
+            if (hit.transform.IsChildOf(_playerObj.transform)) continue;
+
+            return false;
+        }
+
+        return true;
     }
 
     private void ApplyControlState()
@@ -307,45 +351,26 @@ public class CopyPlayer_HTY : MonoBehaviour, ISkill_HTY
         _canCopy = true;
         _currentState = CopyState.Idle;
         _currentOffset = 0f;
-
         if (_ghostObj != null)
         {
             _ghostObj.SetActive(false);
         }
-
         _isPlayerControll = true;
         ApplyControlState();
     }
-
     public void Exit()
     {
         if (_currentCopyObj != null)
         {
             Destroy(_currentCopyObj);
         }
-
         if (_ghostObj != null)
         {
             _ghostObj.SetActive(false);
         }
-
         _currentCopyObj = null;
         _copyObj = null;
-
         _isPlayerControll = true;
         SetCharacterControl(_playerObj, true);
-
-        _canCopy = true;
-        UpdateCameraTarget();
-
-        _currentState = CopyState.Idle;
-    }
-
-    private void OnDestroy()
-    {
-        if (_ghostObj != null)
-        {
-            Destroy(_ghostObj);
-        }
     }
 }
