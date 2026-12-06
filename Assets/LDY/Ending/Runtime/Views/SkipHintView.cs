@@ -34,7 +34,7 @@ namespace LDY.Ending {
         }
 
         public void Apply(bool visible, float progress) {
-            EndingUi.SetActive(_root.gameObject, visible);
+            CreditsUi.SetActive(_root.gameObject, visible);
             if (!visible) return;
             _fill.sizeDelta = new Vector2(Mathf.Round(GaugeWidth * Mathf.Clamp01(progress)), 0f);
         }

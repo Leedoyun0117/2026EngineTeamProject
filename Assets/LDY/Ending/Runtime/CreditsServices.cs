@@ -1,13 +1,12 @@
 using System.Collections.Generic;
 using LDY.Flow;
-using LDY.PlayerLocate;
 using LDY.StageSelect;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LDY.Ending {
     // 건너뛰기 입력: Space / Enter / 마우스 왼쪽. 길게 누르는 판정은 Core(SkipHold)가 한다.
-    internal static class EndingSkipInput {
+    internal static class CreditsSkipInput {
         public static bool Pressed() {
             var keyboard = Keyboard.current;
             if (keyboard != null &&
@@ -18,13 +17,13 @@ namespace LDY.Ending {
         }
     }
 
-    // 엔딩 동안 게임을 멈추고 입력을 막는다. 끝나면 받아 둔 값으로 되돌린다(두 번 불러도 한 번만).
+    // 크레딧 동안 게임을 멈추고 입력을 막는다. 끝나면 받아 둔 값으로 되돌린다(두 번 불러도 한 번만).
     // - 플레이어 입력: ClearTransitionSignals(클리어 연출 신호)를 켜 두면 ClearTransitionInputLock이 PlayerInputLock으로 잠근다.
     // - 일시정지·재시작: 클리어 시 SceneFlow가 세션을 끝내고(InStage=false) 이번 시도를 클리어로 확정해 이미 막혀 있다.
     // - 시간: timeScale 0(장면 정지). 로더가 다음 씬을 열 때 1로 되돌린다. 연출은 unscaled 시간으로 흐른다.
     // - OS 포인터: 매 프레임 숨긴다(포인터 정책이 Update에서 켜도 LateUpdate에서 다시 끈다). 끝나면 원래 값으로 되돌리고 정책이 이어받는다.
     // - 선택 화면 키 입력(Preview를 선택 화면에서 틀 때): StageSelectInput을 잠시 꺼서 건너뛰기 Enter가 스테이지 실행으로 새지 않게 한다.
-    internal sealed class EndingGameLock {
+    internal sealed class CreditsGameLock {
         private readonly List<Behaviour> _disabled = new List<Behaviour>();
         private bool _held;
         private bool _ownsSignal;
@@ -67,7 +66,7 @@ namespace LDY.Ending {
         }
     }
 
-    // 엔딩 시청 여부. PlayerPrefs 한 키에만 쓴다(진행 기록 파일과 무관).
+    // 엔딩(크레딧) 시청 여부. PlayerPrefs 한 키에만 쓴다(진행 기록 파일과 무관).
     public static class EndingSeen {
         public const string Key = "LDY_EndingSeen";
 
@@ -84,43 +83,12 @@ namespace LDY.Ending {
         }
     }
 
-    // 진행 기록은 읽기만 한다.
-    internal static class EndingRecords {
-        // 카탈로그의 (숨기지 않은) 스테이지 중 클리어한 수. 흐름 서비스가 없으면 0.
-        public static int ClearedCount(SceneFlow flow) {
-            if (flow == null || flow.Progress == null || flow.Catalog == null) return 0;
-            var model = flow.Progress.Model;
-            var count = 0;
-            foreach (var entry in flow.Catalog.Entries)
-                if (entry != null && !entry.IsHidden && !string.IsNullOrEmpty(entry.id) && model.IsCleared(entry.id))
-                    count++;
-            return count;
-        }
-    }
-
-    // 엔딩에 쓸 그림을 고른다. 설정에 지정한 것이 먼저, 없으면 지금 씬에서 찾는다.
-    internal static class EndingSprites {
-        public static UiSkin Skin(SceneFlow flow) {
+    // 크레딧 창에 쓸 Win95 스킨. 흐름 서비스가 없으면(Preview) FlowSettings에서 직접 읽는다.
+    internal static class CreditsSkin {
+        public static UiSkin Find(SceneFlow flow) {
             if (flow != null && flow.Skin != null) return flow.Skin;
             var settings = Resources.Load<FlowSettings>(FlowSettings.ResourcePath);
             return settings != null ? settings.skin : null;
-        }
-
-        // 설정 → 씬의 목표(StageGoal) 그림 → UiSkin exe 아이콘
-        public static Sprite FileIcon(EndingSettings settings, UiSkin skin) {
-            if (settings.fileIcon != null) return settings.fileIcon;
-            var goal = Object.FindAnyObjectByType<StageGoal>(FindObjectsInactive.Include);
-            var renderer = goal != null ? goal.GetComponentInChildren<SpriteRenderer>(true) : null;
-            if (renderer != null && renderer.sprite != null) return renderer.sprite;
-            return skin != null ? skin.exe : null;
-        }
-
-        // 설정 → 지금 플레이어의 그림 → 대체 그림(모두 없으면 null: 흰 네모로 그린다)
-        public static Sprite Character(EndingSettings settings) {
-            if (settings.characterSprite != null) return settings.characterSprite;
-            var player = PrimaryPlayerLocator.Find();
-            var renderer = player != null ? player.GetComponentInChildren<SpriteRenderer>() : null;
-            return renderer != null && renderer.sprite != null ? renderer.sprite : settings.fallbackCharacter;
         }
     }
 }
