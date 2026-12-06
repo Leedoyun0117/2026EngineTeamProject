@@ -6,23 +6,40 @@ using UnityEngine;
 public class TriggerBoxBtn_HTY : MonoBehaviour
 {
     [SerializeField] private List<GameObject> receiver;
-    private static int count = 0;
-    public int wantInt = 3;
-    public string wantTag = "PushBlock";
-
+    public int wantInt = 2;
+    public string wantTag = "Player";
     public bool reverse = true;
 
-    private void Start()
+    // 씬에 있는 모든 버튼 인스턴스 목록
+    private static readonly HashSet<TriggerBoxBtn_HTY> _allButtons = new HashSet<TriggerBoxBtn_HTY>();
+    // 이 버튼 위에 올라와 있는 대상(콜라이더) 목록 (다중 콜라이더 중복 카운트 방지)
+    private readonly HashSet<Collider2D> _overlappingColliders = new HashSet<Collider2D>();
+
+    public bool IsPressed => _overlappingColliders.Count > 0;
+
+    private void OnEnable()
     {
-        count = 0;
+        _allButtons.Add(this);
+        _overlappingColliders.Clear();
+    }
+
+    private void OnDisable()
+    {
+        _allButtons.Remove(this);
+        _overlappingColliders.Clear();
+        ChangeActive();
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other.CompareTag(wantTag))
+        if (!other.CompareTag(wantTag)) return;
+
+        bool wasPressed = IsPressed;
+        _overlappingColliders.Add(other);
+
+        if (!wasPressed && IsPressed)
         {
             SfxPlayer.Play(SfxKey.ButtonPress);
-            count++;
         }
 
         ChangeActive();
@@ -30,10 +47,14 @@ public class TriggerBoxBtn_HTY : MonoBehaviour
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        if (other.CompareTag(wantTag))
+        if (!other.CompareTag(wantTag)) return;
+
+        bool wasPressed = IsPressed;
+        _overlappingColliders.Remove(other);
+
+        if (wasPressed && !IsPressed)
         {
             SfxPlayer.Play(SfxKey.ButtonPress);
-            count--;
         }
 
         ChangeActive();
@@ -41,15 +62,27 @@ public class TriggerBoxBtn_HTY : MonoBehaviour
 
     public void ChangeActive()
     {
+        _overlappingColliders.RemoveWhere(c => c == null || !c.gameObject.activeInHierarchy);
+
+        int pressedCount = 0;
+        foreach (var btn in _allButtons)
+        {
+            if (btn != null && btn.IsPressed)
+                pressedCount++;
+        }
+
         foreach (var item in receiver)
         {
+            if (item == null) continue;
+
             if (reverse)
             {
-                item.SetActive(count !=wantInt);
+                item.SetActive(pressedCount != wantInt);
             }
             else
             {
-                if(count ==wantInt) item.SetActive(false);
+                if (pressedCount == wantInt)
+                    item.SetActive(false);
             }
         }
     }
