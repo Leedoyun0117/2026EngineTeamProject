@@ -92,6 +92,15 @@ namespace LDY.StageFixTools {
                 StageFixScenes.Print("1-5 Platform Range Apply", PlatformRangeTool.RunScene(StageFixScenes.Stage15, true));
         }
 
+        [MenuItem(Root + "3-5 Fix (Dry Run)", priority = 80)]
+        private static void Stage35Dry() => StageFixScenes.Print("3-5 Fix Dry Run", Stage35GoalTool.Run(false));
+
+        [MenuItem(Root + "3-5 Fix (Apply)", priority = 81)]
+        private static void Stage35Apply() {
+            if (StageFixScenes.Confirm("3-5 목표 트리거 옮기기", "열린 3-5 씬(Stage3-6_3-6)의 StageGoal 트리거를 목표 그림 자리로 옮깁니다(그림 위치는 그대로, 씬은 dirty만, 저장은 직접)."))
+                StageFixScenes.Print("3-5 Fix Apply", Stage35GoalTool.Run(true));
+        }
+
         [MenuItem(Root + "Platforms in Other Stages (Report)", priority = 62)]
         private static void PlatformReport() =>
             StageFixScenes.Print("다른 스테이지의 움직이는 발판 (적용 안 함)", PlatformRangeTool.ReportOtherStages(StageFixScenes.Stage15));

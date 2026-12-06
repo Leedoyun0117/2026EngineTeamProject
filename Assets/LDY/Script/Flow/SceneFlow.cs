@@ -20,8 +20,15 @@ namespace LDY.Flow {
         private ClearNodeWindow _clearWindow;
         private ScreenFlash _flash;
         private bool _transitioning;
+        private IEndingEntry _ending;
 
         public static SceneFlow Instance { get; private set; }
+
+        // 마지막 스테이지 클리어 뒤 들어가는 지점. 등록된 엔딩(EndingEntries.Factory)이 없거나 null을 넣으면 기본(선택 화면 복귀).
+        public IEndingEntry Ending {
+            get => _ending ??= EndingEntries.Create(this);
+            set => _ending = value;
+        }
 
         public StageCatalog Catalog => _settings.catalog;
         public UiSkin Skin => _settings.skin;
@@ -207,6 +214,11 @@ namespace LDY.Flow {
             }
 
             _session.End();
+            if (IsFinalStage(clearedId)) {
+                EnterEnding(clearedId);
+                return;
+            }
+
             var next = DecideNext(clearedId);
             if (next.Advances) {
                 // 연출이 시작되는 이 시점에 다음 씬을 화면 없이 미리 열어 둔다(활성화는 연출이 끝난 뒤).
@@ -219,6 +231,24 @@ namespace LDY.Flow {
                 }
 
                 Debug.LogWarning($"[Flow] {entry.id}을(를) 미리 열지 못해 선택 화면으로 간다.");
+            }
+
+            ReturnToSelectAfterClear();
+        }
+
+        private bool IsFinalStage(string clearedId) =>
+            clearedId != null && NextStageRule.IsFinal(Catalog.Slots(), Catalog.IndexOf(clearedId));
+
+        // 엔딩 진입이 실패하거나 예외를 던져도 흐름이 멈추지 않게 선택 화면 복귀로 되돌아간다.
+        private void EnterEnding(string clearedId) {
+            var ending = Ending;
+            Debug.Log($"[Flow] 마지막 스테이지 {clearedId} 클리어 → 엔딩 진입({ending.GetType().Name})");
+            try {
+                if (ending.Enter(clearedId, _settings.clearReturnDelaySeconds)) return;
+                Debug.LogWarning("[Flow] 엔딩 진입이 시작되지 않아 선택 화면으로 간다.");
+            }
+            catch (System.Exception e) {
+                Debug.LogException(e);
             }
 
             ReturnToSelectAfterClear();

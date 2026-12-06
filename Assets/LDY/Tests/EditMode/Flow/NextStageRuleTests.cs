@@ -85,6 +85,27 @@ namespace LDY.Tests.Flow {
         }
 
         [Test]
+        public void OnlyTheLastSlotIsFinal() {
+            Assert.IsTrue(NextStageRule.IsFinal(_slots, _slots.Length - 1));
+            Assert.IsFalse(NextStageRule.IsFinal(_slots, _slots.Length - 2));
+            Assert.IsFalse(NextStageRule.IsFinal(_slots, IndexOf(_slots, "1-5")));
+        }
+
+        [Test]
+        public void SlotBeforeHiddenTailIsFinal() {
+            var last = _slots[_slots.Length - 1].Id;
+            _slots = WithHidden(PlannedReadiness(), last);
+
+            Assert.IsTrue(NextStageRule.IsFinal(_slots, _slots.Length - 2));
+        }
+
+        [Test]
+        public void OutsideTheCatalogIsNotFinal() {
+            Assert.IsFalse(NextStageRule.IsFinal(_slots, -1));
+            Assert.IsFalse(NextStageRule.IsFinal(_slots, _slots.Length));
+        }
+
+        [Test]
         public void SceneOutsideTheCatalogReturnsToSelect() {
             Assert.AreEqual(NextStageReason.NotInCatalog, NextStageRule.Decide(_slots, -1, _progress).Reason);
             Assert.AreEqual(NextStageReason.NotInCatalog,

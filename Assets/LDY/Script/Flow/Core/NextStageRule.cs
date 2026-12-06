@@ -50,6 +50,10 @@ namespace LDY.Flow.Core {
             }
         }
 
+        // 카탈로그의 마지막 칸(뒤에 보이는 칸이 없다)인가. 엔딩 진입 판정용이라 자동 이동 설정과 상관없이 쓴다.
+        public static bool IsFinal(IReadOnlyList<StageSlot> slots, int index) =>
+            index >= 0 && index < slots.Count && NextShown(slots, index) < 0;
+
         // 숨긴 칸은 없는 것처럼 건너뛴 바로 다음 칸. 없으면 -1.
         public static int NextShown(IReadOnlyList<StageSlot> slots, int index) {
             for (var i = index + 1; i < slots.Count; i++)
