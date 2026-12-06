@@ -4,6 +4,13 @@ using NUnit.Framework;
 namespace LDY.Tests.CameraFollow {
     public class ZoneCameraRulesTests {
         [Test]
+        public void ZoomedSizeIsLargerThanBaseByTheFactor() {
+            Assert.AreEqual(6.25f, ZoneCameraRules.ZoomedSize(5f), 1e-4f);
+            Assert.Greater(ZoneCameraRules.ZoomOutFactor, 1f);
+            Assert.AreEqual(0.6f, ZoneCameraRules.TransitionSeconds, 1e-4f);
+        }
+
+        [Test]
         public void InsideUsesTheBoxIncludingEdges() {
             Assert.IsTrue(ZoneCameraRules.Inside(55f, 3f, 55f, 0f, 70f, 20f));
             Assert.IsTrue(ZoneCameraRules.Inside(70f, 3f, 55f, 0f, 70f, 20f));

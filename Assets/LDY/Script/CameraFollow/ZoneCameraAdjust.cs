@@ -15,11 +15,10 @@ namespace LDY.CameraFollow {
         [Tooltip("이 구역(월드 좌표) 안에 플레이어가 있으면 확대한다")]
         [SerializeField] private Vector2 zoneMin = new Vector2(55f, 0f);
         [SerializeField] private Vector2 zoneMax = new Vector2(70f, 20f);
-        [Tooltip("구역 안 직교 크기(원래보다 크면 축소). 원래 크기는 시작할 때 렌즈에서 읽는다(2-3은 5)")]
-        [SerializeField] [Min(0.5f)] private float zoomSize = 6f;
+        // 구역 안 직교 크기와 전환 시간은 코드 상수(ZoneCameraRules.ZoomOutFactor, TransitionSeconds) 한 곳에서 정한다.
+        // 예전 직렬화 값(zoomSize, transitionSeconds)은 더 이상 읽지 않는다(씬에 남은 값은 무시된다).
         [Tooltip("구역 안 카메라 중심 y. 중심 6.5, 반높이 6이면 화면 y 0.5~12.5")]
         [SerializeField] private float centerY = 6.5f;
-        [SerializeField] [Min(0f)] private float transitionSeconds = 0.6f;
         [Tooltip("플레이어가 화면 아래·위 가장자리에서 이만큼(칸)은 안쪽에 있게 한다")]
         [SerializeField] [Min(0f)] private float playerMargin = 0.5f;
 
@@ -46,12 +45,13 @@ namespace LDY.CameraFollow {
             var inside = FindInside();
             if (inside != _wasInside) {
                 _wasInside = inside;
-                Debug.Log($"[CameraZone] 구역 {(inside ? "진입" : "이탈")}: 크기 변경 {(inside ? "시작" : "해제")} (원래 크기 {_baseSize:0.##} ↔ {zoomSize:0.##})");
+                Debug.Log($"[CameraZone] 구역 {(inside ? "진입" : "이탈")}: 크기 변경 {(inside ? "시작" : "해제")} " +
+                          $"(원래 크기 {_baseSize:0.##} ↔ {ZoneCameraRules.ZoomedSize(_baseSize):0.##}, {ZoneCameraRules.TransitionSeconds:0.##}초)");
             }
 
-            _weight = ZoneCameraRules.Weight(_weight, inside, Time.deltaTime, transitionSeconds);
+            _weight = ZoneCameraRules.Weight(_weight, inside, Time.deltaTime, ZoneCameraRules.TransitionSeconds);
             var eased = ZoneCameraRules.Eased(_weight);
-            Apply(ZoneCameraRules.OrthoSize(_baseSize, zoomSize, eased), eased);
+            Apply(ZoneCameraRules.OrthoSize(_baseSize, ZoneCameraRules.ZoomedSize(_baseSize), eased), eased);
         }
 
         private bool Resolve() {

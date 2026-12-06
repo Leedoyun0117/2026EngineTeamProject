@@ -61,6 +61,25 @@ namespace LDY.Tests {
             Assert.AreEqual(expected, BoxMoveRules.IsMirrored(rightPointsLeft, negativeScale));
         }
 
+        // JJBPlayerRenderer.FlipX와 같은 규칙: 속도 x 부호로 회전, 0이면 지금 회전 유지.
+        [TestCase(1f, false, false)]
+        [TestCase(1f, true, false)]
+        [TestCase(-1f, false, true)]
+        [TestCase(-1f, true, true)]
+        [TestCase(0f, false, false)]
+        [TestCase(0f, true, true)]
+        public void RootTurnFollowsVelocitySign(float velocityX, bool pointsLeftNow, bool expected) {
+            Assert.AreEqual(expected, BoxMoveRules.RootPointsLeftAfterTurn(velocityX, pointsLeftNow));
+        }
+
+        // 오른쪽 상자를 잡고 왼쪽으로 당기면 루트가 왼쪽으로 돌아도 그림은 상자(오른쪽)를 본다.
+        [Test]
+        public void PullingAwayStillFacesHeldBox() {
+            var pointsLeft = BoxMoveRules.RootPointsLeftAfterTurn(-2f, false);
+            var flip = BoxMoveRules.FlipXToFace(1, BoxMoveRules.IsMirrored(pointsLeft, false));
+            Assert.IsTrue(flip); // 루트 회전(왼쪽) + flipX = 오른쪽
+        }
+
         // ---- (a) 잡지 않고 몸으로 밀기 ----
 
         [TestCase(1, 1f, BoxMoveKind.Push, BoxMoveReason.TouchToward)]

@@ -30,10 +30,9 @@ namespace LDY.HiveEditor {
         private static readonly Vector2 ButtonCenter = new Vector2(55.5f, 2.3375f);
         // 기획 확인 필요: 버튼이 곰덫을 만들 자리. 우선 벌집이 떨어질 쪽 바닥에 둔다. 씬의 TrapSpawnPoint를 옮겨 조절한다.
         private static readonly Vector2 DefaultTrapSpawn = new Vector2(57.5f, 2.5625f);
-        // 거미 근처 카메라 축소 구역(월드). 직교 5 → 6, 카메라 중심 y 6.5(화면 y 0.5~12.5, 가로 반폭 약 10.7은 맵 끝 x 80 안)
+        // 거미 근처 카메라 축소 구역(월드). 직교 크기·전환 시간은 ZoneCameraRules 상수(5 × 1.25 = 6.25, 0.6초)
         private static readonly Vector2 CameraZoneMin = new Vector2(55f, 0f);
         private static readonly Vector2 CameraZoneMax = new Vector2(70f, 20f);
-        private const float CameraZoomSize = 6f;
         private const float CameraCenterY = 6.5f;
         private const string CameraZoneName = "SpiderCameraZone";
         // 거미 왼쪽 경계의 보이지 않는 벽. 플레이어 레이어만 막고, 거미가 처치되면 꺼진다.
@@ -273,7 +272,7 @@ namespace LDY.HiveEditor {
         private static void PlaceCameraZone(bool apply, string tag, List<string> log, Scene scene) {
             var existing = Object.FindObjectsByType<ZoneCameraAdjust>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var verb = existing.Length > 0 ? "갱신" : "생성";
-            log.Add($"{tag} 카메라 구역 '{CameraZoneName}' {verb}: x {CameraZoneMin.x}~{CameraZoneMax.x}, 직교 크기 → {CameraZoomSize}(축소), 카메라 중심 y {CameraCenterY}");
+            log.Add($"{tag} 카메라 구역 '{CameraZoneName}' {verb}: x {CameraZoneMin.x}~{CameraZoneMax.x}, 직교 크기는 코드 상수(ZoneCameraRules.ZoomOutFactor), 카메라 중심 y {CameraCenterY}");
             if (!apply)
                 return;
 
@@ -293,9 +292,7 @@ namespace LDY.HiveEditor {
             var so = new SerializedObject(component);
             so.FindProperty("zoneMin").vector2Value = CameraZoneMin;
             so.FindProperty("zoneMax").vector2Value = CameraZoneMax;
-            so.FindProperty("zoomSize").floatValue = CameraZoomSize;
             so.FindProperty("centerY").floatValue = CameraCenterY;
-            so.FindProperty("transitionSeconds").floatValue = 0.6f;
             so.ApplyModifiedProperties();
         }
 

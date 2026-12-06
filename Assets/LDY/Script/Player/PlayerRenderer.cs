@@ -32,7 +32,10 @@ namespace LDY.Script {
         private PlayerAnimId _idLogged;
         private bool _frozenLogged;
         private bool _boxFlipApplied;
+        private bool _scaleFlipApplied;
         private bool _baseFlipX;
+        private DragHoldReader _drag;
+        private bool _rootTurnsByVelocity;
 
         public SpriteRenderer Target => target;
 
@@ -117,6 +120,12 @@ namespace LDY.Script {
             _pose = new PoseSourceSet(grab, rowMove, rope, box);
             _box = new BoxMoveTracker(rules.box);
             _probe = box as BoxPoseProbe;
+            // 이 컴포넌트는 그림 자식(PinkVisual)에 붙어 있을 수 있다. 플레이어 루트(Rigidbody2D) 기준으로 찾는다.
+            var body = GetComponentInParent<Rigidbody2D>();
+            var root = body != null ? body.transform : transform;
+            _drag = new DragHoldReader(root);
+            // JJBPlayerRenderer가 있으면 플레이어 루트가 속도 방향으로 Y 180 회전한다.
+            _rootTurnsByVelocity = root.GetComponentInChildren<JJB.Script.Player.JJBPlayerRenderer>(true) != null;
             _baseFlipX = target.flipX;
             _idLogged = _machine.Current;
             _ready = true;
@@ -183,14 +192,24 @@ namespace LDY.Script {
             LogBoxChoice(facts, box, id);
         }
 
-        // 상자 애니 중에는 상자 쪽을 본다(당길 때는 뒷걸음). 몸(루트)은 JJBPlayer가 속도 방향으로 Y 180 회전시키므로
-        // 그 회전을 감안해 flipX를 정한다. 상자 애니가 끝나면 원래 flipX로 돌려놓는다.
+        // 상자 애니 중, 그리고 드래그(DragSkill_HTY가 상자를 잡음) 중에는 상자 쪽을 본다(당길 때는 뒷걸음).
+        // 몸(루트)은 JJBPlayer가 속도 방향으로 Y 180 회전시키고, DragSkill_HTY는 잡을 때 루트 localScale.x를 상자 쪽 부호로 바꾼다.
+        // 그 둘을 감안해 flipX를 정한다. 루트 회전은 실행 순서와 상관없게 이번 프레임 값을 미리 구한다.
+        // 상자 쪽을 볼 일이 끝나면 원래 flipX로 돌려놓는다.
         private void ApplyFacing(PlayerAnimId id, in BoxMoveDecision box) {
-            if (box.Active && box.Side != 0 && BoxPoseRules.IsBoxAnim(id)) {
-                var t = target.transform;
-                var mirrored = BoxMoveRules.IsMirrored(t.right.x < 0f, t.lossyScale.x < 0f);
-                target.flipX = BoxMoveRules.FlipXToFace(box.Side, mirrored);
+            var t = target.transform;
+            var negativeScale = t.lossyScale.x < 0f;
+            var pointsLeft = t.right.x < 0f;
+            if (_rootTurnsByVelocity)
+                pointsLeft = BoxMoveRules.RootPointsLeftAfterTurn(_source.Velocity.x, pointsLeft);
+
+            // 드래그 중이면 애니·입력과 상관없이 잡은 상자 쪽. 판정(BoxPoseProbe·BoxMoveTracker)은 그대로 두고 방향만 정한다.
+            var held = _drag != null ? _drag.HeldSide : 0;
+            var side = held != 0 ? held : box.Active && box.Side != 0 && BoxPoseRules.IsBoxAnim(id) ? box.Side : 0;
+            if (side != 0) {
+                target.flipX = BoxMoveRules.FlipXToFace(side, BoxMoveRules.IsMirrored(pointsLeft, negativeScale));
                 _boxFlipApplied = true;
+                _scaleFlipApplied = false;
                 return;
             }
 
@@ -199,9 +218,24 @@ namespace LDY.Script {
                 _boxFlipApplied = false;
             }
 
-            if (flipSprite)
+            if (flipSprite) {
                 _flip.Apply(BoxPoseRules.Facing(id, box.Side, _source.FacingSign),
                     id == PlayerAnimId.Grab || RopePose.IsRope(id));
+                return;
+            }
+
+            // 루트 회전으로 방향을 정하는 플레이어: DragSkill_HTY는 놓을 때 바꾼 localScale.x를 되돌리지 않는다.
+            // 음수가 남으면 이동 방향과 반대로 보이므로 flipX로 그 음수 스케일만 상쇄한다(로프·잡기 그림은 예전 그대로).
+            if (!_rootTurnsByVelocity || id == PlayerAnimId.Grab || RopePose.IsRope(id))
+                return;
+            if (negativeScale) {
+                target.flipX = !_baseFlipX;
+                _scaleFlipApplied = true;
+            }
+            else if (_scaleFlipApplied) {
+                target.flipX = _baseFlipX;
+                _scaleFlipApplied = false;
+            }
         }
 
         private const float BoxLogInterval = 0.25f;

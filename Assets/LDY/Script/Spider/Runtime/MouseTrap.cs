@@ -12,16 +12,23 @@ namespace LDY.Spider {
         // 드래그용 solid 콜라이더 폭. DragSkill_HTY가 폭 1 상자를 가정하므로 조절 값이 아니다.
         public const float DragSolidWidth = 1f;
 
+        // 작동 후 사라짐: 이 시간(초) 그대로 있다가 FadeSeconds 동안 흐려진 뒤 지운다. 흐려지기 시작할 때 콜라이더를 모두 끈다.
+        public const float VanishDelaySeconds = 1.0f;
+        public const float VanishFadeSeconds = 0.4f;
+
         [SerializeField] private TrapSettings settings;
         [SerializeField] private MouseTrapView view;
 
         private readonly TrapState _state = new TrapState();
+        private Rigidbody2D _body;
         private Collider2D _trigger;
+        private bool _vanishing;
 
         public bool IsArmed => _state.Phase == TrapPhase.Armed;
 
         private void Awake() {
             var body = GetComponent<Rigidbody2D>();
+            _body = body;
             body.mass = settings.RestMass;
             body.gravityScale = settings.GravityScale;
             body.freezeRotation = true;
@@ -124,6 +131,53 @@ namespace LDY.Spider {
                 case TrapOutcome.KillSpider:
                     victim.Crush();
                     break;
+            }
+
+            if (!_vanishing) {
+                _vanishing = true;
+                StartCoroutine(Vanish());
+            }
+        }
+
+        // 작동한 곰덫을 치운다. 버튼(TrapSpawnButton)의 재생성 규칙은 그대로다(작동한 곰덫은 원래도 자리 막기에 세지 않는다).
+        // 플레이어가 잡고 있는 중이면(DragSkill_HTY가 잡는 동안 몸을 Kinematic으로 둔다) 숨긴 채 놓을 때까지 기다렸다 지운다.
+        // 바로 지우면 DragSkill_HTY의 잡은 대상 참조가 '지워진 오브젝트'가 되어 놓을 때 상태 복구(_canDrag)를 건너뛰기 때문이다.
+        private System.Collections.IEnumerator Vanish() {
+            yield return new WaitForSeconds(VanishDelaySeconds);
+
+            // 밟힘·드래그·트리거 모두 막는다. 콜라이더가 꺼지면 바닥을 뚫고 떨어지지 않게 중력과 속도를 멈춘다.
+            foreach (var c in GetComponentsInChildren<Collider2D>(true))
+                c.enabled = false;
+            if (_body != null) {
+                _body.gravityScale = 0f;
+                _body.linearVelocity = Vector2.zero;
+            }
+
+            var renderers = GetComponentsInChildren<SpriteRenderer>(true);
+            var colors = new Color[renderers.Length];
+            for (var i = 0; i < renderers.Length; i++)
+                colors[i] = renderers[i].color;
+
+            for (var t = 0f; t < VanishFadeSeconds; t += Time.deltaTime) {
+                SetAlpha(renderers, colors, 1f - t / VanishFadeSeconds);
+                yield return null;
+            }
+
+            SetAlpha(renderers, colors, 0f);
+            while (_body != null && _body.bodyType == RigidbodyType2D.Kinematic)
+                yield return null;
+
+            SpiderDbg.Log($"곰덫 '{name}' 작동 후 사라짐");
+            Destroy(gameObject);
+        }
+
+        private static void SetAlpha(SpriteRenderer[] renderers, Color[] colors, float alpha) {
+            for (var i = 0; i < renderers.Length; i++) {
+                if (renderers[i] == null)
+                    continue;
+                var c = colors[i];
+                c.a *= alpha;
+                renderers[i].color = c;
             }
         }
     }

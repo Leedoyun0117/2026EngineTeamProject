@@ -56,6 +56,7 @@ namespace LDY.Spider {
         private float[] _legHorizontal;
         private float _playerY;
         private bool _hasPlayer;
+        private int _facing;
         private bool _inZone;
         private bool _zoneGated;
         private ZoneEntryGate _entryGate = new ZoneEntryGate(0.4f);
@@ -151,6 +152,12 @@ namespace LDY.Spider {
                 _tracker.Step(deltaTime, BodyGoalX(), _brain.IsStriking || _brain.IsFleeing);
             transform.position = new Vector3(PinRule.BodyX(pinnedInPlace, _anchorX, _tracker.X), _baseY,
                 transform.position.z);
+
+            // 몸 그림은 항상 플레이어 쪽을 본다(공격도 플레이어 쪽으로 찍으므로 방향이 맞는다).
+            if (_hasPlayer) {
+                _facing = BodyFacing.Next(_facing, _playerX, transform.position.x, BodyFacing.DeadZone);
+                bodyView.Face(_facing);
+            }
 
             for (var i = 0; i < legs.Length; i++)
                 _socketX[i] = legs[i].Socket.X;

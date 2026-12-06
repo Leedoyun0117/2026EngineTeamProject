@@ -15,6 +15,8 @@ namespace LDY.Spider {
         private GlitchClock _fleeGlitch;
         private Vector3 _basePosition;
         private float _time;
+        private BoxCollider2D _hitbox;
+        private Vector2 _hitboxOffset;
 
         public void Initialize(SpiderSettings settings) {
             _settings = settings;
@@ -33,7 +35,17 @@ namespace LDY.Spider {
             box.isTrigger = true;
             box.size = sprite.bounds.size;
             box.offset = sprite.bounds.center;
+            _hitbox = box;
+            _hitboxOffset = box.offset;
             return box;
+        }
+
+        // 몸 그림을 facing 쪽(-1/1)으로 돌린다. 곰덫용 몸 히트박스도 같이 좌우로 옮긴다. 다리(IK)는 월드 좌표라 건드리지 않는다.
+        public void Face(int facing) {
+            var flip = BodyFacing.FlipX(facing, BodyFacing.ArtFacesRight);
+            bodyRenderer.flipX = flip;
+            if (_hitbox != null)
+                _hitbox.offset = new Vector2(flip ? -_hitboxOffset.x : _hitboxOffset.x, _hitboxOffset.y);
         }
 
         // 죽음 그림이 있으면 바꾸고 true. 없으면 false(호출한 쪽이 흐리게 만든다).

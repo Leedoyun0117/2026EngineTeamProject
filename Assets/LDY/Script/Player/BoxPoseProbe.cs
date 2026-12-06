@@ -6,7 +6,8 @@ using UnityEngine;
 
 namespace LDY.Script {
     // 플레이어와 상자의 관계를 읽기만 한다. 판정은 BoxMoveTracker(Core)가 한다.
-    // 드래그: 태영 DragSkill_HTY가 잡을 때 켜는 FixedJoint2D(enabled, connectedBody)를 읽는다.
+    // 드래그: 태영 DragSkill_HTY가 잡을 때 켜는 FixedJoint2D(enabled, connectedBody)를 읽는다(예전 방식).
+    //   새 DragSkill_HTY(02b35c5)는 관절을 끄고 상자를 직접 옮기므로, 잡은 상태는 DragHoldReader로 읽는다.
     //   DragSkill_HTY의 잡은 상자(_dragObj)와 관절(_joint)은 private이라, 같은 관절을 같은 방법(GetComponentInParent)으로 찾는다.
     // 몸으로 밀기: 플레이어 Rigidbody2D의 실제 접촉 중 상자와의 수평 접촉(|n.x| > 0.7)을 먼저 본다.
     //   접촉이 없을 때만 몸 콜라이더 좌우의 얇은 overlap을 보조로 쓴다(옆면 가드가 0.01 앞에서 멈춘 경우).
@@ -25,6 +26,7 @@ namespace LDY.Script {
         private Rigidbody2D _rb;
         private Collider2D _body;
         private FixedJoint2D _joint;
+        private DragHoldReader _drag;
         private JJBPlayerInput _input;
         private BoxMoveFacts _facts;
         private string _label = "";
@@ -50,6 +52,7 @@ namespace LDY.Script {
             _filter = new ContactFilter2D { useTriggers = false };
             _body = FindBodyCollider();
             _joint = FindDragJoint();
+            _drag = new DragHoldReader(transform);
             AnimDbg.Log($"BoxPoseProbe 준비: 관절 {(_joint != null ? _joint.gameObject.name : "없음")}, "
                         + $"몸 콜라이더 {(_body != null ? _body.GetType().Name : "없음")}, 입력 {(_input != null ? "JJBPlayerInput" : "없음")}", this);
         }
@@ -79,6 +82,14 @@ namespace LDY.Script {
             if (box != null) {
                 _facts = new BoxMoveFacts(true, box.position.x - _rb.position.x, 0, inputX);
                 _label = box.name;
+                return;
+            }
+
+            // 새 DragSkill_HTY(02b35c5): 관절을 끄고 잡은 상자를 직접 옮긴다. 잡은 상태를 읽어 관절과 같은 드래그 신호로 넘긴다.
+            // 판정(상자 쪽 입력=Push, 반대=Pull, 입력 없음=마지막 클립 정지)은 BoxMoveTracker가 관절 경로와 똑같이 한다.
+            if (_drag != null && _drag.TryGetHeld(out var heldOffset)) {
+                _facts = new BoxMoveFacts(true, heldOffset, 0, inputX);
+                _label = "drag";
                 return;
             }
 
@@ -178,7 +189,7 @@ namespace LDY.Script {
             var jointText = _joint == null ? "없음" : _joint.enabled ? "켜짐[" + (_joint.connectedBody != null ? _joint.connectedBody.name : "-") + "]" : "꺼짐";
             var inputX = _input != null ? _input.MoveDir.x : 0f;
             var contactSide = ContactSide(inputX, out var contact);
-            return $"관절 {jointText} | 접촉 {contactSide}[{Name(contact)}] | overlap R[{Name(BoxBeside(1))}] L[{Name(BoxBeside(-1))}]"
+            return $"관절 {jointText} | 드래그 {(_drag != null ? _drag.Describe() : "-")} | 접촉 {contactSide}[{Name(contact)}] | overlap R[{Name(BoxBeside(1))}] L[{Name(BoxBeside(-1))}]"
                    + $" | 간격 R {Gap(1)} L {Gap(-1)}";
         }
 

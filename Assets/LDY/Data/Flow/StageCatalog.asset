@@ -160,8 +160,8 @@ MonoBehaviour:
     world: 2
     number: 5
     fileName: 2-5.exe
-    scenePath: Assets/LDY/Scenes/Imported/Stage2-6_2-6.unity
-    sceneAsset: {fileID: 102900000, guid: 125f18c5373990841a7757ef46c8b948, type: 3}
+    scenePath: Assets/LDY/Scenes/Imported/Stage2-5_2-5.unity
+    sceneAsset: {fileID: 102900000, guid: e98f1152cf0154e43a31eec1c69c7cea, type: 3}
     subRootName: 
     thumbnail: {fileID: 0}
     abilities:
