@@ -2,10 +2,10 @@ using System.Collections.Generic;
 
 namespace LDY.Ending.Core {
     public enum CreditLineKind {
-        Title,  // 맨 위 제목("Cursor")
-        Role,   // 역할
-        Name,   // 이름(또는 출처 한 줄)
-        Thanks  // 맨 끝 한 줄
+        Title, // 맨 위 제목("Cursor")
+        Role,
+        Name, // 이름 또는 출처 한 줄
+        Thanks // 맨 끝 한 줄
     }
 
     public readonly struct CreditLine {
@@ -18,7 +18,7 @@ namespace LDY.Ending.Core {
         public string Text { get; }
     }
 
-    // 역할 하나와 그 아래 줄들. 팀 크레딧(CreditData)과 추가 항목(EndingScript.extraCredits)이 같은 모양으로 들어온다.
+    // 팀 크레딧(CreditData)·추가 항목(EndingScript.extraCredits) 공통 형태
     public sealed class CreditBlock {
         public CreditBlock(string role, IReadOnlyList<string> lines) {
             Role = role;
@@ -29,7 +29,7 @@ namespace LDY.Ending.Core {
         public IReadOnlyList<string> Lines { get; }
     }
 
-    // 표시할 줄 목록 만들기: 제목 → 팀 크레딧 → 추가 항목 → 마지막 한 줄. 빈 역할·빈 줄은 건너뛴다.
+    // 제목 → 팀 크레딧 → 추가 항목 → 마지막 한 줄. 빈 역할·빈 줄은 스킵
     public static class CreditsContent {
         public static List<CreditLine> Build(string title, IEnumerable<CreditBlock> primary,
             IEnumerable<CreditBlock> extra, string thanks) {
@@ -41,7 +41,7 @@ namespace LDY.Ending.Core {
             return lines;
         }
 
-        // 역할이나 이름이 한 줄이라도 있는가. 없으면 크레딧을 띄우지 않고 선택 화면으로 돌아간다(폴백).
+        // 본문이 하나도 없으면 크레딧 생략하고 선택 화면 복귀(폴백)
         public static bool HasBody(IReadOnlyList<CreditLine> lines) {
             if (lines == null) return false;
             foreach (var line in lines)
@@ -66,14 +66,14 @@ namespace LDY.Ending.Core {
         private static bool IsBlank(string s) => string.IsNullOrEmpty(s) || s.Trim().Length == 0;
     }
 
-    // 줄 높이(캔버스 픽셀, 640x360 기준이라 해상도와 무관)로 줄 위치와 스크롤 거리를 계산한다.
-    // 스크롤 값 s = 내용 맨 위가 보기 영역 바닥에서 올라간 거리. 시작 s = 0(아무것도 안 보임),
-    // 끝 s = 마지막 줄 가운데가 보기 영역 가운데에 오는 값. 줄이 많을수록 거리가 길어질 뿐 잘리지 않는다.
+    // 줄 높이는 640x360 캔버스 px 기준이라 해상도 무관
+    // s = 내용 맨 위가 보기 영역 바닥에서 올라간 거리. 시작 s = 0(아무것도 안 보임),
+    // 끝 s = 마지막 줄 중앙이 보기 영역 중앙에 오는 값. 줄이 많으면 거리만 길어지고 잘리진 않음
     public sealed class CreditsLayout {
-        public const float TitleGap = 24f;   // 제목 뒤 첫 역할 앞
-        public const float RoleGap = 16f;    // 역할 묶음 사이
-        public const float NameGap = 2f;     // 역할과 첫 이름 사이
-        public const float ThanksGap = 40f;  // 마지막 한 줄 앞
+        public const float TitleGap = 24f; // 제목 뒤 ~ 첫 역할 앞
+        public const float RoleGap = 16f; // 역할 묶음 간격
+        public const float NameGap = 2f; // 역할 ~ 첫 이름
+        public const float ThanksGap = 40f; // 마지막 한 줄 앞
 
         private readonly float[] _tops;
 
@@ -100,7 +100,7 @@ namespace LDY.Ending.Core {
         public float ViewportHeight { get; }
         public float ScrollDistance { get; }
 
-        // 내용 맨 위에서 i번째 줄 위쪽까지의 거리
+        // 내용 맨 위 ~ i번째 줄 윗변
         public float TopOf(int index) => _tops[index];
 
         public static float GapBefore(CreditLineKind previous, CreditLineKind kind) {

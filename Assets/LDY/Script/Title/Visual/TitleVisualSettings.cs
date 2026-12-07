@@ -22,7 +22,7 @@ namespace LDY.Script {
         public Color symbolTint = Color.white;
     }
 
-    // 시작 화면의 교체 가능한 이미지/텍스트/배치 값을 한 곳에 모은다. 값만 가지며 적용은 TitleVisualApplier가 한다.
+    // 교체 가능한 이미지/텍스트/배치 값 모음. 값만 보유, 적용은 TitleVisualApplier
     public class TitleVisualSettings : MonoBehaviour {
         [Header("Wallpaper")] public Sprite wallpaperSprite;
 

@@ -17,7 +17,7 @@ namespace LDY.Script {
 
             var height = yMax - yMin;
             var centerY = (yMin + yMax) * 0.5f;
-            // 설정, 크레딧 창의 UI의 벽을 만듬, 두께와 좌측 우측 계산도 같이 해줌.
+            // 설정·크레딧 창 벽 생성 + 두께·좌우 위치 계산
             var colliders = new List<Collider2D> {
                 CreateWall("Left", new Vector2(xMin - Thickness * 0.5f, centerY), new Vector2(Thickness, height)),
                 CreateWall("Right", new Vector2(xMax + Thickness * 0.5f, centerY), new Vector2(Thickness, height))

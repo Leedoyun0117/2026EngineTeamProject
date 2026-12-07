@@ -2,9 +2,9 @@ using LDY.Hud.Adapters;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 태영 DragSkill_HTY가 지금 상자를 잡고 있는지, 상자가 어느 쪽인지 읽기만 한다(태영 코드는 수정하지 않음).
-    // 12/6 커밋(02b35c5) 뒤로 DragSkill_HTY는 FixedJoint2D를 끄고 잡은 상자(_dragObj)를 직접 옮긴다.
-    // 공개 API가 없어 private 필드를 읽는다. 필드 이름·타입이 바뀌면 경고를 한 번 남기고 '잡지 않음'으로 본다(예외 없음).
+    // 태영 DragSkill_HTY의 잡기 상태·방향 읽기 전용(태영 코드 수정 없음)
+    // 12/6 커밋(02b35c5) 이후 DragSkill_HTY는 FixedJoint2D를 끄고 _dragObj를 직접 옮기는 방식
+    // 공개 API가 없어서 private 필드를 리플렉션으로 읽음. 필드명·타입 바뀌면 경고 1회 후 '잡지 않음' 처리(예외 없음)
     public sealed class DragHoldReader {
         private const float ResolveRetrySeconds = 0.5f;
 
@@ -24,10 +24,10 @@ namespace LDY.Script {
 
         public bool Available => _skill != null && HeldField != null;
 
-        // 잡은 상자 쪽(-1 왼쪽, 1 오른쪽). 잡지 않았으면 0.
+        // -1 왼쪽, 1 오른쪽, 안 잡았으면 0
         public int HeldSide => TryGetHeld(out var offset) ? (offset > 0f ? 1 : offset < 0f ? -1 : 0) : 0;
 
-        // 잡고 있으면 true와 상자 x - 플레이어 x. 잡는 순간 정해져 잡는 동안 바뀌지 않는 _grabOffsetX가 먼저, 없으면 현재 위치로.
+        // 상자 x - 플레이어 x. 잡는 순간 고정되는 _grabOffsetX 우선, 없으면 현재 위치로 계산
         public bool TryGetHeld(out float offsetX) {
             offsetX = 0f;
             if (_skill == null)
@@ -52,7 +52,7 @@ namespace LDY.Script {
             return TryGetHeld(out var offset) ? $"잡음 x {offset:0.00}" : "안 잡음";
         }
 
-        // 스킬 오브젝트가 나중에 생길 수 있어 없으면 가끔 다시 찾는다.
+        // 스킬 오브젝트가 늦게 생길 수 있어서 없으면 주기적으로 재탐색
         private void Resolve() {
             if (_player == null || Time.unscaledTime < _nextResolve)
                 return;

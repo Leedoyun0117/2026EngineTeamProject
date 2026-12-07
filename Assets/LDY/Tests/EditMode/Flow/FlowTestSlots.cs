@@ -7,7 +7,7 @@ namespace LDY.Tests.Flow {
         public static StageSlot[] FromPlan(Func<StagePlanEntry, bool> isReady) =>
             StagePlan.Entries.Select(e => new StageSlot(e.Id, e.World, e.Number, isReady(e))).ToArray();
 
-        // 3-5는 기획 미정이라 비어 있다.
+        // 3-5는 기획 미정이라 비어 있음
         public static StageSlot[] PlannedReadiness() => FromPlan(e => e.Abilities.Count > 0);
 
         public static StageSlot[] WithHidden(StageSlot[] slots, params string[] hiddenIds) =>

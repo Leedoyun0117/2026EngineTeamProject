@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Flow {
-    // 좌상단 기준 픽셀 좌표로 uGUI 요소를 만든다. 캔버스 기준 해상도는 640x360.
+    // 좌상단 기준 px 좌표로 uGUI 생성. 기준 해상도 640x360
     public sealed class UiFactory {
         public static readonly Vector2 ReferenceResolution = new Vector2(640f, 360f);
 
@@ -109,7 +109,7 @@ namespace LDY.Flow {
             return image;
         }
 
-        // 세로 정렬은 줄 기준 가운데(Left/Center/Right)를 쓴다. 글자 모양 기준(Midline)은 문자열마다 기준선이 달라진다.
+        // 세로 정렬은 줄 기준 가운데(Left/Center/Right) 사용. Midline은 문자열마다 기준선이 달라짐
         public TextMeshProUGUI NewText(string name, Transform parent, string text, Color? color = null,
             TextAlignmentOptions alignment = TextAlignmentOptions.Left) {
             var rect = Rect(name, parent);
@@ -124,7 +124,7 @@ namespace LDY.Flow {
             return label;
         }
 
-        // 폰트·크기는 스킨 값 하나만 쓴다. 픽셀 폰트가 번지지 않게 자동 크기·여분 패딩을 끄고 글리프를 정수 좌표에 맞춘다.
+        // 폰트·크기는 스킨 값만. 도트 번짐 방지로 자동 크기·여분 패딩 끄고 글리프를 정수 좌표에 정렬
         public void Style(TMP_Text label) {
             if (_skin.font != null) label.font = _skin.font;
             label.fontSize = _skin.fontSize;
@@ -135,7 +135,7 @@ namespace LDY.Flow {
             if (label.GetComponent<PixelSnapText>() == null) label.gameObject.AddComponent<PixelSnapText>();
         }
 
-        // 창 안쪽 위의 제목표시줄(바탕 + 제목). 닫기 버튼 자리만큼 제목 오른쪽을 비운다.
+        // 닫기 버튼 자리만큼 제목 오른쪽 여백 확보
         public Image WindowTitleBar(Transform window, string title, out TextMeshProUGUI label) {
             var bar = NewImage("Titlebar", window, _skin.titlebar, _skin.selection);
             TopStrip(bar.rectTransform, WindowChrome.TitleBarInset, WindowChrome.TitleBarHeight,
@@ -145,7 +145,7 @@ namespace LDY.Flow {
             return bar;
         }
 
-        // 표시만 하는 제목표시줄 버튼(누를 수 없음)
+        // 표시 전용(클릭 불가)
         public Image TitleButtonImage(Transform bar, WindowChrome.TitleButton kind) {
             var image = NewImage(kind.ToString(), bar, TitleSprite(kind), _skin.face);
             WindowChrome.PlaceButton(image.rectTransform, kind);

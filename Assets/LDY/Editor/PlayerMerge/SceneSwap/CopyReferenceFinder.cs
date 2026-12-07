@@ -5,7 +5,7 @@ using LDY.PlayerMerge;
 using UnityEditor;
 
 namespace LDY.Script {
-    // B'(PlayerCopy 원본)를 가리키는 에셋과 코드 문자열을 찾는다. 교체는 태영과 함께 한다.
+    // B'(PlayerCopy 원본) 참조하는 에셋·코드 문자열 탐색. 실제 교체는 태영과 협의 후
     internal static class CopyReferenceFinder {
         private static readonly string[] AssetExtensions = { ".prefab", ".unity", ".asset" };
         private const string CodeMarker = "PlayerCopy";

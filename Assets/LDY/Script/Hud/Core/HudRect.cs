@@ -1,5 +1,5 @@
 namespace LDY.Hud.Core {
-    // 월드 좌표 경계. HUD 표시가 따라갈 대상의 영역.
+    // HUD가 따라갈 대상의 월드 좌표 경계
     public readonly struct HudRect {
         public float X { get; }
         public float Y { get; }

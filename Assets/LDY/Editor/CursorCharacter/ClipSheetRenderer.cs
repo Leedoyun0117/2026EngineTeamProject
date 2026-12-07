@@ -13,7 +13,7 @@ namespace LDY.Script {
         }
     }
 
-    // 클립마다 실제로 들어간 스프라이트를 한 줄로 이어 붙인 그림을 만든다. 스프라이트는 피벗이 칸 아래 가운데에 오게 놓는다.
+    // 클립별 실제 스프라이트를 한 줄로 이어 붙인 확인용 시트. 피벗은 칸 하단 중앙
     internal static class ClipSheetRenderer {
         private const int Cell = 64;
         private const int Gap = 4;
@@ -90,7 +90,7 @@ namespace LDY.Script {
             }
         }
 
-        // 읽기 불가 텍스처를 RenderTexture로 복사해 스프라이트 영역만 읽는다.
+        // 읽기 불가 텍스처 대응 - RenderTexture로 복사 후 스프라이트 영역만 읽음
         private static Color32[] ReadPixels(Sprite sprite) {
             var texture = sprite.texture;
             var rect = sprite.textureRect;

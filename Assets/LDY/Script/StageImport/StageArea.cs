@@ -5,11 +5,11 @@ namespace LDY.StageImport {
         Dark,
         Tab,
 
-        // custom 대응표에서 영역으로 지정한 이름(label에 이름).
+        // custom 대응표에서 영역으로 지정한 이름(label)
         Custom
     }
 
-    // 툴의 영역(어둠·탭 공간·이름 붙은 custom 영역) 표시. 콜라이더는 아무것과도 닿지 않게 두고, 인식하는 런타임 코드가 생기면 그쪽에서 읽는다.
+    // 툴 영역(어둠·탭 공간·이름 붙은 custom 영역) 표시. 콜라이더는 아무것과도 안 닿게 두고, 쓰는 런타임 코드가 생기면 거기서 읽음
     public sealed class StageArea : MonoBehaviour {
         [SerializeField] private StageAreaKind kind;
         [SerializeField] private int cellCount;

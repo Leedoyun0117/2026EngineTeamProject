@@ -1,6 +1,6 @@
 namespace LDY.Ending.Core {
-    // 길게 누르면 건너뛰기. 엔딩이 시작될 때 이미 누르고 있던 키(점프 Space 등)로 바로 건너뛰지 않도록
-    // 한 번 뗀 뒤부터 센다(무장). 중간에 떼면 처음부터 다시 센다.
+    // 길게 눌러 스킵. 엔딩 시작 시 이미 누르고 있던 키(점프 Space 등)로 바로 스킵되는 걸 막으려고
+    // 한 번 뗀 뒤부터 카운트(무장). 중간에 떼면 처음부터
     public sealed class SkipHold {
         private readonly float _holdSeconds;
 
@@ -13,10 +13,10 @@ namespace LDY.Ending.Core {
         public float Held { get; private set; }
         public bool Triggered { get; private set; }
 
-        // 0~1. 화면의 건너뛰기 게이지에 쓴다.
+        // 화면 스킵 게이지용 0~1
         public float Progress => Triggered ? 1f : _holdSeconds <= 0f ? (Held > 0f ? 1f : 0f) : Clamp01(Held / _holdSeconds);
 
-        // 이번 틱에 건너뛰기가 확정되면 true(한 번만).
+        // 스킵 확정된 틱에만 한 번 true
         public bool Tick(float deltaSeconds, bool pressed) {
             if (Triggered) return false;
             if (!pressed) {

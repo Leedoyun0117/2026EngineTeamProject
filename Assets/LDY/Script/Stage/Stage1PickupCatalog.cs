@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.Stage {
-    // 흡수 UI 목록의 유일한 출처. Setup Art와 검증 메뉴가 이 에셋만 읽는다.
+    // 흡수 UI 목록의 유일한 출처. Setup Art·검증 메뉴가 이 에셋만 읽음
     [CreateAssetMenu(menuName = "LDY/Stage/Stage1PickupCatalog", fileName = "Stage1PickupCatalog")]
     public sealed class Stage1PickupCatalog : ScriptableObject {
         [Serializable]
@@ -30,7 +30,7 @@ namespace LDY.Stage {
             return false;
         }
 
-        // 같은 id가 있으면 값만 바꾸고 없으면 끝에 붙인다. 바뀐 게 있으면 true.
+        // 같은 id면 값만 교체, 없으면 추가. 변경 있으면 true
         public bool Upsert(Entry entry) {
             for (var i = 0; i < entries.Count; i++) {
                 if (entries[i].id != entry.id) continue;

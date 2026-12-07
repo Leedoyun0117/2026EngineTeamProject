@@ -27,7 +27,7 @@ namespace LDY.Tests {
 
         [Test]
         public void InputBeatsName() {
-            // 입력이 있는 쪽이 이름보다 우선한다.
+            // 입력 있는 쪽이 이름보다 우선
             var pick = PrimaryPlayerRule.Pick(new[] { C("Player", false), C("PlayerCopy", true) });
             Assert.That(pick.Index, Is.EqualTo(1));
             Assert.That(pick.Reason, Is.EqualTo(PrimaryReason.ActiveInput));
@@ -49,7 +49,7 @@ namespace LDY.Tests {
 
         [Test]
         public void NameFilterOnlyAmongInputHolders() {
-            // 입력이 있는 두 후보가 모두 복사본 이름이면, 입력 없는 깨끗한 이름으로 넘어가지 않고 첫 번째(경고).
+            // 입력 있는 두 후보가 모두 복사본 이름이면 입력 없는 깨끗한 이름으로 안 넘어가고 첫 번째(경고)
             var pick = PrimaryPlayerRule.Pick(new[] { C("Player", false), C("CopyA", true), C("CopyB", true) });
             Assert.That(pick.Index, Is.EqualTo(1));
             Assert.That(pick.IsAmbiguous, Is.True);

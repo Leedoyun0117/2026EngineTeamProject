@@ -6,8 +6,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.StageFixTools {
-    // 1-4 전용: 위쪽 신호 벽 AAA(StopBlack_HTY)에 PermanentStopLatch를 붙여 "한 번 멈추면 영구 멈춤"으로 만든다.
-    // Dry Run은 대상 경로와 붙일 컴포넌트만 출력. Apply는 Stage1-4만 열려 있을 때만 붙이고 씬을 dirty로 둔다(저장은 사용자).
+    // 1-4 전용: 위쪽 신호 벽 AAA(StopBlack_HTY)에 PermanentStopLatch 부착 → 한 번 멈추면 영구 정지
+    // Dry Run은 대상 경로·컴포넌트만 출력. Apply는 Stage1-4만 열려 있을 때만, 씬은 dirty만(저장은 사용자)
     internal static class PermanentStopTool {
         public const string TargetName = "AAA";
 
@@ -55,7 +55,7 @@ namespace LDY.StageFixTools {
             return lines;
         }
 
-        // Apply는 Stage1-4가 활성 씬이고 다른 씬이 하나도 열려 있지 않을 때만.
+        // 다른 씬이 같이 열려 있으면 엉뚱한 씬에 붙을 수 있어서 Stage1-4 단독일 때만 허용
         private static bool OnlyStage14Open(List<string> lines) {
             var active = SceneManager.GetActiveScene();
             if (active.path != StageFixScenes.Stage14) {

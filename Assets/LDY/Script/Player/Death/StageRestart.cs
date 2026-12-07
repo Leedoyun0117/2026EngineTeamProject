@@ -9,7 +9,7 @@ namespace LDY.Script {
             SceneFlow.Instance != null ? (IStageRestarter)SceneFlow.Instance : ActiveSceneRestarter.Instance;
     }
 
-    // 흐름 서비스가 없는 씬(설정 미생성)에서 쓰는 대체 경로.
+    // 흐름 서비스 없는 씬(설정 미생성)용 대체 경로
     internal sealed class ActiveSceneRestarter : IStageRestarter {
         public static readonly ActiveSceneRestarter Instance = new ActiveSceneRestarter();
 

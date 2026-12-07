@@ -22,7 +22,7 @@ namespace LDY.FlowEditor {
         public string ScenePath => $"{Folder}/{SceneName}.unity";
     }
 
-    // 없는 부분만 이름으로 찾아 채운다. 이미 있는 씬을 다시 돌려도 기존 오브젝트는 건드리지 않는다.
+    // 없는 부분만 이름으로 찾아 채움. 재실행해도 기존 오브젝트 유지
     internal static class StageSceneBuilder {
         public const float OrthoSize = 5f;
         private static readonly Vector2 PlayerStart = new Vector2(-6f, -2f);
@@ -217,7 +217,7 @@ namespace LDY.FlowEditor {
                 _log.Info("HUD 배치 " + FlowPaths.HudPrefab);
             }
 
-            // 새 씬 기본 배경은 월드별 Wallpaper. 창 배경(Stage*_BG)은 LDY/Background/Add To Open Scene으로 따로 넣는 옵션.
+            // 기본 배경은 월드별 Wallpaper. 창 배경(Stage*_BG)은 LDY/Background/Add To Open Scene으로 따로
             public void Background(string stageId) {
                 var prefab = WallpaperPlacement.PrefabForStage(stageId);
                 if (WallpaperPlacement.AddTo(_scene, prefab) == PlacementResult.Added)

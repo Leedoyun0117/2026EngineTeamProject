@@ -11,13 +11,13 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace LDY.KeyGuide {
-    // 첫 실행 키 가이드. 처음 부를 때 한 번 만들어 씬을 넘어 남는다(씬 배치 없음, 일시정지 메뉴와 같은 방식).
-    // 상태는 KeyGuidePager, 그리기는 KeyGuideView/KeyGuideArrowView, 키 읽기는 KeyGuideInput, 저장은 KeyGuideSeenStore.
-    // 여기서는 열고 닫기, 입력을 상태에 넘기기, 화살표 눌림·깜빡임 시간 관리만 한다. 시간은 모두 unscaled.
+    // 첫 호출 시 1회 생성 + 씬 유지(씬 배치 없음, 일시정지 메뉴와 같은 방식)
+    // 상태 KeyGuidePager, 그리기 KeyGuideView/ArrowView, 키 입력 KeyGuideInput, 저장 KeyGuideSeenStore
+    // 여기선 열고 닫기·입력 전달·화살표 눌림/깜빡임 시간만 관리. 전부 unscaled
     public sealed class KeyGuideOverlay : MonoBehaviour {
         private const int SortingOrder = 920; // 일시정지(900) 위, 클리어 창(950)·TV(2000) 아래
 
-        // 선택 화면이 보이고 나서 잠깐 뒤에 연다(들어오는 연출과 겹치지 않게)
+        // 선택 화면 진입 연출과 안 겹치게 잠깐 뒤에 열기
         private const float FirstRunDelay = 0.2f;
 
         private static KeyGuideOverlay _instance;
@@ -25,7 +25,7 @@ namespace LDY.KeyGuide {
         private static bool _warnedData;
         private static bool _warnedSkin;
 
-        // 타이틀의 시작 전환(CRT 켜짐 등)이 아직 진행 중인지. Title 쪽(KeyGuideEntryHook)이 넣는다. 비면 기다리지 않는다.
+        // 타이틀 시작 전환(CRT 켜짐 등) 진행 여부. KeyGuideEntryHook이 주입, 비면 대기 안 함
         public static Func<bool> EntryBusy;
 
         private readonly KeyGuideView _view = new KeyGuideView();
@@ -45,12 +45,12 @@ namespace LDY.KeyGuide {
 
         public static bool IsOpen => _instance != null && _instance._open;
 
-        // 뒤쪽 화면이 키 입력을 무시해야 하는지. 닫힌 프레임도 포함해서 닫는 Enter/ESC가 뒤 화면에 또 전달되지 않게 한다.
+        // 닫힌 그 프레임까지 포함 - 닫을 때 쓴 Enter/ESC가 뒤 화면에 또 전달되지 않게
         public static bool BlocksInput => IsOpen || _closedFrame == Time.frameCount;
 
         public static event Action Closed;
 
-        // 처음 실행이면 화면 전환이 끝난 뒤 연다. 이미 봤으면 아무것도 안 한다.
+        // 이미 봤으면 무시
         public static void ShowFirstRunIfNeeded() {
             if (KeyGuideSeenStore.HasSeen) return;
             var overlay = GetOrCreate();
@@ -59,7 +59,7 @@ namespace LDY.KeyGuide {
             overlay._readyFor = 0f;
         }
 
-        // 설정 창의 "조작 가이드" 버튼. 아무 장에서나 ESC로 닫을 수 있다.
+        // 설정 창 "조작 가이드" 버튼용. 아무 장에서나 ESC로 닫기 가능
         public static bool OpenReview() {
             var overlay = GetOrCreate();
             return overlay != null && overlay.Open(KeyGuideOpenMode.Review);
@@ -72,7 +72,7 @@ namespace LDY.KeyGuide {
             _warnedData = false;
             _warnedSkin = false;
             Closed = null;
-            // EntryBusy는 Title 쪽이 BeforeSceneLoad에서 다시 넣는다
+            // EntryBusy는 Title 쪽이 BeforeSceneLoad에서 다시 주입
         }
 
         private static KeyGuideOverlay GetOrCreate() {
@@ -109,7 +109,7 @@ namespace LDY.KeyGuide {
             if (_instance == this) _instance = null;
         }
 
-        // 다른 씬으로 넘어가면 기다리던 첫 실행 표시는 취소하고, 열려 있던 창은 "봤음" 저장 없이 닫는다(다음에 다시 뜬다).
+        // 다른 씬으로 넘어가면 대기 중인 첫 실행 표시 취소, 열린 창은 "봤음" 저장 없이 닫음(다음에 다시 뜸)
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode) {
             if (mode != LoadSceneMode.Single) return;
             _pendingFirstRun = false;
@@ -177,7 +177,7 @@ namespace LDY.KeyGuide {
             _nextFlash.Clear();
             _openedAt = Time.unscaledTimeAsDouble;
             _open = true;
-            KeyGuideView.ClearSelection(); // 뒤 화면 버튼이 선택된 채로 Enter/Space 제출을 받지 않게
+            KeyGuideView.ClearSelection(); // 뒤 화면 버튼이 선택된 채 Enter/Space 제출을 받지 않게
             _scaler.scaleFactor = PauseScale.Factor(Screen.width, Screen.height);
             _canvas.gameObject.SetActive(true);
             _view.Root.SetActive(true);
@@ -204,7 +204,7 @@ namespace LDY.KeyGuide {
             if (completed) Closed?.Invoke();
         }
 
-        // keyboard: 방향키로 움직였으면 해당 화살표를 잠깐 눌림으로 보인다. 끝에서는 무시(눌림도 안 보인다).
+        // 방향키 이동이면 화살표를 잠깐 눌림으로. 끝에선 무시(눌림도 안 보임)
         private void Step(int direction, double now, bool keyboard) {
             if (!_open || !_pager.Move(direction)) return;
             if (keyboard) (direction < 0 ? _previousFlash : _nextFlash).Trigger(now, _skin.pressSeconds);
@@ -256,7 +256,7 @@ namespace LDY.KeyGuide {
             return true;
         }
 
-        // 마우스로 누르려면 EventSystem이 필요하다. 씬에 없을 때만 임시로 만들고, 다른 것이 생기거나 닫히면 없앤다.
+        // 마우스 클릭엔 EventSystem 필요. 씬에 없을 때만 임시 생성, 다른 게 생기거나 닫히면 제거
         private void UpdateEventSystem(bool needed) {
             var current = EventSystem.current;
             if (!needed || (current != null && current != _ownEventSystem)) {

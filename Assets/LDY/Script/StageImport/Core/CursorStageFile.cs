@@ -13,7 +13,7 @@ namespace LDY.StageImport.Core {
         public string Text { get; }
     }
 
-    // 툴 원본 그대로. cells·darkMask는 행 우선, y=0이 맨 위.
+    // 툴 원본 그대로. cells·darkMask는 행 우선, y=0이 맨 위
     public sealed class ToolStage {
         public ToolStage(string id, string name, int width, int height, IReadOnlyList<string> cells,
             IReadOnlyList<int> darkMask, IReadOnlyList<ToolNote> notes, string memo, bool dark, string status) {

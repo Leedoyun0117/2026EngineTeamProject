@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.EndingEditor {
-    // LDY/Ending 메뉴. 순서: Create Ending Assets(처음 한 번, 이후엔 빈 칸 채우기) → Play 중 Play Credits Preview → 필요하면 Reset Ending Seen.
+    // 순서: Create Ending Assets(최초 1회, 이후엔 빈 칸 채우기) → Play 중 Play Credits Preview → 필요 시 Reset Ending Seen
     internal static class EndingMenu {
         private const string Root = "LDY/Ending/";
 

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Script {
-    // 보조 화면은 한 번에 하나만 연다. 닫는 프레임에는 메뉴 입력을 막아 닫기와 실행이 겹치지 않게 한다.
+    // 보조 화면은 한 번에 하나. 닫는 프레임엔 메뉴 입력을 막아 닫기·실행 겹침 방지
     public class SubScreenController : MonoBehaviour, IMenuBlocker {
         [SerializeField] private SubScreenPanel[] panels;
 
@@ -31,7 +31,7 @@ namespace LDY.Script {
             if (_current != null)
                 return false;
 
-            // 열 수 없는 화면이면 _current를 잡지 않아 빈 창이 열린 채 ESC로만 닫히는 상태를 막는다.
+            // 못 여는 화면이면 _current를 안 잡음 → 빈 창이 열린 채 ESC로만 닫히는 상태 방지
             if (screen is SubScreenPanel panel && !panel.CanOpen)
                 return false;
 

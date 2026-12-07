@@ -2,9 +2,9 @@ using LDY.Flow;
 using UnityEngine;
 
 namespace LDY.Ending {
-    // SceneFlow의 엔딩 진입 지점(IEndingEntry)에 끼우는 구현: 크레딧을 흘린 뒤 선택 화면으로 돌아간다.
-    // 스위치가 꺼졌거나 설정이 없으면 기본 동작(선택 화면 복귀)에 넘긴다. 크레딧 내용이 비었거나 시작하지 못하면 false →
-    // SceneFlow가 선택 화면 복귀로 폴백한다.
+    // SceneFlow 엔딩 진입점(IEndingEntry) 구현: 크레딧 후 선택 화면 복귀
+    // 스위치 꺼짐·설정 없음이면 기본 동작으로 넘김. 내용이 비었거나 시작 실패면 false →
+    // SceneFlow가 선택 화면 복귀로 폴백
     internal sealed class CreditsEnding : IEndingEntry {
         private readonly SceneFlow _flow;
         private readonly ReturnToSelectEnding _fallback;
@@ -27,13 +27,13 @@ namespace LDY.Ending {
         }
     }
 
-    // 스스로 SceneFlow에 등록한다. 이 폴더를 지우면 등록이 사라지고 SceneFlow는 기본 동작으로 돌아간다.
+    // 자가 등록 방식 - 이 폴더를 지우면 등록이 빠지고 SceneFlow는 기본 동작으로 돌아감
     internal static class CreditsInstaller {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Install() => EndingEntries.Factory = flow => new CreditsEnding(flow);
     }
 
-    // 에디터 Preview 메뉴용 공개 창구. 기록은 건드리지 않는다. 스위치(enabled)와 무관하게 재생한다.
+    // 에디터 Preview 메뉴용. 기록 안 건드림, enabled와 무관하게 재생
     public static class CreditsPreview {
         public static bool IsPlaying => CreditsRoll.Current != null;
 

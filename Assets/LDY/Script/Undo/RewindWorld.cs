@@ -6,14 +6,14 @@ using Unity.Cinemachine;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 위치 복귀가 월드에서 하는 일: 안전 위치 조건 읽기, 도착 지점 검사, 실제 이동.
-    // 팀원 코드는 읽기만 한다(플레이어 몸은 LDY MotionReadouts로 얻고, 줄·상자 해제는 LDY 쪽 코드와 공개 관절만 만진다).
+    // 안전 위치 조건 읽기, 도착 지점 검사, 실제 이동
+    // 팀원 코드는 읽기만(몸은 LDY MotionReadouts, 줄·상자 해제는 LDY 코드·공개 관절만)
     internal static class RewindWorld {
         private static readonly List<Collider2D> Own = new List<Collider2D>(8);
         private static readonly List<Collider2D> Overlaps = new List<Collider2D>(16);
         private static readonly List<RaycastHit2D> Hits = new List<RaycastHit2D>(8);
 
-        // 플레이어 몸의 단단한 콜라이더를 합친 상자. 없으면 false.
+        // 없으면 false
         public static bool TryBounds(Rigidbody2D body, out Bounds bounds) {
             bounds = default;
             var found = false;
@@ -48,7 +48,6 @@ namespace LDY.Script {
             return new SpotFacts(readout.IsGrounded, overlapping, moving, dynamicGround, hazard, alt, dying, locked, frozen, false);
         }
 
-        // 도착 지점에서 플레이어 상자가 다른 단단한 콜라이더와 겹치는가.
         public static bool IsDestinationFree(Rigidbody2D body, SafeSpot spot, RewindTuning t) {
             if (!TryBounds(body, out var bounds)) return true;
             var delta = new Vector2(spot.X, spot.Y) - body.position;
@@ -72,7 +71,7 @@ namespace LDY.Script {
             NotifyCameras(transform, delta);
         }
 
-        // 매달린 줄을 놓는다. 컴포넌트를 껐다 켜면 OnDisable이 매달려 있을 때만 강제 해제하고 입력을 다시 연다(LDY 코드).
+        // 껐다 켜면 OnDisable이 매달린 경우만 강제 해제 + 입력 복구(LDY 코드)
         private static void ReleaseRopes() {
             foreach (var rope in UnityEngine.Object.FindObjectsByType<RopeHangController>(FindObjectsSortMode.None)) {
                 if (!rope.isActiveAndEnabled) continue;
@@ -81,7 +80,7 @@ namespace LDY.Script {
             }
         }
 
-        // 잡고 있던 상자를 놓는다. 관절만 끊는다(상자 질량은 태영 코드가 C를 놓을 때 되돌린다).
+        // 관절만 끊음(상자 질량은 태영 코드가 C를 놓을 때 복구)
         private static void ReleaseBox() {
             var joint = DragAssist.Joint;
             if (joint != null && joint.enabled) {
@@ -94,7 +93,7 @@ namespace LDY.Script {
             DragAssist.Carry.Release();
         }
 
-        // Cinemachine에 "타겟이 순간이동했다"를 알려 카메라가 튀거나 한참 따라가지 않게 한다.
+        // 타겟 순간이동을 알려서 카메라가 튀거나 한참 따라가는 것 방지
         private static void NotifyCameras(Transform player, Vector2 delta) {
             foreach (var cam in UnityEngine.Object.FindObjectsByType<CinemachineCamera>(FindObjectsSortMode.None)) {
                 var follow = cam.Follow;
@@ -143,7 +142,7 @@ namespace LDY.Script {
             moving = false;
             dynamicGround = false;
 
-            // 발판에 자식으로 붙어 있으면(PlayerBlockFollow) 움직이는 발판 위다.
+            // 발판 자식(PlayerBlockFollow)이면 움직이는 발판 위
             var parent = body.transform.parent;
             if (parent != null && HasTag(parent.gameObject, t.MovingTags)) moving = true;
 

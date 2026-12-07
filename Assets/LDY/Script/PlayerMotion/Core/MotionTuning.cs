@@ -1,5 +1,5 @@
 namespace LDY.PlayerMotion.Core {
-    // 거리 단위는 칸(1유닛), 시간 단위는 초.
+    // 거리 단위 칸(1유닛), 시간 단위 초
     public readonly struct MotionTuning {
         public static readonly MotionTuning Default = new MotionTuning(
             maxSpeed: 5.5f, accelTime: 0.08f, decelTime: 0.05f, airAccelMultiplier: 0.65f,

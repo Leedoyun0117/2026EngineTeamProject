@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Script {
-    // 씬의 옛 플레이어 인스턴스 하나를 최종본으로 바꿀 때 옮길 것과 옮기지 않을 것.
+    // 옛 인스턴스 → 최종본 교체 시 옮길 것/안 옮길 것
     internal sealed class SwapPlan {
         public GameObject Instance { get; private set; }
         public string Source { get; private set; }

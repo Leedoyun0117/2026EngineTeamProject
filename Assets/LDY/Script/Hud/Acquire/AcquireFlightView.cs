@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Hud {
-    // 날아가는 능력 아이콘. 위치는 부모 기준 정수 픽셀, 크기는 정수 배율(회전·보간 없음).
+    // 날아가는 능력 아이콘. 위치는 부모 기준 정수 px, 크기는 정수 배율(회전·보간 없음)
     public sealed class AcquireFlightView : MonoBehaviour {
         [SerializeField] private Image icon;
 

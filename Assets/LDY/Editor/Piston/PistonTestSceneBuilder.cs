@@ -7,7 +7,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace LDY.PistonEditor {
-    // 바닥(y=0)·천장(y=8) 사이에 피스톤 셋: 1x1 / 2x2(축소하면 1칸 틈) / 4x3 거대(아래 상자 위에서 멈춤). 새 씬으로 만들어 저장한다.
+    // 바닥(y=0)~천장(y=8) 사이 피스톤 3개: 1x1 / 2x2(축소 시 1칸 틈) / 4x3 거대(아래 상자 위에서 정지). 새 씬으로 저장
     internal static class PistonTestSceneBuilder {
         private const float CeilingY = 8f;
         private const float RodLength = 1f;

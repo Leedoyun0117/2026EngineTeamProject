@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 플레이어 하나의 값을 루트 기준 월드 단위로 읽는다. 아무것도 바꾸지 않는다.
+    // 루트 기준 월드 단위로 읽기만 함
     internal sealed class PlayerProbe {
         private readonly GameObject _root;
 

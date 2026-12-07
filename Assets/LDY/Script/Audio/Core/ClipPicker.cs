@@ -1,7 +1,7 @@
 namespace LDY.Audio.Core {
-    // 여러 클립 중 하나를 고르는 순수 로직. 직전과 같은 클립은 피한다(클립이 둘 이상일 때).
+    // 클립이 둘 이상이면 직전 클립은 피함
     public static class ClipPicker {
-        // roll은 [0,1) 난수. last는 직전에 고른 인덱스(없으면 -1). count가 0이면 -1.
+        // roll은 [0,1) 난수, last는 직전 인덱스(없으면 -1). count 0이면 -1
         public static int Pick(int count, int last, float roll) {
             if (count <= 0)
                 return -1;

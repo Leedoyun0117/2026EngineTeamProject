@@ -5,8 +5,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 교체한 인스턴스의 씬 오버라이드 정리. 임포터가 원본 그림을 늘리려고 씬에 남긴 크기 값(Tiled size, 콜라이더 size·offset)은
-    // Variant가 그림 크기를 정하는 부품(ArtBounds·TileOriginalWidth)에서는 틀린 값이라 되돌린다. 색(m_Color) 등 다른 오버라이드는 둔다.
+    // 교체 인스턴스의 씬 오버라이드 정리. 임포터가 원본 그림 늘리려고 남긴 크기(Tiled size, 콜라이더 size·offset)는
+    // Variant가 그림 크기를 정하는 부품(ArtBounds·TileOriginalWidth)에선 틀린 값이라 원복. 색(m_Color) 등은 유지
     internal static class SizeOverrides {
         private static readonly string[] RendererProps = { "m_DrawMode", "m_Size", "m_SpriteTilingProperty" };
         private static readonly string[] ColliderProps = { "m_Size", "m_Offset" };
@@ -26,8 +26,8 @@ namespace LDY.StageImportEditor {
         }
 
         // ---------- TiledKeepSceneSize(문): 씬 크기 유지 ----------
-        // 원본은 스케일 (1, 3.03)에 Tiled size·콜라이더 size를 씬에 덮어써 둔 상태. Variant는 스케일 1이라 그대로 두면 3.03배 작아진다.
-        // 교체 전 월드 크기를 재 두었다가, 교체 뒤 새 스케일 기준으로 같은 월드 크기가 되도록 다시 넣는다(되돌리지 않음).
+        // 원본은 스케일 (1, 3.03) + Tiled size·콜라이더 size 씬 오버라이드 상태. Variant는 스케일 1이라 그대로면 3.03배 작아짐
+        // 교체 전 월드 크기를 재 두고, 교체 후 새 스케일 기준으로 같은 월드 크기가 되게 다시 기록(원복 아님)
         public sealed class WorldSize {
             public string Path;
             public Vector2 Renderer;
@@ -76,7 +76,7 @@ namespace LDY.StageImportEditor {
             return lines.Count == 0 ? null : $"{instance.name} @({instance.transform.position.x:0.##},{instance.transform.position.y:0.##}): 씬 크기 유지 {string.Join(", ", lines)}칸 (스케일 1 기준 Tiled size로 환산)";
         }
 
-        // 그림 범위 = 콜라이더 범위인지(월드 단위, 회전 없음 가정). 문 Dry Run 검증.
+        // 문 Dry Run 검증용. 그림 범위 = 콜라이더 범위인지(월드 단위, 회전 없다고 가정)
         public static bool ArtMatchesCollider(GameObject instance, WorldObjectCell cell, out string why) {
             why = null;
             foreach (var part in KeepParts(cell)) {
@@ -101,7 +101,7 @@ namespace LDY.StageImportEditor {
         private static Vector2 Div(Vector2 a, Vector2 b) => new Vector2(a.x / Mathf.Max(b.x, 1e-4f), a.y / Mathf.Max(b.y, 1e-4f));
         private static bool Near(Vector2 a, Vector2 b) => (a - b).sqrMagnitude <= 1e-4f;
 
-        // 부품 렌더러에 색 오버라이드가 있으면 그대로 유지(같은 인스턴스라 교체 뒤에도 남는다), 없으면 Variant 색(흰색).
+        // 색 오버라이드 있으면 유지(같은 인스턴스라 교체 후에도 남음), 없으면 Variant 색(흰색)
         public static string ColorSummary(IEnumerable<GameObject> instances, WorldObjectCell cell) {
             var kept = new List<string>();
             var white = new List<string>();
@@ -121,7 +121,7 @@ namespace LDY.StageImportEditor {
 
         private static IEnumerable<string> RevertProps(Component component, IEnumerable<string> roots) {
             foreach (var root in roots) {
-                // 되돌릴 때마다 새로 읽는다(앞의 되돌림으로 직렬화 상태가 바뀜).
+                // 앞선 원복으로 직렬화 상태가 바뀌니 매번 새로 읽어야 함
                 var prop = new SerializedObject(component).FindProperty(root);
                 if (prop == null || !prop.prefabOverride) continue;
                 PrefabUtility.RevertPropertyOverride(prop, InteractionMode.AutomatedAction);

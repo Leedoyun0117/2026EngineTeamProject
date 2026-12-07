@@ -3,8 +3,8 @@ using TMPro;
 using UnityEngine;
 
 namespace LDY.Ending {
-    // 엔딩(크레딧) 스위치와 연출 값. Resources/LDY/Ending/EndingSettings 에 하나만 둔다(LDY/Ending/Create Ending Assets).
-    // enabled를 끄거나 이 에셋이 없으면 크레딧 없이 지금까지처럼 선택 화면으로 돌아간다.
+    // Resources/LDY/Ending/EndingSettings 에 하나만(LDY/Ending/Create Ending Assets)
+    // enabled 꺼짐 or 에셋 없음이면 크레딧 없이 기존처럼 선택 화면 복귀
     [CreateAssetMenu(menuName = "LDY/Ending/Ending Settings", fileName = "EndingSettings")]
     public sealed class EndingSettings : ScriptableObject {
         public const string ResourcePath = "LDY/Ending/EndingSettings";
@@ -39,7 +39,7 @@ namespace LDY.Ending {
 
         public static EndingSettings Load() => Resources.Load<EndingSettings>(ResourcePath);
 
-        // 앞의 기다림(delay)은 SceneFlow가 넘겨주는 클리어 뒤 대기 시간이다.
+        // delay는 SceneFlow가 넘겨주는 클리어 후 대기 시간
         public CreditsTimeline BuildTimeline(float delaySeconds, float scrollDistance) => new CreditsTimeline(
             delaySeconds, blackoutSeconds, CreditsLook.ScrollSeconds(scrollDistance, scrollPixelsPerSecond),
             endHoldSeconds, fadeOutSeconds);

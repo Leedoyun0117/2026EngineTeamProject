@@ -10,9 +10,9 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Script {
-    // Z 입력 → 안전한 이전 위치로 복귀(능력 되돌리기는 기능에서 제외했다).
-    // 런타임에 한 번 만들어 씬을 넘어 남는다(씬·프리팹 수정 없음). 실행 순서를 늦춰 같은 프레임의 능력 입력이 먼저 기록되게 하고,
-    // Z는 한 프레임 미뤄서 처리한다. 플레이어 몸은 LDY MotionReadouts로 얻는다(SkillManager가 없는 씬에서도 위치 복귀는 된다).
+    // Z → 안전한 이전 위치로 복귀(능력 되돌리기는 제외됨)
+    // 런타임 1회 생성 + 씬 유지(씬·프리팹 수정 없음). 실행 순서를 늦춰 같은 프레임 능력 입력이 먼저 기록되게,
+    // Z는 한 프레임 미룸. 몸은 LDY MotionReadouts로 얻음(SkillManager 없는 씬에서도 위치 복귀 가능)
     [DefaultExecutionOrder(1000)]
     public sealed class UndoRunner : MonoBehaviour {
         private const float ToastSeconds = 1.6f;
@@ -165,7 +165,7 @@ namespace LDY.Script {
                 return;
             }
 
-            // Z는 안전한 이전 위치로 복귀만 한다. 능력 되돌리기(UndoService/UndoExecutors/UndoLedger)는 사용 안 함.
+            // 위치 복귀만. 능력 되돌리기(UndoService/UndoExecutors/UndoLedger)는 미사용
             RewindPosition(readout.Body);
         }
 
@@ -204,7 +204,7 @@ namespace LDY.Script {
                 return;
             }
 
-            // HUD가 씬에 없을 때(에디터·개발 빌드): 화면 위쪽에 잠깐 글자로 보여 "아무 반응 없음"을 막는다.
+            // HUD 없을 때(에디터·개발 빌드) 화면 위쪽 임시 글자로 "무반응" 방지
             UndoDbg.Log($"HudToasts 없음 → 임시 글자로 표시: {toast}");
             _fallbackText = toast;
             _fallbackUntil = Time.unscaledTime + ToastSeconds;
@@ -220,9 +220,9 @@ namespace LDY.Script {
 
     }
 
-    // 효과음 자리. 새 소리 파일이 생기면 여기 몇 줄만 바꾼다(SoundBank 재빌드가 필요한 새 SfxKey는 만들지 않았다).
+    // 효과음 자리. 새 소리 생기면 여기만 수정(SoundBank 재빌드가 필요한 새 SfxKey는 안 만듦)
     internal static class UndoSounds {
-        public const SfxKey Done = SfxKey.AbilityTab;     // 사용 안 함(능력 되돌리기 성공용)
+        public const SfxKey Done = SfxKey.AbilityTab; // 미사용(능력 되돌리기 성공용)
         public const SfxKey Rewound = SfxKey.AltReturn;   // 위치 복귀 성공
         public const SfxKey Denied = SfxKey.MenuClick;    // 거부
     }

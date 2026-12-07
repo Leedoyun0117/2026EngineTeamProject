@@ -1,8 +1,8 @@
 using UnityEngine;
 
 namespace LDY.Script {
-    // 스테이지 타이머를 화면에 보일지(설정 창의 "타이머 켜기/끄기"). 기본은 켜짐. 저장 키는 다른 설정과 같은 Settings.* 묶음.
-    // 꺼도 시간은 센다. 보이는 것만 달라진다.
+    // 설정 창 "타이머 켜기/끄기". 기본 켜짐. 저장 키는 다른 설정과 같은 Settings.* 묶음
+    // 꺼도 시간은 셈, 표시만 다름
     public static class StageTimerOption {
         public const string PrefKey = "Settings.ShowStageTimer";
 

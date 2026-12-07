@@ -8,36 +8,36 @@ using UnityEngine.SceneManagement;
 
 namespace LDY.StageImportEditor {
     internal sealed class SignalLinkResult {
-        // 묶음 이름 → 한 줄("블록 N개 → 부모 → 스위치(이름·위치·거리) [상태] · 처음 켜짐/꺼짐").
+        // 묶음 이름 → 요약 한 줄("블록 N개 → 부모 → 스위치(이름·위치·거리) [상태] · 초기 켜짐/꺼짐")
         public readonly Dictionary<string, string> PerGroup = new Dictionary<string, string>();
 
-        // 영역과 상관없는 줄(이 씬 스위치·버튼의 door 동작, 신호 중계 계획, 기존 "사라지는 블록" 묶음 계획).
+        // 영역과 무관한 줄(스위치·버튼 door 동작, 신호 중계 계획, 기존 "사라지는 블록" 묶음 계획)
         public readonly List<string> Extra = new List<string>();
         public bool Changed;
         public string Error;
     }
 
-    // 신호 묶음(SignalGroup_*) → 가장 가까운 HES 스위치·버튼의 door 필드(ButtonBox는 receiver 목록). 배정 규칙: SignalLinkRules.
-    // 나타남 영역은 신호 중계(SignalRelay, 규칙: SignalRelayRules)로 연결한다: 버튼 → 중계 → 켜질 묶음(나타남) + 끄면 꺼질 묶음(연한 블록, 같은 버튼의 버튼 문).
-    // 이미 다른 오브젝트가 들어 있는 필드는 덮어쓰지 않는다. 씬 인스턴스 필드만 바꾸고 HES 프리팹·코드는 건드리지 않는다.
+    // SignalGroup_* → 가장 가까운 HES 스위치·버튼 door(ButtonBox는 receiver 목록). 배정 규칙은 SignalLinkRules
+    // 나타남 영역은 SignalRelay로 연결(규칙: SignalRelayRules): 버튼 → 중계 → 켤 묶음(나타남) + 끌 묶음(연한 블록, 같은 버튼의 버튼 문)
+    // 이미 찬 필드는 유지. 씬 인스턴스 필드만 수정, HES 프리팹·코드는 손대지 않음
     internal static class SignalGroupLinker {
         private static readonly (string type, SignalSourceKind kind, string field)[] Types = {
             ("HES.Script.Object.Switch", SignalSourceKind.Switch, "door"),
             ("LDY.LockSwitch.HorizontalLockSwitch", SignalSourceKind.Switch, "door"),
             ("HES.Script.Object.NormalButton", SignalSourceKind.NormalButton, "door"),
-            // 1-5 상자 전용 버튼: 필드 이름은 NormalButton과 같은 door라 같은 종류로 다룬다.
+            // 필드명이 NormalButton과 같은 door라 같은 종류로 처리
             ("LDY.BoxButton.BoxOnlyButton", SignalSourceKind.NormalButton, "door"),
             ("HES.Script.Object.LongPressButton", SignalSourceKind.LongPressButton, "door"),
             ("HES.Script.Object.ButtonBox", SignalSourceKind.ButtonBox, "receiver")
         };
 
-        // CustomPlacer가 만든 기존 묶음("{custom 이름}_group") 중 사라지는 블록.
+        // CustomPlacer가 만든 기존 묶음("{custom 이름}_group") 중 사라지는 블록
         private const string ExistingGroupSuffix = "_group";
 
-        // 씬의 스위치·버튼 수(버튼문 영역 묶기 규칙 AreaBundleRules가 쓴다).
+        // AreaBundleRules(버튼문 영역 묶기)에서 사용
         public static int CountSources(Scene scene) => FindSources(scene).Count;
 
-        // 묶음 하나(같은 부모를 쓰는 영역 보고서를 합친 것).
+        // 같은 부모를 쓰는 영역 보고서를 합친 단위
         private sealed class Bundle {
             public string GroupName;
             public AreaFillKind Kind;
@@ -48,7 +48,7 @@ namespace LDY.StageImportEditor {
             public readonly List<GridRect> Pieces = new List<GridRect>();
         }
 
-        // 중계에 넣을 묶음 하나. Go는 Dry Run에서는 아직 없을 수 있다.
+        // Dry Run에선 Go가 아직 없을 수 있음
         private sealed class Item {
             public RelayMember Member;
             public GameObject Go;
@@ -59,9 +59,9 @@ namespace LDY.StageImportEditor {
             var result = new SignalLinkResult();
             var bundles = Bundles(reports);
             var allExisting = ExistingGroups(scene);
-            // 고정 연결(SignalFixedLinks, 1-5)에 걸리는 기존 "사라지는 블록" 묶음은 버튼 중계에 넣지 않고 정해 둔 스위치·버튼에 직접 연결한다.
-            // 같은 "사라지는 블록_group" 하나에 서로 다른 스위치·버튼이 맡을 덩어리가 섞여 있을 수 있어(1-5: 드래그 UI 앞 + 자르기 UI 앞),
-            // 고정 연결에 걸리는 덩어리는 SignalGroup_ 하위 묶음으로 갈라 각각 잇는다. 이미 갈라져 있으면 그대로 쓴다.
+            // 고정 연결(SignalFixedLinks, 1-5)에 걸리는 기존 "사라지는 블록" 묶음은 버튼 중계 말고 지정 스위치·버튼에 직접 연결
+            // 한 "사라지는 블록_group" 안에 서로 다른 스위치가 맡을 덩어리가 섞여 있을 수 있어서(1-5: 드래그 UI 앞 + 자르기 UI 앞)
+            // 해당 덩어리는 SignalGroup_ 하위 묶음으로 쪼개 각각 연결. 이미 쪼개져 있으면 재사용
             var pinnedExisting = new List<(GameObject sub, GameObject holder, string name, List<GridPoint> cells, (float x, float y) pin)>();
             var existing = new List<(GameObject go, List<GridPoint> cells)>();
             foreach (var (go, cells) in allExisting) {
@@ -106,7 +106,7 @@ namespace LDY.StageImportEditor {
                 (float x, float y)? pick = stageId != null && SignalRelayRules.ButtonPicks.TryGetValue(stageId, out var p) ? p : ((float, float)?)null;
                 relay = SignalRelayRules.Plan(SignalRelayRules.RelayName(stageId ?? scene.name), members, sources, claimed, pick);
 
-                // 같은 버튼이 가장 가까운 버튼 문·사라짐 묶음은 같은 중계가 끈다(버튼 door는 하나뿐).
+                // 버튼 door가 하나뿐이라, 같은 버튼이 가장 가까운 버튼 문·사라짐 묶음은 같은 중계가 끔
                 foreach (var b in bundles.Where(b => b.Kind != AreaFillKind.AppearDoor)) {
                     var request = Request(b, stageId);
                     if (!SignalRelayRules.JoinsRelay(request, relay, sources)) continue;
@@ -157,7 +157,7 @@ namespace LDY.StageImportEditor {
                 result.Extra.AddRange(DescribeRelay(relay, items, apply));
             }
 
-            // 신호가 가면 사라지는 기존 묶음: 중계에 들어가지 않은 것은 계획만(자동 적용 안 함). 위 배정이 차지한 스위치는 그대로 본다.
+            // 신호 가면 사라지는 기존 묶음 중 중계에 안 들어간 것은 계획만(자동 적용 안 함). 위 배정이 차지한 스위치는 반영
             if (relay == null || relay.Status == SignalLinkStatus.NeedsUser) {
                 foreach (var (go, cells) in existing) {
                     var request = new SignalRequest(go.name, AreaFillKind.DisappearDoor, cells.Select(GridRect.Cell).ToList());
@@ -238,7 +238,7 @@ namespace LDY.StageImportEditor {
             else yield return "  ※ 가장 가까운 버튼을 골랐다. 맞는지 확인한 뒤 Apply";
         }
 
-        // Imported Areas 아래 중계 오브젝트(없으면 만들고 SignalRelay 컴포넌트). 묶음 목록에 빠진 것만 넣고 처음 상태를 맞춘다.
+        // Imported Areas 아래 중계(없으면 생성 + SignalRelay). 빠진 묶음만 추가하고 초기 상태 맞춤
         private static GameObject EnsureRelay(Scene scene, RelayPlan relay, List<Item> items, SignalLinkResult result) {
             var root = scene.GetRootGameObjects().FirstOrDefault(r => r.name == AreaFiller.RootName);
             if (root == null) {
@@ -266,7 +266,7 @@ namespace LDY.StageImportEditor {
             var dirty = false;
             foreach (var item in items) {
                 if (item.Go == null) continue;
-                // 중계가 묶음 안에 있으면 자기를 끄다가 같이 꺼진다.
+                // 중계가 묶음 안에 있으면 묶음 끌 때 자기도 같이 꺼지는 문제 방지
                 if (go.transform.IsChildOf(item.Go.transform)) {
                     Fail(result, $"{relay.RelayName}: {item.Go.name} 아래에 있어 안 됨");
                     continue;
@@ -373,7 +373,7 @@ namespace LDY.StageImportEditor {
         private static bool Contains(MonoBehaviour component, SignalSourceKind kind, GameObject group) =>
             Values(component, kind, out _, out _).Contains(group);
 
-        // 빈 필드에만 넣는다(배정 규칙이 이미 걸렀다). 목록이면 빈 칸을 지우고 하나 넣는다(빈 칸은 ButtonBox가 null.SetActive로 예외).
+        // 빈 필드에만(배정 규칙에서 이미 거름). 목록이면 빈 칸 정리 후 추가 - 빈 칸은 ButtonBox에서 null.SetActive 예외
         private static void Link(MonoBehaviour component, SignalSourceKind kind, GameObject group) {
             Values(component, kind, out var so, out var prop);
             if (prop == null) return;
@@ -389,7 +389,7 @@ namespace LDY.StageImportEditor {
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // 씬 어디든 "{이름}_group"이고 이름이 사라지는 블록 규칙에 맞는 것. 칸 = 자식 위치를 내림.
+        // 씬 전체에서 "{이름}_group"이면서 사라지는 블록 규칙에 맞는 것. 칸 = 자식 위치 내림
         private static List<(GameObject go, List<GridPoint> cells)> ExistingGroups(Scene scene) {
             var list = new List<(GameObject, List<GridPoint>)>();
             foreach (var root in scene.GetRootGameObjects())
@@ -400,7 +400,7 @@ namespace LDY.StageImportEditor {
                 if (kind != AreaFillKind.DisappearDoor || t.childCount == 0) continue;
                 var cells = new HashSet<GridPoint>();
                 foreach (Transform child in t) {
-                    // 이미 갈라 둔 하위 묶음(SignalGroup_…)은 그 안의 인스턴스를 센다.
+                    // 이미 쪼갠 하위 묶음(SignalGroup_…)은 내부 인스턴스로 카운트
                     if (child.name.StartsWith(AreaFillRules.GroupPrefix)) {
                         foreach (Transform inner in child)
                             cells.Add(new GridPoint(Mathf.FloorToInt(inner.position.x), Mathf.FloorToInt(inner.position.y)));
@@ -418,7 +418,7 @@ namespace LDY.StageImportEditor {
         private static string CellBox(List<GridPoint> c) =>
             $"x{c.Min(q => q.X)}~{c.Max(q => q.X)} y{c.Min(q => q.Y)}~{c.Max(q => q.Y)}";
 
-        // 덩어리 하나의 하위 묶음 이름(왼쪽 아래 칸 기준이라 다시 실행해도 같다).
+        // 좌하단 칸 기준이라 재실행해도 이름 동일
         private static string SubGroupName(GameObject holder, List<GridPoint> cluster) =>
             $"{AreaFillRules.GroupPrefix}{holder.name}_x{cluster.Min(p => p.X)}_y{cluster.Min(p => p.Y)}";
 
@@ -427,7 +427,7 @@ namespace LDY.StageImportEditor {
             return t != null ? t.gameObject : null;
         }
 
-        // 하위 묶음을 만들고(없으면) 덩어리에 속한 인스턴스를 그 아래로 옮긴다. 월드 위치는 그대로.
+        // 하위 묶음 생성(없으면) 후 덩어리 인스턴스를 그 아래로 이동. 월드 위치 유지
         private static GameObject EnsureSubGroup(GameObject holder, string name, List<GridPoint> cluster, SignalLinkResult result) {
             var sub = FindSubGroup(holder, name);
             if (sub == null) {
@@ -452,7 +452,7 @@ namespace LDY.StageImportEditor {
             return sub;
         }
 
-        // 8방향으로 이어진 칸 덩어리.
+        // 8방향 연결 기준
         private static List<List<GridPoint>> Clusters(List<GridPoint> cells) {
             var left = new HashSet<GridPoint>(cells);
             var result = new List<List<GridPoint>>();

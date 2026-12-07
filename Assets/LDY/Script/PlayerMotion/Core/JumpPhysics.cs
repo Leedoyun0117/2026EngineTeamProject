@@ -26,11 +26,11 @@ namespace LDY.PlayerMotion.Core {
         public static float TimeToApex(float gravity, float velocity) =>
             gravity <= 0f ? 0f : velocity / gravity;
 
-        // 고정 스텝 적분(속도 먼저, 위치 나중)은 최고점이 약 v·dt/2 낮아진다. 그만큼 시작 속도를 올린다.
+        // 고정 스텝 적분(속도 먼저, 위치 나중)은 최고점이 약 v·dt/2 낮아짐. 그만큼 시작 속도 보정
         public static float StepCompensated(float velocity, float gravity, float dt) =>
             velocity + gravity * dt * 0.5f;
 
-        // 최고점 근처 중력 약화로 더 올라가는 높이.
+        // 최고점 근처 중력 약화로 추가로 올라가는 높이
         public static float ApexBonus(float gravity, float apexSpeedThreshold, float apexGravityMultiplier) {
             if (gravity <= 0f || apexSpeedThreshold <= 0f || apexGravityMultiplier <= 0f)
                 return 0f;
@@ -39,7 +39,7 @@ namespace LDY.PlayerMotion.Core {
             return v2 / (2f * gravity * apexGravityMultiplier) - v2 / (2f * gravity);
         }
 
-        // 수평 최고 속도로 같은 높이에 착지할 때까지의 이동 거리(가속 시간 무시).
+        // 가속 시간 무시
         public static float FlatJumpDistance(in MotionTuning t) {
             var launch = t.Launch;
             if (launch.Gravity <= 0f || t.FallGravityMultiplier <= 0f)

@@ -19,7 +19,7 @@ namespace LDY.StageImportEditor {
 
         public StageImportSettings Settings { get; }
 
-        // 실제로 읽은 파일. 설정 경로에 없으면 StageImportPaths.JsonCandidates 중 있는 것.
+        // 설정 경로에 없으면 StageImportPaths.JsonCandidates 중 존재하는 것
         public string JsonPath { get; }
         public CursorStageFile File { get; }
         public AssignmentResult Assignments { get; }

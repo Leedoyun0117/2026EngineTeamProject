@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.StageImport {
-    // 툴 메모 칸. EditorOnly 태그 오브젝트에 붙어 빌드에서 빠진다.
+    // EditorOnly 태그 오브젝트라 빌드 제외
     public sealed class StageNote : MonoBehaviour {
         [SerializeField, TextArea] private string text;
 

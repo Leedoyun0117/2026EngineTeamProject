@@ -7,8 +7,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace LDY.StageFixTools {
-    // 1-5 Opacity Merge의 결과를 칸별 OpacityBlock 프리팹 인스턴스로 되돌린다.
-    // 합친 오브젝트 = 이름이 OpacityBlock_merged_ 로 시작하거나 SlicedBlockArt가 붙은 OpacityBlock. 없으면 "할 일 없음".
+    // 1-5 Opacity Merge 결과를 칸별 OpacityBlock 인스턴스로 원복
+    // 병합 오브젝트 판별: 이름이 OpacityBlock_merged_로 시작하거나 SlicedBlockArt 붙은 OpacityBlock
     internal static class OpacityUnmerger {
         public const string PrefabPath = "Assets/Main/02.Prefabs/SkillBlock/OpacityBlock.prefab";
         private const string MergedPrefix = "OpacityBlock_merged_";
@@ -68,7 +68,7 @@ namespace LDY.StageFixTools {
             return lines;
         }
 
-        // 합친 조각이 덮던 칸 중심들. 콜라이더 크기가 정수가 아니면 건너뛴다.
+        // 콜라이더 크기가 정수가 아니면 스킵
         private static List<Vector2> CellsOf(GameObject piece, out string problem) {
             problem = null;
             var result = new List<Vector2>();
@@ -95,7 +95,7 @@ namespace LDY.StageFixTools {
             return result;
         }
 
-        // 다른 스테이지 보고용: 씬마다 이어진 칸 묶음(적용 안 함). 묶음은 런타임에 자동으로 한 덩어리로 동작한다.
+        // 다른 스테이지는 보고만(적용 안 함). 이어진 묶음은 런타임에 자동으로 한 덩어리 동작
         public static List<string> ReportOtherStages(string exceptPath) {
             var lines = new List<string>();
             var guid = StageFixScenes.GuidOf(PrefabPath);

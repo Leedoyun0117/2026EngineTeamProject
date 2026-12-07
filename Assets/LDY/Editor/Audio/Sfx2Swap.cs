@@ -9,10 +9,9 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.AudioEditor {
-    // 메뉴 LDY/Audio/Swap SFX2 (Dry Run / Apply / Revert)
-    // SoundBank 에셋의 클립 참조만 새 클립으로 바꾼다. 기존 오디오 파일·.meta는 건드리지 않는다.
-    // 매칭: 키가 지금 가리키는 클립의 파일 이름(확장자 제외)과 같은 이름의 새 파일. 같은 이름이 둘 이상이면 애매 → 건드리지 않음.
-    // 볼륨·피치·간격·동시 수는 그대로 둔다(대포 볼륨 40%·0.5초 간격은 SfxTuning 코드에 있어 영향 없음).
+    // SoundBank의 클립 참조만 교체. 원본 오디오·.meta는 그대로 둠
+    // 현재 클립과 파일명(확장자 제외)이 같은 새 파일로 매칭. 동명 파일이 둘 이상이면 애매하니 스킵
+    // 볼륨·피치·간격·동시 수는 유지(대포 40%·0.5초 간격은 SfxTuning 코드 쪽이라 무관)
     public static class Sfx2Swap {
         private const string SourceFolder = "Assets/Main/07.Sounds/SFX 2 음원 - 수정본";
         private const string AudioFolder = "Assets/LDY/Audio";
@@ -23,7 +22,7 @@ namespace LDY.AudioEditor {
         private const float LoudnessFlagDb = 6f;
         private const string Tag = "[SFX2 Swap]";
 
-        // 키에 대응하지 않는 새 파일에 대한 후보 메모(자동 적용하지 않음).
+        // 키에 안 붙는 새 파일 후보 메모용. 자동 적용 안 함
         private static readonly Dictionary<string, string> UnmatchedHints = new Dictionary<string, string> {
             { Norm("이동 사운드"), "후보: Footstep(12, 지금 비어 있음 · 걸음마다 짧게 울리는 키라 긴 루프 파일이면 부적합) / 별도 루프 재생 필요" },
             { Norm("벌 소리"), "후보: 없음. 벌 떼(BeeSwarm)용 SfxKey가 없다 → 키 추가·재생 코드가 필요" }
@@ -74,7 +73,7 @@ namespace LDY.AudioEditor {
             var matches = BuildMatches(bank, sources);
             var certain = matches.Where(m => m.Kind == MatchKind.Certain).ToList();
 
-            // 1) 새 음원 복사(원본 폴더는 유지). 같은 이름이 이미 있으면 그대로 쓴다.
+            // 1) 새 음원 복사. 원본 폴더 유지, 동명 파일 있으면 재사용
             EnsureFolder(DestFolder);
             var copied = new List<string>();
             foreach (var src in sources.Values.SelectMany(v => v)) {
@@ -93,7 +92,7 @@ namespace LDY.AudioEditor {
             foreach (var src in sources.Values.SelectMany(v => v))
                 ApplyImportSettings(DestFolder + "/" + Path.GetFileName(src));
 
-            // 2) 백업: 이미 있는 키는 덮어쓰지 않는다(처음 Apply 전 매핑을 보존).
+            // 2) 백업은 기존 키 덮어쓰기 금지 - 첫 Apply 전 매핑 보존용
             var backup = ReadBackup() ?? new BackupFile { bankPath = BankPath };
             var known = new HashSet<int>(backup.entries.Select(e => e.key));
             foreach (var m in certain) {
@@ -115,7 +114,7 @@ namespace LDY.AudioEditor {
             File.WriteAllText(BackupPath, JsonUtility.ToJson(backup, true), new UTF8Encoding(false));
             AssetDatabase.ImportAsset(BackupPath);
 
-            // 3) 확실한 매칭만 교체.
+            // 3) 확실한 매칭만 교체
             Undo.RecordObject(bank, "Swap SFX2");
             var log = new StringBuilder();
             var changed = 0;
@@ -329,7 +328,7 @@ namespace LDY.AudioEditor {
             }
         }
 
-        // 이미 교체된 키는 백업에서 원래 클립을 찾아 비교한다.
+        // 이미 교체된 키는 백업에서 원래 클립 찾아 비교
         private static string FindOriginalPath(Match m) {
             var be = ReadBackup()?.entries.FirstOrDefault(e => e.key == (int)m.Entry.key);
             if (be == null || be.clipGuids.Count == 0)

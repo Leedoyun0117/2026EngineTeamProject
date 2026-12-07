@@ -4,9 +4,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Audio {
-    // 루프 효과음 하나. 자기 GameObject를 따로 가져서, 주인이 사라져도 페이드아웃을 마친 뒤 스스로 없어진다.
-    // 클립·볼륨·믹서 그룹은 SoundBank 엔트리에서 읽는다(엔트리 volume × masterVolume × Gain).
-    // timeScale 0(일시정지·Alt 정지) 동안은 무음으로 내려가고, 페이드는 실제 시간으로 잰다.
+    // 루프 SFX 하나. 전용 GameObject를 따로 둬서 주인이 사라져도 페이드아웃 끝낸 뒤 스스로 파괴
+    // 클립·볼륨·믹서 그룹은 SoundBank 엔트리 기준(엔트리 volume × masterVolume × Gain)
+    // timeScale 0(일시정지·Alt) 동안은 무음, 페이드는 실시간 기준
     public sealed class SfxLoop : MonoBehaviour {
         private static readonly HashSet<SfxKey> Warned = new HashSet<SfxKey>();
 
@@ -18,17 +18,17 @@ namespace LDY.Audio {
         private bool _started;
 
         public bool Active { get; set; }
-        // 0~1. 거리 감쇠 등 주인이 정하는 배율.
+        // 거리 감쇠 등 주인이 정하는 0~1 배율
         public float Gain { get; set; } = 1f;
         public float FadeIn { get; set; } = 0.05f;
         public float FadeOut { get; set; } = 0.1f;
 
-        // 재생 구간(초). 처음 재생은 StartTime에서 시작하고, LoopEnd(>StartTime)에 닿으면 StartTime으로 돌아간다.
-        // 앞 무음·뒤쪽 빈 구간을 건너뛸 때 쓴다. 멈췄다 다시 켜면 처음으로 되감지 않고 이어서 재생한다.
+        // 첫 재생은 StartTime부터, LoopEnd(>StartTime)에 닿으면 StartTime으로 복귀
+        // 앞 무음·뒤 빈 구간 건너뛰기용. 멈췄다 다시 켜면 되감지 않고 이어서 재생
         public float StartTime { get; set; }
         public float LoopEnd { get; set; }
 
-        // 원본이 너무 작은 클립용 신호 증폭(배율, 1이면 없음). AudioSource.volume은 1이 상한이라 그 위는 필터로 올린다.
+        // 원본이 너무 작은 클립용 증폭 배율(1 = 없음). AudioSource.volume 상한이 1이라 그 위는 필터로 처리
         public float Boost {
             get => _boost != null ? _boost.Gain : 1f;
             set {
@@ -42,7 +42,7 @@ namespace LDY.Audio {
 
         private SfxLoopBoost _boost;
 
-        // 진단용 현재 상태 한 줄.
+        // 진단용 상태 한 줄
         public string DebugState =>
             _source == null
                 ? "source=없음"
@@ -52,7 +52,7 @@ namespace LDY.Audio {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Warned.Clear();
 
-        // 뱅크나 클립이 없으면 null(키마다 한 번만 경고). owner의 씬에 만들어 씬과 함께 정리된다.
+        // 뱅크·클립 없으면 null(키당 경고 1회). owner 씬에 생성돼 씬과 함께 정리됨
         public static SfxLoop Create(SfxKey key, Component owner) {
             var bank = Resources.Load<SoundBank>(SoundBank.ResourcePath);
             if (bank == null || !bank.TryGet(key, out var entry) || entry.clips == null || entry.clips.Length == 0 || entry.clips[0] == null) {
@@ -91,7 +91,7 @@ namespace LDY.Audio {
                       $"group={(bank.mixerGroup != null ? bank.mixerGroup.name : "없음")}");
         }
 
-        // 페이드아웃 후 스스로 파괴. 이후 Active는 무시된다.
+        // 페이드아웃 후 자가 파괴. 이후 Active는 무시
         public void Release() {
             _released = true;
             Active = false;
@@ -108,7 +108,7 @@ namespace LDY.Audio {
             if (_current > 0f) {
                 if (!_started) {
                     _source.Play();
-                    // Play() 뒤에 time을 정해야 그 위치에서 시작한다.
+                    // Play() 다음에 time을 줘야 그 위치에서 시작함
                     if (StartTime > 0f && StartTime < _source.clip.length)
                         _source.time = StartTime;
                     _started = true;
@@ -130,7 +130,7 @@ namespace LDY.Audio {
             }
         }
 
-        // 구간 끝을 넘었거나 클립 끝에서 자연스럽게 0으로 돌았으면 StartTime으로.
+        // 구간 끝을 넘었거나 클립 끝에서 자연스럽게 0으로 돌았으면 StartTime으로
         private void KeepInRange() {
             if (!_source.isPlaying || StartTime <= 0f && LoopEnd <= 0f)
                 return;

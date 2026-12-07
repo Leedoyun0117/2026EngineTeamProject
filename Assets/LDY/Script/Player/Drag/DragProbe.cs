@@ -8,8 +8,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LDY.Script {
-    // F2 "드래그" 탭이 열려 있을 때만 매 물리 스텝을 기록한다. DragAssist가 세 시점에 부른다:
-    // BeforeCarry(이동 코드가 속도를 넣은 직후) → AfterCarry(보정 후) → AfterPhysics(물리 스텝 뒤).
+    // F2 "드래그" 탭 열려 있을 때만 기록. DragAssist가 세 시점에 호출:
+    // BeforeCarry(속도 대입 직후) → AfterCarry(보정 후) → AfterPhysics(물리 스텝 뒤)
     public static class DragProbe {
         public const int Capacity = 300;
 
@@ -41,7 +41,7 @@ namespace LDY.Script {
         public static int Count => Rows.Count;
         public static readonly Hints Seen = new Hints();
 
-        // 탭이 그려지는 동안만 기록한다.
+        // 탭이 그려지는 동안만 기록
         public static void MarkOpen() => _lastOpenFrame = Time.frameCount;
         private static bool Recording => !Paused && Time.frameCount - _lastOpenFrame < 10;
 
@@ -146,7 +146,7 @@ namespace LDY.Script {
                 Rows.RemoveFirst();
         }
 
-        // 태영 DragSkill_HTY.UseSkill과 같은 질의: OverlapCircleAll(transform.position, _detectRange)에서 처음 만나는 DragObj.
+        // 태영 DragSkill_HTY.UseSkill과 같은 질의: OverlapCircleAll(transform.position, _detectRange)의 첫 DragObj
         private static void ReadRange(DragSkill_HTY skill, Sample s) {
             s.RangeCenter = skill.transform.position;
             s.RangeRadius = skill._detectRange;
@@ -162,8 +162,8 @@ namespace LDY.Script {
             s.InRange = string.Join("|", names);
         }
 
-        // 잡은 동안: 콜라이더 사이 거리(겹침), 상대 위치가 잡은 순간에서 벗어난 양(drift)과 한 스텝 변화(떨림),
-        // 플레이어가 보는 방향, 플레이어 그림(스프라이트 사각형, 투명 여백 포함)이 상자 콜라이더에 들어간 폭.
+        // 잡은 동안: 콜라이더 간 거리(겹침), 잡은 순간 대비 상대 위치 이탈(drift)·스텝당 변화(떨림),
+        // 바라보는 방향, 플레이어 그림(투명 여백 포함 사각형)이 상자 콜라이더에 들어간 폭
         private static void ReadHold(Rigidbody2D box, Sample s) {
             s.Gap = Measure.Closest(s.Body, box, out var d) ? d.distance : float.NaN;
             s.Offset = box.position - s.Body.position;
@@ -190,7 +190,7 @@ namespace LDY.Script {
             }
         }
 
-        // 그림 사각형의 상자 쪽 끝이 상자 콜라이더 면을 넘어간 폭(px). 0 이하면 안 닿음.
+        // 0 이하면 안 닿음
         private static float SpriteIntoBox(SpriteRenderer sprite, Rigidbody2D box, int side) {
             var ppu = sprite.sprite != null ? sprite.sprite.pixelsPerUnit : 0f;
             if (ppu <= 0f)
@@ -312,29 +312,29 @@ namespace LDY.Script {
             private static string B(bool v) => v ? "1" : "0";
         }
 
-        // 의심 원인별로 기록 중 그런 스텝이 몇 번 있었는지 센다.
+        // 의심 원인별 해당 스텝 수 집계
         public sealed class Hints {
             public int Steps;
             public int JointSteps;
-            public int PulledBack;       // (a) 관절 중 플레이어가 넣은 속도의 절반도 못 가고 상자도 거의 안 움직임
-            public int GuardBlockedBox;  // (b) 가드가 막았는데 원인이 상자(Dynamic)
+            public int PulledBack; // (a) 관절 중 넣은 속도의 절반도 못 가고 상자도 거의 정지
+            public int GuardBlockedBox; // (b) 가드가 막았는데 원인이 상자(Dynamic)
             public int GuardBlockedAny;
             public string LastGuardReason = "";
-            public int Stacked;          // (c) 잡은 상자 위에 다른 몸
-            public int Ceiling;          // (c) 잡은 상자가 천장/고정물에 위로 닿음
-            public int MissedPick;       // (d) C를 누르고 있는데 관절이 안 켜졌고 사거리에 DragObj가 없음
-            public int PickWithoutJoint; // C를 누르고 사거리에 DragObj도 있는데 관절이 안 켜짐(태영 쪽 상태 문제 후보)
+            public int Stacked; // (c) 잡은 상자 위에 다른 몸
+            public int Ceiling; // (c) 잡은 상자가 천장/고정물에 위로 닿음
+            public int MissedPick; // (d) C 누르는 중인데 관절 꺼짐 + 사거리에 DragObj 없음
+            public int PickWithoutJoint; // C 누르고 사거리에 DragObj도 있는데 관절 꺼짐(태영 쪽 상태 문제 후보)
             public string LastPickMiss = "";
             // (e) 잡은 동안
-            public int Overlapped;       // 콜라이더가 0.01 넘게 겹친 스텝
+            public int Overlapped; // 0.01 넘게 겹친 스텝
             public float MinGap = float.PositiveInfinity;
-            public float MaxDrift;       // 잡은 순간 상대 위치에서 벗어난 최대 거리
-            public float MaxJitter;      // 한 스텝 상대 위치 변화 최대(떨림)
-            public int Jittery;          // 한 스텝에 상대 위치가 0.01 넘게 흔들린 스텝
-            public int FacingAway;       // 상자 반대쪽을 보는 스텝
-            public int SpriteInto;       // 그림이 상자 면을 1px 넘게 넘어간 스텝
+            public float MaxDrift; // 잡은 순간 상대 위치에서 최대 이탈
+            public float MaxJitter; // 스텝당 상대 위치 변화 최대(떨림)
+            public int Jittery; // 스텝당 0.01 넘게 흔들린 스텝
+            public int FacingAway; // 상자 반대쪽을 본 스텝
+            public int SpriteInto; // 그림이 상자 면을 1px 넘게 넘어간 스텝
             public float MaxSpriteInto;
-            public float MaxRotation;    // 상자 회전 절댓값 최대
+            public float MaxRotation;
 
             public void Reset() {
                 Steps = JointSteps = PulledBack = GuardBlockedBox = GuardBlockedAny = Stacked = Ceiling = MissedPick =

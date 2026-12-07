@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 namespace LDY.SkillTargets.Core {
-    // 합친 규칙과 현재 상태를 비교해 할 일을 계산한다. 있는 컴포넌트는 다시 붙이지 않고 다른 값만 맞춘다.
+    // 있는 컴포넌트는 재부착 없이 다른 값만 맞춤
     public static class PlanCalculator {
         public static TargetPlan Calculate(MergedTarget target, TargetSnapshot snapshot) {
             var steps = new List<PlanStep>();

@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LDY.Script {
-    // 조립과 Update 위임만 담당한다.
+    // 조립 + Update 위임만
     [DisallowMultipleComponent]
     public class TitleBootstrap : MonoBehaviour {
         [SerializeField] private GameObject player;
@@ -72,8 +72,8 @@ namespace LDY.Script {
             _dropInput?.Dispose();
         }
 
-        // 연결 누락을 한 번에 모아 보여 준다. 필수 연결이 빠지면 조립하지 않고 이 컴포넌트를 끈다.
-        // 창 관련(패널, audioVolume)만 빠진 경우는 시작 화면은 동작하고 해당 창만 열리지 않는다.
+        // 연결 누락을 한 번에 모아 표시. 필수 연결 빠지면 조립 안 하고 컴포넌트 끔
+        // 창 관련(패널, audioVolume)만 빠지면 시작 화면은 동작하고 해당 창만 안 열림
         private bool ValidateReferences() {
             var missing = new List<string>();
             var fatal = false;

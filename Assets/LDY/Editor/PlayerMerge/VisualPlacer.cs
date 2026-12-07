@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // PinkVisual의 높이를 정해 Idle 그림의 발이 콜라이더 바닥에 닿게 한다. PinkVisual 배율을 반영한다.
+    // Idle 그림 발이 콜라이더 바닥에 닿도록 PinkVisual 높이 결정(배율 반영)
     internal sealed class VisualPlacer {
         private readonly GameObject _root;
         private readonly SpriteRenderer _sprite;

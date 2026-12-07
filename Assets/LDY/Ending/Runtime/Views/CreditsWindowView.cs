@@ -6,8 +6,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Ending {
-    // Win95 창(제목표시줄 + 안쪽 흰 칸) 안에서 크레딧 줄들이 아래 → 위로 흐른다. 창 밖으로 나간 줄은 RectMask2D가 자른다.
-    // 줄 높이는 TMP로 실제 글꼴·폭 기준(줄바꿈 포함)으로 재고, 위치·스크롤 거리 계산은 Core(CreditsLayout)가 한다.
+    // Win95 창(제목표시줄 + 흰 내부) 안에서 아래 → 위로 스크롤. 창 밖 줄은 RectMask2D로 잘림
+    // 줄 높이는 TMP 실제 글꼴·폭 기준(줄바꿈 포함)으로 측정, 위치·스크롤 계산은 CreditsLayout 담당
     internal sealed class CreditsWindowView {
         public const float Width = 480f;
         public const float Height = 300f;
@@ -34,7 +34,7 @@ namespace LDY.Ending {
             var viewportHeight = Height - FieldTop - FieldMargin - ViewportInset * 2f;
             var textWidth = Width - FieldMargin * 2f - ViewportInset * 2f - TextSidePadding * 2f;
 
-            // 내용: 보기 영역 바닥에 붙여 두고 위쪽 끝(pivot)을 스크롤 값만큼 올린다.
+            // 보기 영역 바닥에 붙여 두고 위쪽 끝(pivot)을 스크롤 값만큼 올림
             _content = UiFactory.Rect("Content", viewport);
             _content.anchorMin = new Vector2(0f, 0f);
             _content.anchorMax = new Vector2(1f, 0f);
@@ -72,7 +72,7 @@ namespace LDY.Ending {
             _content.anchoredPosition = new Vector2(0f, Mathf.Round(scroll));
         }
 
-        // 제목·마지막 줄은 큰 글꼴, 역할은 강조색, 이름은 본문. 줄이 폭보다 길면(URL 등) 줄바꿈해서 잘리지 않게 한다.
+        // 제목·마지막 줄은 큰 글꼴, 역할은 강조색, 이름은 본문. 폭 넘는 줄(URL 등)은 줄바꿈으로 잘림 방지
         private TextMeshProUGUI NewLine(UiFactory ui, EndingSettings settings, CreditLine line) {
             var skin = ui.Skin;
             var color = line.Kind == CreditLineKind.Role ? skin.selection : skin.text;

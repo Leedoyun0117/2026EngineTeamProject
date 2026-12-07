@@ -4,11 +4,11 @@ using TMPro;
 using UnityEngine;
 
 namespace LDY.StageSelect {
-    // 시작 버튼, 열린 창 버튼, 시계. 시계는 실제 시각이라 timeScale과 무관하다.
+    // 시계는 실제 시각이라 timeScale 무관
     public sealed class TaskbarView : MonoBehaviour {
         private TextMeshProUGUI _clock;
 
-        // 마지막으로 표시한 하루 중 분(0~1439). 분이 바뀔 때만 문자열을 만들어 매 프레임 할당을 없앤다.
+        // 분이 바뀔 때만 문자열 생성 → 매 프레임 할당 방지
         private int _shownMinute = -1;
 
         public event Action StartClicked;

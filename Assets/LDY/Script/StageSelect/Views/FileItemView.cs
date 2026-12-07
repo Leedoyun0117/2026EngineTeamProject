@@ -8,7 +8,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace LDY.StageSelect {
-    // 썸네일 + 파일명 + 상태 한 칸. 클릭은 선택, 더블클릭은 실행.
+    // 클릭 = 선택, 더블클릭 = 실행
     public sealed class FileItemView : MonoBehaviour, IPointerClickHandler {
         private const float LineHeight = 12f;
         private static readonly PixelRect Frame = FileGridLayout.Thumbnail;

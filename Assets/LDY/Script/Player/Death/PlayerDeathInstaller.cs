@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Script {
-    // 팀원 프리팹을 고치지 않도록 씬이 열릴 때 씬에 놓인 플레이어 본체 한 명에게만 붙인다.
-    // 프리팹에 굽지 않으므로 런타임 복사 플레이어(HTY)는 파괴돼도 재시작하지 않는다.
+    // 팀원 프리팹 수정 방지용으로 씬 로드 시 씬에 놓인 본체 한 명에게만 부착
+    // 프리팹에 안 구워서 런타임 복사 플레이어(HTY)는 파괴돼도 재시작 안 함
     internal static class PlayerDeathInstaller {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Register() {

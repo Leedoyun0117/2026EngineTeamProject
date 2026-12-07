@@ -41,7 +41,7 @@ namespace LDY.ObjectsEditor {
         public static bool IsLdy(string path) => Of(path) == "LDY";
     }
 
-    // Imported 씬이 직접 참조하는 프리팹의 SpriteRenderer를 읽기만 한다. 씬·프리팹은 열거나 고치지 않는다.
+    // Imported 씬이 직접 참조하는 프리팹의 SpriteRenderer 읽기 전용. 씬·프리팹 열기/수정 없음
     internal static class SpriteUsageScanner {
         public const string SceneFolder = "Assets/LDY/Scenes/Imported";
         public const float CellPixels = 40f;

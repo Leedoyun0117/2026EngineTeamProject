@@ -7,10 +7,10 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
 namespace LDY.StageFixTools {
-    // 3-5(Stage3-6_3-6.unity) 전용: 맵 수정(f76a5e6)으로 목표 그림(Stage1_GoalMusicFile)만 3칸 위로 올라가고
-    // 클리어 판정(StageGoal의 1x1 트리거)은 바닥 아래 (1.5, 12.5)에 남았다. 그림의 자식 트리거는 StageGoal에 전달되지 않아
-    // 보이는 목표에 닿아도 클리어되지 않는다. StageGoal을 그림 자리로 옮기고 그림의 로컬 위치를 0으로 둔다(그림의 월드 위치는 그대로).
-    // 열려 있는 씬만 고치고 dirty 표시만 한다. 저장은 사용자가 한다.
+    // 3-5(Stage3-6_3-6.unity) 전용: 맵 수정(f76a5e6) 후 목표 그림(Stage1_GoalMusicFile)만 3칸 올라가고
+    // 클리어 판정(StageGoal 1x1 트리거)은 바닥 아래 (1.5, 12.5)에 남음. 그림 쪽 자식 트리거는 StageGoal로 전달이 안 돼서
+    // 보이는 목표에 닿아도 클리어 안 되던 버그. StageGoal을 그림 위치로 옮기고 그림 로컬 위치는 0(월드 위치 유지)
+    // 열린 씬만 수정, dirty만 표시(저장은 사용자)
     internal static class Stage35GoalTool {
         public const string ScenePath = "Assets/LDY/Scenes/Imported/Stage3-6_3-6.unity";
         private const string ArtName = "Stage1_GoalMusicFile";

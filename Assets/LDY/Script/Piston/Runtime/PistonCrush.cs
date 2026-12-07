@@ -4,8 +4,8 @@ using LDY.Flow;
 using UnityEngine;
 
 namespace LDY.Piston {
-    // 찍는 중에 찍는 면 쪽 플레이어가 막는 면 사이에 끼면 사망 경로(PlayerKill)로 죽인다.
-    // Down: 머리 아래 ↔ 바닥·상자 윗면. Up: 머리 위 ↔ 천장·상자 아랫면.
+    // 찍는 중 플레이어가 머리와 막는 면 사이에 끼면 PlayerKill로 사망 처리
+    // Down: 머리 아래 ↔ 바닥·상자 윗면. Up: 머리 위 ↔ 천장·상자 아랫면
     [DefaultExecutionOrder(10)]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(PistonMotor))]
@@ -71,7 +71,7 @@ namespace LDY.Piston {
             return new Span(bounds.min.x, bounds.max.x, bounds.min.y, bounds.max.y);
         }
 
-        // 플레이어를 머리 반대편에서 받치는 면. Down: 발밑 바닥·상자의 윗면. Up: 머리 위 천장·상자의 아랫면.
+        // Down: 발밑 바닥·상자 윗면. Up: 머리 위 천장·상자 아랫면
         private float? Support(Span target, Rigidbody2D playerBody, PistonDirection direction) {
             var sign = PistonAxis.Sign(direction);
             var edge = direction == PistonDirection.Up ? target.MaxY : target.MinY;

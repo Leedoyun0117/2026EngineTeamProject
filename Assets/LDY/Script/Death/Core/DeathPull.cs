@@ -1,7 +1,7 @@
 using System;
 
 namespace LDY.Death {
-    // 덫 사망은 클립 전에 덫 중심 x로 끌려간다. SmoothStep 커브.
+    // 덫 사망은 클립 재생 전에 덫 중심 x로 끌려감(SmoothStep)
     public sealed class DeathPull {
         public const float DefaultDuration = 0.25f;
 

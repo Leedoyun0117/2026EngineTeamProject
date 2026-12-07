@@ -15,7 +15,7 @@ namespace LDY.Script {
             return id == PlayerAnimId.RopeHang || id == PlayerAnimId.RopeClimb || id == PlayerAnimId.RopeClimbDown;
         }
 
-        // 밧줄 클립이 없는 세트는 밧줄 구분이 생기기 전과 같이 Grab 포즈를 쓴다.
+        // 밧줄 클립 없는 세트는 밧줄 구분 전처럼 Grab 포즈 사용
         public static PlayerAnimId FallbackFor(PlayerAnimId id) {
             return IsRope(id) ? PlayerAnimId.Grab : id;
         }

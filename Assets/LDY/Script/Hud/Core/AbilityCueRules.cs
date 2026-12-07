@@ -17,7 +17,7 @@ namespace LDY.Hud.Core {
         public bool ShowKey { get; }
     }
 
-    // 든 능력으로 쓸 수 있는 대상(CanIf가 맞는 것)만 표시. 사거리 밖은 흐리게, 지금 고른 대상은 굵게 + 사용 키.
+    // 든 능력으로 쓸 수 있는 대상(CanIf 일치)만 표시. 사거리 밖은 흐리게, 선택된 대상은 굵게 + 사용 키
     public static class AbilityCueRules {
         public static CueLook Resolve(AbilityId objectAbility, AbilitySlotState held, bool inRange, bool selected) {
             if (objectAbility == AbilityId.None || !held.IsMapped || held.Id != objectAbility)
@@ -37,8 +37,8 @@ namespace LDY.Hud.Core {
         }
     }
 
-    // 이 콜라이더(의 GameObject)가 든 능력의 대상인가. 태영 스킬과 같은 기준:
-    // 드래그는 DragSkill_HTY처럼 DragObj가 붙은 것(CanIf는 보지 않음), 나머지는 TargetSelector_HTY처럼 Object_HTY._myCan이 맞는 것.
+    // 태영 스킬과 같은 기준:
+    // 드래그는 DragSkill_HTY처럼 DragObj 유무(CanIf 무시), 나머지는 TargetSelector_HTY처럼 Object_HTY._myCan 일치
     public static class CueTargetRule {
         public static bool Matches(AbilityId held, bool hasDragObj, AbilityId objectCanIf) {
             if (held == AbilityId.Drag)
@@ -47,7 +47,7 @@ namespace LDY.Hud.Core {
         }
     }
 
-    // 깜빡임(밝기만)과 말풍선 흔들림(정수 픽셀). time은 초, period는 한 주기 초.
+    // 깜빡임(밝기만) + 말풍선 흔들림(정수 px). time·period 단위는 초
     public static class CuePulse {
         public static float Brightness(float time, float period, float min) {
             if (period <= 0f)
@@ -57,7 +57,7 @@ namespace LDY.Hud.Core {
             return (float)(min + (1.0 - min) * wave);
         }
 
-        // 지금 R로 선택된 대상은 깜빡이지 않고 항상 최대 밝기.
+        // 선택된 대상은 깜빡임 없이 항상 최대 밝기
         public static float For(bool selected, float pulse) => selected ? 1f : pulse;
 
         public static int Bob(float time, float period, int amplitude) {
@@ -69,7 +69,7 @@ namespace LDY.Hud.Core {
         }
     }
 
-    // 캔버스 배율이 정수가 아니어도 이 요소만 정수 배율로 보이게 하는 localScale.
+    // 캔버스 배율이 정수가 아니어도 이 요소만 정수 배율로 보이게 하는 localScale
     public static class IntegerScale {
         public static float LocalScale(float canvasScale) {
             if (canvasScale <= 0f)

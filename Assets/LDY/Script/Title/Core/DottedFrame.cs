@@ -1,9 +1,9 @@
 using UnityEngine;
 
 namespace LDY.Title.Core {
-    // 점선 테두리(Tiled) 크기를 점 주기의 정수배로 맞춘다.
-    // 테두리 두 변(8px + 8px)이 주기(16px)와 같으므로 전체가 정수배면 가운데 반복 구간도 정수배가 되어
-    // 끝에서 점이 잘리지 않는다. 길이 단위는 호출하는 쪽 좌표(로컬 유닛)와 같으면 된다.
+    // 점선 테두리(Tiled) 크기를 점 주기 정수배로 맞춤
+    // 테두리 두 변(8px + 8px) = 주기(16px)라 전체가 정수배면 가운데 반복 구간도 정수배 →
+    // 끝 점 잘림 방지. 길이 단위는 호출 쪽 좌표(로컬 유닛)와 같으면 됨
     public static class DottedFrame {
         // 이보다 짧으면 가운데 반복 구간이 없어 점선이 안 보임
         public const int MinPeriods = 2;

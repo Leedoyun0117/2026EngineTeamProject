@@ -58,7 +58,7 @@ namespace LDY.ObjectsCore {
         public static ArtBindingDecision Skip(SkipReason reason) => new ArtBindingDecision(ArtAction.Skip, reason);
     }
 
-    // 프리팹 하나를 원본 수정 / Variant 생성 / 건너뜀 중 무엇으로 처리할지 정하는 순수 규칙. 에셋을 읽지 않는다.
+    // 프리팹별 처리 방식(원본 수정 / Variant 생성 / 스킵) 결정. 에셋 접근 없는 순수 규칙
     public static class ArtBindingPlanner {
         public const string LdyOwner = "LDY";
         public const float CellPpu = 40f;
@@ -91,13 +91,13 @@ namespace LDY.ObjectsCore {
             return new ArtBindingDecision(ArtAction.CreateVariant, SkipReason.None);
         }
 
-        // 원래 콜라이더가 (바뀌기 전) 스프라이트와 같은 크기였을 때만 새 스프라이트에 맞춘다.
+        // 원래 콜라이더가 이전 스프라이트 크기와 같았을 때만 새 스프라이트에 맞춤(수동 조정한 콜라이더 보호)
         public static bool ShouldFitCollider(bool fitRequested, float colliderW, float colliderH, float oldSpriteW, float oldSpriteH) {
             if (!fitRequested) return false;
             return Near(colliderW, oldSpriteW) && Near(colliderH, oldSpriteH);
         }
 
-        // 씬 인스턴스를 바꿀 대상 프리팹. 원본에서 Variant로 가는 표에 있을 때만 돌려준다.
+        // 원본→Variant 표에 있을 때만 반환
         public static string RebindTarget(string instanceSourcePath, IReadOnlyDictionary<string, string> originalToVariant, bool isLdyScene) {
             if (!isLdyScene || string.IsNullOrEmpty(instanceSourcePath)) return null;
             return originalToVariant.TryGetValue(instanceSourcePath, out var variant) ? variant : null;

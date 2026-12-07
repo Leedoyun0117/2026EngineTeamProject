@@ -5,28 +5,28 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script.Editor {
-    // Assets/LDY/Art/Title 아래 PNG를 도트 스프라이트 설정(Sprite, Point, 압축 없음, 밉맵 없음)으로 가져온다.
+    // Art/Title 아래 PNG를 도트 설정(Sprite, Point, 무압축, 밉맵 없음)으로 임포트
     public class TitleArtImporter : AssetPostprocessor {
         public const string Folder = "Assets/LDY/Art/Title";
 
-        // 모래시계 프레임. 도트 임포트 대상 폴더는 ArtFolders 한 곳에서만 늘린다.
+        // 도트 임포트 대상 폴더는 ArtFolders 한 곳에서만 추가할 것
         public const string HourglassFolder = "Assets/LDY/Art/HourGlass";
 
         private const int DefaultPixelsPerUnit = 100;
 
-        // 창 UI 도트는 2배 확대된 키트라 1픽셀이 1/60유닛이 되게 맞춘다 (WindowKit.Pixel과 같은 값).
+        // 창 UI 도트는 2배 키트라 1px = 1/60유닛(WindowKit.Pixel과 같은 값)
         private const int UiPixelsPerUnit = 60;
         private const string UiFolder = Folder + "/UI";
 
         public static readonly string[] ArtFolders = { Folder, HourglassFolder };
 
-        // 9-slice 경계(px). 이 스프라이트들은 Sliced로 그려지므로 Full Rect 메시를 쓴다.
+        // Sliced로 그려지는 스프라이트라 Full Rect 메시 사용
         private static readonly Dictionary<string, int> SliceBorders = new() {
             { "window_frame", 12 }, { "slider_track", 8 }, { "dropdown_box", 8 },
             { "dropdown_list_bg", 8 }, { "focus_frame", 8 }
         };
 
-        // 파일 이름별 PPU 예외. 커서(48x72)가 폭 1, 높이 1.5유닛으로 서서 아이콘 타일(약 1.9유닛)과 어울리게 한다.
+        // 커서(48x72)를 폭 1·높이 1.5유닛으로 세워 아이콘 타일(약 1.9유닛)과 비율 맞춤
         private static readonly Dictionary<string, int> PixelsPerUnitOverrides = new() {
             { "player_cursor", 48 }
         };

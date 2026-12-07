@@ -23,13 +23,13 @@ namespace LDY.Hud.HudEditor {
             var slot = Slot(kit, bar);
             var use = Key(kit, bar, "UseKey", HudKey.UseSkill, "실행");
             var drop = Key(kit, bar, "DropKey", HudKey.DropSkill, "해제");
-            // 조준(R)은 맨 끝: 능력에 따라 숨겼다 보였다 해도 앞 버튼 자리가 움직이지 않는다.
+            // 조준(R)은 맨 끝 - 능력 따라 숨겨져도 앞 버튼 자리가 안 밀리게
             var selectIsNew = bar.Find(SelectKeyName) == null;
             var select = Key(kit, bar, SelectKeyName, HudKey.SelectTarget, "조준");
             var target = ControlTarget(kit, bar);
             KeyRow(kit, bar, slot, target, use, drop, select);
             if (selectIsNew) {
-                // 능력이 없을 때 모습으로 저장(AbilitySlotPresenter가 TargetSelector 능력일 때만 켠다).
+                // 능력 없는 상태로 저장(TargetSelector 능력일 때만 AbilitySlotPresenter가 켬)
                 select.gameObject.SetActive(false);
                 kit.Log.Info("SelectKey는 꺼진 채로 저장(대상 고르기 능력일 때만 켜짐)");
             }
@@ -69,7 +69,7 @@ namespace LDY.Hud.HudEditor {
             return view;
         }
 
-        // 버튼 크기는 KeyCapFitter, 위치는 KeyRowFitter가 정한다(슬롯 오른쪽 4px, 버튼 사이 4px).
+        // 크기는 KeyCapFitter, 위치는 KeyRowFitter 담당(슬롯 오른쪽 4px, 버튼 간 4px)
         private static KeyButtonView Key(HudKit kit, RectTransform bar, string name, HudKey key, string caption) {
             if (kit.Ui(bar, name, out var button))
                 HudKit.Place(button, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
@@ -123,7 +123,7 @@ namespace LDY.Hud.HudEditor {
             kit.Log.Info($"키 줄 오른쪽 끝 {right}px / 조작 대상 칸 왼쪽 {limitLeft}px (상태바 폭 {bar.rect.width}px)");
         }
 
-        // 목록에 없는 버튼만 뒤에 붙인다(사람이 바꾼 순서·항목은 그대로). 붙였으면 true.
+        // 목록에 없는 버튼만 뒤에 추가(사람이 바꾼 순서·항목 보존)
         private static bool AppendMissing(HudKit kit, SerializedProperty array, KeyButtonView[] keys) {
             var appended = false;
             foreach (var key in keys) {

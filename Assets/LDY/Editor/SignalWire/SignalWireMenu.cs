@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace LDY.SignalWireEditor {
     internal static class SignalWireMenu {
-        // 열려 있는 씬을 읽기만 해서 신호선 연결 목록을 콘솔에 찍는다(씬은 바꾸지 않는다). 스테이지 id는 카탈로그의 씬 경로로 찾는다.
+        // 읽기 전용(씬 수정 없음). 스테이지 id는 카탈로그 씬 경로로 조회
         [MenuItem("LDY/SignalWire/Log Links In Open Scene", priority = 0)]
         private static void LogLinks() {
             var scene = EditorSceneManager.GetActiveScene();

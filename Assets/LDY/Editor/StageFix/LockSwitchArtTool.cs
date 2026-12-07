@@ -5,9 +5,9 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageFixTools {
-    // 1-5 LockSwitch_LDY 프리팹의 그림을 lockswitch_w1.aseprite로 바꾸고(그림만 교체, 컴포넌트·참조는 그대로), ObjectAnim 라이브러리를 다시 굽는다.
-    // 상태(꺼짐/점등/눌림)별 태그 재생은 런타임에 LockSwitchSpriteDriver가 한다. 씬은 열어 읽기만 하고 고치지 않는다.
-    // Dry Run은 아무것도 바꾸지 않고 보고만 한다.
+    // 1-5 LockSwitch_LDY 그림만 lockswitch_w1.aseprite로 교체(컴포넌트·참조 유지) + ObjectAnim 라이브러리 재빌드
+    // 상태별(꺼짐/점등/눌림) 태그 재생은 런타임 LockSwitchSpriteDriver 담당. 씬은 읽기만
+    // Dry Run은 보고만
     internal static class LockSwitchArtTool {
         private const string PrefabPath = "Assets/LDY/Prefab/Objects/LockSwitch_LDY.prefab";
         private const string ArtPath = "Assets/LDY/Sprites/stage1_music_objects/lockswitch_w1.aseprite";
@@ -102,7 +102,7 @@ namespace LDY.StageFixTools {
             return true;
         }
 
-        // 1-5 씬 인스턴스의 오버라이드(읽기만). 위치도 함께 적는다: 피벗이 가운데에서 아래 가운데로 바뀌어 그림이 0.5칸 가량 위로 올라간다.
+        // 1-5 씬 오버라이드 읽기 전용. 피벗이 중앙→하단 중앙으로 바뀌어 그림이 약 0.5칸 올라가므로 위치도 같이 기록
         private static void ReportSceneOverrides(List<string> lines) {
             var scene = StageFixScenes.Open(StageFixScenes.Stage15, out var openedHere);
             var found = 0;

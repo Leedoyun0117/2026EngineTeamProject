@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Ending {
-    // 화면 가운데 기준 배치(UiFactory는 좌상단 기준이라 가운데 기준만 여기 둔다). 좌표는 640x360 캔버스 픽셀.
+    // 화면 중앙 기준 배치(UiFactory는 좌상단 기준이라 중앙 기준만 따로). 640x360 캔버스 px
     internal static class CreditsUi {
         public static RectTransform Center(RectTransform rect, float x, float y, float width, float height) {
             rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0.5f, 0.5f);

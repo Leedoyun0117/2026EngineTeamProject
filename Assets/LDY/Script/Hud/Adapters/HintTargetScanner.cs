@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.Hud.Adapters {
-    // 플레이어 주변 원 안의 힌트 대상을 모은다. 등록 목록이 없는 팀원 컴포넌트라 호출자가 주기를 정해 부른다.
+    // 팀원 컴포넌트에 등록 목록이 없어서 주변 원 탐색 방식. 호출 주기는 호출부가 결정
     internal sealed class HintTargetScanner {
         private const int BufferSize = 48;
 

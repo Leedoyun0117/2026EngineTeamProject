@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace LDY.PixelStyleEditor
 {
-    /// <summary>Stage1_Gear 프리팹의 스프라이트/컨트롤러 참조만 교체한다. 콜라이더, 크기, pivot은 건드리지 않는다.</summary>
+    /// <summary>Stage1_Gear의 스프라이트·컨트롤러 참조만 교체. 콜라이더·크기·pivot은 유지</summary>
     public static class GearPrefabSwapper
     {
         public static void Apply(Sprite firstFrame, RuntimeAnimatorController controller)

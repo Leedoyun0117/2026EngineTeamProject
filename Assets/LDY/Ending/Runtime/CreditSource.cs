@@ -4,8 +4,8 @@ using LDY.Ending.Core;
 using UnityEngine;
 
 namespace LDY.Ending {
-    // 크레딧 내용 모으기. CreditData(LDY.Script, asmdef 없는 기본 어셈블리 소속)는 타입으로 참조할 수 없어서
-    // JsonUtility로 직렬화한 필드(entries[].role, entries[].names)를 같은 이름의 미러 클래스로 읽는다. 원본은 읽기만 한다.
+    // CreditData는 asmdef 없는 기본 어셈블리 소속이라 타입 참조 불가 →
+    // JsonUtility로 직렬화한 필드(entries[].role, entries[].names)를 동명 미러 클래스로 읽음. 원본은 읽기 전용
     internal static class CreditSource {
         [Serializable]
         internal sealed class DataMirror {

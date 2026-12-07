@@ -1,5 +1,5 @@
 namespace LDY.StageSelect.Core {
-    // 파일 목록 칸 배치(파일 목록 패널 왼쪽 위 기준 픽셀). 그리드 뷰와 칸 뷰가 같은 값을 쓴다.
+    // 파일 목록 패널 왼쪽 위 기준 픽셀. 그리드 뷰·칸 뷰 공용
     public static class FileGridLayout {
         public const int Columns = 4;
         public const float PaddingLeft = 8f;
@@ -9,7 +9,6 @@ namespace LDY.StageSelect.Core {
         public const float ItemWidth = 104f;
         public const float ItemHeight = 88f;
 
-        // 칸 안의 썸네일 틀.
         public static readonly PixelRect Thumbnail = new PixelRect(4f, 2f, 96f, 56f);
 
         public static float RowPitch => ItemHeight + SpacingY;

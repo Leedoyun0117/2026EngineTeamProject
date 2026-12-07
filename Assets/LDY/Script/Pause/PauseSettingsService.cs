@@ -4,8 +4,8 @@ using UnityEngine;
 using UnityEngine.Audio;
 
 namespace LDY.Script {
-    // 스테이지 씬에는 타이틀/선택 화면의 음량 어댑터가 없어서, 같은 구현(MixerAudioVolume, StageSelectSettings)을
-    // 일시정지 메뉴가 직접 하나 들고 있는다. 저장 키(Settings.Volume.*, Settings.ScreenMode)도 같다.
+    // 스테이지 씬엔 타이틀/선택 화면의 음량 어댑터가 없어서 같은 구현(MixerAudioVolume, StageSelectSettings)을
+    // 일시정지 메뉴가 직접 보유. 저장 키(Settings.Volume.*, Settings.ScreenMode) 동일
     internal sealed class PauseSettingsService {
         private const string MixerName = "JJBAudioMixer";
         private MixerAudioVolume _volume;
@@ -14,7 +14,7 @@ namespace LDY.Script {
 
         public static PauseSettingsService Create(Transform parent) {
             var service = new PauseSettingsService();
-            // 꺼 둔 채로 붙여서 Awake(저장값 읽기, 믹서 적용) 전에 믹서를 건넨다.
+            // 꺼진 채 부착해서 Awake(저장값 읽기, 믹서 적용) 전에 믹서 주입
             var go = new GameObject("[LDY Pause Settings]");
             go.SetActive(false);
             go.transform.SetParent(parent, false);
@@ -25,7 +25,7 @@ namespace LDY.Script {
             return service;
         }
 
-        // 다른 화면에서 바꾼 저장값을 열 때마다 다시 읽는다.
+        // 다른 화면에서 바꾼 저장값 반영용으로 열 때마다 재로드
         public void Reload() => _volume.Reload();
 
         private static AudioMixer FindMixer() {

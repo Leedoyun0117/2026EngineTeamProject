@@ -6,8 +6,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // Aseprite 그림에서 프레임 고르기. 태그는 임포터가 만든 같은 이름의 AnimationClip으로 찾는다(프레임 번호로 고르지 않음:
-    // 똑같은 프레임은 스프라이트 하나로 합쳐져 번호가 어긋날 수 있다).
+    // 태그는 임포터가 만든 동명 AnimationClip으로 조회. 프레임 번호로 고르면 안 됨 -
+    // 동일 프레임은 스프라이트 하나로 합쳐져서 번호가 밀릴 수 있음
     internal static class ArtFrames {
         private const string SpriteProperty = "m_Sprite";
 
@@ -23,7 +23,7 @@ namespace LDY.StageImportEditor {
             return sprite;
         }
 
-        // 클립이 있으면 첫 키, 없으면 StillFrameRule(정지 칸만 태그 범위 첫 프레임 스프라이트, 반복 칸은 실패).
+        // 클립 있으면 첫 키, 없으면 StillFrameRule(정지 칸만 태그 범위 첫 프레임, 반복 칸은 실패)
         private static Sprite ByTag(WorldPartSpec part, string tag, out string error) {
             bool loop = part.StillTag == null;
             bool hasClip = AssetDatabase.LoadAllAssetRepresentationsAtPath(part.ArtPath).OfType<AnimationClip>().Any(c => c.name == tag);
@@ -52,7 +52,7 @@ namespace LDY.StageImportEditor {
             return sprite;
         }
 
-        // 태그 클립의 스프라이트 키(시간 포함). 없으면 null과 이유.
+        // 시간 포함. 없으면 null + 사유
         public static ObjectReferenceKeyframe[] Keys(string artPath, string tag, out string error) {
             error = null;
             var clips = AssetDatabase.LoadAllAssetRepresentationsAtPath(artPath).OfType<AnimationClip>().ToList();

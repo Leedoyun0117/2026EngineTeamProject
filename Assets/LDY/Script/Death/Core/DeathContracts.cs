@@ -10,7 +10,7 @@ namespace LDY.Death {
     public interface IPlayerDeath {
         bool IsDying { get; }
 
-        // 이미 죽는 중이면 무시하고 false. pullToX는 덫 사망에서만 쓴다.
+        // 이미 죽는 중이면 무시하고 false. pullToX는 덫 사망 전용
         bool Die(DeathCause cause, float? pullToX = null);
     }
 

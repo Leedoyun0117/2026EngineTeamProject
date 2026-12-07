@@ -21,7 +21,7 @@ namespace LDY.Crt {
         };
     }
 
-    // 화면 전체 CRT 효과와 챕터 색감 보정의 설정. 기본값은 약하게.
+    // 전체 화면 CRT + 챕터 색감 보정 설정. 기본값은 약하게
     [CreateAssetMenu(menuName = "LDY/Crt/Settings", fileName = ResourceName)]
     public sealed class CrtSettings : ScriptableObject {
         public const string ResourceName = "CrtSettings";
@@ -68,7 +68,7 @@ namespace LDY.Crt {
         public CrtGrade OutsideGrade => outsideGrade;
         public CrtGrade[] ChapterGrades => chapterGrades;
 
-        // 실행 중 단축키로 끈 상태. 에셋은 건드리지 않고 PlayerPrefs에만 남긴다.
+        // 단축키로 끈 상태. 에셋은 안 건드리고 PlayerPrefs에만 저장
         public static bool RuntimeOff {
             get => PlayerPrefs.GetInt(OffPrefKey, 0) == 1;
             set { PlayerPrefs.SetInt(OffPrefKey, value ? 1 : 0); }

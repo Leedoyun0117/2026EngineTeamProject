@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 
 namespace LDY.Flow.Core {
-    // 슬롯은 1-T, 1-1 … 1-5, 2-T … 순서. 앞 칸을 클리어해야 다음 칸이 열리고, 월드 끝(5)을 깨면 다음 월드 튜토리얼이 열린다.
-    // 준비 안 된 칸은 클리어할 수 없으니 뒤 칸은 막힌 채로 남는다. 숨긴 칸은 없는 것처럼 건너뛴다.
+    // 순서 1-T, 1-1 … 1-5, 2-T …. 앞 칸 클리어 시 다음 칸 해금, 월드 끝(5) 클리어 시 다음 월드 튜토리얼 해금
+    // 미완성 칸은 클리어 불가라 뒤 칸은 막힌 채 유지. 숨긴 칸은 없는 것처럼 건너뜀
     public static class UnlockPolicy {
         public static StageStatus StatusOf(IReadOnlyList<StageSlot> slots, int index, ProgressModel progress) {
             var slot = slots[index];
@@ -24,7 +24,7 @@ namespace LDY.Flow.Core {
             return progress.IsForcedUnlocked(slots[index].Id) || progress.IsCleared(slots[previous].Id);
         }
 
-        // 막힌 칸을 열려면 먼저 끝내야 하는 바로 앞(숨기지 않은) 칸. 없으면 null.
+        // 막힌 칸을 열기 위해 먼저 깨야 하는 바로 앞(보이는) 칸. 없으면 null
         public static string PrerequisiteOf(IReadOnlyList<StageSlot> slots, int index) {
             var previous = PreviousShown(slots, index);
             return previous < 0 ? null : slots[previous].Id;

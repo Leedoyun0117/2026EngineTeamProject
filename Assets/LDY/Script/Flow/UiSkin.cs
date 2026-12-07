@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 
 namespace LDY.Flow {
-    // Win95 느낌 UI에 쓰는 스프라이트·폰트 묶음. 탐색기 화면과 로딩 창이 같이 쓴다.
+    // Win95풍 UI 스프라이트·폰트 묶음. 탐색기 화면·로딩 창 공용
     [CreateAssetMenu(menuName = "LDY/Flow/UiSkin", fileName = "UiSkin")]
     public sealed class UiSkin : ScriptableObject {
         public TMP_FontAsset font;

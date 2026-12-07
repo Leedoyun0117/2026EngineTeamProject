@@ -12,7 +12,7 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 
 namespace LDY.FlowEditor {
-    // 정적 틀(창·영역)만 씬에 굽고, 트리·아이템 같은 동적 요소는 각 뷰가 런타임에 만든다. 다시 돌리면 이름으로 찾아 갱신한다.
+    // 정적 틀(창·영역)만 씬에 굽고 트리·아이템 등 동적 요소는 뷰가 런타임 생성. 재실행 시 이름으로 찾아 갱신
     internal static class StageSelectSceneBuilder {
         private const float WindowX = 6f;
         private const float WindowY = 4f;
@@ -21,7 +21,7 @@ namespace LDY.FlowEditor {
         private const float BodyTop = 54f;
         private const float StatusHeight = 15f;
 
-        // 트리 연결선(들여쓰기 16px)이 들어가도록 150 → 163. 파일 목록은 4칸(8 + 4x104 + 3x8 = 448)이 들어가는 456px로 줄어든다.
+        // 트리 연결선(들여쓰기 16px) 공간 확보로 150 → 163. 파일 목록은 4칸(8 + 4x104 + 3x8 = 448)이 들어가는 456px
         private const float TreeWidth = 163f;
         private const float TabsHeight = FilterTabsView.Height;
         private const float TaskbarHeight = 22f;
@@ -47,7 +47,7 @@ namespace LDY.FlowEditor {
                 : EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             log.Info((existed ? "갱신 " : "만듦 ") + FlowPaths.SelectScene);
 
-            // 씬을 연 뒤에 읽는다. 먼저 읽으면 OpenScene의 언로드로 파괴될 수 있다.
+            // 씬 연 다음에 로드할 것 - 먼저 읽으면 OpenScene 언로드로 파괴될 수 있음
             var skin = AssetDatabase.LoadAssetAtPath<UiSkin>(FlowPaths.Skin);
 
             var ui = new UiFactory(skin);
@@ -98,7 +98,7 @@ namespace LDY.FlowEditor {
             BuildSettingsSync.Run(AssetDatabase.LoadAssetAtPath<StageCatalog>(FlowPaths.Catalog), log);
         }
 
-        // 씬에 구워 둔 글자는 Area가 다시 만들지 않으므로, 스킨이 바뀌어도 따라가도록 매번 스킨 값을 다시 입힌다.
+        // 구운 글자는 Area가 재생성하지 않아서, 스킨 변경 따라가도록 매번 스킨 값 재적용
         private static void RestyleBakedText(UiFactory ui, Component area, FlowLog log) {
             var text = area.GetComponent<TMP_Text>();
             if (text == null) return;
@@ -116,7 +116,7 @@ namespace LDY.FlowEditor {
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // 타이틀과 같은 음량·화면 모드 구현. Assembly-CSharp 타입이라 이름으로 붙이고, 믹서는 타이틀과 같은 에셋을 건다.
+        // 타이틀과 같은 음량·화면 모드 구현. Assembly-CSharp 타입이라 이름으로 붙이고 믹서도 타이틀 에셋 공유
         private static Component SettingsService(Scene scene, FlowLog log) {
             var type = Type.GetType(SettingsType);
             if (type == null) {
@@ -158,7 +158,7 @@ namespace LDY.FlowEditor {
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // 이름으로 찾고 없으면 만든다. 배치는 매번 다시 맞춘다.
+        // 이름으로 찾고 없으면 생성. 배치는 매번 재적용
         private static RectTransform Area(Transform parent, string name, Action<RectTransform> layout,
             Func<Transform, Component> create) {
             var found = parent.Find(name);
@@ -171,7 +171,7 @@ namespace LDY.FlowEditor {
             return rect;
         }
 
-        // 오버레이 캔버스(CanvasScaler 640x360, pixelPerfect). 예전에 카메라 공간으로 바꿔 둔 씬도 되돌린다.
+        // 오버레이 캔버스(640x360, pixelPerfect). 예전에 카메라 공간으로 바꿔 둔 씬도 원복
         private static Transform Canvas(Scene scene) {
             var root = Root(scene, "StageSelectCanvas");
             Canvas canvas;
@@ -206,7 +206,7 @@ namespace LDY.FlowEditor {
             Ensure<InputSystemUIInputModule>(go);
         }
 
-        // 타이틀 전환(CRT 오버레이)을 이어받아 정리하는 타이틀 쪽 컴포넌트. Assembly-CSharp라 이름으로 붙인다.
+        // 타이틀 CRT 전환을 이어받아 마무리하는 컴포넌트. Assembly-CSharp라 이름으로 붙임
         private static void Entry(Scene scene, FlowLog log) {
             var go = Root(scene, "SceneEntry") ?? Create(scene, "SceneEntry");
             foreach (var typeName in EntryTypes) {

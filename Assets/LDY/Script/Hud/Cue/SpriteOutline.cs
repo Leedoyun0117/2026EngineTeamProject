@@ -3,8 +3,8 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 대상 스프라이트의 단색 복제를 1px(또는 2px)씩 밀어 뒤에 깔아 바깥선을 만든다. 대상의 머티리얼은 건드리지 않는다
-    // (TargetSelector_HTY가 대상 머티리얼을 갈아 끼우므로). 오프셋은 스프라이트 픽셀(1/PPU) 단위라 선이 픽셀 격자에 놓인다.
+    // 단색 복제를 1px(또는 2px)씩 밀어 뒤에 깔아 바깥선 생성. 대상 머티리얼은 손대면 안 됨
+    // (TargetSelector_HTY가 대상 머티리얼을 갈아 끼우기 때문). 오프셋은 1/PPU 단위라 픽셀 격자에 맞음
     public sealed class SpriteOutline : MonoBehaviour {
         private readonly List<SpriteRenderer> _copies = new List<SpriteRenderer>();
         private SpriteRenderer _source;
@@ -51,7 +51,7 @@ namespace LDY.Hud {
             if (_source == null || _material == null)
                 return;
 
-            // 원본이 꺼졌거나 알파가 0에 가까우면(콜라이더만 쓰는 투명 부모 등) 바깥선도 재그리기도 하지 않는다.
+            // 원본이 꺼졌거나 알파≈0(콜라이더만 쓰는 투명 부모 등)이면 바깥선·재그리기 둘 다 생략
             var visible = IsDrawn(_source);
             while (_copies.Count < _offsets.Count)
                 _copies.Add(CreateCopy(_copies.Count));
@@ -83,16 +83,16 @@ namespace LDY.Hud {
             copy.color = new Color(_color.r, _color.g, _color.b, _color.a * _source.color.a);
         }
 
-        // 이 알파 미만이면 눈에 안 보이는 렌더러로 본다(알파 0 또는 0.01 미만).
+        // 이 미만이면 안 보이는 렌더러로 간주
         public const float HiddenAlpha = 0.01f;
 
-        // 화면에 실제로 그려지는 렌더러인가: 켜져 있고, 활성이고, 스프라이트가 있고, 알파가 보일 만큼 있다.
+        // 켜짐 + 활성 + 스프라이트 있음 + 알파가 보일 만큼
         public static bool IsDrawn(SpriteRenderer renderer) =>
             renderer != null && renderer.enabled && renderer.gameObject.activeInHierarchy &&
             renderer.sprite != null && renderer.color.a >= HiddenAlpha;
 
-        // 안내 표시는 월드 오브젝트보다 항상 앞, 화면 UI(월드 캔버스 590~600, Overlay)보다는 뒤.
-        // 바깥선(EdgeOrder) 위에 대상 자신의 모습(FillOrder)을 한 번 더 그려 대상이 단색으로 덮이지 않게 한다. 다른 오브젝트의 정렬값은 건드리지 않는다.
+        // 월드 오브젝트보다 항상 앞, 화면 UI(월드 캔버스 590~600, Overlay)보다는 뒤
+        // 바깥선(EdgeOrder) 위에 대상 모습(FillOrder)을 한 번 더 그려 단색으로 덮이지 않게. 다른 오브젝트 정렬값은 그대로
         public const int EdgeOrder = 480;
         public const int FillOrder = 481;
 

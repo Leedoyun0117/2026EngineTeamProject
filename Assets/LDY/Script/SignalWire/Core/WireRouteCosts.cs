@@ -1,7 +1,7 @@
 using System;
 
 namespace LDY.SignalWire.Core {
-    // 칸 비용 설정. 지형 칸은 싸게, 빈 공간은 비싸게, 바닥 윗면 바로 위 빈 칸(플레이어·오브젝트가 서는 칸)은 거기에 더 얹는다.
+    // 지형 칸 싸게, 빈 공간 비싸게, 바닥 바로 위 빈 칸(플레이어·오브젝트가 서는 칸)은 추가 비용
     public readonly struct WireRouteCosts {
         public readonly float Ground;
         public readonly float Air;

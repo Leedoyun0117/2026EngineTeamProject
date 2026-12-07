@@ -13,7 +13,7 @@ namespace LDY.Flow {
             return best < 0 ? null : transforms[best];
         }
 
-        // 시작 지점이 없으면 플레이어를 옮기지 않는다.
+        // 시작 지점 없으면 이동 안 함
         public static bool MoveTo(GameObject player, Transform spawn) {
             if (player == null || spawn == null) return false;
             var body = player.GetComponent<Rigidbody2D>();

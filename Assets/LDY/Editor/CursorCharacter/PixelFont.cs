@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 클립 시트에 이름과 번호를 찍는 3x5 비트맵 글꼴. 영문 대문자, 숫자, '_', '-'만 지원한다.
+    // 클립 시트에 이름·번호 찍는 3x5 비트맵 글꼴. 대문자·숫자·'_'·'-'만 지원
     internal static class PixelFont {
         public const int GlyphWidth = 3;
         public const int GlyphHeight = 5;
@@ -53,7 +53,7 @@ namespace LDY.Script {
             return text.Length * Advance * scale;
         }
 
-        // x, y는 글자 왼쪽 위 모서리이고 y는 위쪽이 큰 텍스처 좌표다.
+        // x, y = 글자 좌상단, y는 위로 갈수록 큰 텍스처 좌표
         public static void Draw(Color32[] pixels, int width, int height, int x, int y, string text, int scale,
             Color32 color) {
             foreach (var character in text.ToUpperInvariant()) {

@@ -17,7 +17,7 @@ namespace LDY.StageEditor {
             return catalog;
         }
 
-        // Stage1_Ui* 프리팹 중 카탈로그에 없는 것. 덮어쓰거나 지우지 않고 보존만 한다.
+        // 카탈로그에 없는 Stage1_Ui* 프리팹. 덮어쓰기·삭제 없이 보존
         public static IEnumerable<string> UnlistedPickupPrefabs(Stage1PickupCatalog catalog) {
             return AssetDatabase.FindAssets("t:Prefab", new[] { StagePaths.Prefabs })
                 .Select(AssetDatabase.GUIDToAssetPath)
@@ -32,7 +32,7 @@ namespace LDY.StageEditor {
         }
     }
 
-    // 카탈로그 경로에 아직 없는 aseprite를 받은 편지함 폴더에서 AssetDatabase.MoveAsset으로 옮긴다. GUID 유지 확인.
+    // 카탈로그 경로에 없는 aseprite를 받은 편지함 폴더에서 MoveAsset으로 이동(GUID 유지 확인)
     internal sealed class PickupSpriteMover {
         private const string Inbox = "Assets/Main/04.Sprites";
 

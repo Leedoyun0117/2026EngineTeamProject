@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Hud.HudEditor {
-    // HudSkin의 글꼴·크기를 프리팹의 모든 글자에 다시 적용한다(생각.txt 본문만 thoughtFont). 명시적으로 고를 때만 덮어쓴다.
+    // HudSkin 글꼴·크기를 프리팹 전체 글자에 재적용(생각.txt 본문만 thoughtFont). 명시적으로 실행할 때만 덮어씀
     internal static class HudFontApplier {
         public static void Run(HudLog log) {
             var skin = AssetDatabase.LoadAssetAtPath<HudSkin>(HudPaths.Skin);

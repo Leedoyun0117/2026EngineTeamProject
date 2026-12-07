@@ -2,7 +2,7 @@ using LDY.PlayerLocate;
 using UnityEngine;
 
 namespace LDY.Flow {
-    // 템플릿 스테이지 씬마다 하나. 스테이지 id를 들고 카탈로그에 있는지 확인한다.
+    // 템플릿 스테이지 씬마다 하나. id 보관 + 카탈로그 등록 여부 확인
     [DisallowMultipleComponent]
     public sealed class StageRoot : MonoBehaviour {
         [SerializeField] private string stageId;

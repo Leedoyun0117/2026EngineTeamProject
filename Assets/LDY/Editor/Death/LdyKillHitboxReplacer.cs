@@ -5,8 +5,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // LDY 프리팹에 LDY 빌더가 직접 붙인 KillHitbox만 StageDeathZone(Hazard)으로 바꾼다.
-    // 팀원 프리팹에서 물려받은 KillHitbox는 건드리지 않는다(PlayerDeath의 파괴 감지로 처리).
+    // LDY 빌더가 직접 붙인 KillHitbox만 StageDeathZone(Hazard)으로 교체
+    // 팀원 프리팹에서 상속된 KillHitbox는 제외(PlayerDeath 파괴 감지 쪽에서 처리)
     internal static class LdyKillHitboxReplacer {
         private static readonly string[] Roots = { "Assets/LDY/Prefabs" };
 

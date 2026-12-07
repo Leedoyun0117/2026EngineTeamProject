@@ -6,8 +6,8 @@ using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
 namespace LDY.Hud.HudEditor {
-    // manifest 기준으로 Point·비압축·FullRect·9-slice 임포트. 프레임 그림은 가로로 잘라 프레임마다 같은 border를 준다.
-    // 선택 점선(hud_select_*)은 월드 SpriteRenderer용이라 PPU 40, 나머지는 UI용 PPU 100.
+    // manifest 기준 Point·비압축·FullRect·9-slice. 프레임 그림은 가로로 잘라 프레임마다 같은 border
+    // 선택 점선(hud_select_*)만 월드 SpriteRenderer용이라 PPU 40, 나머지는 UI용 100
     internal static class HudArtImporter {
         private const float UiPixelsPerUnit = 100f;
         private const float WorldPixelsPerUnit = 40f;

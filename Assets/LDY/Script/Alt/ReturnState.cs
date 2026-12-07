@@ -54,7 +54,7 @@ namespace LDY.Script {
                 _switcher.Switch<NormalState>();
         }
 
-        // timeScale 0인 채로 한 Update 안에 끝남. 순서 바꾸면 안 됨
+        // timeScale 0 상태로 한 Update 안에서 끝남. 순서 바꾸지 말 것
         // 앞에서 예외 나도 시간/잠금은 풀려야 해서 finally
         public void Exit() {
             try {

@@ -6,10 +6,9 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.AudioEditor {
-    // 메뉴 LDY/Audio/Add SFX2 Loops (Dry Run / Apply)
-    // SFX2 복사본(Swap SFX2 Apply가 만든 것)의 벌 소리·이동 사운드를 BeeSwarm·MoveLoop 키로 SoundBank에 넣는다.
-    // 없는 엔트리는 추가하고, 클립이 빈 엔트리만 채운다. 이미 클립이 있는 엔트리는 손대지 않는다(볼륨 등 사용자가 고친 값 보존).
-    // Swap 백업 json에는 쓰지 않는다: Swap Revert는 json에 적힌 키만 되돌리므로 이 두 키에 영향이 없다.
+    // Swap SFX2 Apply가 만든 SFX2 복사본에서 벌 소리·이동음을 BeeSwarm·MoveLoop 키로 등록
+    // 빈 엔트리만 채움. 클립 있는 엔트리는 사용자가 볼륨 등을 고쳤을 수 있어서 손대지 않음
+    // Swap 백업 json엔 안 씀 - Revert가 json에 적힌 키만 되돌리므로 이 두 키는 영향 없음
     public static class SfxLoopsSetup {
         private const string DestFolder = "Assets/LDY/Audio/SFX2";
         private const string BankPath = "Assets/LDY/Resources/LDY/SoundBank.asset";

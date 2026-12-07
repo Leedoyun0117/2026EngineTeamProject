@@ -11,11 +11,11 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
 namespace LDY.CannonballEditor {
-    // 2-2 기획 피드백: 레버 하나를 "포탄에 맞으면 작동하는 스위치(BulletSwitch)"로 바꾼다.
-    //  - Create BulletSwitch Prefab: 프리팹이 없을 때만 만든다(월드 2 레버 그림을 임시로 쓴다).
-    //  - Replace 2-2 Lever (Dry Run/Apply): 2-2 씬 전용. 대상 레버와 같은 위치·회전·door 연결로 BulletSwitch를 놓고,
-    //    원래 레버는 지우지 않고 비활성으로 남긴다(Ctrl+Z 또는 원래 레버를 다시 켜고 BulletSwitch를 지우면 되돌아간다).
-    // Apply는 씬을 저장하지 않는다. 팀원 컴포넌트(Switch, CannonFor, Bullet)는 타입 이름 문자열과 SerializedObject로만 읽는다.
+    // 2-2 기획 피드백 반영: 레버 하나를 포탄 피격 스위치(BulletSwitch)로 교체
+    //  - Create BulletSwitch Prefab: 프리팹 없을 때만 생성(월드 2 레버 그림 임시 사용)
+    //  - Replace 2-2 Lever: 2-2 전용. 대상 레버와 같은 위치·회전·door 연결로 배치하고
+    //    원래 레버는 비활성으로 남겨 둠(되돌릴 땐 Ctrl+Z, 또는 레버 다시 켜고 BulletSwitch 삭제)
+    // 씬 저장은 안 함. 팀원 컴포넌트(Switch, CannonFor, Bullet)는 어셈블리 의존을 피하려고 타입 이름 + SerializedObject로만 접근
     internal static class BulletSwitchMenu {
         private const string Root = "LDY/Objects/";
         private const string PrefabPath = "Assets/LDY/Prefab/Objects/BulletSwitch.prefab";
@@ -27,10 +27,10 @@ namespace LDY.CannonballEditor {
         private const string BulletType = "HES.Script.Object.Bullet";
         private const string GroundName = "Ground";
 
-        // 교체 대상 레버: 방 안 오른쪽 벽에 붙은 레버(위층 바닥 아래, 오른쪽 세로 벽 옆).
+        // 방 안 오른쪽 벽 레버(위층 바닥 아래, 오른쪽 세로 벽 옆)
         private static readonly Vector2 TargetPosition = new Vector2(103.5f, 6.5f);
         private const float TargetTolerance = 0.6f;
-        private const float BulletRadius = 0.13f;   // Bullet.FixedUpdate의 지면 판정 원 반지름
+        private const float BulletRadius = 0.13f; // Bullet.FixedUpdate 지면 판정 원 반지름과 맞춰야 함
 
         [MenuItem(Root + "Create BulletSwitch Prefab", priority = 95)]
         public static void CreatePrefab() {
@@ -51,7 +51,7 @@ namespace LDY.CannonballEditor {
             var go = new GameObject("BulletSwitch");
             try {
                 var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = leverSr.sprite;   // 임시: W2 레버 그림(과녁 그림 필요). off/on은 ObjectAnim이 바꾼다. color는 건드리지 않는다.
+                sr.sprite = leverSr.sprite; // 임시로 W2 레버 그림 사용(과녁 그림 나오면 교체). off/on은 ObjectAnim 담당이라 color는 건드리지 않음
                 sr.drawMode = leverSr.drawMode;
                 if (leverSr.drawMode != SpriteDrawMode.Simple) sr.size = leverSr.size;
                 sr.sortingLayerID = leverSr.sortingLayerID;
@@ -185,7 +185,7 @@ namespace LDY.CannonballEditor {
             Debug.Log(log.ToString());
         }
 
-        // 대포에서 나온 포탄이 스위치 위치까지 가는지 씬 배치로 계산한다: 발사 높이의 Ground 타일, 켜진 피스톤 머리, 비행 시간.
+        // 포탄이 스위치까지 실제로 닿는지 씬 배치로 검증: 발사 높이의 Ground 타일, 켜진 피스톤 머리, 비행 시간
         private static void ReportBulletPath(StringBuilder log, List<GameObject> all, Scene scene, Vector3 switchPos) {
             log.AppendLine("\n포탄 경로 확인:");
             var cannon = all.SelectMany(g => g.GetComponents<MonoBehaviour>()).FirstOrDefault(b => b != null && b.GetType().FullName == CannonType);

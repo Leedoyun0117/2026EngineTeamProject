@@ -10,7 +10,7 @@ using UnityEngine;
 using UnityEngine.Audio;
 
 namespace LDY.AudioEditor {
-    // 메뉴 LDY/Audio/Build Sound Bank: SFX 폴더의 파일을 이름 규칙으로 키에 연결해 SoundBank 에셋을 만든다(있으면 같은 에셋을 갱신 → GUID 유지).
+    // SFX 폴더 파일을 이름 규칙으로 키에 연결. 기존 에셋은 갱신만 해서 GUID 유지
     public static class SoundBankBuilder {
         private const string SfxFolder = "Assets/LDY/SFX";
         private const string BankFolder = "Assets/LDY/Resources/LDY";
@@ -37,7 +37,7 @@ namespace LDY.AudioEditor {
             public int Voices { get; }
         }
 
-        // 파일 이름(확장자 제외) → 키. 같은 파일을 여러 키가 써도 된다. 파일이 없는 키(Footstep, PathBlockBreak)는 비워 둔다.
+        // 파일명(확장자 제외) → 키. 한 파일을 여러 키가 공유해도 됨. 파일 없는 키(Footstep, PathBlockBreak)는 비워 둠
         private static readonly Rule[] Rules = {
             new Rule(SfxKey.Jump, "점프", 0.8f, 0.05f, 0.08f, 2),
             new Rule(SfxKey.Death, "사망", 1f, 0f, 0.3f, 1),
@@ -85,12 +85,12 @@ namespace LDY.AudioEditor {
                 AssetDatabase.CreateAsset(bank, BankPath);
             }
 
-            // 규칙에 없는 키(BeeSwarm·MoveLoop 등 다른 메뉴가 넣은 엔트리)는 지우지 않고 뒤에 그대로 붙인다.
+            // 규칙 밖 키(BeeSwarm·MoveLoop 등 다른 메뉴가 넣은 것)는 지우지 않고 뒤에 붙임
             var ruleKeys = new HashSet<SfxKey>();
             foreach (var rule in Rules)
                 ruleKeys.Add(rule.Key);
             var keep = new List<SfxEntry>();
-            // 재생 구간(startOffset/maxDuration/fadeOut)은 인스펙터에서 맞춘 값이라 다시 만들어도 키별로 그대로 옮긴다.
+            // 재생 구간(startOffset/maxDuration/fadeOut)은 인스펙터에서 맞춘 값이라 재빌드해도 키별로 이관
             var trims = new Dictionary<SfxKey, SfxEntry>();
             var outside = 0;
             if (!created && bank.entries != null)
@@ -105,7 +105,7 @@ namespace LDY.AudioEditor {
                         outside++;
                 }
 
-            // SFX2 교체 등으로 SFX 폴더 밖 클립을 쓰는 키가 있으면 되돌리기 전에 묻는다.
+            // SFX2 교체 등으로 폴더 밖 클립을 쓰는 키가 있으면 덮어쓰기 전에 확인
             if (outside > 0 && !EditorUtility.DisplayDialog("Build Sound Bank",
                     $"{SfxFolder} 밖의 클립(SFX2 교체 등)을 쓰는 키가 {outside}개 있다.\n계속하면 이 키들이 {SfxFolder} 기준으로 되돌아간다.\n(다시 적용: LDY/Audio/Swap SFX2 (Apply))",
                     "계속", "취소")) {

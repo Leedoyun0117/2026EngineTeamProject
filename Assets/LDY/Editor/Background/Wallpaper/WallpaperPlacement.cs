@@ -21,7 +21,7 @@ namespace LDY.BackgroundEditor {
             if (HasWallpaper(scene)) return PlacementResult.AlreadyPresent;
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
             Undo.RegisterCreatedObjectUndo(instance, "Add Stage Wallpaper");
-            // 배치 직후 현재 카메라에 맞춰 둔다. 저장된 값 = 다음에 열 때 계산값이라 열기만 해서는 dirty 되지 않는다.
+            // 배치 직후 카메라에 맞춰 둠. 저장값 = 열 때 계산값이라 씬 열기만으로 dirty 안 됨
             var parallax = instance.GetComponent<WallpaperParallax>();
             if (parallax != null) parallax.Refresh();
             return PlacementResult.Added;

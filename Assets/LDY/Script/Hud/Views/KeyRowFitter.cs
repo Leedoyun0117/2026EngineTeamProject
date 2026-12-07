@@ -3,8 +3,8 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 키 버튼들을 after(슬롯 필드) 오른쪽에 gap 간격으로 나란히 두고 세로 가운데에 맞춘다. 꺼진 버튼은 건너뛴다.
-    // 버튼 크기는 각 KeyCapFitter가 먼저 정하므로 그 뒤에 돈다. limit(조작 대상 칸)을 넘으면 경고.
+    // after(슬롯 필드) 오른쪽에 gap 간격 가로 정렬 + 세로 중앙. 꺼진 버튼은 스킵
+    // KeyCapFitter가 먼저 크기를 정해야 해서 실행 순서를 뒤로. limit(조작 대상 칸) 넘으면 경고
     [DefaultExecutionOrder(100)]
     public sealed class KeyRowFitter : MonoBehaviour {
         [SerializeField] private RectTransform after;
@@ -35,7 +35,7 @@ namespace LDY.Hud {
             _widths = Widths();
             _shown = Shown();
 
-            // 꺼진 버튼(예: 조준 키를 숨긴 능력)은 자리를 차지하지 않는다.
+            // 꺼진 버튼(조준 키 숨긴 능력 등)은 자리 차지 안 함
             var order = new System.Collections.Generic.List<int>(keys.Length);
             for (var i = 0; i < keys.Length; i++)
                 if (_shown[i])
@@ -64,7 +64,7 @@ namespace LDY.Hud {
             }
         }
 
-        // 부모 왼쪽 아래 기준 x로 맞춘다(버튼 anchor가 (0,0)이므로).
+        // 버튼 anchor가 (0,0)이라 부모 좌하단 기준 x
         private int RowStart() {
             var parent = (RectTransform)transform;
             return after == null ? 0 : Mathf.RoundToInt(after.localPosition.x + after.rect.xMax - parent.rect.xMin);

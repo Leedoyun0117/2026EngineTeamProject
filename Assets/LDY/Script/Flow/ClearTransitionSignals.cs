@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 namespace LDY.Flow {
-    // 클리어 후 노드 이동 연출이 도는 동안 true. 플레이어 입력 잠금처럼 LDY.Flow가 볼 수 없는 쪽이 구독해서 잠그고 푼다.
+    // 클리어 후 노드 이동 연출 중 true. LDY.Flow가 참조할 수 없는 쪽(입력 잠금 등)이 구독해서 처리
     public static class ClearTransitionSignals {
         public static bool Active { get; private set; }
         public static event Action<bool> Changed;

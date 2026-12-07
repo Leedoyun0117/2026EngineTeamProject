@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.PlayerMotion {
-    // F2 조정 창에 다른 어셈블리가 탭을 붙이는 자리.
+    // F2 조정 창에 다른 어셈블리가 탭 추가하는 확장 지점
     public interface ITuningTab {
         string Title { get; }
         float PanelWidth { get; }
@@ -16,7 +16,7 @@ namespace LDY.PlayerMotion {
 
         public static IReadOnlyList<ITuningTab> All => Items;
 
-        // 도메인 리로드 없이 다시 실행해도 같은 제목 탭이 쌓이지 않게 바꿔 끼운다.
+        // 도메인 리로드 없이 재실행해도 같은 제목 탭이 쌓이지 않게 교체
         public static void Add(ITuningTab tab) {
             Items.RemoveAll(t => t.Title == tab.Title);
             Items.Add(tab);
@@ -36,7 +36,7 @@ namespace LDY.PlayerMotion {
             return value;
         }
 
-        // 되돌리기 / SO에 저장 버튼 줄. snapshot은 마지막 저장 시점의 JSON.
+        // snapshot은 마지막 저장 시점 JSON
         public static void SaveRow(ScriptableObject s, ref string snapshot) {
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("되돌리기"))

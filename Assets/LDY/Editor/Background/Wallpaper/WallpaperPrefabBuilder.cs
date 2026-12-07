@@ -4,8 +4,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.BackgroundEditor {
-    // Stage{n}_Wallpaper 프리팹. 없는 부분만 만든다.
-    // 이미 있는 층의 p·배율·정렬·스프라이트는 다시 돌려도 덮어쓰지 않는다.
+    // 없는 부분만 생성
+    // 기존 층의 p·배율·정렬·스프라이트는 재실행해도 덮어쓰지 않음
     internal sealed class WallpaperPrefabBuilder {
         public const string PatternName = "Pattern";
         public const string FloatName = "Float";
@@ -30,7 +30,7 @@ namespace LDY.BackgroundEditor {
             }
         }
 
-        // 이미 있는 프리팹의 바탕 띠(Pattern) 층만 세로 화면 고정으로 바꾼다. 다른 값은 건드리지 않는다.
+        // 바탕 띠(Pattern) 층만 세로 화면 고정으로. 나머지 값은 유지
         public void ApplyPatternFitScreen(BackgroundBuildLog log) {
             foreach (var world in WallpaperPaths.Worlds) {
                 var path = WallpaperPaths.Prefab(world);
@@ -148,7 +148,7 @@ namespace LDY.BackgroundEditor {
             return false;
         }
 
-        // 프리팹 파일 자체에서도 보이도록 원점 카메라(ortho 5, 16:9) 기준 크기로 한 번 맞춘다.
+        // 프리팹 파일 자체에서도 보이게 원점 카메라(ortho 5, 16:9) 기준으로 한 번 맞춤
         private static void PreviewLayout(WallpaperParallax parallax) {
             foreach (var layer in parallax.Layers)
                 if (layer != null)

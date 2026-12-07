@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 칸 단위로 찍는 작은 텍스처 하나와 그 스프라이트. 칸 하나가 월드에서 정확히 1/ppu라 선형 보간·곡선 없이 픽셀 격자에 놓인다.
+    // 칸 하나 = 월드 1/ppu라 보간·곡선 없이 픽셀 격자에 딱 맞음
     internal sealed class PixelRingPainter {
         private static readonly Color32 On = new Color32(255, 255, 255, 255);
         private static readonly Color32 Off = new Color32(255, 255, 255, 0);
@@ -17,7 +17,7 @@ namespace LDY.Hud {
         public int Width => _width;
         public int Height => _height;
 
-        // 크기나 ppu가 달라지면 새로 만들고 true. 새로 만든 텍스처는 전부 투명.
+        // 크기·ppu 바뀌면 재생성 후 true. 새 텍스처는 전부 투명
         public bool Ensure(int width, int height, float ppu) {
             if (_texture != null && _width == width && _height == height && Mathf.Approximately(_ppu, ppu))
                 return false;

@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 namespace LDY.Script {
     internal static class PlayerVisualContext {
 
-        // 공용 Player 프리팹에서 PlayerRenderer가 붙는 비주얼 자식 이름(이름만 Pink, 지금은 Cursor 세트를 쓴다)
+        // 이름만 Pink고 실제론 Cursor 세트 사용 중
         public const string PinkName = "PinkVisual";
 
         public static void Log(string message) {
@@ -24,7 +24,7 @@ namespace LDY.Script {
         }
     }
 
-    // 이미 열려 있는 씬은 그대로 쓰고, 닫혀 있던 씬만 Additive로 열었다가 닫는다.
+    // 이미 열린 씬은 그대로, 닫혀 있던 씬만 Additive로 열었다 닫음
     internal sealed class SceneSession : IDisposable {
         private readonly bool _openedHere;
 
@@ -44,7 +44,7 @@ namespace LDY.Script {
             return new SceneSession(EditorSceneManager.OpenScene(path, OpenSceneMode.Additive), true);
         }
 
-        // 사용자가 저장하지 않은 변경이 있는 씬은 우리가 대신 저장하지 않는다.
+        // 사용자의 미저장 변경이 있는 씬은 대신 저장하지 않음
         public bool SaveIfSafe() {
             EditorSceneManager.MarkSceneDirty(Scene);
             if (WasDirty && !_openedHere)

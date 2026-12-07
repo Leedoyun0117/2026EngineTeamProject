@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 
 namespace LDY.SignalWire.Core {
-    // 타일 격자 위 4방향 A*. 칸 비용(지형 우선)과 꺾임 벌점으로 "가능하면 지형 속의 긴 직선"을 만든다.
-    // 목표는 대상 칸 사각형 바깥에서 그 사각형에 맞닿은 칸이다(사각형 안은 지나가지 못한다).
+    // 타일 격자 4방향 A*. 칸 비용(지형 우선) + 꺾임 벌점으로 "가능하면 지형 속 긴 직선" 유도
+    // 목표는 대상 칸 사각형 바깥에서 맞닿은 칸(사각형 안 통과 불가)
     public static class GridRouter {
         private static readonly int[] Dx = { 1, -1, 0, 0 };
         private static readonly int[] Dy = { 0, 0, 1, -1 };
@@ -14,7 +14,7 @@ namespace LDY.SignalWire.Core {
             return c.Air + (grid.IsGround(x, y - 1) ? c.SurfaceExtra : 0f);
         }
 
-        // goal*은 대상이 덮는 칸의 닫힌 범위. 경로가 없으면 null.
+        // goal*은 대상이 덮는 칸의 닫힌 범위. 경로 없으면 null
         public static List<WireCell> Find(IWireGrid grid, WireCell start, int goalMinX, int goalMinY, int goalMaxX, int goalMaxY,
             WireRouteCosts c, ISet<WireCell> reuse = null) {
             if (InRect(start.X, start.Y, goalMinX, goalMinY, goalMaxX, goalMaxY))

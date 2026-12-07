@@ -4,7 +4,7 @@ using LDY.SkillTargets.Core;
 using UnityEditor;
 
 namespace LDY.SkillTargetsEditor {
-    // 프리팹을 열어 계획을 다시 계산하고 실행한 뒤 같은 경로에 저장한다(GUID 유지).
+    // 프리팹 열어서 계획 재계산 → 실행 → 같은 경로 저장(GUID 유지)
     internal static class PrefabApplier {
         public static List<string> Apply(IEnumerable<PrefabPlan> prefabs) {
             var log = new List<string>();

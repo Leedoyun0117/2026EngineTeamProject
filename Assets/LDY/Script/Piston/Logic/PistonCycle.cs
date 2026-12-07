@@ -24,7 +24,7 @@ namespace LDY.Piston {
         public float StartDelay { get; }
     }
 
-    // Offset은 대기 위치에서 내려간 거리. 바닥까지 내려갈 수 있는 거리(maxOffset)는 매 틱 바깥에서 받는다.
+    // Offset은 대기 위치에서 내려간 거리. maxOffset(바닥까지 거리)은 매 틱 외부에서 받음
     public sealed class PistonCycle {
         private const float Epsilon = 0.0001f;
 
@@ -40,13 +40,13 @@ namespace LDY.Piston {
         public float Offset { get; private set; }
         public bool IsSlamming => Phase == PistonPhase.Slam;
 
-        // 고정변(Down: 머리 윗변, Up: 머리 아랫변)의 높이. 대기 높이에서 Offset만큼 찍는 쪽으로 간다.
+        // 고정변(Down: 머리 윗변, Up: 머리 아랫변) 높이
         public static float BaseAt(float restBase, float offset, PistonDirection direction) =>
             restBase + PistonAxis.Sign(direction) * Math.Max(0f, offset);
 
         public float BaseAt(float restBase, PistonDirection direction) => BaseAt(restBase, Offset, direction);
 
-        // stopperBelow: 지금 막고 있는 것이 상자(IPistonStopper)라서 치워질 때까지 Hold를 유지해야 하는지.
+        // stopperBelow: 막는 게 상자(IPistonStopper)면 치워질 때까지 Hold 유지
         public float Tick(float dt, float maxOffset, bool stopperBelow) {
             dt = Math.Max(0f, dt);
             maxOffset = Math.Max(0f, maxOffset);

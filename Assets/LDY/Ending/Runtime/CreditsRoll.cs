@@ -5,11 +5,11 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Ending {
-    // 크레딧 한 번을 돌리는 진행자. 진행(CreditsRun) · 화면(CreditsCanvas) · 입력(CreditsSkipInput) · 잠금(CreditsGameLock)을 잇기만 한다.
-    // 흐름: 암전 → 스크롤 → 끝 대기 → 암전(건너뛰면 바로 암전) → 시청 표시 → 검은 화면 유지한 채 선택 화면 복귀 요청 → 새 씬이 열리면 정리.
-    // 어디서든 예외가 나면 남은 연출을 버리고 같은 복귀 경로로 간다. 진행 기록은 건드리지 않는다.
+    // 진행(CreditsRun)·화면(CreditsCanvas)·입력(CreditsSkipInput)·잠금(CreditsGameLock)을 잇기만 하는 진행자
+    // 흐름: 암전 → 스크롤 → 끝 대기 → 암전(스킵 시 바로) → 시청 표시 → 검은 화면 유지한 채 선택 화면 복귀 요청 → 새 씬 열리면 정리
+    // 예외 발생 시 남은 연출 버리고 같은 복귀 경로로. 진행 기록은 안 건드림
     internal sealed class CreditsRoll : MonoBehaviour {
-        // 복귀 요청이 거절될 때(로더가 바쁨) 다시 시도하는 최대 시간, 요청 뒤 새 씬을 기다리는 최대 시간(초, 실제 시간)
+        // 로더가 바빠 복귀 거절될 때 재시도 한도 / 요청 후 새 씬 대기 한도(초, 실시간)
         private const float ReturnRetrySeconds = 5f;
         private const float LoadTimeoutSeconds = 20f;
 
@@ -32,7 +32,7 @@ namespace LDY.Ending {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => Current = null;
 
-        // 시작하지 못하면 null(호출한 쪽이 선택 화면 복귀로 폴백한다). 보여 줄 크레딧이 한 줄도 없을 때도 null.
+        // 시작 실패나 표시할 줄이 없으면 null → 호출부가 선택 화면 복귀로 폴백
         public static CreditsRoll Begin(SceneFlow flow, EndingSettings settings, float delaySeconds, bool preview) {
             if (Current != null || settings == null) return null;
             var lines = CreditSource.Build(settings);
@@ -98,7 +98,7 @@ namespace LDY.Ending {
             BeginReturn();
         }
 
-        // 남은 연출 없이 검게 덮고 복귀한다(예외 경로). 시청 기록은 남기지 않는다.
+        // 예외 경로: 바로 검게 덮고 복귀. 시청 기록 안 남김
         private void Abort() {
             if (_stage == Stage.Returning) {
                 Close();
@@ -122,7 +122,7 @@ namespace LDY.Ending {
             TickReturning(0f);
         }
 
-        // 화면은 검게 덮인 채다. 로딩 창(정렬 1000)은 이 오버레이(960) 위에 그려진다.
+        // 화면은 검게 덮인 상태 유지. 로딩 창(정렬 1000)이 이 오버레이(960) 위에 그려짐
         private void TickReturning(float dt) {
             if (_flow == null) {
                 Close();
@@ -148,7 +148,7 @@ namespace LDY.Ending {
             Close();
         }
 
-        // 복귀를 요청한 뒤 열린 씬만 끝으로 친다(Preview 중 재시작 등으로 다른 씬이 열려도 크레딧은 이어진다).
+        // 복귀 요청 이후에 열린 씬만 종료로 침(Preview 중 재시작 등으로 다른 씬이 열려도 크레딧은 계속)
         private void HandleSceneLoaded(Scene scene, LoadSceneMode mode) {
             if (mode == LoadSceneMode.Single && _returnRequested) Close();
         }

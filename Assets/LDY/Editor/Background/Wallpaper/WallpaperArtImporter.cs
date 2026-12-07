@@ -2,8 +2,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.BackgroundEditor {
-    // 바탕화면 텍스처 임포트 설정. 처음 한 번만 적용하고 userData에 표시를 남긴다.
-    // 표시가 있는 텍스처는 다시 돌려도 건드리지 않는다(사람이 고친 설정 유지).
+    // 바탕화면 텍스처 임포트 설정은 최초 1회만. userData에 표시 남김
+    // 표시 있는 텍스처는 사람이 고친 설정일 수 있어서 재실행해도 스킵
     internal sealed class WallpaperArtImporter {
         private const string Marker = "LDY.Wallpaper.Import.v1";
 

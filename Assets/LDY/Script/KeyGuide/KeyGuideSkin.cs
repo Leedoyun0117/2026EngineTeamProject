@@ -1,9 +1,9 @@
 using UnityEngine;
 
 namespace LDY.KeyGuide {
-    // 키 가이드의 그림·기호·움직임 값. 내용(KeyGuideData)과 따로 둬서 그림만 바꿀 수 있게 한다.
-    // 화살표 스프라이트가 비어 있으면 글자 기호(◀ ▶)로 대신 그린다. 스프라이트는 ▶ 방향 하나만 넣으면 ◀은 뒤집어 쓴다.
-    // Resources/LDY/KeyGuide/KeyGuideSkin.asset (없으면 기본값으로 동작)
+    // 그림·기호·모션 값. 내용(KeyGuideData)과 분리해서 그림만 교체 가능
+    // 화살표 스프라이트 비면 글자 기호(◀ ▶)로 대체. ▶ 하나만 넣으면 ◀은 반전 사용
+    // Resources/LDY/KeyGuide/KeyGuideSkin.asset (없으면 기본값)
     [CreateAssetMenu(menuName = "LDY/Title/KeyGuideSkin", fileName = "KeyGuideSkin")]
     public sealed class KeyGuideSkin : ScriptableObject {
         public const string ResourcePath = "LDY/KeyGuide/KeyGuideSkin";

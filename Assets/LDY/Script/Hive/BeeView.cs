@@ -1,8 +1,8 @@
 using UnityEngine;
 
 namespace LDY.Hive {
-    // 벌 날갯짓과 해로움 전환. bee.aseprite의 fly 2프레임을 번갈아 보여준다. SpriteRenderer.color는 건드리지 않는다.
-    // 장식 벌은 콜라이더와 킬러가 꺼져 있어 닿아도 무해하다. 추격 벌이 될 때 SetHarmful(true)로 함께 켠다.
+    // bee.aseprite fly 2프레임 교대. SpriteRenderer.color는 건드리지 않음
+    // 장식 벌은 콜라이더·킬러가 꺼져 무해. 추격 벌이 될 때 SetHarmful(true)로 같이 켬
     public sealed class BeeView : MonoBehaviour {
         [SerializeField] private SpriteRenderer beeRenderer;
         [SerializeField] private Sprite[] flapSprites;
@@ -29,7 +29,7 @@ namespace LDY.Hive {
                 killer.enabled = harmful;
         }
 
-        // 움직이는 방향에 맞춰 좌우만 뒤집는다.
+        // 이동 방향 따라 좌우만 반전
         public void Face(float velocityX) {
             if (beeRenderer != null && Mathf.Abs(velocityX) > 0.05f)
                 beeRenderer.flipX = velocityX < 0f;

@@ -7,8 +7,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.FlowEditor {
-    // 열린 씬(DontDestroyOnLoad 포함)의 모든 TMP 글자를 스킨 기준으로 점검해 표로 출력한다.
-    // 탐색기 글자 대부분은 런타임에 만들어지므로 Play 중(스테이지 선택 화면)에 실행해야 전부 잡힌다.
+    // 열린 씬(DontDestroyOnLoad 포함) TMP 글자 전부를 스킨 기준으로 점검해 표로 출력
+    // 탐색기 글자는 대부분 런타임 생성이라 Play 중(선택 화면)에 돌려야 다 잡힘
     internal static class TextAudit {
         private const float Epsilon = 0.01f;
 
@@ -62,7 +62,7 @@ namespace LDY.FlowEditor {
             return issues;
         }
 
-        // 최상위 캔버스 기준, 좌상단 원점 좌표(캔버스 px = 기준 해상도 640x360 단위)
+        // 최상위 캔버스 기준 좌상단 원점(640x360 캔버스 px 단위)
         private static Rect? CanvasRect(RectTransform rect) {
             var canvas = RootCanvas(rect);
             if (canvas == null) return null;

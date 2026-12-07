@@ -1,8 +1,8 @@
 using System.IO;
 
 namespace LDY.Flow.Core {
-    // 시연용 해금 전에 진행도 파일을 옆에 떠 두고, 되돌릴 때 그대로 돌려놓는다.
-    // 이미 떠 둔 것이 있으면 덮어쓰지 않는다(두 번 눌러도 처음 상태가 남는다).
+    // 시연용 해금 전 진행도 백업·복원
+    // 이미 백업이 있으면 덮어쓰지 않음(두 번 눌러도 최초 상태 보존)
     public sealed class ProgressSnapshot {
         public const string Suffix = ".before-demo";
 
@@ -15,7 +15,7 @@ namespace LDY.Flow.Core {
         public string Path => _progressPath + Suffix;
         public bool Exists => File.Exists(Path);
 
-        // 새로 떴으면 true. 진행도 파일이 없었으면 빈 진행도를 떠 둔다.
+        // 새로 백업했으면 true. 진행도 파일이 없었으면 빈 진행도로 백업
         public bool Take() {
             if (Exists) return false;
             var directory = System.IO.Path.GetDirectoryName(Path);
@@ -25,7 +25,7 @@ namespace LDY.Flow.Core {
             return true;
         }
 
-        // 떠 둔 것이 없으면 false. 있으면 진행도 파일을 바꾸고 떠 둔 파일을 지운다.
+        // 백업 없으면 false. 있으면 복원 후 백업 파일 삭제
         public bool Restore() {
             if (!Exists) return false;
             if (File.Exists(_progressPath)) File.Delete(_progressPath);

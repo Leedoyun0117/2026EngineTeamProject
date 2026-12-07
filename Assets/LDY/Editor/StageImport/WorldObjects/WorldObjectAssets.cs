@@ -4,16 +4,16 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 표의 칸이 지금 프로젝트에서 어떤 상태인지(그림·Variant 유무). 규칙(WorldObjectRules)에 넘길 판정 함수도 여기서 만든다.
+    // 표 칸의 현재 상태(그림·Variant 유무) + WorldObjectRules에 넘길 판정 함수
     internal static class WorldObjectAssets {
         public static bool ArtExists(string artPath) => !string.IsNullOrEmpty(artPath) && AssetImporter.GetAtPath(artPath) != null;
 
-        // 그림이 하나라도 없으면 빈칸(원본 유지).
+        // 그림 하나라도 없으면 빈칸 취급(원본 유지)
         public static bool ArtReady(WorldObjectCell cell) => cell.Parts.Count > 0 && cell.Parts.All(p => ArtExists(p.ArtPath));
 
         public static bool VariantExists(WorldObjectCell cell) => AssetDatabase.LoadAssetAtPath<GameObject>(cell.VariantPath) != null;
 
-        // 임포터·Rebind용: 그림이 있고 Variant도 만들어졌다.
+        // 임포터·Rebind용: 그림 + Variant 모두 준비됨
         public static bool Ready(WorldObjectCell cell) => ArtReady(cell) && VariantExists(cell);
 
         public static string Status(WorldObjectCell cell) {

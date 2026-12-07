@@ -3,8 +3,8 @@ namespace LDY.ObjectAnim {
 
     public enum LeverChange { None, TurnedOn, TurnedOff }
 
-    // 레버의 켜짐 상태를 두 방법으로 따라간다. 기본은 HES Switch의 private bool을 읽는 것(Reflection)이고,
-    // 필드를 못 찾거나 읽다 실패하면 트리거 진입마다 토글하는 Mirror로 바뀐다(HES도 진입마다 토글한다).
+    // 기본은 HES Switch의 private bool을 리플렉션으로 읽음,
+    // 필드를 못 찾거나 읽기 실패 시 트리거 진입마다 토글하는 Mirror로 전환(HES도 진입마다 토글)
     public sealed class LeverTracker {
         public LeverTracker(bool reflectionAvailable, bool initialOn = false) {
             Source = reflectionAvailable ? LeverSource.Reflection : LeverSource.Mirror;
@@ -14,18 +14,18 @@ namespace LDY.ObjectAnim {
         public LeverSource Source { get; private set; }
         public bool IsOn { get; private set; }
 
-        // Reflection: 읽은 값이 바뀌었는지. Mirror에서는 읽은 값을 쓰지 않는다.
+        // Reflection 모드: 값 변화 감지. Mirror에선 무시
         public LeverChange Observe(bool reflectedOn) {
             if (Source != LeverSource.Reflection || reflectedOn == IsOn) return LeverChange.None;
             return Set(reflectedOn);
         }
 
-        // Mirror: Player 태그가 트리거에 들어올 때마다 토글. Reflection에서는 값을 읽으므로 무시한다.
+        // Mirror 모드: Player 태그 진입마다 토글. Reflection에선 무시
         public LeverChange Entered() {
             return Source == LeverSource.Mirror ? Set(!IsOn) : LeverChange.None;
         }
 
-        // 읽기 실패 시 지금 상태를 이어받아 Mirror로 바꾼다.
+        // 읽기 실패 시 현재 상태를 이어받아 Mirror로 전환
         public void FallBackToMirror() {
             Source = LeverSource.Mirror;
         }

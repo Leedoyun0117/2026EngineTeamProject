@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LDY.TitlePlayer {
-    // PlayerInput의 액션을 이름으로 찾는 공통 진입점. FindAction(…, true)의 예외 대신, 없으면 같은 액션당 에러를 한 번만 남기고
-    // null을 돌려준다(그 기능만 꺼지고 나머지는 동작). PlayerInput이 OnEnable에서 에셋을 복제할 수 있어 처음 쓸 때 찾는다.
+    // FindAction(…, true) 예외 대신, 없으면 액션당 에러 1회 남기고
+    // null 반환(그 기능만 꺼짐). PlayerInput이 OnEnable에서 에셋을 복제할 수 있어서 첫 사용 시 탐색
     public static class PlayerInputActions {
         private static MissingReport _reported = new MissingReport();
 

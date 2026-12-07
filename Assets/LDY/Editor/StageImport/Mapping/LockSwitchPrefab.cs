@@ -5,12 +5,12 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace LDY.StageImportEditor {
-    // 1-5 스위치용 LDY 프리팹(Assets/LDY/Prefab/Objects/LockSwitch_LDY.prefab)을 코드로 만든다. HES Switch 프리팹은 읽기만 한다.
-    // 스크립트는 Assembly-CSharp라 이름으로 찾는다(RopePrefab과 같은 방식). 있으면 사람이 고쳤을 수 있어 그대로 둔다.
+    // 1-5 스위치용 LDY 프리팹 코드 생성. HES Switch는 읽기만
+    // 스크립트는 Assembly-CSharp라 이름으로 조회(RopePrefab과 동일). 기존 프리팹은 사람이 고쳤을 수 있어 유지
     internal static class LockSwitchPrefab {
         public const string Path = "Assets/LDY/Prefab/Objects/LockSwitch_LDY.prefab";
         private const string Folder = "Assets/LDY/Prefab/Objects";
-        private const string ArtSource = "Assets/HES/prefab/Switch.prefab"; // 임시 그림: 기존 스위치 스프라이트(W1 스위치 그림 필요)
+        private const string ArtSource = "Assets/HES/prefab/Switch.prefab"; // 임시 그림: 기존 스위치 스프라이트(W1 스위치 그림 나오면 교체)
         private const string ComponentType = "LDY.LockSwitch.HorizontalLockSwitch";
         private const string ObjectLayer = "Object";
 
@@ -41,7 +41,7 @@ namespace LDY.StageImportEditor {
                 var renderer = root.AddComponent<SpriteRenderer>();
                 var art = AssetDatabase.LoadAssetAtPath<GameObject>(ArtSource);
                 var artRenderer = art != null ? art.GetComponent<SpriteRenderer>() : null;
-                var w1Art = LoadFrame0(); // W1 전용 그림(lockswitch_w1.aseprite)이 있으면 그것을 쓴다
+                var w1Art = LoadFrame0(); // W1 전용 그림(lockswitch_w1.aseprite) 있으면 우선
                 if (artRenderer != null) {
                     renderer.sprite = w1Art != null ? w1Art : artRenderer.sprite;
                     renderer.sharedMaterial = artRenderer.sharedMaterial;
@@ -52,7 +52,7 @@ namespace LDY.StageImportEditor {
                 var box = root.AddComponent<BoxCollider2D>();
                 box.isTrigger = true;
                 box.size = renderer.sprite != null ? (Vector2)renderer.sprite.bounds.size : Vector2.one;
-                box.offset = renderer.sprite != null ? (Vector2)renderer.sprite.bounds.center : Vector2.zero; // 피벗이 아래 가운데인 그림
+                box.offset = renderer.sprite != null ? (Vector2)renderer.sprite.bounds.center : Vector2.zero; // 피벗이 하단 중앙인 그림 기준
 
                 var component = root.AddComponent(type);
                 var so = new SerializedObject(component);

@@ -32,15 +32,14 @@ namespace LDY.StageImport.Core {
         public float Distance { get; }
     }
 
-    // 한 씬의 신호 중계 하나가 어느 버튼에 달리는가.
     public sealed class RelayPlan {
         public string RelayName;
         public IReadOnlyList<RelayMember> Members = Array.Empty<RelayMember>();
-        public SignalSource Source;                 // 고른 버튼(없으면 null)
+        public SignalSource Source; // 없으면 null
         public float Distance;
         public List<RelayCandidate> Candidates = new List<RelayCandidate>();
-        public bool Close;                          // 둘째 후보가 첫째와 거의 같은 거리 → 사용자가 확인
-        public bool Picked;                         // ButtonPicks 표로 정함
+        public bool Close; // 둘째 후보가 첫째와 거의 같은 거리 → 사용자 확인
+        public bool Picked; // ButtonPicks 표로 결정
         public SignalLinkStatus Status;
         public string Reason;
 
@@ -57,28 +56,28 @@ namespace LDY.StageImport.Core {
         }
     }
 
-    // 신호 중계 규칙(엔진 없이). 나타남 영역(켜질 묶음)에서 가장 가까운 버튼 하나에 중계를 달고,
-    // 사라지는 블록 묶음은 같은 중계로 끈다. 버튼 문은 가장 가까운 버튼이 중계의 버튼과 같을 때만 같은 중계로 끈다.
+    // 엔진 없음. 나타남 영역에서 가장 가까운 버튼 하나에 중계를 달고,
+    // 사라지는 블록 묶음은 같은 중계로 끔. 버튼 문은 가장 가까운 버튼이 중계 버튼과 같을 때만 같은 중계로
     public static class SignalRelayRules {
         public const string RelayPrefix = "SignalRelay_";
 
-        // 둘째 후보가 첫째보다 이만큼 이내로만 멀면 "접전"으로 알린다(칸).
+        // 둘째 후보가 이 이내로 가까우면 "접전" 보고(칸)
         public const float CloseMargin = 3f;
 
-        // 사용자가 Dry Run을 보고 버튼을 정한 곳(스테이지 → 버튼 위치). 가장 가까운 것 대신 이 위치에 가장 가까운 버튼을 쓴다. 기본은 2-6만 있다.
+        // 사용자가 Dry Run 보고 정한 버튼(스테이지 → 버튼 위치). 기본은 2-6만
         public static readonly Dictionary<string, (float x, float y)> ButtonPicks = new Dictionary<string, (float x, float y)> {
-            // 2-6: 나타남 영역 둘 가까이에 버튼이 둘(LongPress 10.5,9.34 / Normal 27.5,6.34)이라 사용자가 Normal로 확정(버튼 문도 같은 버튼).
+            // 2-6: 나타남 영역 둘 근처에 버튼이 둘(LongPress 10.5,9.34 / Normal 27.5,6.34)이라 사용자가 Normal로 확정(버튼 문도 같은 버튼)
             ["2-6"] = (27.5f, 6.34f)
-            // 1-5는 중계를 쓰지 않는다: 드래그 UI·자르기 UI 앞 세 칸 묶음이 모두 "사라지는 블록"이라 SignalFixedLinks가 위치로 직접 잇는다.
+            // 1-5는 중계 미사용: 드래그 UI·자르기 UI 앞 세 칸 묶음이 전부 "사라지는 블록"이라 SignalFixedLinks가 위치로 직접 연결
         };
 
         public static string RelayName(string stageId) => RelayPrefix + stageId;
 
-        // 중계가 움직이는 방식은 버튼 종류와 상관없다(모두 door를 끄고 켜는 것뿐).
+        // 버튼 종류 무관(전부 door 끄고 켜기만)
         public static RelayPlan Plan(string relayName, IReadOnlyList<RelayMember> members, IReadOnlyList<SignalSource> sources,
             IDictionary<int, string> claimed, (float x, float y)? pick = null) {
             var plan = new RelayPlan { RelayName = relayName, Members = members, Status = SignalLinkStatus.NeedsUser };
-            // 거리는 나타남 영역 기준(없으면 전체).
+            // 나타남 영역 기준(없으면 전체)
             var basis = members.Where(m => m.Role == RelayRole.ShowOnPress).ToList();
             if (basis.Count == 0) basis = members.ToList();
             var rects = basis.SelectMany(m => m.Rects).ToList();
@@ -126,8 +125,8 @@ namespace LDY.StageImport.Core {
             return plan;
         }
 
-        // 버튼 문·사라짐 묶음 하나가 이 중계에 들어가는가: 중계가 정해졌고, 그 묶음에서 가장 가까운 버튼이 중계의 버튼과 같을 때.
-        // (한 버튼의 door는 하나뿐이라 따로 연결하면 서로 덮어쓰지 못한다)
+        // 중계가 정해졌고 그 묶음의 가장 가까운 버튼이 중계 버튼과 같을 때만 합류
+        // (버튼 door는 하나뿐이라 따로 연결하면 서로 덮어씀)
         public static bool JoinsRelay(SignalRequest request, RelayPlan plan, IReadOnlyList<SignalSource> sources) {
             if (plan == null || plan.Source == null || plan.Status == SignalLinkStatus.NeedsUser) return false;
             if (request.Kind != AreaFillKind.ButtonDoor && request.Kind != AreaFillKind.DisappearDoor) return false;

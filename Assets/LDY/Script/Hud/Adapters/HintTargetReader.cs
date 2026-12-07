@@ -17,8 +17,8 @@ namespace LDY.Hud.Adapters {
         public bool HasHint => Ability != AbilityId.None || Absorbable;
     }
 
-    // 팀원 컴포넌트를 읽기만 한다. 능력 대상은 태영 Object_HTY._myCan(공개 필드, TargetSelector_HTY와 같은 기준),
-    // 흡수 대상은 지빈 IAbsorbable(흡수 판정과 같은 기준)이다. 플레이어 본체·복제체는 제외한다.
+    // 팀원 컴포넌트 읽기 전용. 능력 대상은 태영 Object_HTY._myCan(공개 필드, TargetSelector_HTY와 같은 기준),
+    // 흡수 대상은 지빈 IAbsorbable(흡수 판정과 같은 기준). 플레이어 본체·복제체 제외
     internal static class HintTargetReader {
         public static bool TryRead(Component hit, out HintTargetInfo info) {
             info = default;

@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // B(태영)의 스킬 묶음(루트 컴포넌트 + Skills·Light 자식)을 직렬화 값 그대로 최종본에 붙인다. 태영 코드는 건드리지 않는다.
+    // B(태영) 스킬 묶음(루트 컴포넌트 + Skills·Light 자식)을 직렬화 값 그대로 이식. 태영 코드는 수정 안 함
     internal sealed class HtyBundleStep {
         private readonly GameObject _hty;
         private readonly GameObject _final;

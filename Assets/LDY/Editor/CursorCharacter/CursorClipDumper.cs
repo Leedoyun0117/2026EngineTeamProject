@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // PlayerAnimSet_Cursor의 클립마다 실제로 들어간 스프라이트를 Console과 PNG로 내보낸다.
+    // PlayerAnimSet_Cursor 클립별 실제 스프라이트를 Console·PNG로 덤프(검수용)
     internal static class CursorClipDumper {
         public const string OutputPath = "Assets/LDY/Debug/cursor_clips.png";
 

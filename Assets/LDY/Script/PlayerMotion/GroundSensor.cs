@@ -16,7 +16,7 @@ namespace LDY.PlayerMotion {
         public float SupportVelocityY { get; }
     }
 
-    // 옆면 가드 한 번의 판정. Reason은 막았을 때 원인 콜라이더, Exempted는 상자라서 무시한 콜라이더.
+    // Reason은 막은 원인 콜라이더, Exempted는 상자라서 무시한 콜라이더
     public readonly struct SideCheck {
         public SideCheck(float time, float input, float output, string reason, string exempted, Collider2D blocker) {
             Time = time;
@@ -36,17 +36,17 @@ namespace LDY.PlayerMotion {
         public bool Blocked => Output != Input;
     }
 
-    // 지난 물리 스텝의 접촉점으로 땅을 판정하고, 이동 방향의 낮은 모서리를 미리 찾아 막는다. 트리거는 제외한다.
+    // 지난 물리 스텝 접촉점으로 땅 판정, 이동 방향 낮은 모서리를 미리 찾아 막음. 트리거 제외
     public sealed class GroundSensor {
         private const float CastSkin = 0.01f;
 
-        // 진단용: 몸마다 마지막으로 만든 센서.
+        // 진단용: 몸마다 마지막 센서
         private static readonly Dictionary<Rigidbody2D, GroundSensor> ByBody = new Dictionary<Rigidbody2D, GroundSensor>();
 
-        // 관절로 붙은 상대(드래그로 잡은 상자 = Joint2D.connectedBody)는 옆면 가드에서 장애물로 보지 않는다.
+        // 관절로 붙은 상대(드래그로 잡은 상자 = Joint2D.connectedBody)는 옆면 가드에서 장애물 제외
         public static bool IgnoreJoinedBodies = true;
 
-        // 가드에서 장애물로 보지 않을 상대 몸 (self, other). 팀원 타입(DragObj)을 아는 쪽이 채운다.
+        // 팀원 타입(DragObj)을 아는 쪽이 채움
         public static Func<Rigidbody2D, Rigidbody2D, bool> SideExempt;
 
         private readonly ContactPoint2D[] _contacts = new ContactPoint2D[16];
@@ -81,7 +81,7 @@ namespace LDY.PlayerMotion {
 
         public GroundReport Last { get; private set; }
 
-        // 마지막 LimitSide 결과(진단용). Time은 그때의 Time.fixedTime.
+        // 진단용. Time은 그 시점 Time.fixedTime
         public SideCheck LastSide { get; private set; }
 
         public GroundReport Sense(int layerMask, float minGroundNormalY) {
@@ -106,7 +106,7 @@ namespace LDY.PlayerMotion {
             return Last;
         }
 
-        // 땅 위에서 디딤면보다 높은 모서리로 파고드는 수평 속도를 줄인다. 반환값이 입력과 같으면 막힌 것 없음.
+        // 반환값이 입력과 같으면 막힌 것 없음
         public float LimitSide(float velocityX, float dt, float stepTolerance) {
             var result = Limit(velocityX, dt, stepTolerance, out var reason, out var exempted, out var blocker);
             LastSide = new SideCheck(Time.fixedTime, velocityX, result, reason, exempted, blocker);

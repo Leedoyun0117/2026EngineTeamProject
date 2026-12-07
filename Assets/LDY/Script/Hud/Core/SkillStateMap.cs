@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 namespace LDY.Hud.Core {
-    // 태영 SkillState 이름 -> HUD 능력. 대응이 없으면 Unmapped로 돌려 빈 아이콘 + 경고로 처리한다.
+    // 태영 SkillState 이름 → HUD 능력. 대응 없으면 Unmapped(빈 아이콘 + 경고)
     public static class SkillStateMap {
         public const string NoSkill = "None";
 

@@ -12,12 +12,12 @@ using UnityEngine.Tilemaps;
 
 namespace LDY.TilesEditor {
     /// <summary>
-    /// LDY 소유 Imported/Stage2-*, Stage3-* 씬의 Stage1_Ground 칸을 그 월드의 지형 룰타일로 바꾼다 (Tilemap.SwapTile).
-    /// 1스테이지 씬과 팀원 씬은 건드리지 않는다. 수동 실행 전용.
+    /// LDY 소유 Imported/Stage2-*, Stage3-* 씬의 Stage1_Ground 칸을 해당 월드 룰타일로 교체(Tilemap.SwapTile)
+    /// 1스테이지·팀원 씬은 제외. 수동 실행 전용
     ///
-    /// 주의: OpenScene(Single)은 안 쓰는 에셋을 언로드한다. 룰타일을 씬 열기 전에 불러 두면 파괴된 객체가 되어
-    /// SwapTile이 칸을 지운다. 그래서 씬마다 OpenScene 직후 다시 불러오고, 교체 후 칸 수를 검증한 뒤에만 저장한다.
-    /// Dry Run도 같은 경로로 메모리에서 교체·검증만 하고 저장하지 않는다.
+    /// 주의: OpenScene(Single)이 안 쓰는 에셋을 언로드함. 씬 열기 전에 룰타일을 로드해 두면 파괴된 객체가 돼서
+    /// SwapTile이 칸을 지워 버림 → 씬마다 OpenScene 직후 재로드하고, 칸 수 검증 통과 시에만 저장
+    /// Dry Run도 같은 경로로 메모리 교체·검증만, 저장 안 함
     /// </summary>
     public static class WorldGroundSwap {
         const string ImportedFolder = "Assets/LDY/Scenes/Imported";
@@ -37,7 +37,7 @@ namespace LDY.TilesEditor {
         [MenuItem("LDY/Tiles/Swap Ground By World (Apply)")]
         public static void Apply() => Run(FindTargets(), apply: true);
 
-        // 프로젝트 창에서 대상 씬 하나를 선택하고 실행 → 그 씬만 교체.
+        // 프로젝트 창에서 씬 하나 선택 후 실행 → 그 씬만
         [MenuItem(MenuApplySelected)]
         public static void ApplySelected() {
             var t = SelectedTarget();
@@ -56,7 +56,7 @@ namespace LDY.TilesEditor {
 
         static void Run(List<Target> targets, bool apply) {
             string fromPath = WorldGroundMap.PathFor(WorldGroundMap.FallbackWorld, out _);
-            // 존재 확인만 한다. 여기서 불러온 객체는 씬을 열면 언로드될 수 있으므로 교체에 쓰지 않는다.
+            // 존재 확인용. 씬 열면 언로드될 수 있으니 이 객체를 교체에 쓰면 안 됨
             if (AssetDatabase.LoadAssetAtPath<TileBase>(fromPath) == null) { Debug.LogError("[WorldGroundSwap] Stage1_Ground 없음: " + fromPath); return; }
             foreach (int w in targets.Select(t => t.World).Distinct()) {
                 string path = WorldGroundMap.PathFor(w, out bool fellBack);
@@ -86,8 +86,8 @@ namespace LDY.TilesEditor {
                     }
                 }
             } finally {
-                // 저장하지 않은 메모리상 변경(Dry Run, 검증 실패)을 확실히 버린 뒤 원래 씬 구성으로 되돌린다.
-                // (원래 열려 있던 씬과 같은 씬이 더럽혀진 채 남아 있으면 복원이 그 상태를 재사용할 수 있다.)
+                // 미저장 변경(Dry Run, 검증 실패) 확실히 폐기 후 원래 씬 구성 복구
+                // (원래 열려 있던 씬이 dirty로 남아 있으면 복원이 그 상태를 재사용할 수 있음)
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 if (setup.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(setup);
             }
@@ -104,12 +104,12 @@ namespace LDY.TilesEditor {
             if (failures.Count == 0) Debug.Log(report.ToString()); else Debug.LogError(report.ToString());
         }
 
-        /// <summary>씬 하나를 열어 교체·검증하고, apply이며 통과했을 때만 저장한다. 실패면 error에 사유.</summary>
+        /// <summary>apply + 검증 통과일 때만 저장. 실패 시 error에 사유</summary>
         static string ProcessScene(Target t, string fromPath, bool apply, out string error) {
             error = null;
             var scene = EditorSceneManager.OpenScene(t.ScenePath, OpenSceneMode.Single);
 
-            // OpenScene 직후 다시 불러온다 (캐시 금지).
+            // OpenScene 직후 재로드(캐시 금지)
             string toPath = WorldGroundMap.PathFor(t.World, out _);
             var from = AssetDatabase.LoadAssetAtPath<TileBase>(fromPath);
             var to = AssetDatabase.LoadAssetAtPath<TileBase>(toPath);
@@ -137,7 +137,7 @@ namespace LDY.TilesEditor {
             return counts + " ✓ 저장";
         }
 
-        // tile이 null/파괴됐으면 빈 칸(GetTile=null)과 같게 비교되어 잘못 세므로 0으로 본다.
+        // tile이 null/파괴 상태면 빈 칸(GetTile=null)과 같다고 비교돼 잘못 세지므로 0 처리
         static int CountCells(Tilemap tm, TileBase tile) {
             if (tile == null || !tm.ContainsTile(tile)) return 0;
             int n = 0;
@@ -152,7 +152,7 @@ namespace LDY.TilesEditor {
                 string file = Path.GetFileName(path);
                 if (!StageGroundRules.IsLdy(path)) continue;
                 int world;
-                // 스테이지 개편: 파일 이름과 월드가 다른 씬(Stage1-5_1-5 = 새 1-5, Stage3-5_3-5 = 고아)은 흐름 id의 월드를 쓴다. 고아 씬은 건드리지 않는다.
+                // 개편으로 파일명과 월드가 다른 씬(Stage1-5_1-5 = 새 1-5, Stage3-5_3-5 = 고아)은 흐름 id 월드 사용. 고아 씬 제외
                 if (StageLinkRule.TryPinnedId(file, out string pinnedId)) {
                     if (!StageLinkRule.TryWorldOfId(pinnedId, out world)) continue;
                 } else {

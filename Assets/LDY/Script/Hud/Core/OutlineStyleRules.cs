@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 namespace LDY.Hud.Core {
-    // 픽셀 격자 위의 한 칸(스프라이트 픽셀 단위 오프셋).
+    // 스프라이트 픽셀 단위 오프셋
     public readonly struct PixelCell : IEquatable<PixelCell> {
         public PixelCell(int x, int y) {
             X = x;
@@ -17,19 +17,19 @@ namespace LDY.Hud.Core {
         public override int GetHashCode() => X * 397 ^ Y;
     }
 
-    // 능력 표시 외곽선의 굵기(복제 스프라이트를 미는 칸 목록)와 색 진하기.
+    // 외곽선 굵기(복제 스프라이트를 미는 칸 목록) + 색 진하기
     public static class OutlineStyleRules {
         public const int MaxWidth = 3;
 
         private static readonly Dictionary<int, PixelCell[]> Cache = new Dictionary<int, PixelCell[]>();
 
-        // 선택된 대상은 기본 굵기에 selectedExtra를 더한다. 1..MaxWidth로 자른다.
+        // 선택 대상은 기본 + selectedExtra, 1..MaxWidth로 클램프
         public static int Width(bool selected, int baseWidth, int selectedExtra) {
             var width = Math.Max(1, baseWidth) + (selected ? Math.Max(0, selectedExtra) : 0);
             return Math.Min(MaxWidth, width);
         }
 
-        // 원점에서 width칸 안(둥근 정사각 근사)의 모든 칸. width 1은 상하좌우 4칸이라 예전 얇은 선과 같다.
+        // 원점에서 width칸 안(둥근 정사각 근사). width 1 = 상하좌우 4칸 = 예전 얇은 선
         public static IReadOnlyList<PixelCell> Offsets(int width) {
             width = Math.Max(1, Math.Min(MaxWidth, width));
             lock (Cache) {
@@ -51,7 +51,7 @@ namespace LDY.Hud.Core {
             }
         }
 
-        // strength 0이면 그대로. 올릴수록 채도를 키우고 밝기를 1쪽으로 끌어올려 작은 스프라이트에서도 또렷하게 만든다.
+        // strength 0이면 그대로. 올릴수록 채도↑ + 밝기를 1 쪽으로 → 작은 스프라이트에서도 또렷
         public static void Strengthen(float r, float g, float b, float strength, out float outR, out float outG, out float outB) {
             strength = Clamp01(strength);
             if (strength <= 0f) {

@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Hud.HudEditor {
-    // 열린 씬에 HUD 프리팹 인스턴스가 없을 때만 하나 넣는다.
     internal static class HudSceneInstaller {
         public static void AddToOpenScene(HudLog log) {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HudPaths.Prefab);

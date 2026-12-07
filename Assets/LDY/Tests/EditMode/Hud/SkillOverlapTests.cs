@@ -4,8 +4,8 @@ using NUnit.Framework;
 using UnityEngine;
 
 namespace LDY.Tests {
-    // 사거리는 중심 거리가 아니라 콜라이더 겹침(태영 스킬의 Physics2D.OverlapCircleAll과 같은 질의).
-    // 상자 콜라이더 경계와 원 사이 간격으로 경계값을 본다. 간격 0.05는 Box2D 다각형 여유(약 0.01)보다 충분히 크다.
+    // 사거리는 중심 거리가 아니라 콜라이더 겹침(태영 스킬 Physics2D.OverlapCircleAll과 같은 질의)
+    // 상자 경계 ↔ 원 간격으로 경계값 확인. 간격 0.05는 Box2D 다각형 여유(약 0.01)보다 충분히 큼
     public class SkillOverlapTests {
         private readonly List<GameObject> _made = new List<GameObject>();
         private readonly SkillOverlap _overlap = new SkillOverlap();
@@ -54,7 +54,7 @@ namespace LDY.Tests {
         [Test]
         public void CornerJustOutsideIsOutOfRange() => Assert.IsFalse(InRange(Box(0.75f, 0.75f), 0f, 0f, 1f));
 
-        // 예전 테스트의 점(1.5,1.5)을 모서리로 둔 상자. 간격 0.007은 Box2D 여유 안쪽이라 값은 단정하지 않고 스킬 질의와 같은지만 본다.
+        // 예전 테스트의 점(1.5,1.5)을 모서리로 둔 상자. 간격 0.007은 Box2D 여유 안쪽이라 값 단정 없이 스킬 질의와 같은지만 확인
         [Test]
         public void PreviouslyFailingCaseUsesColliderNotCenter() {
             var borderline = Box(1.5f, 1.5f);

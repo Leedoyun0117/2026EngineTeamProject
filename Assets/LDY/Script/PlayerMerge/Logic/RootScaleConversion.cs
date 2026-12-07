@@ -13,7 +13,7 @@ namespace LDY.PlayerMerge {
         public override string ToString() => $"({X:0.####}, {Y:0.####})";
     }
 
-    // 루트 스케일이 다른 프리팹 사이에서 로컬 값을 옮길 때 월드 크기를 유지한다.
+    // 루트 스케일이 다른 프리팹 간 로컬 값 이동 시 월드 크기 유지
     public static class RootScaleConversion {
         public const float WorldTolerance = 0.01f;
 

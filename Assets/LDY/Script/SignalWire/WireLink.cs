@@ -3,27 +3,26 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.SignalWire {
-    // 어댑터가 읽어 낸 연결 하나: 소스 하나와 그 소스가 작동시키는 대상들.
     public sealed class WireLink {
         public Component Source;
         public string SourceKind;
 
-        // 대상 오브젝트(문, 묶음의 부모). 경계 상자는 안의 그림 전체로 만든다.
+        // 경계 상자는 안의 그림 전체로
         public readonly List<GameObject> Targets = new List<GameObject>();
 
-        // 오브젝트가 아닌 대상 지점(곰덫 생성 지점).
+        // 곰덫 생성 지점처럼 오브젝트 아닌 대상
         public readonly List<Vector2> FixedPoints = new List<Vector2>();
 
-        // 이 오브젝트들의 켜짐/꺼짐이 처음과 달라지면 소스가 작동한 것이다(문이 사라짐, 버튼이 사라짐).
+        // 켜짐/꺼짐이 처음과 달라지면 작동(문이 사라짐, 버튼이 사라짐)
         public readonly List<GameObject> Watch = new List<GameObject>();
 
-        // 위 방식으로 알 수 없는 소스의 작동 여부(곰덫 버튼: 밟고 있는 동안 true).
+        // 위 방식으로 못 알아내는 소스용(곰덫 버튼: 밟는 동안 true)
         public Func<bool> Flag;
 
-        // 수집 과정에서 일어난 일(중계 펼침, 제외)을 사람이 읽을 문장으로 남긴다(로그·점검 메뉴용).
+        // 로그·점검 메뉴용 사람이 읽는 메모(중계 펼침, 제외)
         public readonly List<string> Notes = new List<string>();
 
-        // 대상 경계 상자를 만들 때 빼는 오브젝트(LRDoor 안에 들어 있는 L·R 버튼).
+        // LRDoor 안에 들어 있는 L·R 버튼
         public readonly List<GameObject> BoundsExclude = new List<GameObject>();
 
         public string Describe() {
@@ -40,13 +39,13 @@ namespace LDY.SignalWire {
     public interface IWireAdapter {
         string SourceKind { get; }
 
-        // 이 컴포넌트 타입(또는 부모 타입)의 전체 이름. 팀원 타입은 문자열로만 안다.
+        // 부모 타입 포함. 팀원 타입은 문자열로만
         string TypeFullName { get; }
 
         bool TryRead(Component source, WireContext context, out WireLink link, out string reason);
     }
 
-    // 어댑터가 씬에서 찾아야 하는 것들을 한 번만 찾아 두는 곳.
+    // 씬 탐색 결과 1회 캐시
     public sealed class WireContext {
         private readonly UnityEngine.SceneManagement.Scene _scene;
         private Component _receiver;

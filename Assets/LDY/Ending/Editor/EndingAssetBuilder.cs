@@ -6,14 +6,14 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.EndingEditor {
-    // Resources/LDY/Ending 아래에 EndingSettings · EndingScript를 만든다. 이미 있으면 비어 있는 칸만 채운다(고친 값은 덮어쓰지 않는다).
-    // 아래 문구는 빈 칸에 한 번 넣는 기본값이다. 이후 문구는 에셋에서 고친다(런타임 코드에는 문구가 없다).
+    // Resources/LDY/Ending에 EndingSettings·EndingScript 생성. 기존 에셋은 빈 칸만(수정값 보존)
+    // 아래 문구는 빈 칸 초기값 용도. 이후 수정은 에셋에서(런타임 코드엔 문구 없음)
     internal static class EndingAssetBuilder {
         private const string Folder = "Assets/LDY/Ending/Resources/LDY/Ending";
         private const string SettingsPath = Folder + "/EndingSettings.asset";
         private const string ScriptPath = Folder + "/EndingScript.asset";
 
-        // 팀 크레딧(kealean 소유, 읽기만). 타입은 다른 어셈블리라 ScriptableObject로 연결한다.
+        // 팀 크레딧(kealean 소유, 읽기 전용). 다른 어셈블리 타입이라 ScriptableObject로 연결
         private const string CreditDataPath = "Assets/LDY/Data/CreditData.asset";
         private const string TitleFontPath = "Assets/LDY/Fonts/Galmuri11 Pixel.asset";
 

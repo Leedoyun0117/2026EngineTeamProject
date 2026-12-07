@@ -15,7 +15,7 @@ namespace LDY.FontsEditor {
 
         public IReadOnlyList<Entry> Entries => entries;
 
-        // outputPath가 같은 항목을 바꾸고 없으면 붙인다. 바뀐 게 있으면 true.
+        // outputPath 같은 항목 교체, 없으면 추가. 변경 여부 반환
         public bool Upsert(Entry entry) {
             var index = entries.FindIndex(e => e.outputPath == entry.outputPath);
             if (index < 0) {

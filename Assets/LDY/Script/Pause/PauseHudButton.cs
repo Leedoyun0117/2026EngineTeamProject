@@ -4,14 +4,14 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Script {
-    // 화면 오른쪽 위 구석의 작은 메뉴 버튼(톱니). HUD.prefab과 따로 런타임에 만든다.
-    // 위치 근거: 위쪽 가운데는 토스트(y-6)와 능력 획득 배너(y-24), 아래는 작업표시줄과 생각.txt 창, 월드 말풍선은 대상 위라
-    // 화면 모서리가 가장 한가하다. 왼쪽 위는 후속 HUD가 쓰기 쉬워 남겨 두고 오른쪽 위를 쓴다.
+    // 오른쪽 위 톱니 버튼. HUD.prefab과 별도로 런타임 생성
+    // 위치 근거: 위 중앙은 토스트(y-6)·능력 획득 배너(y-24), 아래는 작업표시줄·생각.txt, 말풍선은 대상 위라
+    // 모서리가 제일 한가함. 왼쪽 위는 후속 HUD용으로 비워 둠
     internal sealed class PauseHudButton {
         public const float Size = 16f;
         public const float Margin = 4f;
 
-        // 임시 그림(11x11). 별도 아트가 생기면 sprite를 바꿔 끼우면 된다.
+        // 임시 그림(11x11). 아트 나오면 sprite만 교체
         private static readonly string[] Gear = {
             "....XXX....",
             ".XX.XXX.XX.",

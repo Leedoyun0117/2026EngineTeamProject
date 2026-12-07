@@ -6,14 +6,14 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.StageImportEditor {
-    // 대응표 "연결 필요" 프리팹 인스턴스를 검사한다. 비어 있는 필드의 스크립트(필요하면 감지용 트리거도)를 끄고 이름표에 기록한다.
-    // 다시 돌렸을 때 연결돼 있으면 기록해 둔 것만 다시 켜고 이름표를 지운다.
-    // 프리팹 안에 없는 스크립트(예: Receiver.receivers)는 씬의 그 스크립트가 이 오브젝트를 가리키는지만 보고, 끌 것이 없어 이름표만 단다.
+    // "연결 필요" 프리팹 인스턴스 검사. 필드가 비면 스크립트(필요 시 감지 트리거도) 끄고 이름표에 기록
+    // 재실행 때 연결돼 있으면 기록해 둔 것만 다시 켜고 이름표 삭제
+    // 프리팹 밖 스크립트(Receiver.receivers 등)는 씬 쪽이 이 오브젝트를 가리키는지만 확인, 끌 게 없어서 이름표만
     internal static class LinkGuard {
         private const string LabelName = "LinkLabel";
         private const float LabelLift = 0.9f;
 
-        // 꺼진 스크립트에도 OnTrigger가 오므로, null 검사 없이 door를 쓰는 스크립트는 감지용 트리거 콜라이더도 끈다.
+        // 꺼진 스크립트에도 OnTrigger가 들어옴 → null 체크 없이 door 쓰는 스크립트는 트리거 콜라이더까지 꺼야 예외 안 남
         private static readonly HashSet<string> TriggerOffTypes = new HashSet<string> { "NormalButton" };
 
         public static IReadOnlyList<string> Apply(GameObject instance, IEnumerable<string> linkFields, Scene scene) {

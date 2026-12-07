@@ -9,7 +9,7 @@ namespace LDY.Hud {
         public Color color = Color.white;
     }
 
-    // 능력 획득 연출과 "쓸 수 있는 곳" 표시의 조정값. Resources/LDY/AbilityCueSettings 하나만 둔다(F2 "능력 표시" 탭에서 저장).
+    // 획득 연출 + "쓸 수 있는 곳" 표시 조정값. Resources/LDY/AbilityCueSettings 하나만(F2 "능력 표시" 탭에서 저장)
     [CreateAssetMenu(menuName = "LDY/HUD/Ability Cue Settings", fileName = "AbilityCueSettings")]
     public sealed class AbilityCueSettings : ScriptableObject {
         public const string ResourcePath = "LDY/AbilityCueSettings";

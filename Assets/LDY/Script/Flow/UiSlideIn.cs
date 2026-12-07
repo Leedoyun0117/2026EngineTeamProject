@@ -3,7 +3,7 @@ using LDY.Flow.Core;
 using UnityEngine;
 
 namespace LDY.Flow {
-    // 창이 위에서 아래로 내려오는 움직임의 전역 값. FlowBootstrap이 FlowSettings에서 채운다.
+    // 위→아래 등장 모션 전역 값. FlowBootstrap이 FlowSettings에서 채움
     public static class UiMotion {
         public const float DefaultSeconds = 0.15f;
         public const float DefaultPixels = 24f;
@@ -20,10 +20,10 @@ namespace LDY.Flow {
         private static void ResetStatics() => Configure(DefaultSeconds, DefaultPixels);
     }
 
-    // 창 오브젝트에 붙이면 켜질 때마다(SetActive(true), 부모 캔버스가 켜질 때 포함) 위에서 아래로 내려온다.
-    // 시간은 unscaled라 timeScale 0인 일시정지 중에도 움직이고, 위치는 항상 정수 캔버스 픽셀이다.
-    // 이미 켜져 있는 창에 SetActive(true)를 또 불러도 다시 내려오지 않는다. 끄면 제자리로 돌려 놓는다.
-    // 사라질 때는 움직임 없이 즉시 닫는다(닫는 즉시 정지·입력 잠금이 풀려야 해서).
+    // 켜질 때마다(SetActive(true), 부모 캔버스 활성 포함) 위에서 내려옴
+    // unscaled라 일시정지(timeScale 0) 중에도 움직임, 위치는 항상 정수 캔버스 px
+    // 이미 켜진 창에 SetActive(true)를 다시 불러도 재생 안 함. 끄면 제자리로 복귀
+    // 닫을 땐 즉시 정지·입력 잠금이 풀려야 해서 모션 없이 바로 닫음
     [DisallowMultipleComponent]
     public sealed class UiSlideIn : MonoBehaviour {
         private RectTransform _rect;
@@ -36,8 +36,8 @@ namespace LDY.Flow {
 
         public bool IsExiting => _exiting;
 
-        // 올라가며 닫히는 움직임(도착 노드 창만 부른다). 끝나면 onDone을 부르고, 닫는 일(SetActive(false))은 부른 쪽이 한다.
-        // 다른 창은 이걸 부르지 않으므로 기존처럼 즉시 닫힌다. 움직임이 꺼져 있으면(0초·0픽셀) 바로 onDone.
+        // 올라가며 닫히는 모션(도착 노드 창 전용). 끝나면 onDone 호출, SetActive(false)는 호출부 몫
+        // 다른 창은 안 부르니 기존처럼 즉시 닫힘. 모션 꺼져 있으면(0초·0px) 바로 onDone
         public void PlayExit(Action onDone) {
             _playing = false;
             if (!isActiveAndEnabled || UiSlideMath.IsDone(0f, UiMotion.Seconds) || UiMotion.Pixels <= 0f) {

@@ -3,11 +3,11 @@ using UnityEngine;
 using UnityEngine.Events;
 
 namespace LDY.Spider {
-    // 조립과 틱 전달만 한다. 상태는 SpiderBrain, 바늘 경로는 LegChoreographer, 발 걸음은 FootPlanter가 정한다.
+    // 조립·틱 전달만. 상태 SpiderBrain, 바늘 경로 LegChoreographer, 발 걸음 FootPlanter
     public sealed class SpiderController : MonoBehaviour, ITrapVictim {
         private const float FootSnapRise = 2f;
 
-        // 기본값이 true라, 이 필드가 없는 기존 프리팹·씬 인스턴스도 고정으로 동작한다. 예전처럼 플레이어를 따라 움직이게 하려면 끈다.
+        // 기본 true라 이 필드 없는 기존 프리팹·씬 인스턴스도 고정 동작. 추적 이동은 끄면 됨
         [SerializeField] private bool pinnedInPlace = true;
         [SerializeField] private SpiderSettings settings;
         [SerializeField] private SpiderLeg[] legs;
@@ -112,7 +112,7 @@ namespace LDY.Spider {
             SpiderDbg.Log($"시작: 고정={pinnedInPlace} 구역판정={_zoneGated} 구역=({zoneMin.x},{zoneMin.y})~({zoneMax.x},{zoneMax.y}) 위치=({transform.position.x:0.##},{transform.position.y:0.##})");
         }
 
-        // 다리마다 소켓에서 바닥까지 실제로 닿는 가로 거리를 잰다(소켓 아래 바닥을 Physics2D로 찾음).
+        // 소켓 아래 바닥을 Physics2D로 찾아 다리별 실제 도달 가로 거리 측정
         private float[] MeasureReach(IGroundProbe probe) {
             var result = new float[legs.Length];
             for (var i = 0; i < legs.Length; i++) {
@@ -147,13 +147,13 @@ namespace LDY.Spider {
 
             UpdateZone(deltaTime);
 
-            // 고정이면 추적기를 돌리지 않아 _tracker.X가 배치 x에 머문다. 위치도 매 틱 배치 위치로 되돌린다.
+            // 고정이면 추적기를 안 돌려 _tracker.X가 배치 x 유지. 위치도 매 틱 배치 위치로 복구
             if (!pinnedInPlace)
                 _tracker.Step(deltaTime, BodyGoalX(), _brain.IsStriking || _brain.IsFleeing);
             transform.position = new Vector3(PinRule.BodyX(pinnedInPlace, _anchorX, _tracker.X), _baseY,
                 transform.position.z);
 
-            // 몸 그림은 항상 플레이어 쪽을 본다(공격도 플레이어 쪽으로 찍으므로 방향이 맞는다).
+            // 공격도 플레이어 쪽으로 찍어서 방향 일치
             if (_hasPlayer) {
                 _facing = BodyFacing.Next(_facing, _playerX, transform.position.x, BodyFacing.DeadZone);
                 bodyView.Face(_facing);
@@ -189,11 +189,11 @@ namespace LDY.Spider {
                     : $"공격 구역 이탈: 플레이어 ({_playerX:0.##},{_playerY:0.##})");
             }
 
-            // 구역에 처음 들어온 뒤 대기 시간이 지나야 공격을 시작한다.
+            // 구역 진입 후 대기 시간 지나야 공격 시작
             _brain.PlayerInZone = _entryGate.Step(inside, deltaTime);
         }
 
-        // 제자리 고정일 때만: 숨쉬기·좌우 흔들림에 공격 예고 중 웅크림과 찍는 순간의 튕김을 더하고, 합이 한계를 넘지 않게 한다.
+        // 고정일 때만: 숨쉬기·흔들림 + 예고 웅크림 + 찍는 순간 튕김, 합이 한계를 안 넘게
         private Vec2 LifeBodyOffset() {
             if (!pinnedInPlace || _brain.IsFleeing || _brain.State == SpiderState.Hurt)
                 return Vec2.Zero;
@@ -205,7 +205,7 @@ namespace LDY.Spider {
 
         private bool IsResting => pinnedInPlace && (_brain.State == SpiderState.Idle || _brain.State == SpiderState.Aim);
 
-        // 쉬는 동안: 다리마다 다른 박자로 발끝을 살짝 들었다 놓고, 가끔(3~6초) 한 다리씩 발 위치를 옮겨 딛는다.
+        // 다리마다 다른 박자로 발끝 들기 + 가끔(3~6초) 한 다리씩 발 옮기기
         private void ApplyRestLegLife(float deltaTime) {
             if (!IsResting)
                 return;
@@ -339,7 +339,7 @@ namespace LDY.Spider {
             return PinRule.Recoil(pinnedInPlace, _recoilDirection * settings.HurtRecoil * Easing.Pulse(progress));
         }
 
-        // 플레이어 쪽으로 몸을 약간 기울인다(가까울수록 더). 도망·피격 중에는 하지 않는다.
+        // 가까울수록 더. 도망·피격 중엔 스킵
         private float LookLean() {
             if (!pinnedInPlace || !_hasPlayer || _brain.IsFleeing || _brain.State == SpiderState.Hurt)
                 return 0f;
@@ -357,7 +357,7 @@ namespace LDY.Spider {
         }
 
         private void OnStateChanged(SpiderState state) {
-            // 구역 밖에서 Idle↔Aim이 계속 도는 것은 기록하지 않는다(진입/이탈 로그로 충분).
+            // 구역 밖 Idle↔Aim 반복은 기록 안 함(진입/이탈 로그로 충분)
             if (!(_zoneGated && !_inZone && (state == SpiderState.Idle || state == SpiderState.Aim)))
                 SpiderDbg.Log($"상태 → {state} (이유: {(string.IsNullOrEmpty(_brain.LastReason) ? "-" : _brain.LastReason)}) 플레이어 ({_playerX:0.##},{_playerY:0.##}) 구역안={_inZone}");
             if (state == SpiderState.Stab)
@@ -389,7 +389,7 @@ namespace LDY.Spider {
             StanceLayout.Spread(_originalRestX, _brain.LegAlive, _restOffsetX);
         }
 
-        // 곰덫이 몸에 닿았을 때. 한 번만 죽고, 도망 중이면 무시한다.
+        // 1회만 사망, 도망 중이면 무시
         public void Crush() {
             if (!_vitality.TryKill(_brain.IsFleeing))
                 return;
@@ -407,7 +407,7 @@ namespace LDY.Spider {
             for (var i = 0; i < _fadeRenderers.Length; i++)
                 _fadeColors[i] = _fadeRenderers[i].color;
 
-            // 죽음 그림이 없으면 몸 스프라이트를 그대로 두고 알파만 줄인다(그림 필요).
+            // 죽음 그림 없으면 스프라이트 유지 + 알파만 감소(그림 필요)
             _fadeAlpha = !bodyView.ShowDeath();
             Hurt?.Invoke();
             onHurt?.Invoke();
@@ -435,7 +435,7 @@ namespace LDY.Spider {
             gameObject.SetActive(false);
         }
 
-        // 어느 경로로 오든 처치 알림은 한 번만 나간다.
+        // 어느 경로든 처치 알림 1회
         private void RaiseDefeated(string reason) {
             if (!_defeat.TryRaise()) {
                 SpiderDbg.Log($"처치 알림 중복 무시({reason})");

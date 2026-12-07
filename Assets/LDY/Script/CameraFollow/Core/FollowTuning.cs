@@ -1,5 +1,5 @@
 namespace LDY.CameraFollow.Core {
-    // 거리 단위는 칸(1유닛), 시간 단위는 초.
+    // 거리 단위 칸(1유닛), 시간 단위 초
     public readonly struct FollowTuning {
         public static readonly FollowTuning Default = new FollowTuning(
             deadZoneWidth: 4f, deadZoneHeight: 3f, horizontalSmoothTime: 0.35f, verticalSmoothTime: 0.5f,
@@ -24,17 +24,17 @@ namespace LDY.CameraFollow.Core {
         public float HorizontalSmoothTime { get; }
         public float VerticalSmoothTime { get; }
 
-        // 공중에서 데드존 위·아래로 화면 높이의 이 비율만큼 넘게 벗어나면 따라간다.
+        // 공중에서 데드존 위·아래로 화면 높이의 이 비율 넘게 벗어나면 추적
         public float AirborneEscape { get; }
 
-        // 공중 추적 한계선이 화면 가장자리에서 최소 이만큼(칸) 안쪽에 있도록 줄인다.
+        // 공중 한계선이 화면 가장자리에서 최소 이만큼(칸) 안쪽이 되도록 축소
         public float EdgeMargin { get; }
         public float MaxSpeed { get; }
 
-        // 한 프레임에 플레이어가 이 거리(칸) 넘게 옮겨지면 순간이동으로 보고 즉시 맞춘다.
+        // 한 프레임에 이 거리(칸) 넘게 이동하면 순간이동으로 보고 즉시 맞춤
         public float SnapDistance { get; }
 
-        // 0이면 픽셀 스냅을 하지 않는다.
+        // 0이면 픽셀 스냅 안 함
         public int PixelsPerUnit { get; }
 
         public float HalfDeadZoneWidth => DeadZoneWidth * 0.5f;

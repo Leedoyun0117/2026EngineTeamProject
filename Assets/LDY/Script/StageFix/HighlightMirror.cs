@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.StageFix {
-    // 눈에 안 보이는 부모(콜라이더만 있는 묶음)가 일시정지·투명화 대상일 때, 하이라이트가 보이는 자식 그림에 나타나게 한다.
-    // TargetSelector_HTY는 대상 한 개의 SpriteRenderer 머티리얼만 바꾸므로, 이 대상이 선택된 동안 자식 그림에 같은 머티리얼을 입힌다.
+    // 안 보이는 부모(콜라이더만 있는 묶음)가 대상일 때 하이라이트를 보이는 자식 그림에 표시
+    // TargetSelector_HTY는 대상 하나의 SpriteRenderer 머티리얼만 바꿔서 선택 중엔 자식에도 같은 머티리얼 적용
     public sealed class HighlightMirror : MonoBehaviour {
         private readonly List<SpriteRenderer> _children = new List<SpriteRenderer>();
         private readonly List<Material> _originals = new List<Material>();
@@ -36,7 +36,7 @@ namespace LDY.StageFix {
             if (_selector == null)
                 return;
 
-            // 투명화 블록은 하얀 하이라이트를 쓰지 않는다(점선 테두리).
+            // 투명화 블록은 하얀 하이라이트 대신 점선 테두리
             var selected = _selector._currentTarget == transform && !TryGetComponent<OpacityObj_HTY>(out _);
             if (selected && _selector._outLineMat != null) {
                 for (var i = 0; i < _children.Count; i++)

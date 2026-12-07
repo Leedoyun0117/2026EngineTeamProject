@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Script {
-    // 컷씬 등 외부에서는 Lock.Acquire()로 잠그고 토큰을 Dispose해서 해제한다.
+    // 외부(컷씬 등)에선 Lock.Acquire()로 잠그고 토큰 Dispose로 해제
     public class PlayerInputLock : MonoBehaviour {
         private InputLockService _service;
 

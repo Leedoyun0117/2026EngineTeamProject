@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Hud.HudEditor {
-    // HUD.prefab이 없으면 만들고, 있으면 열어서 이름으로 없는 요소만 추가한다. 이미 있는 요소의 위치·크기·글꼴·색은 건드리지 않는다.
+    // HUD.prefab 없으면 생성, 있으면 없는 요소만 추가. 기존 요소의 위치·크기·글꼴·색은 유지
     internal static class HudPrefabBuilder {
         private const int CanvasSortingOrder = 100;
         private static readonly Vector2 ReferenceResolution = new Vector2(640f, 360f);
@@ -69,7 +69,7 @@ namespace LDY.Hud.HudEditor {
             return true;
         }
 
-        // 처음 만들 때만 그리는 순서를 정한다(뒤에 있을수록 위). 이후에는 사람이 바꾼 순서를 둔다.
+        // 그리기 순서는 최초 생성 때만 지정(뒤일수록 위). 이후엔 사람이 바꾼 순서 유지
         private static void DrawOrder(RectTransform canvas, params string[] backToFront) {
             foreach (var name in backToFront) {
                 var child = canvas.Find(name);

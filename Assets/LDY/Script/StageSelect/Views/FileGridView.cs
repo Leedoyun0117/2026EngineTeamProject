@@ -5,7 +5,7 @@ using LDY.StageSelect.Core;
 using UnityEngine;
 
 namespace LDY.StageSelect {
-    // 칸 배치는 FileGridLayout(Core) 하나만 따른다.
+    // 배치는 FileGridLayout(Core) 하나만 따름
     public sealed class FileGridView : MonoBehaviour {
         public const int Columns = FileGridLayout.Columns;
 

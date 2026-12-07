@@ -4,8 +4,8 @@ using LDY.Script;
 using UnityEngine;
 
 namespace LDY.ObjectAnim {
-    // 1-5 LockSwitch 그림. 스위치의 Phase(꺼짐/점등/눌림)를 읽어 off / lit(반복) / pressed 태그를 재생한다.
-    // 스프라이트만 바꾸고 SpriteRenderer.color는 쓰지 않는다. 그림이 연결되면 임시 램프 표시는 숨긴다.
+    // 스위치 Phase(꺼짐/점등/눌림) → off / lit(반복) / pressed 태그 재생
+    // 스프라이트만 교체, color 미사용. 그림 연결되면 임시 램프 표시 숨김
     public sealed class LockSwitchSpriteDriver : MonoBehaviour {
         private readonly SpriteFramePlayer _player = new SpriteFramePlayer();
 

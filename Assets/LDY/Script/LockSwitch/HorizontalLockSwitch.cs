@@ -7,10 +7,10 @@ using LDY.LockSwitch.Core;
 using UnityEngine;
 
 namespace LDY.LockSwitch {
-    // 1-5 스위치. 연결된 회전 발판이 수평(0°/180°)으로 일정 시간 멈춰 있는 동안만 점등하고,
-    // 점등 중에 F(JJB 상호작용)로 누르면 door(진한 초록 신호 블록 묶음)를 끈다. 한 번 누르면 래치되어 이후 발판이 다시 돌아도 열린 채로 둔다.
-    // 발판은 Transform 각도로만 읽는다(RotateBlock의 private 상태·StopObj 호출에 기대지 않는다). 판정 규칙은 LockSwitchState(Core).
-    // 상태 표시는 SpriteRenderer.color를 쓰지 않는다: 그림 3장이 있으면 body 그림을 바꾸고, 없으면 자식 램프(자기 소유 렌더러)의 색으로 임시 표시한다.
+    // 1-5 스위치. 연결된 회전 발판이 수평(0°/180°)으로 일정 시간 멈춰 있을 때만 점등,
+    // 점등 중 F(JJB 상호작용)로 누르면 door(진한 초록 신호 블록)를 끔. 래치라 이후 발판이 돌아도 열린 채 유지
+    // 발판은 Transform 각도로만 판정(RotateBlock private 상태·StopObj 호출에 의존 안 함). 규칙은 LockSwitchState
+    // 상태 표시에 SpriteRenderer.color 미사용: 그림 3장 있으면 body 그림 교체, 없으면 자식 램프(자체 렌더러) 색으로 임시 표시
     public sealed class HorizontalLockSwitch : JJBInteractable, IInteractGate {
         [Header("연결")]
         [SerializeField] private Transform platform;
@@ -35,7 +35,7 @@ namespace LDY.LockSwitch {
 
         public LockSwitchPhase Phase => _state != null ? _state.Phase : LockSwitchPhase.Off;
 
-        // 안내(F 말풍선)는 점등 상태에서만 나온다.
+        // F 말풍선은 점등 상태에서만
         public bool PromptAvailable => _state != null && _state.IsLit;
 
         private void Awake() {
@@ -60,7 +60,7 @@ namespace LDY.LockSwitch {
 
         private bool _externalArt;
 
-        // ObjectAnim이 body 그림을 태그로 재생한다. 램프 색 표시는 숨기고 더 쓰지 않는다.
+        // ObjectAnim이 body 그림을 태그 재생하게 되면 램프 표시는 숨기고 더 안 씀
         public void UseExternalArt() {
             _externalArt = true;
             if (_lamp != null) _lamp.gameObject.SetActive(false);

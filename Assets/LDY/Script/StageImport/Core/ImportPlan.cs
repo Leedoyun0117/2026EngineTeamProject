@@ -42,7 +42,7 @@ namespace LDY.StageImport.Core {
 
         public AreaKind Kind { get; }
 
-        // Named 영역의 계획 키(CustomKey). 어둠·탭 영역은 null.
+        // 어둠·탭 영역은 null
         public string Key { get; }
         public IReadOnlyList<GridPoint> Cells { get; }
         public IReadOnlyList<GridRect> Rects { get; }
@@ -79,7 +79,7 @@ namespace LDY.StageImport.Core {
         public int Count { get; set; }
     }
 
-    // 한 맵을 Unity 좌표의 배치 목록으로 바꾼 결과. 에셋은 모른다.
+    // 한 맵 → Unity 좌표 배치 목록. 에셋 의존 없음
     public sealed class ImportPlan {
         public ImportPlan(ToolStage source) {
             Source = source;

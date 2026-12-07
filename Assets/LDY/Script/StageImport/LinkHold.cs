@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.StageImport {
-    // "연결 필요"로 임포터가 끈 스크립트·트리거 콜라이더 목록. 연결 이름표(EditorOnly)에 붙어 빌드에서 빠진다.
+    // "연결 필요"로 임포터가 끈 스크립트·트리거 목록. EditorOnly 연결 이름표에 붙어 빌드에서 제외
     public sealed class LinkHold : MonoBehaviour {
         [SerializeField] private List<Behaviour> scripts = new List<Behaviour>();
         [SerializeField] private List<Collider2D> triggers = new List<Collider2D>();

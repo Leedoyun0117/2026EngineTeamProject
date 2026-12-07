@@ -15,8 +15,8 @@ namespace LDY.KeyGuide {
         public Sprite picture;
     }
 
-    // 첫 실행 키 가이드의 내용과 화면 문구. 코드에는 문구가 없다.
-    // Resources/LDY/KeyGuide/KeyGuideData.asset (메뉴 LDY/Title/Key Guide Setup (Apply)가 만든다)
+    // 첫 실행 키 가이드 내용·문구(코드엔 문구 없음)
+    // Resources/LDY/KeyGuide/KeyGuideData.asset (Key Guide Setup (Apply) 메뉴로 생성)
     [CreateAssetMenu(menuName = "LDY/Title/KeyGuideData", fileName = "KeyGuideData")]
     public sealed class KeyGuideData : ScriptableObject {
         public const string ResourcePath = "LDY/KeyGuide/KeyGuideData";

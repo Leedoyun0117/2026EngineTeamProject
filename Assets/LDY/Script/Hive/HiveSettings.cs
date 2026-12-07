@@ -2,7 +2,7 @@ using LDY.Hive.Core;
 using UnityEngine;
 
 namespace LDY.Hive {
-    // 벌집과 벌 떼의 모든 수치. 값은 코드가 아니라 이 에셋에서 조절한다.
+    // 벌집·벌 떼 수치는 전부 이 에셋에서 조절(코드 하드코딩 금지)
     [CreateAssetMenu(menuName = "LDY/Stage2/Hive Settings", fileName = "HiveSettings")]
     public sealed class HiveSettings : ScriptableObject {
         [Header("떨어짐")]
@@ -80,7 +80,7 @@ namespace LDY.Hive {
         public float FollowRise => followRise;
         public float FollowSpread => followSpread;
         public float ScatterSpeed => scatterSpeed;
-        // 최대 수는 장식 벌 수보다 적을 수 없다(장식 벌이 그대로 추격 벌이 되므로).
+        // 장식 벌이 그대로 추격 벌이 되니 최대 수는 장식 벌 수 이상이어야 함
         public int GroundBeeMax => Mathf.Max(groundBeeMax, decorBeeCount);
         public float GroundBeeInterval => groundBeeInterval;
         public float BeeSpawnSpread => beeSpawnSpread;

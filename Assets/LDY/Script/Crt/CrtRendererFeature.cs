@@ -5,8 +5,8 @@ using UnityEngine.Rendering.RenderGraphModule.Util;
 using UnityEngine.Rendering.Universal;
 
 namespace LDY.Crt {
-    // 풀스크린 CRT 후처리. 렌더러 에셋에는 메뉴(LDY/Crt/2. Register ...)로 등록한다.
-    // Overlay 캔버스는 카메라 렌더 뒤에 그려지므로 이 효과를 받지 않는다(HUD·메뉴 보호).
+    // 풀스크린 CRT 후처리. 렌더러 에셋 등록은 메뉴(LDY/Crt/2. Register ...)로
+    // Overlay 캔버스는 카메라 렌더 뒤라 효과 미적용(HUD·메뉴 보호)
     public sealed class CrtRendererFeature : ScriptableRendererFeature {
         private static readonly int ScanlineIntensity = Shader.PropertyToID("_ScanlineIntensity");
         private static readonly int ScanlineCount = Shader.PropertyToID("_ScanlineCount");
@@ -65,7 +65,7 @@ namespace LDY.Crt {
 
             public CrtPass() {
                 profilingSampler = new ProfilingSampler("LDY CRT");
-                // 2D 렌더러가 카메라 색을 백버퍼 대신 읽을 수 있는 텍스처에 그리도록 한다.
+                // 2D 렌더러가 카메라 색을 백버퍼 대신 읽을 수 있는 텍스처에 그리게 함
                 requiresIntermediateTexture = true;
             }
 

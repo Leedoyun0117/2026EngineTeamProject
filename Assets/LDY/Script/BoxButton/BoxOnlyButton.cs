@@ -7,10 +7,10 @@ using LDY.BoxButton.Core;
 using UnityEngine;
 
 namespace LDY.BoxButton {
-    // 월드 1 상자로만 눌리는 버튼. 플레이어와 플레이어 복제체는 올라서도 반응하지 않는다.
-    // 판정은 부딪힌 물체(또는 부모)의 상자 컴포넌트(PushableBlock) 유무로 한다. 규칙은 BoxPressRules(Core).
-    // 눌리면 door에 담긴 그룹을 끈다. latch=true(기본)면 상자가 내려가도 꺼진 채로 둔다. latch=false면 상자가 모두 내려가면 다시 켠다.
-    // 팀원 NormalButton·ButtonBox·ButtonParent는 건드리지 않는다.
+    // 월드 1 상자로만 눌림. 플레이어·복제체는 올라서도 무반응
+    // 판정은 부딪힌 물체(또는 부모)의 PushableBlock 유무. 규칙은 BoxPressRules
+    // 눌리면 door 그룹을 끔. latch=true(기본)면 상자가 내려가도 유지, false면 상자가 다 내려가면 다시 켬
+    // 팀원 NormalButton·ButtonBox·ButtonParent는 건드리지 않음
     public sealed class BoxOnlyButton : MonoBehaviour {
         [SerializeField] private List<GameObject> door = new List<GameObject>();
         [SerializeField] private bool latch = true;
@@ -29,7 +29,7 @@ namespace LDY.BoxButton {
                 _feedback = gameObject.AddComponent<BoxButtonFeedback>();
         }
 
-        // 이 콜라이더가 버튼을 누르는 상자인가(그림 드라이버도 같은 판정을 쓴다).
+        // 그림 드라이버도 같은 판정 사용
         public static bool Accepts(Collider2D other, out int boxId) {
             boxId = 0;
             if (other == null) return false;
@@ -52,7 +52,7 @@ namespace LDY.BoxButton {
             Apply();
         }
 
-        // 같은 사람이 계속 서 있어도 1초에 한 번까지만 거절 반응을 한다.
+        // 계속 서 있어도 거절 반응은 1초에 한 번까지
         private void OnTriggerStay2D(Collider2D other) {
             if (_state != null && !Accepts(other, out _))
                 TryReject(other);

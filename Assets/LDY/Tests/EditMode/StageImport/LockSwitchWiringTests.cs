@@ -76,12 +76,12 @@ namespace LDY.Tests {
 
         [Test]
         public void Pins_AreByPosition_NotByKindOrOtherStages() {
-            // 같은 칸 모양이라도 다른 스테이지·다른 자리는 고정되지 않는다.
+            // 같은 칸 모양이라도 다른 스테이지·자리는 고정 안 됨
             Assert.IsFalse(SignalFixedLinks.TryPin("2-6", DragGroup, out _));
             Assert.IsFalse(SignalFixedLinks.TryPin(null, DragGroup, out _));
             Assert.IsFalse(SignalFixedLinks.TryPin("1-5", Cells((5, 5), (6, 5)), out _));
             Assert.IsFalse(SignalFixedLinks.TryPin("1-5", new GridRect[0], out _));
-            // 한 칸만 덮어도(앵커 칸이 들어 있으면) 같은 묶음으로 본다.
+            // 한 칸만 덮어도(앵커 칸 포함이면) 같은 묶음으로 처리
             Assert.IsTrue(SignalFixedLinks.TryPin("1-5", Cells((17, 11)), out _));
             Assert.IsFalse(SignalFixedLinks.TryPin("1-5", Cells((18, 11), (17, 10)), out _));
         }
@@ -99,7 +99,7 @@ namespace LDY.Tests {
             Assert.AreEqual(SignalLinkStatus.Link, pinned[0].Status);
         }
 
-        // 1-5 최종 짝: 스위치 → 드래그 UI 묶음, 버튼 → 자르기 UI 묶음. 가장 가까운 것(스위치↔자르기 약 11칸, 버튼↔드래그 약 3칸)과 달라도 고정이 이긴다.
+        // 1-5 최종 짝: 스위치 → 드래그 UI 묶음, 버튼 → 자르기 UI 묶음. 가장 가까운 것(스위치↔자르기 약 11칸, 버튼↔드래그 약 3칸)과 달라도 고정 우선
         [Test]
         public void Stage1_5_Pairing_SwitchOpensDragGroup_ButtonOpensCutGroup() {
             var sources = new[] {

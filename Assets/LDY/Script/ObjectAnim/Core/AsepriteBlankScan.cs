@@ -4,8 +4,8 @@ using System.IO;
 using System.IO.Compression;
 
 namespace LDY.ObjectAnim {
-    // .aseprite에서 보이는 레이어에 불투명 픽셀이 하나도 없는 프레임을 찾는다.
-    // 유니티 임포터는 이런 프레임에는 스프라이트(Frame_N)를 만들지 않아서(예: wall_barrier의 마지막 vanish 프레임) 규칙 표의 BlankFrames와 맞춰 본다.
+    // 보이는 레이어에 불투명 픽셀이 하나도 없는 프레임 탐색
+    // 임포터가 이런 프레임은 Frame_N을 안 만들어서(예: wall_barrier 마지막 vanish) 규칙 표 BlankFrames와 대조용
     public static class AsepriteBlankScan {
         private const int FileMagic = 0xA5E0;
         private const int FrameMagic = 0xF1FA;
@@ -83,7 +83,7 @@ namespace LDY.ObjectAnim {
                     }
             }
             else {
-                opaque = true; // 타일맵 등은 비었다고 단정하지 않는다
+                opaque = true; // 타일맵 등은 비었다고 단정 안 함
             }
 
             celOpaque[(frame << 16) | layer] = opaque;
@@ -97,7 +97,7 @@ namespace LDY.ObjectAnim {
             return result;
         }
 
-        // zlib 스트림에서 2바이트 헤더를 건너뛴 deflate 본문(chunk+28부터)을 푼다.
+        // zlib 2바이트 헤더 건너뛰고 deflate 본문(chunk+28부터) 해제
         private static byte[] Inflate(byte[] data, int start, int end) {
             using (var input = new MemoryStream(data, start, end - start))
             using (var deflate = new DeflateStream(input, CompressionMode.Decompress))

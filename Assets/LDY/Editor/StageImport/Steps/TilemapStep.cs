@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 namespace LDY.StageImportEditor {
-    // 템플릿 Grid의 Ground/Platform/Hazard에 칸마다 타일을 놓는다. 장식·투명 레이어는 필요할 때만 만든다.
+    // Ground/Platform/Hazard에 칸별 타일 배치. 장식·투명 레이어는 필요할 때만 생성
     internal sealed class TilemapStep : ISceneStep {
         private const string GridName = "Grid";
 

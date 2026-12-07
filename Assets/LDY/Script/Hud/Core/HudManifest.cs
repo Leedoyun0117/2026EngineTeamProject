@@ -18,7 +18,7 @@ namespace LDY.Hud.Core {
         public bool IsTiled => ImageType == "Tiled";
     }
 
-    // ingame_hud/manifest.json. size는 한 프레임 크기, border_LBRT는 프레임마다의 9-slice.
+    // ingame_hud/manifest.json. size = 프레임 하나 크기, border_LBRT = 프레임별 9-slice
     public static class HudManifest {
         public static Dictionary<string, HudManifestEntry> Parse(string json) {
             var result = new Dictionary<string, HudManifestEntry>();

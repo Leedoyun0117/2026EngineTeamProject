@@ -44,7 +44,7 @@ namespace LDY.Tests {
             Assert.AreEqual(expected, BoxMoveRules.DragKind(input, side));
         }
 
-        // 그림 원본은 오른쪽을 본다. 루트가 Y 180 회전(mirrored)이면 flipX를 반대로 줘야 같은 쪽을 본다.
+        // 원본은 오른쪽을 봄. 루트 Y 180 회전(mirrored)이면 flipX를 반대로 줘야 같은 쪽
         [TestCase(1, false, false)]
         [TestCase(-1, false, true)]
         [TestCase(1, true, true)]
@@ -61,7 +61,7 @@ namespace LDY.Tests {
             Assert.AreEqual(expected, BoxMoveRules.IsMirrored(rightPointsLeft, negativeScale));
         }
 
-        // JJBPlayerRenderer.FlipX와 같은 규칙: 속도 x 부호로 회전, 0이면 지금 회전 유지.
+        // JJBPlayerRenderer.FlipX와 같은 규칙: 속도 x 부호로 회전, 0이면 현재 회전 유지
         [TestCase(1f, false, false)]
         [TestCase(1f, true, false)]
         [TestCase(-1f, false, true)]
@@ -72,7 +72,7 @@ namespace LDY.Tests {
             Assert.AreEqual(expected, BoxMoveRules.RootPointsLeftAfterTurn(velocityX, pointsLeftNow));
         }
 
-        // 오른쪽 상자를 잡고 왼쪽으로 당기면 루트가 왼쪽으로 돌아도 그림은 상자(오른쪽)를 본다.
+        // 오른쪽 상자 잡고 왼쪽으로 당기면 루트가 왼쪽으로 돌아도 그림은 상자(오른쪽)를 봄
         [Test]
         public void PullingAwayStillFacesHeldBox() {
             var pointsLeft = BoxMoveRules.RootPointsLeftAfterTurn(-2f, false);
@@ -135,7 +135,7 @@ namespace LDY.Tests {
             Assert.IsFalse(t.Step(Drag(0.9f, 0f), Dt).HoldPull);
         }
 
-        // 상자가 플레이어 바로 위아래(데드존 안)로 와도 방향이 뒤집히지 않는다.
+        // 상자가 플레이어 바로 위아래(데드존 안)로 와도 방향 유지
         [Test]
         public void SideDoesNotFlickerInsideDeadZone() {
             var t = NewTracker();

@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 키캡 글자를 HudKeyMap의 바인딩에서 채운다.
+    // 키캡 글자는 HudKeyMap 바인딩에서 채움
     public sealed class KeyGlyphLabel : MonoBehaviour {
         [SerializeField] private HudKeyMap keyMap;
         [SerializeField] private HudKey key;
@@ -17,7 +17,7 @@ namespace LDY.Hud {
             label.text = keyMap.Glyph(key);
         }
 
-        // 복제한 말풍선에서 다른 키 글자로 바꾼다(F 상호작용 안내). Start보다 먼저 불려도 Start가 바뀐 키로 다시 채운다.
+        // 복제 말풍선의 키 교체용(F 안내). Start보다 먼저 불려도 Start에서 바뀐 키로 다시 채움
         public void Bind(HudKey newKey) {
             key = newKey;
             if (keyMap != null && label != null)

@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Script.Editor {
-    // 도트 에셋이 없는 보조 스프라이트(LED 점멸용 원)를 만든다. 좌표는 (0~1, 위쪽이 +v).
+    // 도트 에셋 없는 보조 스프라이트(LED 점멸용 원) 생성. 좌표는 0~1, 위쪽이 +v
     internal static class TempShapes {
         private static readonly Color Clear = new(1f, 1f, 1f, 0f);
 

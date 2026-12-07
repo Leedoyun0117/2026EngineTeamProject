@@ -13,7 +13,7 @@ namespace LDY.Tests {
 
         // ---- 중계 상태: 묶음 상태 ----
 
-        // 버튼 쪽이 하는 일을 흉내 낸다: 중계 오브젝트를 끄고(Disable) 켠다(Enable). 묶음 상태는 상태 기계가 정한다.
+        // 버튼 쪽 동작 흉내: 중계 오브젝트 끄기(Disable)·켜기(Enable). 묶음 상태는 상태 기계가 결정
         private sealed class Sim {
             public readonly SignalRelayState State = new SignalRelayState();
             public bool Hide = true;    // 끄면 꺼질 묶음(처음 켜짐)
@@ -72,7 +72,7 @@ namespace LDY.Tests {
 
         [Test]
         public void SwitchRepeatsSameValue_DoesNotChangeAnything() {
-            // Switch.Update는 매 프레임 door.SetActive(!토글). 같은 값을 반복해도 한 번만 바뀐다.
+            // Switch.Update는 매 프레임 door.SetActive(!토글). 같은 값을 반복해도 한 번만 바뀜
             var sim = new Sim();
             sim.Enable();
             for (var i = 0; i < 5; i++) sim.Enable();
@@ -145,7 +145,7 @@ namespace LDY.Tests {
 
         [Test]
         public void Stage1_4_SharedBundle_IgnoresDistanceLimit() {
-            // 버튼(11.5,5)과 문 영역 둘이 모두 12칸 밖. 묶은 경우만 연결한다.
+            // 버튼(11.5,5)과 문 영역 둘 모두 12칸 밖. 묶은 경우만 연결
             var rects = new[] { R(37, 2, 1, 1), R(28, 14, 3, 1) };
             var sources = new[] { S(0, SignalSourceKind.NormalButton, 11.5f, 5f) };
             var shared = SignalLinkRules.Assign(new[] { new SignalRequest("SignalGroup_1-4_ButtonDoors", AreaFillKind.ButtonDoor, rects, true) },

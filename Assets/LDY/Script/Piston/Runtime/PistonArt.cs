@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Piston {
-    // 피스톤 그림을 한 곳에 모은다. 원본 그림을 바꾸고 'Create Piston Prefabs'를 다시 실행하면 윗변 피벗 사본과 프리팹이 갱신된다.
+    // 원본 그림 교체 후 'Create Piston Prefabs' 재실행하면 윗변 피벗 사본·프리팹 갱신
     [CreateAssetMenu(menuName = "LDY/Piston/Piston Art", fileName = "PistonArt")]
     public sealed class PistonArt : ScriptableObject {
         [Tooltip("머리 한 칸. Sprite Border(위 파란 줄·아래 줄무늬)를 두고 Tiled(Continuous)로 머리 크기만큼 반복")]

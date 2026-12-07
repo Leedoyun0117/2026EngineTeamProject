@@ -1,8 +1,8 @@
 using UnityEngine;
 
 namespace LDY.Stage {
-    // 어두울 때만 보이는 블록. 밝기가 기준 이상이면 그림과 콜라이더를 끈다(빛에 닿으면 숨음).
-    // 밝기를 넘겨 주는 연결(HTY 조명 반전 옵션)은 아직 없어 지금은 늘 보인다.
+    // 밝기가 기준 이상이면 그림·콜라이더 끔(빛에 닿으면 숨음)
+    // 밝기 연결(HTY 조명 반전 옵션)이 아직 없어서 현재는 항상 보임
     [DisallowMultipleComponent]
     public sealed class DarkOnlyBlock : MonoBehaviour, ILightExposureReceiver {
         [SerializeField, Range(0f, 1f)] private float hideAtBrightness = 0.5f;

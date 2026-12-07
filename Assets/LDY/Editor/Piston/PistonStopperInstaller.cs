@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.PistonEditor {
-    // LDY 상자 Variant(BoxStage1/2/3_LDY)에 PistonStopper를 붙인다. 원본(Main) 상자는 건드리지 않는다.
+    // LDY 상자 Variant(BoxStage1/2/3_LDY)에만 부착. Main 원본 상자는 손대지 않음
     internal static class PistonStopperInstaller {
         public static void Apply(StringBuilder report) {
             report.AppendLine("\n[상자 Variant]");

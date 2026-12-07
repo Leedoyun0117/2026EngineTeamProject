@@ -19,7 +19,7 @@ namespace LDY.SpiderEditor {
         }
     }
 
-    // manifest.json 기준값. 소켓은 왼쪽 위 원점 픽셀, 각도는 화면 시계 방향 도(degree)다.
+    // manifest.json 기준. 소켓은 좌상단 원점 픽셀, 각도는 화면 시계방향 degree
     internal static class SpiderArtSpec {
         public const float PixelsPerUnit = 40f;
         public const string FolderMarker = "stage2_explorer_objects";

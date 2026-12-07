@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.SignalWire {
-    // 신호선이 쓰는 런타임 스프라이트: 1픽셀 흰 사각형 하나(크기와 색은 SpriteRenderer로 정한다). 소유자가 Dispose로 지운다.
+    // 1픽셀 흰 사각형 하나(크기·색은 SpriteRenderer로). 소유자가 Dispose로 해제
     internal sealed class WireSprites {
         private Texture2D _pixelTexture;
 

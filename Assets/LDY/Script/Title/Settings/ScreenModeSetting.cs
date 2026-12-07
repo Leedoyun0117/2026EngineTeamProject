@@ -11,7 +11,7 @@ namespace LDY.Script {
         void Apply(ScreenModeOption option);
     }
 
-    // 화면 모드는 Screen.fullScreenMode에 바로 적용하고 PlayerPrefs에 저장한다. 사운드와는 무관하다.
+    // Screen.fullScreenMode에 바로 적용 + PlayerPrefs 저장. 사운드와 무관
     public class ScreenModeSetting : IScreenModeSetting {
         private const string Key = "Settings.ScreenMode";
 
@@ -27,7 +27,7 @@ namespace LDY.Script {
             PlayerPrefs.Save();
         }
 
-        // 저장된 값이 있으면 시작할 때 한 번 적용한다 (다시 저장하지 않는다).
+        // 저장값 있으면 시작 시 1회 적용(재저장 안 함)
         public void ApplySaved() {
             if (PlayerPrefs.HasKey(Key))
                 Set((ScreenModeOption)PlayerPrefs.GetInt(Key));

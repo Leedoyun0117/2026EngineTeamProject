@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 
 namespace LDY.Script {
-    // TitleVisualSettings의 값을 씬 오브젝트에 반영한다. 화면 대비 비율은 콘텐츠 카메라가 보는 영역 기준이다.
+    // 화면 대비 비율은 콘텐츠 카메라가 보는 영역 기준
     [RequireComponent(typeof(TitleVisualSettings))]
     public class TitleVisualApplier : MonoBehaviour {
         [SerializeField] private Camera contentCamera;
@@ -19,7 +19,7 @@ namespace LDY.Script {
         }
 
 #if UNITY_EDITOR
-        // 인스펙터에서 값을 바꾸면 바로 반영한다. 플레이 중에는 플레이어 위치를 건드리지 않는다.
+        // 인스펙터 변경 즉시 반영. 플레이 중엔 플레이어 위치 유지
         private void OnValidate() {
             UnityEditor.EditorApplication.delayCall += () => {
                 if (this != null)
@@ -95,7 +95,7 @@ namespace LDY.Script {
             renderer.sprite = settings.playerSprite;
             renderer.color = settings.playerColor;
 
-            // 충돌체는 스프라이트와 무관하게 몸통 크기로 고정한다. 바닥 판정 위치는 충돌체 아래쪽 끝이다.
+            // 충돌체는 스프라이트와 무관하게 몸통 크기 고정. 바닥 판정은 충돌체 아래 끝
             var body = player.GetComponent<BoxCollider2D>();
             body.size = settings.playerBodySize;
             body.offset = settings.playerBodyOffset;
@@ -106,7 +106,7 @@ namespace LDY.Script {
             if (!placePlayer)
                 return;
 
-            // 스프라이트 피벗이 발이므로 transform 원점이 곧 발이다. 충돌체 바닥을 시작 위치에 맞춘다.
+            // 스프라이트 피벗이 발이라 transform 원점 = 발. 충돌체 바닥을 시작 위치에 맞춤
             var bottom = (body.offset.y - body.size.y * 0.5f) * player.transform.lossyScale.y;
             player.transform.position = at(settings.playerStartRatio) - Vector3.up * bottom;
         }

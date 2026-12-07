@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Script {
-    // 한 계층의 오브젝트를 다른 계층에서 같은 경로·같은 타입 순번의 오브젝트로 옮겨 찾는다.
+    // 다른 계층에서 같은 경로·같은 타입 순번의 오브젝트로 매핑
     internal sealed class HierarchyMap {
         private readonly Transform _from;
         private readonly Transform _to;

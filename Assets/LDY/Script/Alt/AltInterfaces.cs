@@ -8,7 +8,7 @@ namespace LDY.Script {
         Return
     }
 
-    // 시작 화면, 설정창 등 외부 UI가 읽는 읽기 전용 상태.
+    // 시작 화면·설정창 등 외부 UI용 읽기 전용 상태
     public interface IAltStatus {
         AltPhase Phase { get; }
         Vector2 CursorWorldPosition { get; }

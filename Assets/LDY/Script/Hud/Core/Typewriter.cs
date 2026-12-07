@@ -1,5 +1,5 @@
 namespace LDY.Hud.Core {
-    // 초당 글자 수만큼 앞에서부터 드러낸다. 프레임이 길어도 글자 수를 넘지 않는다.
+    // 초당 글자 수만큼 앞에서부터 노출. 프레임이 길어도 전체 글자 수를 넘지 않음
     public sealed class Typewriter {
         private readonly float _charactersPerSecond;
         private string _text = string.Empty;

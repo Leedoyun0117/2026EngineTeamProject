@@ -2,9 +2,9 @@ using LDY.Script;
 using UnityEngine;
 
 namespace LDY.ObjectAnim {
-    // 상태 없는 이벤트형 레버(HES For2_2.Switch, For2_1.Switch)의 그림. 같은 오브젝트에 런타임으로 붙어 같은 트리거 메시지를 받고,
-    // 플레이어가 닿으면 on 그림을 PulseSeconds 동안 보였다가 off로 돌아온다. 팀원 코드는 읽지도 부르지도 않는다(트리거 미러링).
-    // 스프라이트만 바꾸고 color는 건드리지 않는다.
+    // 이벤트형 레버(HES For2_2.Switch, For2_1.Switch)는 상태가 없어서 트리거 미러링으로 그림만 처리
+    // 닿으면 on을 PulseSeconds 동안 표시 후 off. 팀원 코드는 읽지도 호출하지도 않음
+    // 스프라이트만 교체, color 미사용
     public sealed class PulseSpriteDriver : MonoBehaviour {
         private readonly SpriteFramePlayer _player = new SpriteFramePlayer();
 

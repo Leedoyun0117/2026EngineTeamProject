@@ -5,7 +5,6 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.SkillTargetsEditor {
-    // SerializedProperty 값을 규칙 표의 문자열과 서로 바꾼다.
     internal static class SerializedValue {
         private const string None = "(없음)";
 

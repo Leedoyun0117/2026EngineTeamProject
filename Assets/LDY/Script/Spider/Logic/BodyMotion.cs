@@ -38,7 +38,7 @@ namespace LDY.Spider {
         }
     }
 
-    // 최대 속도와 가감속이 있는 x 추적. 목표 앞에서는 멈출 수 있는 속도까지만 낸다.
+    // 최대 속도·가감속 있는 x 추적. 목표 앞에선 멈출 수 있는 속도까지만
     public sealed class BodyTracker {
         private readonly float _maxSpeed;
         private readonly float _acceleration;
@@ -75,7 +75,7 @@ namespace LDY.Spider {
         }
     }
 
-    // 찍는 순간 몸이 아래로 튕겼다 돌아오는 오프셋.
+    // 찍는 순간 몸이 아래로 튕겼다 돌아오는 오프셋
     public sealed class ImpactBounce {
         private readonly float _amplitude;
         private readonly float _duration;
@@ -100,7 +100,7 @@ namespace LDY.Spider {
     }
 
     public static class BodyPose {
-        // 공격 중인 다리 쪽(+는 오른쪽)으로 몸을 기울인다. 오른쪽으로 기울면 시계 방향(-)이다.
+        // +는 오른쪽. 오른쪽으로 기울면 시계 방향(-)
         public static float LeanTarget(SpiderState state, float legSide, float degrees) {
             var attacking = state == SpiderState.Telegraph || state == SpiderState.Stab || state == SpiderState.Stuck;
             return attacking ? -MathF.Sign(legSide) * degrees : 0f;

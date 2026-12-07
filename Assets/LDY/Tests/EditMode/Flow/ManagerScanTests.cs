@@ -23,7 +23,7 @@ namespace LDY.Tests {
 
         [Test]
         public void HintMatchesShortNameOnly_IgnoreCase() {
-            // 네임스페이스에만 들어간 조각은 비슷한 이름으로 보지 않는다.
+            // 네임스페이스에만 들어간 조각은 비슷한 이름으로 안 봄
             var scan = ManagerScan.Evaluate(new[] { "LevelManager.Tools.Helper", "A.levelmanagerX" }, new[] { Target },
                 "LevelManager");
             Assert.That(scan.Similar, Is.EqualTo(new[] { "A.levelmanagerX" }));

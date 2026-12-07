@@ -7,7 +7,7 @@ namespace LDY.Spider {
         [SerializeField] private Sprite glitchSprite;
         [SerializeField] private Sprite hurtSpriteA;
         [SerializeField] private Sprite hurtSpriteB;
-        // 죽음 그림(그림 필요). 비어 있으면 기존 스프라이트를 그대로 두고 컨트롤러가 흐리게 만든다.
+        // 그림 필요. 비면 기존 스프라이트 유지하고 컨트롤러가 흐리게 처리
         [SerializeField] private Sprite deathSprite;
 
         private SpiderSettings _settings;
@@ -25,8 +25,8 @@ namespace LDY.Spider {
             _basePosition = transform.localPosition;
         }
 
-        // 곰덫이 몸에 닿는 것을 받는 트리거. 프리팹에는 몸 콜라이더가 없어서 코드로 만든다.
-        // Ignore Raycast 레이어라 조명 Linecast 같은 레이캐스트에는 걸리지 않고, 물리 충돌 행렬은 전부 켜져 있어 곰덫과는 닿는다.
+        // 프리팹에 몸 콜라이더가 없어서 코드로 생성
+        // Ignore Raycast 레이어라 조명 Linecast엔 안 걸리고, 충돌 행렬은 전부 켜져 있어 곰덫과는 닿음
         public Collider2D CreateHitbox() {
             var sprite = idleSprite != null ? idleSprite : bodyRenderer.sprite;
             var hitbox = new GameObject("BodyHit") { layer = 2 };
@@ -40,7 +40,7 @@ namespace LDY.Spider {
             return box;
         }
 
-        // 몸 그림을 facing 쪽(-1/1)으로 돌린다. 곰덫용 몸 히트박스도 같이 좌우로 옮긴다. 다리(IK)는 월드 좌표라 건드리지 않는다.
+        // 곰덫용 히트박스도 같이 좌우 이동. 다리(IK)는 월드 좌표라 안 건드림
         public void Face(int facing) {
             var flip = BodyFacing.FlipX(facing, BodyFacing.ArtFacesRight);
             bodyRenderer.flipX = flip;
@@ -48,7 +48,7 @@ namespace LDY.Spider {
                 _hitbox.offset = new Vector2(flip ? -_hitboxOffset.x : _hitboxOffset.x, _hitboxOffset.y);
         }
 
-        // 죽음 그림이 있으면 바꾸고 true. 없으면 false(호출한 쪽이 흐리게 만든다).
+        // 없으면 false(호출 쪽이 흐리게 처리)
         public bool ShowDeath() {
             if (deathSprite == null)
                 return false;

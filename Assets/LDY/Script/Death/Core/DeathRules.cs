@@ -17,7 +17,7 @@ namespace LDY.Death {
         SpawnPuppet
     }
 
-    // 재시작 요청 전에 플레이어가 사라지면(팀원 Destroy 등) 대역이 연출과 재시작을 이어받는다.
+    // 재시작 요청 전에 플레이어가 사라지면(팀원 Destroy 등) 대역이 연출·재시작을 이어받음
     public static class DestroyJudge {
         public static DestroyVerdict Judge(DeathPhase phase, bool quitting, bool sceneUnloading) {
             if (quitting || sceneUnloading || phase == DeathPhase.RestartRequested)
@@ -27,7 +27,7 @@ namespace LDY.Death {
         }
     }
 
-    // 보이던 스프라이트와 PPU가 다른 클립을 같은 픽셀 크기로 보이게 하는 배율.
+    // PPU가 다른 클립을 기존 스프라이트와 같은 픽셀 크기로 보이게 하는 배율
     public static class PixelScale {
         public static float Ratio(float shownPixelsPerUnit, float clipPixelsPerUnit) {
             if (shownPixelsPerUnit <= 0f || clipPixelsPerUnit <= 0f)

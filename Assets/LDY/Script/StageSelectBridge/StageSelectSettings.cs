@@ -2,7 +2,7 @@ using LDY.StageSelect;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 선택 화면 설정.ini 창을 타이틀 설정과 같은 구현(MixerAudioVolume, ScreenModeSetting)에 잇는다. 저장 키도 같다.
+    // 선택 화면 설정.ini 창을 타이틀 설정과 같은 구현(MixerAudioVolume, ScreenModeSetting)에 연결. 저장 키 동일
     [RequireComponent(typeof(MixerAudioVolume))]
     public sealed class StageSelectSettings : MonoBehaviour, IStageSelectSettings {
         private readonly ScreenModeSetting _screen = new ScreenModeSetting();

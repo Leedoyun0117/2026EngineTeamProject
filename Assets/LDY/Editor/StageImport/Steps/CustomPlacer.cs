@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // custom 대응표 블록을 놓는다. 프리팹이 있으면 묶는 방식·크기 방식대로, 장식 그림만 있으면 충돌 없는 그림, 둘 다 없으면 분홍 임시 블록.
+    // 프리팹 있으면 묶음·크기 방식대로, 장식 그림만 있으면 충돌 없는 그림, 둘 다 없으면 분홍 임시 블록
     internal sealed class CustomPlacer {
         private readonly SceneContext _context;
         private readonly Dictionary<(Transform parent, string name), List<GridPoint>> _placeholders =
@@ -19,16 +19,16 @@ namespace LDY.StageImportEditor {
         public SortedDictionary<string, int> Missing { get; } = new SortedDictionary<string, int>();
         public SortedDictionary<string, int> Skipped { get; } = new SortedDictionary<string, int>();
 
-        // 월드 오브젝트 표로 바꿔 놓은 것("항목 → Variant 이름").
+        // "항목 → Variant 이름"
         public SortedDictionary<string, int> WorldVariants { get; } = new SortedDictionary<string, int>();
 
-        // 이 이름의 칸은 놓지 않는다(L/R 정렬처럼 다른 규칙이 맡을 때).
+        // L/R 정렬처럼 다른 규칙이 맡는 칸은 스킵
         public HashSet<string> Skip { get; } = new HashSet<string>();
 
-        // 항목 이름별로 놓은 프리팹 인스턴스(묶음당 하나일 때 뒤처리용).
+        // 묶음당 하나일 때 후처리용
         public Dictionary<string, List<GameObject>> Spawned { get; } = new Dictionary<string, List<GameObject>>();
 
-        // 칸마다·가로 런. rect가 한 칸이면 칸마다와 같다.
+        // rect가 한 칸이면 칸마다 방식과 동일
         public void PlaceRect(string key, GridRect rect, Transform parent) {
             if (!_context.Customs.TryEntry(key, out var entry, out var col)) {
                 Count(Missing, key, rect.Width * rect.Height);
@@ -73,8 +73,8 @@ namespace LDY.StageImportEditor {
             Spawn(entry, placement, rect, parent, entry.sizing == CustomSizing.Stretch);
         }
 
-        // 월드 오브젝트 표에 연결된 칸이 있으면 그 월드 Variant(놓는 기준 포함), 없으면 대응표 프리팹.
-        // 스테이지 전용 교체(StageObjectOverrides, 예: 1-5 스위치 → LDY LockSwitch)가 먼저다.
+        // 월드 오브젝트 표에 연결돼 있으면 월드 Variant(배치 기준 포함), 아니면 대응표 프리팹
+        // 스테이지 전용 교체(StageObjectOverrides, 예: 1-5 스위치 → LDY LockSwitch)가 최우선
         private WorldPlacement Resolve(CustomBlockMap.Entry entry) {
             if (StageObjectOverrides.TryGet(_context.Job.Assignment.StageId, entry.name, out var key)) {
                 if (key == StageObjectOverrides.LockSwitchKey) {
@@ -82,7 +82,7 @@ namespace LDY.StageImportEditor {
                     if (prefab != null) return new WorldPlacement(prefab, PlaceAnchor.Center, true);
                 }
                 else if (key == StageObjectOverrides.BoxButtonKey) {
-                    // 놓는 기준은 NormalButton 기본과 같다(Center, 월드 표 밖).
+                    // 배치 기준은 NormalButton 기본과 동일(Center, 월드 표 밖)
                     var prefab = BoxButtonPrefab.Ensure(_context.Log);
                     if (prefab != null) return new WorldPlacement(prefab, PlaceAnchor.Center, false);
                 }
@@ -91,7 +91,7 @@ namespace LDY.StageImportEditor {
             return WorldPrefabResolver.For(entry, _context.Job.Assignment.World);
         }
 
-        // 4방향 묶음. 늘리기는 묶음을 덮는 사각형마다 하나, 하나 계열은 GroupSpot이 고른 자리에 원래 크기로 하나.
+        // 늘리기 계열은 묶음 덮는 사각형마다 1개, 단일 계열은 GroupSpot이 고른 자리에 원래 크기로 1개
         public void PlaceGroup(string key, IReadOnlyList<GridPoint> cells, Transform parent) {
             if (!_context.Customs.TryEntry(key, out var entry, out var col)) {
                 Count(Missing, key, cells.Count);
@@ -139,7 +139,7 @@ namespace LDY.StageImportEditor {
             }
         }
 
-        // 칸마다·가로 런·묶음으로 나뉘어 놓인 임시 블록을 이름별로 모아 4방향 묶음당 이름표 하나를 묶음 중앙 위에 붙인다.
+        // 칸마다·가로 런·묶음으로 흩어진 임시 블록을 이름별로 모아서 4방향 묶음당 이름표 1개(묶음 중앙 위)
         public void LabelPlaceholders() {
             foreach (var pair in _placeholders)
             foreach (var spot in LabelSpots.PerGroup(pair.Value))
@@ -162,7 +162,7 @@ namespace LDY.StageImportEditor {
                 return;
             }
 
-            // 밧줄: 고정점(맨 위 칸 윗변 = 천장 면 가운데)에 피벗을 두고 렌더러 범위로 옮기지 않는다. 길이는 그 열의 칸 수.
+            // 밧줄은 고정점(맨 윗칸 윗변 = 천장 면 중앙)이 피벗이라 렌더러 범위로 옮기면 안 됨. 길이 = 그 열 칸 수
             var go = Instantiate(entry, placement, parent);
             go.transform.position = new Vector3(spot.AnchorX, spot.AnchorY, 0f);
             RopeLength.Apply(go, spot.Length, _context.Log);
@@ -187,7 +187,7 @@ namespace LDY.StageImportEditor {
             return go;
         }
 
-        // 충돌 없는 장식 그림. 사각형 크기로 늘린다(가장자리 4점 스프라이트면 Tiled, 아니면 스케일).
+        // 사각형 크기로 늘림(4점 테두리 스프라이트면 Tiled, 아니면 스케일)
         private void Decoration(CustomBlockMap.Entry entry, GridRect rect, Transform parent) {
             var go = new GameObject(entry.name + "_Deco");
             go.transform.SetParent(parent, false);
@@ -236,8 +236,8 @@ namespace LDY.StageImportEditor {
         }
     }
 
-    // 묶음 크기로 늘린다. 가장 위 SpriteRenderer를 Tiled로 바꿔 크기를 맞추고, 같은 오브젝트의 BoxCollider2D도 같은 비율로 키운다.
-    // 자식 오브젝트(버튼 등)는 건드리지 않는다.
+    // 최상위 SpriteRenderer를 Tiled로 바꿔 크기 맞추고, 같은 오브젝트 BoxCollider2D도 같은 비율로
+    // 자식(버튼 등)은 건드리지 않음
     internal static class StretchToRect {
         public static void Apply(GameObject go, int width, int height) {
             var renderer = go.GetComponentInChildren<SpriteRenderer>();

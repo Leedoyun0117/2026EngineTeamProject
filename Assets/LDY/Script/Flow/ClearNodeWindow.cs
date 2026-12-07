@@ -6,7 +6,6 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace LDY.Flow {
-    // 창에 그릴 한 월드의 노드 지도
     public sealed class ClearNodeView {
         public string Title;
         public string Caption;
@@ -17,9 +16,9 @@ namespace LDY.Flow {
         public int ToIndex;
     }
 
-    // 스테이지를 깬 뒤 다음 스테이지로 넘어가는 짧은 "노드 이동" 창(Win95). 위에서 아래로 내려오는 움직임은 UiSlideIn이 맡는다.
-    // 방금 깬 노드가 켜져 있고, 다음 노드까지 칸 단위로 점이 이동해 도착하면 다음 노드가 켜진다.
-    // 시간은 unscaled라 timeScale이 0이어도 흐르고, 모든 좌표는 정수 캔버스 픽셀이다. Enter/Space로 건너뛴다.
+    // 클리어 후 다음 스테이지로 넘어가는 "노드 이동" 창(Win95). 위→아래 등장은 UiSlideIn 담당
+    // 방금 깬 노드가 켜진 상태에서 점이 칸 단위로 이동, 도착하면 다음 노드 점등
+    // unscaled라 timeScale 0에서도 진행, 좌표는 전부 정수 캔버스 px. Enter/Space로 스킵
     public sealed class ClearNodeWindow : MonoBehaviour {
         private const float Width = 300f;
         private const float Height = 112f;
@@ -47,7 +46,7 @@ namespace LDY.Flow {
         private float _skipArm;
         private bool _playing;
 
-        // 도착 모드: 같은 창을 "새 노드가 켜지는" 도착 연출로 쓴다(Hold: 머무름, Lift: 위로 올라가며 사라짐).
+        // 같은 창을 도착 연출로 재사용(Hold: 머무름, Lift: 위로 올라가며 사라짐)
         private enum ArrivalPhase {
             None,
             Hold,
@@ -62,16 +61,16 @@ namespace LDY.Flow {
 
         public bool IsPlaying => _playing;
 
-        // 도착 연출의 머무름 중이다(입력 잠금을 유지하는 구간). 올라가기 시작하면 false.
+        // 입력 잠금 유지 구간. 올라가기 시작하면 false
         public bool ArrivalHolding => _arrival == ArrivalPhase.Hold;
 
-        // 도착 연출이 아직 화면에 남아 있다(머무름 + 올라가는 중)
+        // 머무름 + 올라가는 중
         public bool ArrivalActive => _arrival != ArrivalPhase.None;
 
-        // 끝까지 재생했거나 건너뛰었다. Play를 다시 부르면 false로 돌아간다.
+        // Play 다시 부르면 false로 리셋
         public bool Finished { get; private set; }
 
-        // 마지막 재생이 Enter/Space로 건너뛰어 끝났다
+        // 마지막 재생이 Enter/Space 스킵으로 끝남
         public bool Skipped { get; private set; }
 
         public void Build(UiSkin skin) {
@@ -80,7 +79,7 @@ namespace LDY.Flow {
             var canvas = UiFactory.CreateCanvas("ClearNodeCanvas", 950, transform);
             _root = canvas.gameObject;
 
-            // 뒤 UI가 눌리지 않게 막는다. 로딩 창(1000)보다 아래라 다음 씬 로딩이 시작되면 그 위로 로딩 창이 뜬다.
+            // 뒤 UI 클릭 차단. 로딩 창(1000)보다 아래라 다음 씬 로딩이 시작되면 그 위로 로딩 창이 뜸
             var blocker = _ui.Solid("Blocker", canvas.transform, new Color(0f, 0f, 0f, 0.25f));
             blocker.raycastTarget = true;
             UiFactory.Stretch(blocker.rectTransform);
@@ -105,19 +104,19 @@ namespace LDY.Flow {
             Skipped = false;
             BuildContent(view);
             _playing = true;
-            _root.SetActive(true); // UiSlideIn이 켜질 때 내려오기 시작한다
+            _root.SetActive(true); // UiSlideIn이 켜지는 시점에 내려오기 시작
             Render(ClearNodeProgress.At(0f, _total, LinkCells));
         }
 
-        // 재생 중이었다면 즉시 닫는다(닫는 즉시 정리되어야 해서 사라지는 움직임은 없다).
+        // 즉시 정리가 필요해서 사라지는 모션 없이 바로 닫음
         public void Stop() {
             _playing = false;
             _arrival = ArrivalPhase.None;
             if (_root != null) _root.SetActive(false);
         }
 
-        // 도착 연출: 점이 이미 새 노드(view.ToIndex) 위에 있고 그 노드가 켜진다. 노드 아래에 stageName을 보인다.
-        // holdSeconds가 지나면(또는 건너뛰면) 위로 올라가며 사라진다. 올라가기 시작하는 순간 ArrivalHolding이 false가 된다.
+        // 점이 이미 새 노드(view.ToIndex) 위에 있고 그 노드가 켜짐. 노드 아래에 stageName 표시
+        // holdSeconds 경과(또는 스킵) 시 위로 올라가며 사라짐. 올라가기 시작하는 순간 ArrivalHolding = false
         public void PlayArrival(ClearNodeView view, string stageName, float holdSeconds, float skipArmSeconds) {
             if (_root == null) return;
             _playing = false;
@@ -134,7 +133,7 @@ namespace LDY.Flow {
             _time.enabled = true;
             BuildArrivalDot(view.ToIndex);
             _arrival = ArrivalPhase.Hold;
-            _root.SetActive(true); // UiSlideIn이 켜질 때 내려오기 시작한다
+            _root.SetActive(true); // UiSlideIn이 켜지는 시점에 내려오기 시작
             RenderArrival(ArrivalNodeProgress.At(0f, _total, UiMotion.Seconds));
         }
 
@@ -161,7 +160,7 @@ namespace LDY.Flow {
 
         private void UpdateArrival() {
             if (_arrival == ArrivalPhase.Lift) {
-                // 올라가는 움직임은 UiSlideIn이 맡는다. 여기서는 칸 단위로 번갈아 보이며 사라지는 깜빡임만 낸다.
+                // 올라가는 모션은 UiSlideIn 담당, 여기선 칸 단위 깜빡임만
                 _liftElapsed += Mathf.Min(Time.unscaledDeltaTime, MaxStep);
                 _group.alpha = ArrivalNodeProgress.LiftVisible(_liftElapsed) ? 1f : 0f;
                 return;
@@ -200,7 +199,7 @@ namespace LDY.Flow {
             }
         }
 
-        // 새 노드 바로 아래, 스테이지 이름 위에 점을 찍는다(클리어 창의 이동 점과 같은 흰색 칸).
+        // 새 노드 바로 아래 + 스테이지 이름 위(클리어 창 이동 점과 같은 흰 칸)
         private void BuildArrivalDot(int index) {
             var count = _view.Labels.Count;
             var left = Mathf.Floor((Width - ((count - 1) * NodePitch + NodeSize)) * 0.5f);
@@ -255,7 +254,7 @@ namespace LDY.Flow {
                 var x = left + i * NodePitch;
                 BuildNode(i, x, view);
                 if (i == count - 1) continue;
-                // _cells에는 이동 구간의 칸만 담는다. 나머지 연결선은 정지 상태.
+                // _cells엔 이동 구간 칸만. 나머지 연결선은 정지 상태
                 var linkIsMove = i == view.FromIndex && i + 1 == view.ToIndex;
                 for (var c = 0; c < LinkCells; c++) {
                     var cell = _ui.Solid("Cell" + i + "_" + c, _content, _skin.disabled);
@@ -268,7 +267,7 @@ namespace LDY.Flow {
 
             _time = _ui.NewText("Time", _content, view.TimeText, null, TextAlignmentOptions.Center);
             UiFactory.Place(_time.rectTransform, 10f, NodesTop + NodeSize + 10f, Width - 20f, 14f);
-            _time.enabled = false; // 앞 머무름이 끝나면 나타난다(ClearNodeFrame.TimeShown)
+            _time.enabled = false; // 앞 머무름 끝나면 표시(ClearNodeFrame.TimeShown)
             var hint = _ui.NewText("Hint", _content, "Enter / Space  건너뛰기", _skin.disabled,
                 TextAlignmentOptions.Center);
             UiFactory.Place(hint.rectTransform, 10f, Height - 22f, Width - 20f, 14f);

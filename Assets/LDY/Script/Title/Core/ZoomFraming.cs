@@ -4,8 +4,8 @@ using UnityEngine;
 namespace LDY.Title.Core {
     // 시작 확대가 끝났을 때의 프레이밍
     public enum ZoomEndFit {
-        Pillarbox, // 맞출 영역이 다 보이게 멈추고, 화면 쿼드 바깥은 가림막으로 가린다
-        Cover // 맞출 영역이 화면을 꽉 채우게 더 확대한다(넘치는 쪽은 잘림)
+        Pillarbox, // 맞출 영역이 다 보이게 멈추고 쿼드 바깥은 가림막
+        Cover // 맞출 영역이 화면을 꽉 채우게 더 확대(넘치는 쪽은 잘림)
     }
 
     public readonly struct ZoomEndFrame {
@@ -36,8 +36,8 @@ namespace LDY.Title.Core {
             return new Rect(center - half, half * 2f);
         }
 
-        // 시야에서 쿼드를 뺀 부분을 서로 겹치지 않는 사각형으로 나눈다(빈 것은 뺌).
-        // 좌우는 시야 전체 높이, 상하는 좌우 사이(쿼드 폭과 시야의 교집합) 구간만 덮는다.
+        // 시야에서 쿼드를 뺀 부분을 비겹침 사각형으로 분할(빈 것 제외)
+        // 좌우는 시야 전체 높이, 상하는 좌우 사이(쿼드 폭 ∩ 시야)만
         public static List<Rect> Masks(Rect view, Rect quad) {
             var masks = new List<Rect>(4);
             var innerLeft = Mathf.Clamp(quad.xMin, view.xMin, view.xMax);

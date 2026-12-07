@@ -7,11 +7,11 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 받아 둔 그림(missing_objects/{스테이지 폴더}/{파일})을 표의 경로로 넣는다.
-    //   대상이 없으면: AssetDatabase.CopyAsset (새 GUID)
-    //   대상이 있고 내용이 다르면: 그림 파일 내용만 덮어쓰고 ImportAsset (meta·GUID·임포트 설정·테두리 유지) — 확인 창에 따로 표시
-    //   같으면: 건너뜀
-    // 받아 둔 원본은 지우지 않는다.
+    // 받아 둔 그림(missing_objects/{스테이지 폴더}/{파일})을 표 경로로 반입
+    //   대상 없음: CopyAsset (새 GUID)
+    //   대상 있고 내용 다름: 파일 내용만 덮어쓰고 ImportAsset(meta·GUID·임포트 설정·테두리 유지) — 확인창에 따로 표시
+    //   동일: 스킵
+    // 받아 둔 원본은 삭제 안 함
     internal static class MissingArtCopy {
         public const string SourceFolder = "Assets/LDY/Sprites/missing_objects";
 
@@ -58,7 +58,7 @@ namespace LDY.StageImportEditor {
             if (ok) Debug.Log(report.ToString()); else Debug.LogError(report.ToString());
         }
 
-        // 표의 그림 경로 ← 받아 둔 폴더의 같은 스테이지 폴더·파일 이름.
+        // 표 경로 ← 받아 둔 폴더의 같은 스테이지 폴더·파일명
         private static List<(string from, string to, Mode mode)> Plan(out List<string> same) {
             var list = new List<(string, string, Mode)>();
             same = new List<string>();

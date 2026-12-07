@@ -6,9 +6,9 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // Imported 씬의 "Imported Areas" 영역을 기믹 프리팹으로 채운다(AreaFiller). Dry Run은 씬을 열어 보기만 하고 저장하지 않는다.
-    // Apply는 씬마다 채우고, 개수·프리팹·묶음 처음 상태·스위치/버튼 door 연결을 검증한 뒤에만 저장한다. 다시 실행해도 같은 자리에는 더 놓지 않는다.
-    // 신호 블록·버튼 문은 SignalGroup_{영역} 부모로 묶어 가장 가까운 스위치·버튼 door에 넣는다(SignalGroupLinker). 이미 찬 door는 덮어쓰지 않는다.
+    // Imported 씬의 "Imported Areas"를 기믹 프리팹으로 채움(AreaFiller). Dry Run은 열어서 보기만, 저장 안 함
+    // Apply는 개수·프리팹·묶음 초기 상태·door 연결 검증을 통과한 씬만 저장. 재실행해도 같은 자리엔 중복 배치 안 함
+    // 신호 블록·버튼 문은 SignalGroup_{영역} 부모로 묶어 가장 가까운 스위치·버튼 door에 연결(SignalGroupLinker). 이미 찬 door는 유지
     internal static class AreaFillMenu {
         private const string Root = "LDY/Stage Import/";
 
@@ -25,7 +25,7 @@ namespace LDY.StageImportEditor {
             Run(true);
         }
 
-        // 영역마다 묶음 부모 이름과(같은 부모를 쓰는 영역이면) 다른 영역들이 놓을 자리 이름. 규칙: AreaBundleRules.
+        // 영역별 묶음 부모 이름 + (부모 공유 시) 다른 영역들 자리 이름. 규칙은 AreaBundleRules
         internal static Dictionary<GameObject, AreaBundle> Bundles(List<GameObject> markers, string stageId, int sourceCount, int world) {
             var inputs = markers.Select(m => new AreaBundleInput(m.name, AreaFiller.AreaName(m), AreaFiller.KindOf(m))).ToList();
             var names = AreaBundleRules.GroupNames(inputs, stageId, sourceCount);

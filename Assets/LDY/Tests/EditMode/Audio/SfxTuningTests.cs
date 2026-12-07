@@ -24,7 +24,7 @@ namespace LDY.Tests {
             Assert.AreEqual(0.19f, SfxTuning.VoiceSeconds(SfxKey.ButtonPress, 0.19f), 1e-5f);
             Assert.AreEqual(2.84f, SfxTuning.VoiceSeconds(SfxKey.Jump, 2.84f), 1e-5f);
 
-            // 밟기·떼기를 0.3초 간격으로 4번 해도 막히지 않는다(동시 수 3).
+            // 밟기·떼기 0.3초 간격 4회에도 안 막힘(동시 수 3)
             var gate = new PlaybackGate();
             for (var i = 0; i < 4; i++)
                 Assert.IsTrue(gate.TryPlay((int)SfxKey.ButtonPress, i * 0.3f, SfxTuning.VoiceSeconds(SfxKey.ButtonPress, 2.84f), 0.05f, 3), "재생 " + i);

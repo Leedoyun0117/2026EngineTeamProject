@@ -42,7 +42,7 @@ namespace LDY.Tests {
                 StringAssert.Contains(tag, c.Error);
             }
 
-            // 1프레임 반복 태그도 실패(애니메이션을 만들 수 없음)
+            // 1프레임 반복 태그도 실패(애니 생성 불가)
             Assert.AreEqual(StillFrameSource.Fail, StillFrameRule.Choose("idle", true, false, 1, new List<AsepriteTag> { new AsepriteTag("idle", 0, 0) }, "x").Source);
         }
 

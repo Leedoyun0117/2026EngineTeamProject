@@ -8,9 +8,9 @@ using LDY.PlayerMotion;
 #endif
 
 namespace LDY.Script {
-    // OS 마우스 포인터(UnityEngine.Cursor.visible)를 화면 상태에 맞춰 숨기거나 보인다. 런타임에 한 번 만들어 씬을 넘어 남는다.
-    // 판단은 다른 코드의 상태(일시정지 창, Alt 단계, 스테이지 선택 화면, 스테이지 진행 여부)를 읽기만 한다.
-    // lockState는 건드리지 않는다: Confined/Locked는 Alt+클릭 위치 계산(MouseWorldPointer, MonitorPointerSource)을 깨뜨릴 수 있다.
+    // OS 포인터(Cursor.visible)를 화면 상태에 맞춰 표시/숨김. 런타임 1회 생성 + 씬 유지
+    // 판단은 다른 코드 상태(일시정지 창, Alt 단계, 스테이지 선택, 스테이지 진행) 읽기만
+    // lockState 손대지 말 것: Confined/Locked는 Alt+클릭 위치 계산(MouseWorldPointer, MonitorPointerSource)을 깨뜨릴 수 있음
     public sealed class CursorVisibilityPolicy : MonoBehaviour {
         public enum Reason {
             Hidden,
@@ -30,13 +30,13 @@ namespace LDY.Script {
             public bool RecentMouseActivity;
         }
 
-        // 스테이지 중 마우스를 움직이거나 누른 뒤 포인터를 보여 주는 시간(unscaled 초). 오른쪽 위 톱니 버튼을 누를 수 있게 한다.
+        // 톱니 버튼 누를 수 있게 마우스 활동 후 잠깐 표시(unscaled 초)
         private const float MouseActivityShowSeconds = 2.5f;
 
-        // 씬 안의 AltModeController / StageSelectScreen을 다시 찾는 간격(unscaled 초). 복제 플레이어처럼 나중에 생기는 것도 잡는다.
+        // 복제 플레이어처럼 나중에 생기는 것도 잡으려고 주기적 재탐색
         private const float RescanInterval = 0.5f;
 
-        // 마우스가 이만큼(픽셀) 움직여야 활동으로 친다. 미세한 떨림은 무시.
+        // 미세한 떨림 무시용
         private const float MouseMoveThreshold = 2f;
 
         private static CursorVisibilityPolicy _instance;
@@ -66,7 +66,7 @@ namespace LDY.Script {
             _instance = go.AddComponent<CursorVisibilityPolicy>();
         }
 
-        // 우선순위 순서대로 판단한다. Alt 중에는 플레이어(커서 캐릭터)가 마우스 위치에 그려지므로 OS 포인터는 숨긴다.
+        // 우선순위 순. Alt 중엔 커서 캐릭터가 마우스 위치에 그려져서 OS 포인터 숨김
         public static Reason Decide(in State s) {
             if (s.DebugOverlay) return Reason.DebugOverlay;
             if (s.PauseOpen) return Reason.PauseMenu;
@@ -93,7 +93,7 @@ namespace LDY.Script {
             _hasApplied = false;
         }
 
-        // 창 포커스가 돌아오면 OS가 바꿔 놓았을 수 있는 표시 상태를 다시 적용한다.
+        // 포커스 복귀 시 OS가 바꿔 놨을 수 있어서 재적용
         private void OnApplicationFocus(bool focused) {
             if (!focused) return;
             ResetActivity();
@@ -149,7 +149,7 @@ namespace LDY.Script {
             return false;
         }
 
-        // 포커스가 없을 때는 OS가 포인터를 다루므로 활동으로 치지 않는다.
+        // 포커스 없을 땐 OS가 포인터를 다뤄서 활동으로 안 침
         private void TrackMouseActivity(float dt, bool enabled) {
             var mouse = Mouse.current;
             if (!enabled || mouse == null || !Application.isFocused) {
@@ -162,7 +162,7 @@ namespace LDY.Script {
             _lastMouse = position;
             _hasLastMouse = true;
 
-            // 오른쪽 버튼은 복제 배치 취소(CopyPlayer_HTY)에 쓰여 활동으로 치지 않는다.
+            // 오른쪽 버튼은 복제 배치 취소(CopyPlayer_HTY)용이라 활동에서 제외
             var pressed = mouse.leftButton.wasPressedThisFrame;
             if (moved || pressed) _activityTimer = MouseActivityShowSeconds;
             else if (_activityTimer > 0f) _activityTimer -= dt;

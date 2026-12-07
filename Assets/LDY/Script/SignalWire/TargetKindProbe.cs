@@ -3,7 +3,7 @@ using LDY.SignalWire.Core;
 using UnityEngine;
 
 namespace LDY.SignalWire {
-    // 대상 오브젝트(와 그 안의 모든 자식)가 제외 대상 종류인지 알아낸다. 컴포넌트 타입 이름과 오브젝트 이름 둘 다 본다.
+    // 대상(+자식 전부)이 제외 종류인지. 컴포넌트 타입 이름·오브젝트 이름 둘 다 확인
     internal static class TargetKindProbe {
         private static readonly string[] RealNames = { "RealBlock", "진짜 블록", "진짜블록" };
         private static readonly string[] FakeNames = { "FakeBlock", "가짜 블록", "가짜블록" };
@@ -26,7 +26,7 @@ namespace LDY.SignalWire {
                     else if (ReflectField.IsType(type, WireTypeNames.Block)) {
                         if (ReflectField.TryGetField(b, "isReal", out var real) && real is bool isReal)
                             kinds.Add(isReal ? WireKinds.RealBlock : WireKinds.FakeBlock);
-                        else kinds.Add(WireKinds.RealBlock); // 진짜/가짜를 모르면 둘 다 가린다
+                        else kinds.Add(WireKinds.RealBlock); // 진짜/가짜를 모르면 둘 다 가림
                     }
                     else if (ReflectField.IsType(type, WireTypeNames.BlockManager)) kinds.Add(WireKinds.BlockSwitch);
                 }

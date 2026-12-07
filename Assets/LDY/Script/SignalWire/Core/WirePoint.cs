@@ -1,7 +1,7 @@
 using System;
 
 namespace LDY.SignalWire.Core {
-    // 신호선 경로의 점(월드 좌표, 칸 단위). UnityEngine의 벡터 타입과 이름이 겹치지 않게 따로 둔다.
+    // 월드 좌표, 칸 단위. UnityEngine 벡터 타입과 이름 충돌 방지용 별도 타입
     public readonly struct WirePoint : IEquatable<WirePoint> {
         public readonly float X;
         public readonly float Y;

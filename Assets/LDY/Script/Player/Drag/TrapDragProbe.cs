@@ -7,10 +7,10 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LDY.Script {
-    // [TrapDbg] 곰덫 드래그 진단(에디터·개발 빌드만). 태영 DragSkill_HTY는 읽기만 한다.
-    // C를 누른 순간 근처에 곰덫이 있으면 DragSkill_HTY.UseSkill과 같은 조건(사거리 원, 가장 가까운 DragObj, BoxPosCheck)을 다시 계산해
-    // 대상 판정 O/X(사유)와 관절 연결 O/X를 한 줄로 남기고, 곰덫을 잡고 있는 동안 0.5초마다 속도를 남긴다.
-    // SkillManager_HTY.Update → UpdateState → UseSkill 뒤에 보도록 LateUpdate에서 본다.
+    // [TrapDbg] 곰덫 드래그 진단(에디터·개발 빌드만). 태영 DragSkill_HTY는 읽기만
+    // C 누른 순간 근처에 곰덫이 있으면 UseSkill과 같은 조건(사거리 원, 가장 가까운 DragObj, BoxPosCheck) 재계산,
+    // 대상 판정 O/X(사유)·관절 연결 O/X 한 줄 + 잡는 동안 0.5초마다 속도 기록
+    // SkillManager_HTY.Update → UpdateState → UseSkill 이후 상태를 보려고 LateUpdate에서 확인
     public sealed class TrapDragProbe : MonoBehaviour {
         private const float NearTrapRadius = 2.5f;
         private const float SpeedLogInterval = 0.5f;
@@ -70,7 +70,7 @@ namespace LDY.Script {
                         $" | 스킬 {(skill.isActiveAndEnabled ? "켜짐" : "꺼짐")} canDrag {canDrag} 땅 {(grounded ? "O" : "X")}");
         }
 
-        // DragSkill_HTY.UseSkill과 같은 순서로 판정한다(판정만, 아무것도 바꾸지 않음).
+        // UseSkill과 같은 순서로 판정만, 상태 변경 없음
         private static string Judge(DragSkill_HTY skill, out Rigidbody2D pickedTrap) {
             pickedTrap = null;
             var center = (Vector2)skill.transform.position;

@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 프리팹을 격리된 장면에 연다. Save를 부르지 않으면 원본 파일은 바뀌지 않는다.
+    // 격리 장면에 프리팹 열기. Save 안 부르면 원본 파일 변경 없음
     internal sealed class PrefabContents : IDisposable {
         private readonly string _path;
 

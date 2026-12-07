@@ -7,8 +7,8 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud.Adapters {
-    // 흡수 성공 이벤트. 태영 SkillChanged(새 능력)와, 흡수 키를 누른 뒤 흡수 대상이 사라졌는데 능력이 그대로인 경우(중복)를 알린다.
-    // 출발점은 흡수 키를 누를 때 지빈 흡수 원 안에 있던 대상의 중심.
+    // 흡수 성공 이벤트. 태영 SkillChanged(새 능력) + 흡수 키 후 대상은 사라졌는데 능력이 그대로인 경우(중복)
+    // 출발점 = 흡수 키 누를 때 지빈 흡수 원 안에 있던 대상의 중심
     internal sealed class AbilityAcquireSource : IAcquireSource, IHudRefreshable, IDisposable {
         private const float PressWindowSeconds = 0.5f;
 
@@ -81,7 +81,7 @@ namespace LDY.Hud.Adapters {
 
         private void OnSkillChanged(SkillSo_HTY previous, SkillSo_HTY current) {
             _changed = true;
-            // 들고 있던 능력이 사라지는 변화(버리기)는 획득 연출 대신 버리기 소리를 낸다.
+            // 들고 있던 능력이 사라지는 변화(버리기)는 획득 연출 대신 버리기 소리
             if (!ReferenceEquals(previous, null) && ReferenceEquals(current, null))
                 SfxPlayer.Play(SfxKey.AbilityDiscard);
         }

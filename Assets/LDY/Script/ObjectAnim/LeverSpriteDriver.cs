@@ -4,9 +4,9 @@ using LDY.Script;
 using UnityEngine;
 
 namespace LDY.ObjectAnim {
-    // 레버 그림을 켜짐 상태(off/on)에 맞춘다. 팀원 Switch와 같은 오브젝트에 런타임으로 붙는다.
-    // 기본은 Switch의 private bool _isActive를 읽는 것이고, 필드를 못 찾거나 읽다 실패하면 이 레버만 트리거 미러링으로 바꾼다.
-    // 스프라이트만 바꾸고 color는 건드리지 않는다.
+    // 팀원 Switch와 같은 오브젝트에 런타임 부착
+    // 기본은 Switch의 private bool _isActive 읽기, 필드 못 찾거나 실패하면 이 레버만 트리거 미러링으로 전환
+    // 스프라이트만 교체, color는 안 건드림
     public sealed class LeverSpriteDriver : MonoBehaviour {
         private const string FieldName = "_isActive";
 
@@ -94,7 +94,7 @@ namespace LDY.ObjectAnim {
                 _renderer.sprite = sprite;
         }
 
-        // 타입마다 한 번만 찾는다. 못 찾으면 null(레버는 미러링).
+        // 타입당 1회만 탐색. 못 찾으면 null(미러링)
         private static PrivateField<bool> FindField(Type owner) {
             if (_fieldOwner != owner) {
                 _fieldOwner = owner;

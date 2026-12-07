@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 namespace LDY.BoxButton.Core {
-    // 거절 반응 빈도 제한(순수). 같은 사람(id)은 cooldown초에 한 번까지만 반응한다. 계속 서 있어도, 내렸다 다시 올라와도 같다.
+    // 거절 반응 빈도 제한. 같은 id는 cooldown초에 1회 - 계속 서 있든 내렸다 다시 올라오든 동일
     public sealed class RejectGate {
         public const float DefaultCooldown = 1f;
 

@@ -2,7 +2,7 @@ using LDY.Death;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 파괴된 플레이어 자리에서 death만 재생하고 재시작을 요청하는 시각 전용 대역.
+    // 파괴된 플레이어 자리에서 death 재생 + 재시작 요청만 하는 시각 전용 대역
     public sealed class DeathPuppet : MonoBehaviour {
         private DeathClipRunner _runner;
         private IStageRestarter _restarter;

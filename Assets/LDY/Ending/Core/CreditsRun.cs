@@ -1,6 +1,6 @@
 namespace LDY.Ending.Core {
-    // 크레딧 한 번의 진행: 실제 시간(unscaled)을 받아 시각을 올리고, 건너뛰기가 확정되면 암전 구간으로 뛴다.
-    // 한 틱에 올리는 시간은 maxStep을 넘지 않는다(씬 로드 등으로 프레임이 길게 멈춰도 스크롤이 통째로 넘어가지 않게).
+    // unscaled 시간으로 진행, 스킵 확정 시 암전 구간으로 점프
+    // 틱당 maxStep 제한 - 씬 로드 등으로 프레임이 길게 멈춰도 스크롤이 통째로 넘어가지 않게
     public sealed class CreditsRun {
         private readonly CreditsTimeline _timeline;
         private readonly float _maxStep;
@@ -20,7 +20,7 @@ namespace LDY.Ending.Core {
         public bool Skipped { get; private set; }
         public bool Finished => Frame.Phase == CreditsPhase.Done;
 
-        // 암전이 시작된 뒤에는 건너뛸 것이 없다.
+        // 암전 시작 후엔 스킵할 게 없음
         public bool CanSkip => Frame.Phase < CreditsPhase.FadeOut;
 
         public CreditsFrame Tick(float deltaSeconds, bool skipPressed) {

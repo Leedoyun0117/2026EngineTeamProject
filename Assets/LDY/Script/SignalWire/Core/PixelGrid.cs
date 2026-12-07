@@ -1,7 +1,7 @@
 using System;
 
 namespace LDY.SignalWire.Core {
-    // 픽셀 격자 스냅. 1칸 = pixelsPerUnit 픽셀(이 프로젝트 그림은 40).
+    // 1칸 = pixelsPerUnit 픽셀(이 프로젝트 그림은 40)
     public static class PixelGrid {
         public const int DefaultPixelsPerUnit = 40;
 

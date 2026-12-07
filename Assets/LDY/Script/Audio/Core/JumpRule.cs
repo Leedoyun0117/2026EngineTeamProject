@@ -1,6 +1,6 @@
 namespace LDY.Audio.Core {
-    // 점프 소리 판정(순수). 직전 프레임 접지 → 지금 공중이고 위로 충분히 빠르면 이륙(점프)으로 본다.
-    // 발판에서 걸어 떨어질 때(위 속도 없음)는 울리지 않는다.
+    // 직전 프레임 접지 → 지금 공중 + 상승 속도 충분하면 이륙으로 판정
+    // 발판에서 걸어 떨어질 땐(상승 속도 없음) 무음
     public static class JumpRule {
         public const float DefaultMinUpVelocity = 1.5f;
 

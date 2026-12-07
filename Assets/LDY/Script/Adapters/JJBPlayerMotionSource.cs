@@ -2,7 +2,7 @@ using JJB.Script.Player;
 using UnityEngine;
 
 namespace LDY.Script {
-    // PlayerRenderer가 읽는 움직임 정보를 JJB 플레이어에서 가져온다. 읽기만 하고 JJB 상태는 바꾸지 않는다.
+    // PlayerRenderer용 움직임 정보를 JJB 플레이어에서 읽기만 함(상태 변경 없음)
     [RequireComponent(typeof(Rigidbody2D), typeof(JJBPlayerJump), typeof(PlayerInputLock))]
     public class JJBPlayerMotionSource : MonoBehaviour, IPlayerMotionSource {
         private const float GroundNormalY = 0.5f;
@@ -30,8 +30,8 @@ namespace LDY.Script {
             }
         }
 
-        // JJBPlayerJump를 끄면(설정창에서 점프 차단) 땅 판정이 갱신되지 않고 false로 초기화된다.
-        // 그때는 물리 접촉으로 대신 판정한다.
+        // 설정창에서 점프 차단으로 JJBPlayerJump가 꺼지면 땅 판정이 false로 굳어 버림
+        // 그 경우 물리 접촉으로 대체 판정
         public bool IsGrounded => _jump.enabled ? _jump.IsGrounded : IsTouchingGround();
 
         private bool IsTouchingGround() {

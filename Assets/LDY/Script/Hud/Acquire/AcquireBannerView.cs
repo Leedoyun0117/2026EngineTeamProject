@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Hud {
-    // 화면 위 가운데 "○○ 획득!" 배너. 아이콘 + 제목 + 사용 키 안내.
+    // 상단 중앙 "○○ 획득!" 배너. 아이콘 + 제목 + 사용 키 안내
     public sealed class AcquireBannerView : MonoBehaviour {
         [SerializeField] private GameObject body;
         [SerializeField] private Image icon;

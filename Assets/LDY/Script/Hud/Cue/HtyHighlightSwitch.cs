@@ -2,11 +2,11 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 태영 TargetSelector_HTY의 외곽선 머티리얼(_outLineMat, 공개 필드)을 _originMat으로 바꿔 끼워 하이라이트를 끈다.
-    // 태영 코드는 고치지 않는다. 켜져 있는 동안은 선택 대상의 머티리얼을 감시해,
-    //  - 이미 선택돼 있던 대상의 하이라이트(인스턴스 사본 포함)를 바로 걷어내고
-    //  - HTY가 선택 해제 때 _originMat(Sprite-Default)으로 덮어쓴 것을 기록해 둔 본래 머티리얼(Sprite-Lit-Default)로 복원한다.
-    // 매 프레임 비용: 선택 대상의 sharedMaterial 참조 비교 1회. 대상이 바뀌거나 참조가 바뀔 때만 이름을 비교한다.
+    // TargetSelector_HTY._outLineMat(공개 필드)을 _originMat으로 바꿔 끼워 하이라이트를 끔
+    // 태영 코드 수정 없음. 켜진 동안 선택 대상 머티리얼을 감시해서
+    //  - 이미 선택돼 있던 대상의 하이라이트(인스턴스 사본 포함)를 즉시 제거하고
+    //  - HTY가 해제 때 _originMat(Sprite-Default)으로 덮어쓴 걸 기록해 둔 본래 머티리얼(Sprite-Lit-Default)로 복원
+    // 프레임당 비용: sharedMaterial 참조 비교 1회. 대상·참조가 바뀔 때만 이름 비교
     public sealed class HtyHighlightSwitch {
         private const int PruneThreshold = 64;
 
@@ -43,7 +43,7 @@ namespace LDY.Hud {
                 Watch();
         }
 
-        // 스캔된 대상의 본래 머티리얼을 미리 기록한다(선택되기 전, HTY가 건드리기 전 값).
+        // 선택 전, HTY가 건드리기 전 값을 미리 기록
         public void Remember(SpriteRenderer renderer) {
             if (_selector == null || renderer == null)
                 return;
@@ -127,7 +127,7 @@ namespace LDY.Hud {
             if (material == null || _selector == null)
                 return HighlightMaterialKind.Other;
 
-            // 끄는 동안 _outLineMat이 _originMat으로 바뀌어 있으므로 하이라이트 쪽은 저장해 둔 원래 값으로 비교한다.
+            // 끄는 동안 _outLineMat이 _originMat으로 바뀌어 있으니 하이라이트 비교는 저장해 둔 원래 값으로
             var highlight = _hidden ? _saved : _selector._outLineMat;
             var origin = _selector._originMat;
             return HighlightMaterialRules.Classify(material.name, ShaderName(material),

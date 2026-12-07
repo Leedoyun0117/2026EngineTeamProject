@@ -9,10 +9,10 @@ namespace LDY.Spider {
     public sealed class MouseTrap : MonoBehaviour {
         private const string PlayerTag = PrimaryPlayerLocator.Tag;
 
-        // 드래그용 solid 콜라이더 폭. DragSkill_HTY가 폭 1 상자를 가정하므로 조절 값이 아니다.
+        // DragSkill_HTY가 폭 1 상자를 가정해서 조절 값 아님(바꾸지 말 것)
         public const float DragSolidWidth = 1f;
 
-        // 작동 후 사라짐: 이 시간(초) 그대로 있다가 FadeSeconds 동안 흐려진 뒤 지운다. 흐려지기 시작할 때 콜라이더를 모두 끈다.
+        // 이 시간 유지 → FadeSeconds 동안 흐려짐 → 삭제. 흐려지기 시작할 때 콜라이더 전부 끔
         public const float VanishDelaySeconds = 1.0f;
         public const float VanishFadeSeconds = 0.4f;
 
@@ -43,9 +43,9 @@ namespace LDY.Spider {
             FitColliders();
         }
 
-        // 프리팹·씬 값과 상관없이 실행 시 두 콜라이더 폭을 정한다(에셋 저장 없이 씬 곰덫과 버튼이 만드는 곰덫 모두에 적용).
-        // solid: 태영 DragSkill_HTY의 위치 판정(BoxPosCheck)이 대상 폭을 localScale.x(=1)로 가정해서, 폭이 1이어야 맞닿은 채 잡힌다.
-        // 트리거(공격 범위): 곰덫 가운데만. 높이·y 위치는 프리팹 값을 유지한다(벌집이 윗면에 닿는 판정이 트리거 윗면을 쓴다).
+        // 프리팹·씬 값 무관하게 실행 시 콜라이더 폭 결정(에셋 저장 없이 씬 곰덫·버튼 생성 곰덫 모두 적용)
+        // solid: 태영 BoxPosCheck가 대상 폭을 localScale.x(=1)로 가정해서 폭 1이어야 맞닿은 채 잡힘
+        // 트리거(공격 범위): 가운데만. 높이·y는 프리팹 값 유지(벌집 판정이 트리거 윗면을 씀)
         private void FitColliders() {
             BoxCollider2D solid = null;
             foreach (var box in GetComponents<BoxCollider2D>()) {
@@ -69,8 +69,8 @@ namespace LDY.Spider {
                           $"공격 범위(트리거) 폭 {(_trigger is BoxCollider2D h ? h.size.x.ToString("0.###") : "없음")}");
         }
 
-        // 트리거 콜백은 몸(Rigidbody2D) 단위라, 상대 트리거(거미 몸·바늘, 벌집)가 넓은 solid(드래그용 폭 1)에만 닿아도 불린다.
-        // 공격 범위는 좁은 트리거 콜라이더뿐이어야 하므로, 트리거와 실제로 겹친 상대만 받는다.
+        // 트리거 콜백은 Rigidbody2D 단위라 상대가 넓은 solid(폭 1)에만 닿아도 호출됨
+        // 공격 범위는 좁은 트리거뿐이어야 해서 트리거와 실제로 겹친 상대만 처리
         private bool InHazard(Collider2D other) {
             if (_trigger == null || other == null)
                 return true;
@@ -89,7 +89,7 @@ namespace LDY.Spider {
                 return;
             }
 
-            // 바늘 콜라이더는 다리(ISeverable) 아래에 있고 다리도 거미 루트(ITrapVictim) 아래라서, 다리를 먼저 찾아야 한다.
+            // 바늘 콜라이더 → 다리(ISeverable) → 거미 루트(ITrapVictim) 계층이라 다리를 먼저 찾아야 함
             var severable = other.GetComponentInParent<ISeverable>();
             if (severable != null) {
                 Resolve(_state.NeedleTouched(), null, severable, null);
@@ -99,7 +99,7 @@ namespace LDY.Spider {
             TryCrushVictim(other);
         }
 
-        // 몸이 겹쳐 있는 동안에도 다시 묻는다: 벌집처럼 '아래 끝이 윗면까지 내려와야' 부서지는 대상은 처음 닿은 순간에는 거절될 수 있다.
+        // 벌집처럼 '아래 끝이 윗면까지 내려와야' 부서지는 대상은 첫 접촉 때 거절될 수 있어서 Stay에서도 재확인
         private void OnTriggerStay2D(Collider2D other) {
             if (other.CompareTag(PlayerTag) || other.GetComponentInParent<ISeverable>() != null || !InHazard(other))
                 return;
@@ -107,14 +107,14 @@ namespace LDY.Spider {
             TryCrushVictim(other);
         }
 
-        // 이미 죽었거나 도망 중인 거미에 닿으면 곰덫은 작동하지 않고 그대로 남는다.
+        // 이미 죽었거나 도망 중인 거미면 미작동, 곰덫 유지
         private void TryCrushVictim(Collider2D other) {
             var victim = other.GetComponentInParent<ITrapVictim>();
             if (victim != null && victim.CanBeCrushed && victim.AcceptsTrap(_trigger))
                 Resolve(_state.BodyTouched(), null, null, victim);
         }
 
-        // 곰덫 소리는 여기서만 낸다. 한 번 작동하면 TrapState가 이후 접촉을 None으로 막아 중복 재생이 없다.
+        // 곰덫 소리는 여기서만. 작동 후엔 TrapState가 이후 접촉을 None으로 막아 중복 재생 없음
         private void Resolve(TrapOutcome outcome, Collider2D player, ISeverable target, ITrapVictim victim) {
             if (outcome == TrapOutcome.None)
                 return;
@@ -139,13 +139,13 @@ namespace LDY.Spider {
             }
         }
 
-        // 작동한 곰덫을 치운다. 버튼(TrapSpawnButton)의 재생성 규칙은 그대로다(작동한 곰덫은 원래도 자리 막기에 세지 않는다).
-        // 플레이어가 잡고 있는 중이면(DragSkill_HTY가 잡는 동안 몸을 Kinematic으로 둔다) 숨긴 채 놓을 때까지 기다렸다 지운다.
-        // 바로 지우면 DragSkill_HTY의 잡은 대상 참조가 '지워진 오브젝트'가 되어 놓을 때 상태 복구(_canDrag)를 건너뛰기 때문이다.
+        // TrapSpawnButton 재생성 규칙은 그대로(작동한 곰덫은 원래도 자리 막기에 안 셈)
+        // 잡고 있는 중이면(DragSkill_HTY가 잡는 동안 Kinematic) 숨긴 채 놓을 때까지 대기 후 삭제
+        // 바로 지우면 DragSkill_HTY 잡은 대상 참조가 파괴된 오브젝트가 돼서 놓을 때 _canDrag 복구를 건너뜀
         private System.Collections.IEnumerator Vanish() {
             yield return new WaitForSeconds(VanishDelaySeconds);
 
-            // 밟힘·드래그·트리거 모두 막는다. 콜라이더가 꺼지면 바닥을 뚫고 떨어지지 않게 중력과 속도를 멈춘다.
+            // 밟힘·드래그·트리거 전부 차단. 콜라이더 꺼지면 바닥 뚫고 떨어지지 않게 중력·속도 정지
             foreach (var c in GetComponentsInChildren<Collider2D>(true))
                 c.enabled = false;
             if (_body != null) {

@@ -5,10 +5,10 @@ using LDY.Script;
 using UnityEngine;
 
 namespace LDY.ObjectAnim {
-    // 버튼 그림을 눌림 상태에 맞춰 바꾼다. 팀원 버튼 컴포넌트와 같은 오브젝트에 런타임으로 붙고,
-    // 같은 트리거 메시지를 받아 같은 조건(태그)으로 진입/이탈을 따라간다. 스프라이트만 바꾸고 color는 건드리지 않는다
-    // (RangeLighttingSkill_HTY가 매 프레임 덮어쓴다).
-    // 팀원 버튼 코드에 효과음 호출이 없는 규칙(PlaysPressSfx)이면 HES NormalButton과 같게 진입·이탈마다 버튼 소리를 대신 낸다.
+    // 팀원 버튼 컴포넌트와 같은 오브젝트에 런타임 부착, 같은 트리거 메시지·태그 조건으로 진입/이탈 추적
+    // 스프라이트만 교체, color는 손대지 않음
+    // (RangeLighttingSkill_HTY가 매 프레임 color 덮어씀)
+    // PlaysPressSfx 규칙이면 팀원 코드에 SFX가 없어서 HES NormalButton처럼 진입·이탈마다 버튼 소리 대신 재생
     public sealed class PressSpriteDriver : MonoBehaviour {
         private readonly SpriteFramePlayer _player = new SpriteFramePlayer();
 
@@ -31,7 +31,7 @@ namespace LDY.ObjectAnim {
                 mode = boxButton.Latch ? PressMode.Latch : PressMode.Hold;
             _mirror = new PressMirror(mode);
 
-            // 같은 오브젝트의 idle 반복 Animator가 스프라이트를 덮어쓰므로 끄고 같은 idle을 여기서 재생한다.
+            // idle 반복 Animator가 스프라이트를 덮어써서 끄고 같은 idle을 여기서 재생
             if (TryGetComponent<Animator>(out var animator))
                 animator.enabled = false;
 

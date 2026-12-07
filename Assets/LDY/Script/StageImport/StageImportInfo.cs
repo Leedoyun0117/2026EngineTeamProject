@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.StageImport {
-    // 툴에서 가져온 원본 정보. StageRoot 오브젝트에 붙는다.
+    // StageRoot에 부착
     [DisallowMultipleComponent]
     public sealed class StageImportInfo : MonoBehaviour {
         [SerializeField] private string sourceMapId;

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 namespace LDY.Hud.Core {
-    // 태영 CanIf 이름 -> HUD 능력. CanIf에 HUD 아이콘이 없는 값은 대응하지 않는다.
+    // 태영 CanIf 이름 → HUD 능력. HUD 아이콘 없는 값은 매핑 안 함
     public static class CanIfMap {
         private static readonly Dictionary<string, AbilityId> Table = new Dictionary<string, AbilityId> {
             { "CanStop", AbilityId.Pause },
@@ -38,7 +38,7 @@ namespace LDY.Hud.Core {
         public bool IsEmpty => (Icons == null || Icons.Count == 0) && !ShowAbsorb;
     }
 
-    // 대상이 받는 능력 아이콘과 흡수 문구를 정한다. 지금 들고 있는 능력과 같은 아이콘만 밝게(Lit).
+    // 대상이 받는 능력 아이콘·흡수 문구 결정. 현재 든 능력과 같은 아이콘만 Lit
     public static class InteractionHintResolver {
         public static HintDisplay Resolve(IReadOnlyList<AbilityId> usable, bool absorbable, AbilitySlotState held,
             bool showAbsorb = true) {
@@ -73,7 +73,7 @@ namespace LDY.Hud.Core {
         public float SqrDistance { get; }
     }
 
-    // 표시할 대상 하나. R로 고른 대상이 후보에 있으면 그것, 없으면 반경 안에서 가장 가까운 것. 없으면 -1.
+    // R로 고른 대상이 후보에 있으면 그것, 없으면 반경 안 최근접. 없으면 -1
     public static class HintTargetPicker {
         public const int NoSelection = 0;
 

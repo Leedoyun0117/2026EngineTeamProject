@@ -8,11 +8,11 @@ using UnityEngine;
 using UnityEngine.TestTools;
 
 namespace LDY.Tests.Drag {
-    // 플레이 모드에서 실제 2D 물리를 고정 스텝으로 돌려 드래그·밀기를 재현한다.
-    // 플레이어 한 스텝 = JJBPlayer.FixedUpdate와 같은 순서: 땅 판정 → 중력 → HorizontalMotor → 옆면 가드 → velocity 대입.
-    // 잡기/놓기 = DragSkill_HTY와 같게: FixedJoint2D.connectedBody 연결, 상자 질량을 25로 바꿨다가 놓을 때 되돌리고 속도 0.
-    // 상자는 2-3 상자(BoxStage2_LDY: 1×1, 질량 1000, 중력 1, 회전 고정 없음, 재질 없음)와 같은 값으로 만든다.
-    // "_Record" 테스트는 보정 없이 어떻게 되는지 기록만 하고(TestContext 출력), 나머지는 보정(JointCarry)을 켜고 확인한다.
+    // 플레이 모드에서 실제 2D 물리를 고정 스텝으로 돌려 드래그·밀기 재현
+    // 플레이어 한 스텝 = JJBPlayer.FixedUpdate 순서: 땅 판정 → 중력 → HorizontalMotor → 옆면 가드 → velocity 대입
+    // 잡기/놓기 = DragSkill_HTY와 동일: FixedJoint2D.connectedBody 연결, 상자 질량 25로 바꿨다가 놓을 때 복구 + 속도 0
+    // 상자는 2-3 상자(BoxStage2_LDY: 1×1, 질량 1000, 중력 1, 회전 고정 없음, 재질 없음)와 같은 값
+    // "_Record" 테스트는 보정 없이 결과만 기록(TestContext 출력), 나머지는 보정(JointCarry) 켜고 검증
     public sealed class DragCarryPlayTests {
         private const float Dt = 0.02f;
         private const float BoxMass = 1000f;
@@ -140,8 +140,8 @@ namespace LDY.Tests.Drag {
         }
 
         // ── 잡는 순간: 상자가 플레이어 쪽으로 붙지 않는가 ──
-        // 잡기 = DragSkill_HTY.UseSkill과 같은 순서(connectedBody → enabled → 질량 25). 관절은 Player 프리팹과 같은
-        // 기본값(autoConfigureConnectedAnchor 켜짐, anchor 0, enableCollision 꺼짐). 보정 = DragAssist가 첫 물리 스텝 전에 부르는 JointGrabFit.
+        // 잡기 = DragSkill_HTY.UseSkill 순서(connectedBody → enabled → 질량 25). 관절은 Player 프리팹과 같은
+        // 기본값(autoConfigureConnectedAnchor 켜짐, anchor 0, enableCollision 꺼짐). 보정 = DragAssist가 첫 물리 스텝 전 호출하는 JointGrabFit
 
         private const float HoldTolerance = 0.02f;
         private const int HoldSteps = 30;
@@ -179,7 +179,7 @@ namespace LDY.Tests.Drag {
         [UnityTest]
         public IEnumerator Grab_WhileWalkingInto_KeepsDistance_NoOverlap() {
             var rig = FlatRig();
-            // 상자 쪽으로 걷던 중(밀던 중)에 잡는다.
+            // 상자 쪽으로 걷던 중(밀던 중)에 잡기
             for (var i = 0; i < 15; i++)
                 Step(rig, 1f, false);
             var h = Hold(rig, rig.Box, fit: true);
@@ -191,7 +191,7 @@ namespace LDY.Tests.Drag {
         [UnityTest]
         public IEnumerator Grab_Overlapping_PushesOutToContact() {
             var rig = FlatRig();
-            // 잡기 직전 0.05 겹친 상태를 만든다(관절이 충돌을 끄므로 그대로 두면 겹친 채 붙든다).
+            // 잡기 직전 0.05 겹침 상태 생성(관절이 충돌을 꺼서 그대로 두면 겹친 채 붙듦)
             rig.Box.position += new Vector2(-(Gap + 0.05f), 0f);
             var h = Hold(rig, rig.Box, fit: true);
             TestContext.WriteLine("[보정] 0.05 겹친 채 잡기\n" + h);
@@ -227,7 +227,7 @@ namespace LDY.Tests.Drag {
                 $"  자동 계산 관절 두 점 거리(잡는 순간) {AutoError:0.000}  보정 {(Report.Applied ? $"anchor {Report.AnchorAfter:F3} 옮김 {Report.Shift:F3}" : "안 함")}\n";
         }
 
-        // 잡고 서 있기(입력 0, 보정 켜짐). 잡기 전과 같은 자리를 붙드는지 본다.
+        // 입력 0, 보정 켜짐. 잡기 전 자리를 유지하는지 확인
         private HoldResult Hold(Rig rig, Rigidbody2D target, bool fit) {
             var h = new HoldResult {
                 OffsetBefore = target.position - rig.Player.position,
@@ -296,7 +296,6 @@ namespace LDY.Tests.Drag {
                 $"  가드 막음 {GuardBlocks}회{(LastGuard != "" ? " (" + LastGuard + ")" : "")}\n{Trace}";
         }
 
-        // 플레이어 오른쪽에 상자 하나.
         private Rig FlatRig() {
             var rig = new Rig();
             rig.Player = MakePlayer(new Vector2(0f, 0f));
@@ -304,7 +303,7 @@ namespace LDY.Tests.Drag {
             return Settle(rig);
         }
 
-        // 플레이어 오른쪽에 2×2 상자. Box = 왼쪽 아래, Stack[0] = 왼쪽 위.
+        // Box = 왼쪽 아래, Stack[0] = 왼쪽 위
         private Rig StackRig() {
             var rig = new Rig();
             rig.Player = MakePlayer(new Vector2(0f, 0f));
@@ -376,7 +375,7 @@ namespace LDY.Tests.Drag {
             return r;
         }
 
-        // JJBPlayer.FixedUpdate(Tick → Drive) 다음 DragAssist.FixedUpdate, 그리고 물리 스텝.
+        // JJBPlayer.FixedUpdate(Tick → Drive) → DragAssist.FixedUpdate → 물리 스텝
         private void Step(Rig rig, float input, bool carry) {
             var s = _settings;
             var t = s.Tuning;

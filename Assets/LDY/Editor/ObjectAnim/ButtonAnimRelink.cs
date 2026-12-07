@@ -7,10 +7,9 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.ObjectAnimEditor {
-    // 메뉴 LDY/Objects/Relink Button Anim (Dry Run) / (Apply)
-    // ObjectAnimLibrary의 버튼 그림(눌림 규칙이 쓰는 그림) 프레임 참조가 비었거나(None) 끊겼을 때(Missing),
-    // 같은 .aseprite의 Frame_N 스프라이트로 다시 잇는다. 그림 파일과 .meta는 건드리지 않으므로 guid는 바뀌지 않는다.
-    // 라이브러리 에셋(LDY 소유)만 고친다. 팀원 프리팹·씬의 렌더러 스프라이트는 보고만 한다.
+    // ObjectAnimLibrary 버튼 그림(눌림 규칙용) 프레임 참조가 None/Missing일 때
+    // 같은 .aseprite의 Frame_N으로 재연결. 그림·.meta는 안 건드리니 guid 그대로
+    // LDY 소유 라이브러리만 수정, 팀원 프리팹·씬 렌더러는 보고만
     public static class ButtonAnimRelink {
         private const string Tag = "[ButtonAnimRelink]";
         private static readonly Regex FrameName = new Regex(@"^Frame_(\d+)$");
@@ -120,7 +119,7 @@ namespace LDY.ObjectAnimEditor {
             return result;
         }
 
-        // 열린 씬의 버튼 렌더러 스프라이트가 비었는지(보고만. 팀원 프리팹·씬은 고치지 않는다).
+        // 보고만 함 - 팀원 프리팹·씬은 수정 금지
         private static void ReportSceneRenderers(StringBuilder log) {
             var pressTypes = new HashSet<string>(ObjectAnimRules.All.Where(r => r.IsPress).Select(r => r.ComponentType));
             var lines = new List<string>();

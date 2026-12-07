@@ -2,8 +2,8 @@ using LDY.Script;
 using UnityEngine;
 
 namespace LDY.ObjectAnim {
-    // SetActive로 꺼지고 켜지는 오브젝트의 사라짐/나타남. 꺼지는 순간(OnDisable) 같은 자리에 분리된 효과 오브젝트가
-    // disappear를 재생하고, 켜질 때(OnEnable) 자기 렌더러로 appear를 재생한다. 스프라이트만 바꾸고 color는 건드리지 않는다.
+    // SetActive 꺼짐(OnDisable) → 분리된 효과 오브젝트가 disappear 재생
+    // 켜짐(OnEnable) → 자기 렌더러로 appear 재생. 스프라이트만 교체, color 미사용
     public sealed class VisibilityFxDriver : MonoBehaviour {
         private readonly SpriteFramePlayer _player = new SpriteFramePlayer();
 
@@ -25,7 +25,7 @@ namespace LDY.ObjectAnim {
             _mirror = new VisibilityMirror(attachedActive);
             _ready = true;
 
-            // 켜진 채 붙이면 AddComponent 안의 OnEnable은 아직 준비 전이라 건너뛰었다. 첫 활성화를 여기서 소화한다.
+            // 켜진 채 부착하면 AddComponent 안의 OnEnable이 준비 전이라 스킵됨 → 첫 활성화를 여기서 처리
             if (attachedActive)
                 _mirror.OnEnabled();
         }

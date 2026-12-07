@@ -6,7 +6,7 @@ using NUnit.Framework;
 
 namespace LDY.Tests {
     public sealed class CreditsTimelineTests {
-        // 기다림 0, 암전 1, 스크롤 10, 끝 대기 2, 암전 1.5: 시작 0,0,1,11,13 / 끝 14.5
+        // 대기 0, 암전 1, 스크롤 10, 끝 대기 2, 암전 1.5 → 시작 0,0,1,11,13 / 끝 14.5
         private static CreditsTimeline Sample() => new CreditsTimeline(0f, 1f, 10f, 2f, 1.5f);
 
         [Test]
@@ -219,7 +219,7 @@ namespace LDY.Tests {
         [Test]
         public void EmptyCreditData_AndNoExtras_FallsBack() {
             var lines = CreditsContent.Build("Cursor", null, new CreditBlock[0], "Thanks");
-            Assert.IsFalse(CreditsContent.HasBody(lines)); // 제목·마지막 줄만 있으면 크레딧을 띄우지 않는다
+            Assert.IsFalse(CreditsContent.HasBody(lines)); // 제목·마지막 줄만 있으면 크레딧 생략
             Assert.IsFalse(CreditsContent.HasBody(null));
         }
     }
@@ -248,7 +248,7 @@ namespace LDY.Tests {
             var lines = Lines(CreditLineKind.Title, CreditLineKind.Role, CreditLineKind.Name, CreditLineKind.Thanks);
             var heights = new float[] { 24, 12, 12, 14 };
             var layout = new CreditsLayout(lines, heights, 200f);
-            // 끝: 마지막 줄 가운데(내용 위에서 ContentHeight - 7) = 보기 영역 가운데(바닥에서 100)
+            // 끝: 마지막 줄 중앙(내용 위에서 ContentHeight - 7) = 보기 영역 중앙(바닥에서 100)
             Assert.AreEqual(100f + layout.ContentHeight - 7f, layout.ScrollDistance, 1e-4f);
             var lastCenterFromBottom = layout.ScrollDistance - (layout.TopOf(3) + 7f);
             Assert.AreEqual(100f, lastCenterFromBottom, 1e-4f);
@@ -262,7 +262,7 @@ namespace LDY.Tests {
             var b = new CreditsLayout(many, Enumerable.Repeat(12f, 200).ToList(), 264f);
             Assert.AreEqual(2400f, b.ContentHeight, 1e-3f);
             Assert.Greater(b.ScrollDistance, a.ScrollDistance);
-            // 첫 줄은 처음에 보기 영역 아래(안 보임)에서 출발하고, 마지막 줄은 끝에서 반드시 보기 영역 안에 있다.
+            // 첫 줄은 보기 영역 아래(안 보임)에서 출발, 마지막 줄은 끝에서 반드시 보기 영역 안
             var lastTopFromBottom = b.ScrollDistance - b.TopOf(199);
             Assert.That(lastTopFromBottom, Is.InRange(0f, 264f));
         }

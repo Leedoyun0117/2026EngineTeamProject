@@ -6,7 +6,7 @@ using NUnit.Framework;
 using UnityEditor;
 
 namespace LDY.Tests.Flow {
-    // 실제 카탈로그 에셋 검사. LDY/Flow/Build Flow Assets를 돌리기 전이면 결론 없음으로 끝난다.
+    // 실제 카탈로그 에셋 검사. LDY/Flow/Build Flow Assets 실행 전이면 Inconclusive
     public class StageCatalogAssetTests {
         private const string CatalogPath = "Assets/LDY/Data/Flow/StageCatalog.asset";
         private const string PickupPath = "Assets/LDY/Data/Stage/Stage1PickupCatalog.asset";
@@ -42,7 +42,7 @@ namespace LDY.Tests.Flow {
                 Assert.IsFalse(entry.IsReady, entry.id);
         }
 
-        // 숨기지 않은 칸은 전부 Ready여야 시연 중 사슬이 끊기지 않는다. 실패하면 LDY/Flow/Sync Stage Catalog (Apply) 필요.
+        // 숨기지 않은 칸은 전부 Ready여야 시연 중 사슬이 안 끊김. 실패 시 LDY/Flow/Sync Stage Catalog (Apply) 필요
         [Test]
         public void ShownEntriesFormCompletableChain() {
             var slots = LoadCatalog().Slots();

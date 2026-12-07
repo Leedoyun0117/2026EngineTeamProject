@@ -11,7 +11,7 @@ namespace LDY.PlayerMotion.Core {
         public float VelocityY { get; }
     }
 
-    // 코요테 타임, 점프 버퍼, 가변 점프. 시간은 Tick에 넘긴 dt로만 흐른다.
+    // 코요테 타임, 점프 버퍼, 가변 점프. 시간은 Tick의 dt로만 흐름
     public sealed class JumpController {
         public const float GroundIgnoreAfterJump = 0.08f;
         private const float Epsilon = 1e-4f;

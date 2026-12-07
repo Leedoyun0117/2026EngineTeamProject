@@ -1,20 +1,33 @@
 using System.IO;
 using System.Linq;
+using LDY.BackgroundEditor;
 using LDY.Flow;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace LDY.FlowEditor {
-    // Ready 씬을 하나씩 열어 메인 카메라를 192x108로 찍는다. 씬은 저장하지 않고, 끝나면 원래 열린 씬 구성으로 돌린다.
+    // 배치 모드 실행: Unity -batchmode -projectPath . -executeMethod LDY.FlowEditor.ThumbnailCaptureCli.Run -quit
+    public static class ThumbnailCaptureCli {
+        public static void Run() {
+            var log = new FlowLog("[Merge] Capture Thumbnails (batch)");
+            ThumbnailCapture.Run(log);
+            log.Print();
+        }
+    }
+
+    // Ready 씬마다 맵 전체(Confiner > Bounds > 타일맵)가 들어오게 메인 카메라 옮겨 192x108 촬영
+    // 씬 저장 없음, 끝나면 원래 열려 있던 씬 구성으로 복구
     internal static class ThumbnailCapture {
         private const int Width = 192;
         private const int Height = 108;
+        private const int Supersample = 4;
         private const float PixelsPerUnit = 100f;
 
-        // OpenScene이 참조 없는 에셋을 언로드해서 카탈로그가 파괴된다. 씬을 열기 전에 값만 복사해 두고, 끝나면 다시 읽는다.
+        // OpenScene이 참조 없는 에셋을 언로드해 카탈로그가 파괴됨 → 씬 열기 전에 값만 복사해 두고 끝나면 다시 로드
         private readonly struct Target {
             public Target(StageEntry entry, StageCatalog catalog) {
                 Id = entry.id;
@@ -43,7 +56,8 @@ namespace LDY.FlowEditor {
             FlowPaths.EnsureFolder(FlowPaths.Thumbnails);
             var captured = targets.Where(t => Capture(t, log)).Select(t => t.Id).ToList();
 
-            if (setup.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(setup);
+            if (setup.Length > 0 && setup.All(s => !string.IsNullOrEmpty(s.path)))
+                EditorSceneManager.RestoreSceneManagerSetup(setup);
             AssetDatabase.Refresh();
             catalog = LoadCatalog();
             foreach (var id in captured) Link(catalog, id, log);
@@ -72,8 +86,9 @@ namespace LDY.FlowEditor {
                 return false;
             }
 
+            var framing = FrameMap(scene, camera);
             File.WriteAllBytes(PathOf(target.Id), Render(camera));
-            log.Info($"{target.Id}: {target.ScenePath}{(target.UsesSubRoot ? $" [{target.SubRoot}]" : "")} -> {PathOf(target.Id)}");
+            log.Info($"{target.Id}: {target.ScenePath}{(target.UsesSubRoot ? $" [{target.SubRoot}]" : "")} {framing} -> {PathOf(target.Id)}");
             return true;
         }
 
@@ -82,8 +97,24 @@ namespace LDY.FlowEditor {
             return cameras.FirstOrDefault(c => c.CompareTag("MainCamera")) ?? cameras.FirstOrDefault();
         }
 
+        // 저장 안 하니 카메라 그냥 이동. Brain/픽셀퍼펙트 등 카메라 구동 컴포넌트는 덮어쓰지 못하게 꺼 둠
+        private static string FrameMap(Scene scene, Camera camera) {
+            if (!BackgroundMapFitter.TryFindBounds(scene, out var bounds, out var source)) return "(맵 bounds 없음, 카메라 그대로)";
+
+            foreach (var behaviour in camera.GetComponents<MonoBehaviour>())
+                if (!(behaviour is UniversalAdditionalCameraData))
+                    behaviour.enabled = false;
+
+            const float aspect = (float)Width / Height;
+            camera.orthographic = true;
+            camera.orthographicSize = Mathf.Max(bounds.height * 0.5f, bounds.width * 0.5f / aspect);
+            camera.transform.position = new Vector3(bounds.center.x, bounds.center.y, camera.transform.position.z);
+            return $"[{source} {bounds.width:0.#}x{bounds.height:0.#}]";
+        }
+
         private static byte[] Render(Camera camera) {
-            var target = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { filterMode = FilterMode.Point };
+            const int w = Width * Supersample, h = Height * Supersample;
+            var target = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { filterMode = FilterMode.Point };
             var previousTarget = camera.targetTexture;
             var previousActive = RenderTexture.active;
             try {
@@ -97,10 +128,12 @@ namespace LDY.FlowEditor {
                 }
 
                 RenderTexture.active = target;
-                var texture = new Texture2D(Width, Height, TextureFormat.RGBA32, false);
-                texture.ReadPixels(new Rect(0, 0, Width, Height), 0, 0);
-                texture.Apply();
+                var big = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                big.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                big.Apply();
+                var texture = Downsample(big);
                 var png = texture.EncodeToPNG();
+                Object.DestroyImmediate(big);
                 Object.DestroyImmediate(texture);
                 return png;
             }
@@ -110,6 +143,32 @@ namespace LDY.FlowEditor {
                 target.Release();
                 Object.DestroyImmediate(target);
             }
+        }
+
+        // 맵 전체를 크게 축소하니 점 샘플링이면 타일 깨짐 → Supersample 배로 찍고 박스 평균으로 축소
+        private static Texture2D Downsample(Texture2D big) {
+            var src = big.GetPixels32();
+            var dst = new Color32[Width * Height];
+            const int srcWidth = Width * Supersample;
+            const int count = Supersample * Supersample;
+            for (var y = 0; y < Height; y++)
+            for (var x = 0; x < Width; x++) {
+                int r = 0, g = 0, b = 0;
+                for (var dy = 0; dy < Supersample; dy++)
+                for (var dx = 0; dx < Supersample; dx++) {
+                    var c = src[(y * Supersample + dy) * srcWidth + x * Supersample + dx];
+                    r += c.r;
+                    g += c.g;
+                    b += c.b;
+                }
+
+                dst[y * Width + x] = new Color32((byte)(r / count), (byte)(g / count), (byte)(b / count), 255);
+            }
+
+            var texture = new Texture2D(Width, Height, TextureFormat.RGBA32, false);
+            texture.SetPixels32(dst);
+            texture.Apply();
+            return texture;
         }
 
         private static void Link(StageCatalog catalog, string id, FlowLog log) {

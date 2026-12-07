@@ -5,9 +5,9 @@ using LDY.PlayerLocate;
 using UnityEngine;
 
 namespace LDY.Hive {
-    // 벌 소리 루프. HiveController가 Awake에서 런타임으로 붙인다(프리팹 수정 없음).
-    // 벌 떼에 벌이 있는 동안 벌집 위치에서 울리고, 플레이어와 가까울수록 크고 MaxDistance 밖에서는 무음이다.
-    // 벌집이 부서지거나 벌이 모두 사라지면 FadeOutSeconds 동안 줄어든다. 벌집이 파괴돼도 루프는 페이드를 마치고 스스로 없어진다.
+    // HiveController가 Awake에서 런타임 부착(프리팹 수정 없음)
+    // 벌이 있는 동안 벌집 위치에서 재생, 가까울수록 크고 MaxDistance 밖은 무음
+    // 파괴되거나 벌이 다 사라지면 FadeOutSeconds 동안 감쇠. 벌집이 파괴돼도 루프는 페이드 마친 뒤 스스로 제거
     [DisallowMultipleComponent]
     public sealed class HiveBuzz : MonoBehaviour {
         private const float MaxDistance = 8f;

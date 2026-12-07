@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 
 namespace LDY.Hud.Core {
-    // timeScale을 0으로 묶는 요청들(Alt 일시정지, 히트스톱). 마지막 요청이 풀릴 때만 처음 값으로 되돌린다.
-    // 서로의 0을 "원래 값"으로 저장해 멈춘 채 남는 일을 막는다.
+    // timeScale 0 요청(Alt 일시정지, 히트스톱) 장부. 마지막 요청이 풀릴 때만 최초 값으로 복구
+    // 서로의 0을 "원래 값"으로 저장해서 멈춘 채 남는 버그 방지
     public sealed class FreezeLedger {
         private readonly HashSet<object> _owners = new HashSet<object>();
         private float _base = 1f;
@@ -11,7 +11,7 @@ namespace LDY.Hud.Core {
 
         public bool Holds(object owner) => _owners.Contains(owner);
 
-        // 적용할 timeScale을 돌려준다.
+        // 적용할 timeScale 반환
         public float Hold(object owner, float current) {
             if (_owners.Count == 0)
                 _base = current;

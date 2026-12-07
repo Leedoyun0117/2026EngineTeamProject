@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script.Editor {
-    // 스테이지 플레이어 이동 값(PlayerMoveSettings)을 읽기만 한다.
+    // PlayerMoveSettings 읽기 전용
     public static class JJBMovementReader {
         public static PlayerMoveSettings LoadSettings(out string source) {
             var asset = AssetDatabase.LoadAssetAtPath<PlayerMoveSettings>(PlayerMotionMenu.AssetPath);

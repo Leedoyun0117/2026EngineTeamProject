@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 
 namespace LDY.Hud.Core {
-    // 멈춘 대상 둘레 테두리 표시의 칸 규칙. 칸 좌표는 w×h 칸 격자의 (0,0)=왼쪽 아래.
+    // 멈춘 대상 테두리 칸 규칙. 좌표는 w×h 격자의 (0,0) = 좌하단
     public static class StopRingRules {
-        // 테두리 칸을 위쪽 가운데에서 시작해 반시계(왼쪽)로 한 바퀴 도는 순서로 돌려준다. 중복 없이 2w+2h-4칸(w,h는 최소 2).
-        // 가로가 짝수면 위쪽 가운데 두 칸 중 왼쪽 칸에서 시작한다.
+        // 위쪽 중앙에서 시작해 반시계로 한 바퀴. 중복 없이 2w+2h-4칸(w,h 최소 2)
+        // 가로가 짝수면 위쪽 중앙 두 칸 중 왼쪽에서 시작
         public static PixelCell[] Perimeter(int width, int height) {
             width = Math.Max(2, width);
             height = Math.Max(2, height);
@@ -24,7 +24,7 @@ namespace LDY.Hud.Core {
             return cells.ToArray();
         }
 
-        // 진행도(0..1)에서 채울 칸 수. 1 이상이면 전부, 0 이하나 NaN이면 0. 한 칸 단위로만 늘어난다(보간 없음).
+        // 1 이상이면 전부, 0 이하·NaN이면 0. 한 칸 단위로만 증가(보간 없음)
         public static int FilledCells(float progress, int total) {
             if (total <= 0 || float.IsNaN(progress) || progress <= 0f)
                 return 0;
@@ -34,7 +34,7 @@ namespace LDY.Hud.Core {
             return Math.Min(total, (int)Math.Floor(progress * total + 1e-5f));
         }
 
-        // 일정한 간격으로 도는 점선 장식. step이 1 늘 때마다 무늬가 순서 방향(반시계)으로 한 칸 간다.
+        // step이 1 늘 때마다 무늬가 반시계로 한 칸 이동
         public static bool MarqueeLit(int index, int step, int spacing, int dash) {
             if (spacing <= 0)
                 return true;
@@ -47,7 +47,7 @@ namespace LDY.Hud.Core {
             stepSeconds <= 0f ? 0 : (int)Math.Floor(time / stepSeconds);
     }
 
-    // 진행 표시가 들어올 자리. HTY가 남은 시간을 공개하면 이 값을 채우고, 지금은 HasProgress=false(점선 장식)로 둔다.
+    // 진행 표시 자리. HTY가 남은 시간을 공개하면 채울 것, 지금은 HasProgress=false(점선 장식)
     public readonly struct StopProgress {
         public static readonly StopProgress None = default;
 

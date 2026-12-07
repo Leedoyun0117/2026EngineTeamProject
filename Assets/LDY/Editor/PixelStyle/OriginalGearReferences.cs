@@ -3,7 +3,6 @@ using UnityEngine;
 
 namespace LDY.PixelStyleEditor
 {
-    /// <summary>gear.aseprite 안의 원본 스프라이트와 컨트롤러를 찾는다.</summary>
     public static class OriginalGearReferences
     {
         public static bool TryResolve(out Sprite sprite, out RuntimeAnimatorController controller)

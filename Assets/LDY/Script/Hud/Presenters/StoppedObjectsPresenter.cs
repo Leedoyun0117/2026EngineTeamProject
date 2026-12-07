@@ -2,7 +2,7 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 정지 스킬이 걸린 오브젝트 위 일시정지 배지. 포트가 없으면 이 요소만 끈다.
+    // 정지 스킬 걸린 오브젝트 위 일시정지 배지. 포트 없으면 이 요소만 끔
     public sealed class StoppedObjectsPresenter : MonoBehaviour, IHudPresenter, IHudTicker {
         [SerializeField] private UiPool badges;
 

@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.ObjectAnim {
-    // 씬이 로드될 때 팀원 프리팹을 건드리지 않고 필요한 오브젝트에 그림 드라이버를 붙인다.
-    // 팀원 컴포넌트는 타입 이름 문자열로만 찾고(어셈블리 참조 없음), 이미 붙어 있으면 다시 붙이지 않는다.
+    // 씬 로드 시 팀원 프리팹 수정 없이 필요한 오브젝트에 그림 드라이버 부착
+    // 팀원 컴포넌트는 타입 이름 문자열로만 탐색(어셈블리 참조 없음), 이미 붙어 있으면 스킵
     internal static class ObjectAnimInstaller {
         private static ObjectClipLibrary _library;
         private static bool _warned;
@@ -22,7 +22,7 @@ namespace LDY.ObjectAnim {
             Application.quitting += OnQuitting;
         }
 
-        // 처음 열린 씬은 sceneLoaded를 놓칠 수 있어 한 번 더 확인한다(중복 부착은 막혀 있다).
+        // 첫 씬은 sceneLoaded를 놓칠 수 있어서 한 번 더 확인(중복 부착은 막혀 있음)
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void InstallFirstScene() => Install(SceneManager.GetActiveScene());
 
@@ -38,7 +38,7 @@ namespace LDY.ObjectAnim {
             var fades = 0;
             var levers = 0;
 
-            // 팀원 컴포넌트가 붙은 오브젝트(버튼, 레버, LRDoor)
+            // 팀원 컴포넌트 붙은 오브젝트(버튼, 레버, LRDoor)
             foreach (var behaviour in Object.FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None)) {
                 if (behaviour == null || behaviour.gameObject.scene != scene) continue;
                 ObjectAnimDbg.Inspect(behaviour, library);
@@ -65,7 +65,7 @@ namespace LDY.ObjectAnim {
                 }
             }
 
-            // 스크립트가 없어 그림으로만 찾는 오브젝트(신호 블록·바닥, 나무 행 블록)
+            // 스크립트 없어 그림으로만 찾는 오브젝트(신호 블록·바닥, 나무 행 블록)
             foreach (var sr in Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) {
                 if (sr == null || sr.gameObject.scene != scene) continue;
                 if (!library.TryFind(sr.sprite, out var art)) continue;
@@ -78,7 +78,7 @@ namespace LDY.ObjectAnim {
                 Debug.Log($"[ObjectAnim] {scene.name}: 버튼 {presses}개, 레버 {levers}개, 사라짐/나타남 {fades}개 연결");
         }
 
-        // 규칙 표에 있는 컴포넌트만 키를 돌려준다. 풀 네임을 먼저 보고(레버: For2_2.Switch와 구분), 없으면 짧은 이름을 본다.
+        // 규칙 표에 있는 컴포넌트만 키 반환. 풀네임 먼저(레버: For2_2.Switch 구분), 없으면 짧은 이름
         private static string ComponentKey(System.Type type) {
             if (ObjectAnimRules.UsesComponentType(type.FullName)) return type.FullName;
             return ObjectAnimRules.UsesComponentType(type.Name) ? type.Name : null;
@@ -133,12 +133,12 @@ namespace LDY.ObjectAnim {
             SpriteRenderer sr) {
             var go = sr.gameObject;
             if (go.TryGetComponent<VisibilityFxDriver>(out _)) return false;
-            // 이미 Animator가 스프라이트를 쥐고 있으면 덮어쓰지 않는다.
+            // Animator가 스프라이트를 쥐고 있으면 덮어쓰지 않음
             if (go.TryGetComponent<Animator>(out var animator) && animator.enabled) return false;
             if (!library.TryGetClip(art, rule.Idle, out var on) || !library.TryGetClip(art, rule.Disappear, out var disappear))
                 return false;
 
-            library.TryGetClip(art, rule.Appear, out var appear); // 없으면 나타남 효과만 생략
+            library.TryGetClip(art, rule.Appear, out var appear); // 없으면 등장 효과만 생략
             go.AddComponent<VisibilityFxDriver>().Configure(sr, on, appear, disappear, go.activeInHierarchy);
             return true;
         }

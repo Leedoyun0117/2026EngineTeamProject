@@ -61,8 +61,8 @@ namespace LDY.StageImportEditor {
             log.Print();
             if (source == null) return;
 
-            // 번호 개편으로 흐름 id와 씬 파일이 따로 노는 칸(StageLinkRule 고정 목록)은 기본 이름이 고아 씬과 겹친다.
-            // 한꺼번에 만들면 고아 씬 옆에 _v2가 생기므로, 줄마다 확인하는 Import Selected로만 만든다.
+            // 번호 개편으로 흐름 id와 씬 파일이 어긋난 칸(StageLinkRule 고정 목록)은 기본 이름이 고아 씬과 겹침
+            // 일괄 생성하면 고아 씬 옆에 _v2가 생겨서, 줄마다 확인하는 Import Selected로만 생성
             var renumbered = source.Jobs.Select(j => j.Assignment.StageId)
                 .Where(id => LDY.Flow.Core.StageLinkRule.TryGetOverride(id, out _)).ToList();
             if (renumbered.Count > 0) {

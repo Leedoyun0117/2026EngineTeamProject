@@ -4,7 +4,7 @@ using UnityEditor;
 namespace LDY.Tests.Tiles {
     /// <summary>
     /// Stage2/3_Ground 룰타일: 규칙 i → tileset_stage{N}_i, 기본 스프라이트 → tileset_stage{N}_5.
-    /// "LDY/Tiles/Create Stage Ground RuleTiles (2,3)" 실행 전에는 실패하는 것이 정상이다.
+    /// "LDY/Tiles/Create Stage Ground RuleTiles (2,3)" 실행 전엔 실패가 정상
     /// </summary>
     public class StageGroundRuleTests {
         [TestCase(2)]

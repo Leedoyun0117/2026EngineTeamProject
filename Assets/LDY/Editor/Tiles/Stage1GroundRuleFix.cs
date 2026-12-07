@@ -9,9 +9,9 @@ using UnityEngine.Tilemaps;
 
 namespace LDY.TilesEditor {
     /// <summary>
-    /// Stage1_Ground 룰타일: 규칙 i 스프라이트 = tileset_stage1_i, 기본 스프라이트 = tileset_stage1_5 로 재지정.
-    /// 검증·재지정 로직은 StageGroundRules(월드 번호 공통)를 쓴다. 모든 메뉴는 수동 실행 전용.
-    /// 되돌리기: _incoming/tiles/backup/Stage1_Ground.asset 을 원래 경로로 복사.
+    /// Stage1_Ground: 규칙 i 스프라이트 = tileset_stage1_i, 기본 = tileset_stage1_5 로 재지정
+    /// 검증·재지정은 StageGroundRules(월드 공통) 사용. 전부 수동 실행
+    /// 원복: _incoming/tiles/backup/Stage1_Ground.asset 을 원래 경로로 복사
     /// </summary>
     public static class Stage1GroundRuleFix {
         static readonly GroundSpec Spec = StageGroundRules.Spec(1);

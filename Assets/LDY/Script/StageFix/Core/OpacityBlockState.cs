@@ -15,9 +15,9 @@ namespace LDY.StageFix.Core {
         Rejected
     }
 
-    // 투명화 블록 하나의 상태 전이(순수). 블록마다 하나씩 가지므로 전역 플래그가 없다.
-    // Solid → (쓰면) FadingOut 0.3초 → Ghost(완전 투명, 통과) → (쓰면) FadingIn 0.3초 → Solid.
-    // 다시 나타날 때 겹치는 것이 있으면(appearBlocked) 나타나지 않고 Rejected.
+    // 블록마다 하나씩이라 전역 플래그 없음
+    // Solid → (사용) FadingOut 0.3초 → Ghost(완전 투명, 통과) → (사용) FadingIn 0.3초 → Solid
+    // 다시 나타날 때 겹치는 게 있으면(appearBlocked) Rejected
     public sealed class OpacityBlockState {
         public const float DefaultFade = 0.3f;
 
@@ -34,10 +34,10 @@ namespace LDY.StageFix.Core {
         public OpacityPhase Phase => _phase;
         public float Alpha => _alpha;
 
-        // 막는 상태인가: 단단할 때와 나타나는 중. 사라지는 중과 투명할 때는 통과한다.
+        // Solid·FadingIn은 막고, FadingOut·Ghost는 통과
         public bool BlocksMovement => _phase == OpacityPhase.Solid || _phase == OpacityPhase.FadingIn;
 
-        // 투명(사라지는 중 포함) 쪽인가: 위치 표시 점선을 보여 줄 때.
+        // 위치 표시 점선용
         public bool ShowsOutline => _phase == OpacityPhase.Ghost || _phase == OpacityPhase.FadingOut;
 
         public ToggleResult Toggle(bool appearBlocked) {
@@ -53,7 +53,7 @@ namespace LDY.StageFix.Core {
             return ToggleResult.Showing;
         }
 
-        // 시간을 흘린다. 단계가 바뀌면 true.
+        // 단계 바뀌면 true
         public bool Tick(float dt) {
             if (_phase == OpacityPhase.FadingOut) {
                 _alpha -= dt / _fade;
@@ -108,7 +108,7 @@ namespace LDY.StageFix.Core {
     public static class OpacityOverlap {
         public const float RestShrink = 0.03f;
 
-        // 두 상자가 shrink만큼 안쪽으로 겹치는가. 닿기만 한 것(위에 서 있기)은 겹침이 아니다.
+        // 닿기만 한 것(위에 서 있기)은 겹침 아님
         public static bool Intersects(RectF a, RectF b, float shrink) =>
             a.MinX + shrink < b.MaxX && a.MaxX - shrink > b.MinX &&
             a.MinY + shrink < b.MaxY && a.MaxY - shrink > b.MinY;
@@ -122,8 +122,8 @@ namespace LDY.StageFix.Core {
         }
     }
 
-    // 조준 대상 목록을 묶음 단위로 줄인다. 각 묶음에서 대표 하나만 남긴다(미리 고른 대상 preferred가 묶음에 있으면 그것).
-    // groupKeys[i] < 0 이면 묶음이 없는 대상이라 그대로 둔다. 거리순으로 정렬된 목록을 받아 순서를 지킨다.
+    // 묶음마다 대표 하나만(preferred가 묶음에 있으면 그것)
+    // groupKeys[i] < 0 = 묶음 없는 대상이라 그대로. 거리순 입력 순서 유지
     public static class GroupDedupe {
         public static List<int> Pick(IReadOnlyList<int> groupKeys, int preferred) {
             var kept = new List<int>();
@@ -148,7 +148,7 @@ namespace LDY.StageFix.Core {
         }
     }
 
-    // 맞닿은(변을 공유하는) 투명화 블록 칸을 하나의 묶음으로 본다. 대각선은 잇지 않는다.
+    // 변 공유 칸만 묶음. 대각선 제외
     public static class OpacityGrouping {
         public static int[] Group(IReadOnlyList<RectF> rects, float eps) {
             var parent = new int[rects.Count];

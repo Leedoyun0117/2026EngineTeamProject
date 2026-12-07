@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 namespace LDY.StageImportEditor {
-    // StageTileMap_World{n}을 읽는다. 없거나 빠진 키가 있으면 기본값으로 채우고, 있는 항목은 건드리지 않는다.
+    // 없거나 빠진 키는 기본값으로 채우고 기존 항목은 유지
     internal static class WorldMapStore {
         public const int FirstWorld = 1;
 
@@ -65,7 +65,7 @@ namespace LDY.StageImportEditor {
             return entries.Count - before + filled;
         }
 
-        // 피스톤 프리팹보다 대응표 항목이 먼저 생겨 비어 있으면 채운다. 직접 지정한 프리팹은 건드리지 않는다.
+        // 대응표 항목이 피스톤 프리팹보다 먼저 생겨 비어 있으면 채움. 직접 지정한 프리팹은 유지
         private static int FillEmptyPrefab(List<StageTileMap.Entry> entries, SeedPrefab seed, FlowLog log) {
             for (var i = 0; i < entries.Count; i++) {
                 var entry = entries[i];
@@ -81,7 +81,7 @@ namespace LDY.StageImportEditor {
             return 0;
         }
 
-        // 월드별 지형 룰타일이 생기기 전에 1월드 지형을 임시로 넣어 둔 항목만 월드 지형으로 바꾼다. 직접 지정한 타일은 건드리지 않는다.
+        // 월드 지형 룰타일 나오기 전에 임시로 넣은 1월드 지형만 교체. 직접 지정한 타일은 유지
         private static int UpgradePlaceholderGround(List<StageTileMap.Entry> entries, int world, FlowLog log) {
             if (world == FirstWorld) return 0;
             var ground = WorldGroundTile.For(world, log);
@@ -101,8 +101,8 @@ namespace LDY.StageImportEditor {
             return 0;
         }
 
-        // 이미 있는 대응표의 "box" 항목만 월드 Variant로 올린다(다른 키·땅은 건드리지 않고, 대응표가 없으면 만들지 않는다).
-        // apply=false면 바꿀 내용만 log에 남기고 저장하지 않는다. 반환: 바뀐(바뀔) 항목 수.
+        // 기존 대응표의 "box" 항목만 월드 Variant로 업그레이드(다른 키·땅 유지, 대응표 없으면 생성 안 함)
+        // apply=false면 로그만 남기고 저장 안 함. 변경(예정) 항목 수 반환
         public static int UpgradeBoxOnly(int world, bool apply, FlowLog log) {
             var path = StageImportPaths.WorldMap(world);
             var map = AssetDatabase.LoadAssetAtPath<StageTileMap>(path);
@@ -133,7 +133,7 @@ namespace LDY.StageImportEditor {
             return null;
         }
 
-        // "box" 항목이 기본값(Main/Box, Main/BoxStage2 등)이면 월드별 상자 Variant로 바꾼다. 직접 지정한 프리팹은 건드리지 않는다.
+        // "box"가 기본값(Main/Box, Main/BoxStage2 등)일 때만 월드 Variant로. 직접 지정한 프리팹은 유지
         private static int UpgradePlaceholderBox(List<StageTileMap.Entry> entries, int world, FlowLog log) {
             var path = WorldBoxMap.PathFor(world, out var fellBack);
             if (fellBack) log.Warn($"월드 {world}의 상자 매핑이 없어 {path}로 대체");

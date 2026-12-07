@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEditor;
 
 namespace LDY.Script {
-    // 파일 이름으로 에셋 경로를 찾는다. 못 찾거나 둘 이상이면 경로 목록과 함께 실패한다.
+    // 파일명으로 경로 검색. 0개거나 2개 이상이면 후보 목록과 함께 실패 처리
     internal static class CursorAssetLocator {
         public const string PinkV2File = "player_anim_pinkV2.aseprite";
         public const string CursorFile = "player_anim_cursor.aseprite";

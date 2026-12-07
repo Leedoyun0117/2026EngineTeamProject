@@ -5,22 +5,22 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Script {
-    // 스테이지 경과 시간. 두 가지 일을 한다.
-    // 1) SceneFlow.Clock을 흘린다: unscaled 시간으로, 스테이지 안에서 일시정지 메뉴가 닫혀 있고 정지(TimeFreeze)가 없고
-    //    전환·재시작 연출 중이 아닐 때만. 스테이지 세션이 시작되면 SceneFlow가 Clock을 0으로 되돌린다.
-    // 2) 왼쪽 위에 Win95 작은 라벨로 보여 준다(스테이지 안에서만, 설정에서 끄면 숨김. 꺼도 시간은 센다).
-    // 위치 근거: 오른쪽 위는 메뉴 톱니(PauseHudButton), 위쪽 가운데는 토스트와 획득 배너, 아래는 작업표시줄·능력 칸·생각.txt라
-    // HUD.prefab에서 왼쪽 위 구석만 비어 있다. 런타임에 한 번 만들어 씬을 넘어 남는다(씬·프리팹은 건드리지 않는다).
+    // 스테이지 경과 시간. 역할 두 가지:
+    // 1) SceneFlow.Clock 진행: unscaled 기준, 스테이지 안 + 일시정지 메뉴 닫힘 + 정지(TimeFreeze) 없음 +
+    //    전환·재시작 연출 아닐 때만. 스테이지 세션 시작 시 SceneFlow가 Clock을 0으로 리셋
+    // 2) 왼쪽 위 Win95 작은 라벨 표시(스테이지 안에서만, 설정에서 끄면 숨김. 꺼도 시간은 셈)
+    // 위치 근거: 오른쪽 위는 톱니(PauseHudButton), 위 가운데는 토스트·획득 배너, 아래는 작업표시줄·능력 칸·생각.txt라
+    // HUD.prefab에서 왼쪽 위만 비어 있음. 런타임 1회 생성 + 씬 유지(씬·프리팹 수정 없음)
     public sealed class StageTimerHud : MonoBehaviour {
         private const float Width = 52f;
         private const float Height = 16f; // HUD 능력 칸(AbilitySlot)과 같은 높이
         private const float Margin = 4f;
 
-        // 숫자 폭이 글자마다 달라 시간이 흐를 때 라벨이 떨리지 않도록 숫자만 한 칸 6픽셀(글꼴 크기 10 기준 0.6em)로 고정한다.
-        // ':' '.'는 원래 폭을 써서 글자가 벌어져 보이지 않는다(MonoDigits).
+        // 숫자 폭이 글자마다 달라 라벨이 떨려서 숫자만 6픽셀(글꼴 10 기준 0.6em) 고정폭
+        // ':' '.'는 원래 폭 사용(벌어져 보이지 않게, MonoDigits)
         private const string Cell = "0.6em";
 
-        // HUD 글자색(HudKeyHint.Ink)과 같은 색. UiSkin.text(순검정)와 미세하게 달라 HUD 옆에서 따로 놀았다.
+        // HUD 글자색(HudKeyHint.Ink)과 통일. UiSkin.text(순검정)는 HUD 옆에서 미세하게 튀었음
         private static readonly Color Ink = new Color32(0x10, 0x10, 0x18, 0xFF);
 
         private Canvas _canvas;
@@ -30,7 +30,7 @@ namespace LDY.Script {
 
         public static StageTimerHud Instance { get; private set; }
 
-        // 이번 시도의 경과 시간(초). 스테이지 밖에서는 마지막 시도의 값이 남아 있다. 최고 기록 저장은 이 값을 읽으면 된다.
+        // 이번 시도 경과 시간(초). 스테이지 밖에선 마지막 시도 값 유지. 최고 기록 저장은 이 값 사용
         public static double ElapsedSeconds => SceneFlow.Instance != null ? SceneFlow.Instance.ClockSeconds : 0d;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -63,13 +63,13 @@ namespace LDY.Script {
             _text.text = MonoDigits.Wrap(flow.ClockText, Cell);
         }
 
-        // 흐르는 조건. 일시정지 메뉴가 열려 있으면 TimeFreeze도 걸려 있지만 메뉴 상태를 직접 한 번 더 본다.
+        // 메뉴가 열리면 TimeFreeze도 걸리지만 메뉴 상태를 직접 한 번 더 확인
         private static bool ShouldRun(SceneFlow flow) {
             if (!flow.InStage || flow.StageEnding || flow.IsBusy) return false;
             if (TimeFreeze.IsFrozen) return false;
             var menu = PauseMenu.Instance;
             if (menu != null && menu.IsOpen) return false;
-            // 재시작 후 TV가 켜지는 동안은 화면이 아직 어두우니 다 켜진 뒤부터 센다
+            // 재시작 후 TV 켜지는 동안은 화면이 어두워서 다 켜진 뒤부터 카운트
             return flow.Tv == null || flow.Tv.IsOpen;
         }
 
@@ -81,10 +81,10 @@ namespace LDY.Script {
             if (_built) return true;
             if (flow.Skin == null) return false;
             var ui = new UiFactory(flow.Skin);
-            // 캔버스 배율은 HUD.prefab과 같은 규칙(640x360 기준, 가로세로 절반씩 맞춤)을 그대로 쓴다.
-            // 예전에는 정수 배율만 써서 해상도에 따라 HUD 칸과 크기가 달라졌다.
+            // 캔버스 배율은 HUD.prefab과 같은 규칙(640x360 기준, 가로세로 절반씩 맞춤)
+            // 예전엔 정수 배율만 써서 해상도에 따라 HUD 칸과 크기가 달라졌음
             _canvas = UiFactory.CreateCanvas("StageTimerCanvas", 105, transform);
-            // 라벨은 누를 일이 없다. 뒤의 UI를 가리지 않게 레이캐스트도 끈다.
+            // 누를 일 없는 라벨이라 뒤 UI 안 가리게 레이캐스트 끔
             _canvas.GetComponent<GraphicRaycaster>().enabled = false;
 
             var field = ui.Sunken("Timer", _canvas.transform);

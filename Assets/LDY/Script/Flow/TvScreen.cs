@@ -3,13 +3,13 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Flow {
-    // 재시작 연출: 옛날 브라운관 TV가 꺼졌다 켜진다. 맨 위 오버레이 캔버스에 검은 막 4장(위·아래·왼·오른)과 흰 줄 1장만 쓴다.
-    // 보이는 창(TvShape)이 세로로 눌려 가로 한 줄이 되고, 그 줄이 가운데 점으로 모이며 꺼진다. 켜질 때는 거꾸로.
-    // 모든 좌표는 정수 캔버스 픽셀(정수 배율)이라 픽셀 아트가 번지지 않는다. 시간은 unscaled라 timeScale 0에서도 흐른다.
+    // 재시작 연출: 브라운관 TV 꺼짐/켜짐. 최상단 오버레이에 검은 막 4장(상하좌우) + 흰 줄 1장만 사용
+    // 보이는 창(TvShape)이 세로로 눌려 가로 한 줄 → 중앙 점으로 모이며 꺼짐. 켜질 땐 역순
+    // 좌표는 전부 정수 캔버스 px(정수 배율)라 도트 번짐 없음. unscaled라 timeScale 0에서도 진행
     public sealed class TvScreen : MonoBehaviour {
         private const int SortingOrder = 2000;
 
-        // 씬 로드 직후의 긴 프레임이 켜지는 연출을 통째로 삼키지 않게 한 프레임에 진행할 최대 시간(초)
+        // 씬 로드 직후 긴 프레임이 켜짐 연출을 통째로 삼키지 않게 한 프레임 최대 진행 시간(초)
         private const float MaxStep = 0.05f;
 
         private readonly TvOpenness _state = new TvOpenness();
@@ -26,10 +26,10 @@ namespace LDY.Flow {
 
         public float BlackHoldSeconds => _holdSeconds;
 
-        // 완전히 꺼져 검은 화면
+        // 완전히 꺼진 검은 화면
         public bool IsClosed => _state.IsClosed;
 
-        // 완전히 켜졌고 화면을 가리는 것이 없다
+        // 완전히 켜짐 + 가리는 것 없음
         public bool IsOpen => _state.IsOpen;
 
         public void Build(FlowSettings settings) {
@@ -43,7 +43,7 @@ namespace LDY.Flow {
             _scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             _scaler.scaleFactor = 1f;
 
-            // 꺼지는 동안 뒤의 UI가 눌리지 않게 막은 레이캐스트를 받는다
+            // 꺼지는 동안 뒤 UI 클릭 차단용 레이캐스트 수신
             _bottom = NewBar("Bottom", canvas.transform, Color.black, true);
             _top = NewBar("Top", canvas.transform, Color.black, true);
             _left = NewBar("Left", canvas.transform, Color.black, true);
@@ -52,25 +52,25 @@ namespace LDY.Flow {
             _root.SetActive(false);
         }
 
-        // 화면을 끈다(진행 중이던 연출에서 이어서). 끝났는지는 IsClosed로 본다.
+        // 진행 중 연출에서 이어서 꺼짐. 완료 여부는 IsClosed로
         public void Close() {
             _state.Close();
             Activate();
         }
 
-        // 화면을 켠다. 기다릴 필요 없이 알아서 끝나고 스스로 꺼진다.
+        // 대기 불필요 - 알아서 끝나고 스스로 꺼짐
         public void Open() {
             _state.Open();
             Activate();
         }
 
-        // 연출 없이 바로 꺼진(검은) 상태로. 번쩍임이 화면을 하얗게 덮은 동안 깔아 두고, 새 장면이 그려진 뒤 Open으로 켠다.
+        // 번쩍임이 화면을 덮는 동안 깔아 두고, 새 장면 렌더 후 Open으로 켜는 용도
         public void SnapClose() {
             _state.SnapClosed();
             Activate();
         }
 
-        // 연출 없이 바로 켠 상태로(일반 씬 전환의 로딩 창을 가리지 않게)
+        // 일반 씬 전환 로딩 창을 가리지 않게
         public void SnapOpen() {
             _state.SnapOpen();
             if (_root != null) _root.SetActive(false);

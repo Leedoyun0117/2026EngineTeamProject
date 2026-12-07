@@ -14,18 +14,18 @@ using UnityEngine.Tilemaps;
 
 namespace LDY.StageImportEditor {
     /// <summary>
-    /// 맵 툴 최신 내보내기(_incoming/map/*.json)의 piston 칸만 지금 열린 Imported 씬에 반영한다. 씬을 다시 임포트하지 않으므로
-    /// 팀원의 맵 수정·Rebind된 오브젝트·카메라·HUD는 그대로 둔다.
-    /// 덩어리(상하좌우로 붙은 piston 칸) 하나 → Piston_LDY 하나. 머리·천장 고정점·기둥은 임포터와 같은 PistonClusterLayout.
-    /// 천장은 씬의 Ground 타일맵(팀원 수정 반영), 기둥 칸은 JSON의 "피스톤 기둥"(별칭 포함) 칸.
-    /// 덩어리 칸에 있는 BoxStage2_LDY 상자와 임시 오브젝트(Temp_*)만 지우고, 그 밖의 오브젝트는 지우지 않고 경고한다.
-    /// 방향은 New Piston Direction 선택(기본 Auto: 머리 위가 천장이면 Down, 아래가 바닥이고 위가 비면 Up)을 따르고 Dry Run에 판단 근거를 보인다.
-    /// 머리 자리가 같은 피스톤이 이미 있으면(방향 무관) 건너뛴다. Apply는 Undo 한 번으로 되돌릴 수 있고 씬을 저장하지 않는다.
-    /// stages1.json은 읽지도 바꾸지도 않는다.
+    /// 맵 툴 최신 내보내기(_incoming/map/*.json)의 piston 칸만 열린 Imported 씬에 반영. 재임포트가 아니라서
+    /// 팀원의 맵 수정·Rebind 오브젝트·카메라·HUD는 그대로 유지됨
+    /// 상하좌우로 붙은 piston 칸 덩어리 1개 → Piston_LDY 1개. 머리·천장 고정점·기둥은 임포터와 같은 PistonClusterLayout
+    /// 천장은 씬 Ground 타일맵(팀원 수정 반영), 기둥 칸은 JSON의 "피스톤 기둥"(별칭 포함)
+    /// 덩어리 칸의 BoxStage2_LDY·Temp_*만 삭제, 그 외 오브젝트는 남기고 경고
+    /// 방향은 New Piston Direction 선택 따름(기본 Auto: 머리 위가 천장이면 Down, 아래가 바닥이고 위가 비면 Up). 판단 근거는 Dry Run에 표시
+    /// 머리 자리가 같은 피스톤이 있으면(방향 무관) 스킵. Apply는 Undo 한 번으로 복구, 씬 저장 안 함
+    /// stages1.json은 읽기/쓰기 모두 안 함
     /// </summary>
     public static class MapPistonApply {
         private const string Root = "LDY/Objects/";
-        private const string IncomingFolder = "_incoming/map";   // 프로젝트 폴더 기준(Assets 밖)
+        private const string IncomingFolder = "_incoming/map"; // 프로젝트 폴더 기준(Assets 밖)
         private const string BoxPrefab = WorldObjectPaths.VariantFolder + "/BoxStage2_LDY.prefab";
         private const string PistonPrefab = CustomBlockSeed.PistonPrefab;
         private const string ObjectsRootName = "Imported Objects";
@@ -35,7 +35,7 @@ namespace LDY.StageImportEditor {
         private const string MountName = "Mount";
         private const float SameSpotTolerance = 0.05f;
 
-        // 툴 custom 이름이 이것(정규화 후)이면 piston 칸. CustomBlockSeed의 piston 항목 이름과 별칭.
+        // 정규화한 custom 이름이 이 중 하나면 piston 칸(CustomBlockSeed piston 항목 이름 + 별칭)
         private static readonly string[] PistonNames = { CustomBlockSeed.PistonName, "피스톤" };
         private static readonly Regex SceneNamePattern = new Regex(@"^Stage\d+-\d+_(.+?)(_v\d+)?$", RegexOptions.Compiled);
 
@@ -56,8 +56,8 @@ namespace LDY.StageImportEditor {
             public List<string> DeleteLines = new List<string>();
             public List<string> Warnings = new List<string>();
             public GameObject Existing;
-            public bool Blocked;   // 겹치는 다른 피스톤이 있어 놓지 않음
-            public bool Reactivate;   // 이미 놓인 피스톤이 꺼져 있어(activeSelf=false) Apply에서 켠다
+            public bool Blocked; // 겹치는 다른 피스톤이 있어 배치 안 함
+            public bool Reactivate; // 이미 놓였지만 꺼져 있음(activeSelf=false) → Apply에서 켬
         }
 
         private static void Run(bool apply) {
@@ -140,7 +140,7 @@ namespace LDY.StageImportEditor {
                 var head = c.Layout.Head;
                 var headRect = new Rect(head.X, head.Y, head.Width, head.Height);
 
-                // 이미 놓인 피스톤: 머리 자리(월드 사각형)가 같으면 방향과 상관없이 있는 것으로 본다(방향 메뉴로 바꾼 것을 되돌리지 않게).
+                // 머리 월드 사각형이 같으면 방향 무관하게 기존 것으로 취급 - 방향 메뉴로 바꾼 걸 되돌리지 않기 위함
                 foreach (var p in pistons) {
                     var rig = p.GetComponent<PistonRig>();
                     if (rig == null) continue;
@@ -162,7 +162,6 @@ namespace LDY.StageImportEditor {
                     }
                 }
 
-                // 범위 안 오브젝트
                 foreach (var (go, path) in instances) {
                     if (path == PistonPrefab) continue;
                     var cell = CellOf(go);
@@ -181,12 +180,11 @@ namespace LDY.StageImportEditor {
                     c.DeleteLines.Add($"임시 '{go.name}' 칸 {cell} ← {Parent(go)}");
                 }
 
-                // 범위 밖으로 이어진 상자(같은 덩어리였을 수 있음): 지우지 않고 알린다
+                // 범위 밖으로 이어진 상자는 같은 덩어리였을 수 있어서 삭제 대신 경고만
                 var outside = instances.Where(i => i.path == BoxPrefab && !c.CellSet.Contains(CellOf(i.go)) && TouchesCluster(CellOf(i.go), c.CellSet))
                     .Select(i => $"'{i.go.name}' {CellOf(i.go)}").ToList();
                 if (outside.Count > 0) c.Warnings.Add($"범위 바로 옆 상자 {outside.Count}개는 지우지 않음: {string.Join(", ", outside)}");
 
-                // 범위 안 타일
                 foreach (var map in tilemaps) {
                     var hits = cells.Where(p => map.HasTile(new Vector3Int(p.X, p.Y, 0))).ToList();
                     if (hits.Count > 0) c.Warnings.Add($"타일맵 '{map.name}'에 타일 {hits.Count}칸 겹침 (지우지 않음): {string.Join(" ", hits.Take(10))}{(hits.Count > 10 ? " …" : "")}");
@@ -331,10 +329,10 @@ namespace LDY.StageImportEditor {
             Mathf.Abs(a.xMin - b.xMin) < SameSpotTolerance && Mathf.Abs(a.xMax - b.xMax) < SameSpotTolerance &&
             Mathf.Abs(a.yMin - b.yMin) < SameSpotTolerance && Mathf.Abs(a.yMax - b.yMax) < SameSpotTolerance;
 
-        // 맞닿기만 한 것은 겹침으로 보지 않게 조금 줄인다.
+        // 맞닿기만 한 건 겹침으로 안 치도록 살짝 축소
         private static Rect Shrink(Rect r) => Rect.MinMaxRect(r.xMin + 0.01f, r.yMin + 0.01f, r.xMax - 0.01f, r.yMax - 0.01f);
 
-        // 찍는 쪽으로 움직일 수 있는 칸 수(머리 폭 전체 열 중 가장 가까운 Ground). 0이면 피스톤이 움직이지 않는다.
+        // 찍는 방향 이동 가능 칸 수(머리 폭 전체 열 중 가장 가까운 Ground). 0이면 안 움직임
         public static int StrokeCells(PistonLayout layout, bool fromFloor, Func<int, int, bool> isSolid, int mapHeight) {
             var h = layout.Head;
             var best = int.MaxValue;
@@ -359,7 +357,7 @@ namespace LDY.StageImportEditor {
 
         private static string Parent(GameObject go) => go.transform.parent != null ? go.transform.parent.name : "(씬 루트)";
 
-        // "Imported Objects/piston" (없으면 만든다). "Imported Objects"가 없으면 씬 루트.
+        // "Imported Objects/piston"(없으면 생성). "Imported Objects"가 없으면 씬 루트
         private static Transform PistonContainer(Scene scene) {
             Transform objects = null;
             foreach (var root in scene.GetRootGameObjects()) {
@@ -376,7 +374,7 @@ namespace LDY.StageImportEditor {
             return go.transform;
         }
 
-        // PistonPlacer와 같게: 첫 기둥은 프리팹의 Rod·Mount를 옮기고, 나머지는 복제.
+        // PistonPlacer와 동일: 첫 기둥은 프리팹 Rod·Mount 이동, 나머지는 복제
         private static void PlaceRods(GameObject go, PistonLayout layout) {
             var rod = go.transform.Find(RodName);
             var mount = go.transform.Find(MountName);

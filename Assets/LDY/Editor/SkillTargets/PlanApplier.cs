@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.SkillTargetsEditor {
-    // 계획을 한 오브젝트에 실행한다. 지우는 단계는 없다.
+    // 삭제 단계 없음
     internal static class PlanApplier {
         public static int Apply(GameObject go, TargetPlan plan, List<string> errors) {
             var done = 0;

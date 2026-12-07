@@ -22,7 +22,7 @@ namespace LDY.Script {
                 Set(null, null);
         }
 
-        // 파괴된 컴포넌트(MenuIcon)는 Unity 방식으로 null 취급한다(인터페이스로 바뀌기 전과 같은 판정).
+        // 파괴된 MenuIcon은 Unity 방식으로 null 취급(인터페이스 전환 전과 같은 판정)
         private static bool IsAlive(IHighlightable target) {
             return target is UnityEngine.Object unityObject ? unityObject != null : target != null;
         }
