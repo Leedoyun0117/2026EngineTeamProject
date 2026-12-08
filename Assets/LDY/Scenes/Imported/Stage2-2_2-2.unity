@@ -833,7 +833,6 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 1090481844}
   - {fileID: 1418509403}
   - {fileID: 1678091020}
   m_Father: {fileID: 143916475}
@@ -7144,7 +7143,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 388779136}
+    m_TransformParent: {fileID: 1948950591}
     m_Modifications:
     - target: {fileID: 1060778526454433471, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
       propertyPath: m_Name
@@ -7156,11 +7155,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5716092289281846991, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 82.5
+      value: -2.074997
       objectReference: {fileID: 0}
     - target: {fileID: 5716092289281846991, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 9.5
+      value: 3.875
       objectReference: {fileID: 0}
     - target: {fileID: 5716092289281846991, guid: 70b0a0ce08f1ce343b12444fb2437d84, type: 3}
       propertyPath: m_LocalPosition.z
@@ -8725,7 +8724,10 @@ PrefabInstance:
     - {fileID: 4407103358488541406, guid: ed0c3f235b09ced42b911c9bca846f88, type: 3}
     - {fileID: -1115977973939448912, guid: ed0c3f235b09ced42b911c9bca846f88, type: 3}
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 4768696450367979186, guid: ed0c3f235b09ced42b911c9bca846f88, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1090481844}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 2418249049641788093, guid: ed0c3f235b09ced42b911c9bca846f88, type: 3}
       insertIndex: -1
@@ -8751,7 +8753,6 @@ MonoBehaviour:
   coolTime: 1
   bulletPrefab: {fileID: 6411742638514301852, guid: bc1b550c36f0a2b4096177a7e02f0c0e, type: 3}
   firePos: {fileID: 259823216}
-  switch1: {fileID: 1375840621}
 --- !u!1 &1989597279
 GameObject:
   m_ObjectHideFlags: 0
