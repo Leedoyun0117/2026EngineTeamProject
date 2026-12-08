@@ -1,11 +1,11 @@
 using System;
 
 namespace LDY.SignalWire.Core {
-    // 칸 → 픽셀 좌표 규칙. 선은 칸의 가로 중심을 지나고, 세로로는 칸 윗면에서 depth 아래를 지난다.
-    // 가로선의 높이는 칸 행마다 하나로 고정해서(지형·공중 모두) 지형과 공중이 이어져도 어긋나지 않는다.
+    // 선은 칸 가로 중심, 세로로는 칸 윗면에서 depth 아래를 지남
+    // 가로선 높이를 칸 행마다 하나로 고정(지형·공중 공통) → 지형과 공중이 이어져도 안 어긋남
     public readonly struct WireLattice {
         public readonly int Ppu;
-        public readonly int LineOffsetY;   // 칸 아래 모서리에서 선 중심까지(픽셀)
+        public readonly int LineOffsetY; // 칸 아래 모서리 → 선 중심(픽셀)
 
         public WireLattice(int ppu, float depthCells) {
             Ppu = ppu < 1 ? PixelGrid.DefaultPixelsPerUnit : ppu;

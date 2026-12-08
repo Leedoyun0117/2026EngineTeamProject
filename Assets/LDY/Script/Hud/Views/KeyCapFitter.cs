@@ -11,8 +11,8 @@ namespace LDY.Hud {
         public TMP_Text caption;
     }
 
-    // 키 글자·라벨 폭에 맞춰 키 상자와 묶음(target) 크기를 정한다. 크기·위치만 바꾸고 노드는 만들지 않는다.
-    // 활성/비활성 모양처럼 같은 키를 그리는 면이 여럿이면 가장 넓은 면에 맞춰 전부 같은 치수로 둔다.
+    // 키 글자·라벨 폭에 맞춰 키 상자와 묶음(target) 크기 결정. 크기·위치만 바꾸고 노드 생성 없음
+    // 같은 키를 그리는 면이 여럿(활성/비활성 등)이면 가장 넓은 면 기준으로 통일
     public sealed class KeyCapFitter : MonoBehaviour {
         [SerializeField] private KeyCapSpec spec = KeyCapSpec.Button;
         [SerializeField] private RectTransform target;

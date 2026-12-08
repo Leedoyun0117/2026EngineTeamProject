@@ -77,7 +77,7 @@ namespace LDY.Tests {
             var result = ledger.TryUndo();
             Assert.AreEqual(UndoDenial.Irreversible, result.Denial);
             Assert.AreEqual(0, runs);
-            Assert.IsTrue(ledger.HasEntry); // 표시는 다음 기록 전까지 남는다
+            Assert.IsTrue(ledger.HasEntry); // 표시는 다음 기록 전까지 유지
         }
 
         [Test]

@@ -11,8 +11,8 @@ namespace LDY.Hud {
         public Image icon;
     }
 
-    // 대상 오브젝트의 bounds에 맞춰 붙는 표시 묶음. 부모(대상)의 스케일·회전이 표시에 번지지 않도록 매번 상쇄한다.
-    // 캔버스 1픽셀 = 월드 1/pixelsPerUnit. 켜져 있을 때만 갱신한다.
+    // 대상 bounds에 맞춰 붙는 표시 묶음. 부모 스케일·회전이 번지지 않게 매번 상쇄
+    // 캔버스 1px = 월드 1/pixelsPerUnit. 켜져 있을 때만 갱신
     public sealed class AffordanceView : MonoBehaviour {
         [SerializeField] private RectTransform outline;
         [SerializeField] private RectTransform badgeRoot;

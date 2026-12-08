@@ -4,7 +4,7 @@ using Unity.Cinemachine;
 using UnityEngine;
 
 namespace LDY.CameraFollow {
-    // CinemachineFollow 대신 Body 단계에 붙는다. 경계는 같은 오브젝트의 CinemachineConfiner2D가 가리키는 Bounds를 쓴다.
+    // CinemachineFollow 대신 Body 단계. 경계는 같은 오브젝트 CinemachineConfiner2D의 Bounds 사용
     [AddComponentMenu("LDY/Camera/Dead Zone Follow")]
     [DisallowMultipleComponent]
     [CameraPipeline(CinemachineCore.Stage.Body)]
@@ -19,7 +19,7 @@ namespace LDY.CameraFollow {
 
         public static DeadZoneFollow Active { get; private set; }
 
-        // ZoneCameraAdjust가 넣는 구역 보정. 가중치(0~1, 이미 부드럽게 만든 값)가 0보다 크면 카메라 중심 y를 구역 목표 높이 쪽으로 옮긴다.
+        // ZoneCameraAdjust가 넣는 구역 가중치(0~1, 이미 스무딩된 값). 0보다 크면 중심 y를 구역 목표 쪽으로
         public float ZoneWeight { get; set; }
         public float ZoneCenterY { get; set; }
         public float ZoneMargin { get; set; }
@@ -73,7 +73,7 @@ namespace LDY.CameraFollow {
             curState.RawPosition = new Vector3(output.X, output.Y, target.z + depth);
         }
 
-        // 구역 보정: 따라가기 결과의 높이만 구역 목표 쪽으로 옮기고(내부 따라가기 상태는 건드리지 않는다), 경계 안으로 맞춘 뒤 픽셀에 스냅한다.
+        // 추적 결과 높이만 구역 쪽으로 옮김(내부 추적 상태는 유지) → 경계 클램프 → 픽셀 스냅
         private Point2 ApplyZone(Point2 output, Point2 player, Area? bounds, FollowTuning tuning) {
             var rangeY = bounds is { } b ? AxisRange.ForCenter(b.MinY, b.MaxY, View.HalfHeight) : AxisRange.Unbounded;
             var y = ZoneCameraRules.CenterY(output.Y, ZoneCenterY, ZoneWeight, player.Y, View.HalfHeight, ZoneMargin);
@@ -82,8 +82,8 @@ namespace LDY.CameraFollow {
             return new Point2(output.X, y);
         }
 
-        // 설정 FollowRelativeSnap: 카메라가 움직이는 축은 플레이어 그림 위치 기준으로 스냅한다(AxisSmoothing.FollowSnap).
-        // 멈춘 축은 기존 격자 스냅 그대로라 플레이어가 데드존 안에서 걸을 때 카메라가 떨지 않는다.
+        // FollowRelativeSnap: 움직이는 축은 플레이어 그림 위치 기준 스냅(AxisSmoothing.FollowSnap)
+        // 멈춘 축은 기존 격자 스냅이라 데드존 안에서 걸을 때 카메라 떨림 없음
         private Point2 FollowSnapped(Point2 output, Point2 previous, float deltaTime, Area? bounds, FollowTuning tuning,
             Vector3 target) {
             var s = Settings;
@@ -104,7 +104,7 @@ namespace LDY.CameraFollow {
             return new Point2(x, y);
         }
 
-        // 그림 스냅 기준점: 따라가는 대상 아래의 플레이어 그림(스냅 전 위치). 없으면 대상 위치.
+        // 추적 대상 아래 플레이어 그림(스냅 전 위치). 없으면 대상 위치
         private Vector3 SnapAnchor(Vector3 target) {
             var readout = MotionReadouts.Current;
             var visual = readout != null ? PlayerVisuals.For(readout.Body) : null;
@@ -131,7 +131,7 @@ namespace LDY.CameraFollow {
             return new Area(b.min.x, b.min.y, b.max.x, b.max.y);
         }
 
-        // 플레이어 판정을 못 읽으면 땅에 있는 것으로 본다(세로도 데드존 규칙만 적용).
+        // 판정 못 읽으면 땅으로 간주(세로도 데드존 규칙만 적용)
         private bool IsGrounded() {
             var readout = MotionReadouts.Current;
             if (readout == null || readout.Body == null)

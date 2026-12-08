@@ -12,11 +12,11 @@ namespace LDY.Script {
         Fire
     }
 
-    // 스테이지 안에서 Backspace를 길게 누르면 현재 스테이지를 다시 시작한다(SceneFlow 재시작 경로 그대로).
-    // 스테이지 세션이 있고, 로더가 바쁘지 않고, 일시정지 메뉴가 닫혀 있을 때만 읽는다. 런타임에 한 번 만들어 씬을 넘어 남는다.
-    // 누르는 동안의 진행 표시는 씬 전환에 쓰는 Win95 로딩 창(LoadingWindow)을 그대로 쓴다(스치면 취소되고 놓으면 사라진다).
-    // 누른 시간에 비례해 막대가 차고, 가득 차면 창은 그대로 둔 채 그 위로 브라운관 TV가 꺼지고(SceneFlow.TryRestartNow),
-    // 완전히 꺼진 화면에서 창을 닫고 씬을 다시 연 뒤 TV가 켜진다.
+    // 스테이지 중 Backspace 길게 누르면 재시작(SceneFlow 재시작 경로 그대로)
+    // 스테이지 세션 있음 + 로더 안 바쁨 + 일시정지 메뉴 닫힘일 때만. 런타임 1회 생성 + 씬 유지
+    // 진행 표시는 씬 전환용 Win95 로딩 창(LoadingWindow) 재사용(스치면 취소, 놓으면 사라짐)
+    // 가득 차면 창은 둔 채 그 위로 TV 꺼짐(SceneFlow.TryRestartNow),
+    // 완전히 꺼진 화면에서 창 닫고 씬 재로드 후 TV 켜짐
     public sealed class QuickRestart : MonoBehaviour {
         private readonly HoldTracker _hold = new HoldTracker(0.5f);
         private readonly HoldWindowPlan _plan = new HoldWindowPlan();
@@ -62,7 +62,7 @@ namespace LDY.Script {
             _announced = false;
             var wasOpen = _plan.IsOpen;
             _plan.Release();
-            // 창이 떠 있었으면 가득 찬 막대 그대로 로더가 맡는다(TV가 꺼진 뒤 로더가 닫는다). 안 떠 있었으면 TV만 꺼진다.
+            // 창이 떠 있었으면 가득 찬 막대 그대로 로더에 넘김(TV 꺼진 뒤 로더가 닫음). 아니면 TV만 꺼짐
             if (flow.TryRestartNow(wasOpen ? 1f : 0f)) return;
             if (wasOpen && !flow.IsBusy) HideWindow(flow);
         }
@@ -79,7 +79,7 @@ namespace LDY.Script {
                     window.SetProgress(_hold.Progress);
                     break;
                 case HoldWindowAction.Close:
-                    // 로더가 바쁘면 그 창은 로더 것이다(사망 재시작 등). 닫지 않는다.
+                    // 로더가 바쁘면 그 창은 로더 소유(사망 재시작 등). 닫지 않음
                     if (!flow.IsBusy) window.Hide();
                     break;
             }
@@ -89,7 +89,7 @@ namespace LDY.Script {
             if (flow.Loading != null) flow.Loading.Hide();
         }
 
-        // 효과음 훅. 누르기 시작/취소는 조용히 두고, 재시작이 발동하는 순간만 재시작 소리.
+        // 시작/취소는 무음, 발동 순간만 재시작 소리
         private static void PlaySound(QuickRestartSound sound) {
             if (sound == QuickRestartSound.Fire) SfxPlayer.Play(SfxKey.Restart);
         }

@@ -37,24 +37,24 @@ namespace LDY.Script.Editor {
 
         private const string CreditDataPath = "Assets/LDY/Data/CreditData.asset";
 
-        // 설정/크레딧 창의 콘텐츠 월드 위치 오프셋(창 중심 기준 -4~4가 바닥(-5.4)과 화면 위(5.4) 안에 들어온다).
+        // 창 중심 기준 -4~4가 바닥(-5.4)~화면 위(5.4) 안에 들어오는 값
         private const float PanelOffsetY = 0f;
 
         private const string ArtSetPath = TitleArtImporter.Folder + "/TitleArtSet.asset";
 
-        // room_background의 책상 윗면 선: 이미지 위에서부터의 픽셀.
+        // room_background 책상 윗면 선(이미지 위에서부터 px)
         private const float RoomDeskLinePx = 520f;
 
         private const float DeskTopY = -2.4f;
 
-        // 메인 카메라 높이의 절반. 방 배경(1280x720)이 16:9 화면에 정확히 맞는다.
+        // 방 배경(1280x720)이 16:9에 딱 맞는 값
         private const float RoomOrthoSize = 6.6f;
 
-        // 책상 쪽 오브젝트(모니터, 본체, 키보드, 마우스)만 배경 대비 줄여서 카메라 안에 여유 있게 들인다.
+        // 책상 쪽(모니터, 본체, 키보드, 마우스)만 축소해 카메라 안에 여유 확보
         private const float DeskScale = 0.85f;
 
-        // 발판 높이(화면 비율)를 이 점프 높이 기준으로 잡았다. 값을 바꾸면 아이콘 anchor도 다시 확인할 것.
-        // 점프 정점은 약 3.97유닛(임펄스 14, 0.15초 뒤 추가 중력 30). 바닥에서 올라가는 발판은 윗면이 3.5 이하여야 한다.
+        // 발판 높이(화면 비율)가 이 점프 높이 기준. 바꾸면 아이콘 anchor도 다시 확인할 것
+        // 점프 정점 약 3.97유닛(임펄스 14, 0.15초 후 추가 중력 30). 바닥에서 오르는 발판은 윗면 3.5 이하여야 함
         private const float PlayerJumpSpeed = 14f;
 
         private const float ContentX = 200f;
@@ -63,14 +63,14 @@ namespace LDY.Script.Editor {
         private const float ContentHeight = ContentOrthoSize * 2f;
         private const float FloorY = -ContentOrthoSize;
 
-        // 모니터 쿼드와 겹쳐야 하는 monitor_frame의 화면 구멍(이미지 왼쪽 위 기준 픽셀).
+        // monitor_frame 화면 구멍(좌상단 기준 px). 모니터 쿼드와 겹쳐야 함
         private static readonly Vector2 ExpectedHourglassSize = new(68f, 68f);
         private static readonly Rect MonitorHolePx = new(48f, 56f, 480f, 360f);
         private static readonly Vector2 MonitorCenter = new(-2f, 2f);
         private static readonly Vector2 MonitorQuadSize = new Vector2(8.8f, 6.6f) * DeskScale;
         private static readonly Vector2 TowerCenter = new(7.5f, -1f);
 
-        // TitleArtSet 필드 이름 -> 자동 연결에 쓰는 PNG 파일 이름
+        // 필드명 → 자동 연결용 PNG 파일명
         private static readonly (string field, string file)[] ArtSlots = {
             ("roomBackground", "room_background"), ("monitorFrame", "monitor_frame"), ("pcTower", "pc_tower"),
             ("fanLarge", "fan_large"), ("fanSmall", "fan_small"), ("keyboard", "keyboard"), ("mouse", "mouse"),
@@ -93,13 +93,13 @@ namespace LDY.Script.Editor {
 
         private int _ground;
 
-        // 책상 쪽 모든 도트가 같은 크기로 보이도록, 화면 구멍 1픽셀이 차지하는 월드 길이를 기준으로 삼는다.
+        // 책상 쪽 도트 크기 통일용 - 화면 구멍 1px의 월드 길이 기준
         private float _pixel;
         private int _playerLayer;
 
         private float _roomCenterY;
 
-        // 배경 1픽셀의 월드 길이. 카메라 높이 / 배경 높이(px)
+        // 카메라 높이 / 배경 높이(px)
         private float _roomPixel;
         private SettingsPanel _settingPanel;
         private Sprite _square;
@@ -124,7 +124,7 @@ namespace LDY.Script.Editor {
             _circle = EnsureSprite("Circle", 64, 64, FilterMode.Bilinear, TempShapes.Circle);
             var wallpaper = _art.screenWallpaper;
             var arrow = _art.playerCursor;
-            // 애니메이션 세트가 있으면 idle 첫 프레임을 초기 스프라이트로 쓴다. 이후에는 PlayerRenderer가 덮어쓴다.
+            // idle 첫 프레임을 초기 스프라이트로. 이후엔 PlayerRenderer가 덮어씀
             var animSet = AssetDatabase.LoadAssetAtPath<PlayerAnimSet>(PlayerAnimSetBuilder.CursorSetPath);
             var idleFrame = animSet != null ? animSet.FirstFrame(PlayerAnimId.Idle) : null;
             if (idleFrame != null)
@@ -136,7 +136,7 @@ namespace LDY.Script.Editor {
                 return;
 
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            // NewScene이 참조되지 않은 에셋을 언로드하므로 폰트는 씬을 만든 뒤에 찾는다.
+            // NewScene이 미참조 에셋을 언로드하니 폰트는 씬 생성 후에 로드
             _font = FindKoreanFont();
 
             var mainCam = CreateMainCamera();
@@ -203,7 +203,7 @@ namespace LDY.Script.Editor {
             WarnMissingGlyphs();
         }
 
-        // 시작 연출 단계가 쓰는 씬 오브젝트를 연결한다. 비어 있는 연결은 해당 단계만 건너뛴다.
+        // 빈 연결은 해당 단계만 스킵
         private void WireTransition(GameStartTransition transition, MonitorZoomRig zoom, MonitorScreenParts monitor,
             Camera contentCam) {
             SetFloat(zoom, "duration", 0.8f);
@@ -225,8 +225,8 @@ namespace LDY.Script.Editor {
                 Wire(transition, "startIconBounds", hit.GetComponent<Collider2D>());
         }
 
-        // 설정 에셋을 불러오거나 만들고, 비어 있는 슬롯을 Art/Title 폴더의 같은 이름 PNG로 채운다.
-        // 이미 연결된 슬롯은 건드리지 않으므로 셋업을 다시 실행해도 손으로 바꾼 연결이 유지된다.
+        // 빈 슬롯만 Art/Title 폴더의 동명 PNG로 채움
+        // 연결된 슬롯은 유지 - 셋업 재실행해도 손으로 바꾼 연결 보존
         private static TitleArtSet LoadArtSet() {
             TitleArtImporter.ReimportAll();
 
@@ -247,7 +247,7 @@ namespace LDY.Script.Editor {
                     missing.Add($"{field} ({file}.png)");
             }
 
-            // 로딩 모래시계는 에셋이 들어오기 전에는 임시 도형을 쓰므로 비어 있어도 셋업을 막지 않는다.
+            // 모래시계는 에셋 없을 땐 임시 도형이라 비어도 셋업 진행
             var hourglass = so.FindProperty("iconHourglass");
             if (hourglass.objectReferenceValue == null)
                 hourglass.objectReferenceValue = FindArtSprite("icon_hourglass");
@@ -271,7 +271,7 @@ namespace LDY.Script.Editor {
             return null;
         }
 
-        // 비어 있는 모래시계 프레임 슬롯만 hourglass_0..3으로 채운다. 못 찾아도 셋업은 계속되고(임시 도형 사용) 에러만 모아 낸다.
+        // 빈 프레임 슬롯만 hourglass_0..3으로. 못 찾아도 계속 진행(임시 도형), 에러만 모아서 출력
         private static void LinkHourglassFrames(SerializedObject so) {
             var frames = so.FindProperty("hourglassFrames");
             if (frames.arraySize < TitleArtSet.HourglassFrameCount)
@@ -322,7 +322,7 @@ namespace LDY.Script.Editor {
             go.AddComponent<AudioListener>();
             cam.orthographic = true;
             cam.orthographicSize = RoomOrthoSize;
-            // 카메라를 배경 중심에 둔다. 16:9가 아니면 DeskCameraFit이 런타임에 크기를 다시 맞춘다.
+            // 16:9가 아니면 DeskCameraFit이 런타임에 재조정
             cam.transform.position = new Vector3(0f, _roomCenterY, -10f);
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.08f, 0.07f, 0.07f);
@@ -348,7 +348,7 @@ namespace LDY.Script.Editor {
             Camera contentCam) {
             var desk = new GameObject("Desk").transform;
 
-            // 책상 윗면 선(이미지 위에서 520px)이 DeskTopY에 오도록 배경 높이를 맞춘다.
+            // 책상 윗면 선(이미지 위에서 520px)이 DeskTopY에 오도록 배경 높이 맞춤
             PlaceSprite("RoomBackground", desk, _art.roomBackground, new Vector2(0f, _roomCenterY), -20, _roomPixel);
 
             var quad = new GameObject("MonitorScreen") { layer = _desk };
@@ -362,7 +362,7 @@ namespace LDY.Script.Editor {
             meshRenderer.shadowCastingMode = ShadowCastingMode.Off;
             meshRenderer.receiveShadows = false;
 
-            // 프레임의 화면 구멍 중심이 쿼드 중심에 오도록 프레임을 놓는다. 쿼드보다 앞(order 3)에 그린다.
+            // 프레임 화면 구멍 중심 = 쿼드 중심. 쿼드보다 앞(order 3)
             var frame = _art.monitorFrame;
             var holeFromImageCenter = new Vector2(
                 MonitorHolePx.center.x - frame.rect.width * 0.5f,
@@ -370,7 +370,7 @@ namespace LDY.Script.Editor {
             var frameRenderer = PlaceSprite("MonitorFrame", desk, frame, MonitorCenter - holeFromImageCenter, 3);
             var frameBottom = frameRenderer.transform.position.y - frame.rect.height * 0.5f * _pixel;
 
-            // 받침대는 기존 임시 도형을 쓰되 프레임 바로 아래에 보이도록 위치를 잡는다.
+            // 받침대는 기존 임시 도형 재사용, 프레임 바로 아래에 보이게
             const float tuck = 0.1f;
             Block("MonitorStand", desk, new Vector2(MonitorCenter.x, frameBottom - 0.35f * DeskScale + tuck),
                 new Vector2(4f, 0.7f) * DeskScale,
@@ -402,7 +402,7 @@ namespace LDY.Script.Editor {
                 { Quad = quad.transform, Space = space, Pointer = pointer, Screen = screen, Crt = driver };
         }
 
-        // 키보드는 기존 X 위치에 두고, 윗면이 받침대 바닥 바로 아래에 오게 한다.
+        // 기존 X 유지, 윗면이 받침대 바닥 바로 아래
         private void CreateKeyboard(Transform desk, float baseBottom) {
             var keyboard = _art.keyboard;
             var y = baseBottom - 0.15f - keyboard.rect.height * 0.5f * _pixel;
@@ -417,11 +417,11 @@ namespace LDY.Script.Editor {
             var tower = _art.pcTower;
             PlaceSprite("Body", root.transform, tower, Vector2.zero, 0);
 
-            // 팬 중심은 본체 이미지(256x512) 기준 픽셀 좌표
+            // 본체 이미지(256x512) 기준 px
             CreateFan("CaseFan", root.transform, clock, _art.fanLarge, TowerPx(tower, 128f, 232f), 540f);
             CreateFan("GpuFan", root.transform, clock, _art.fanSmall, TowerPx(tower, 128f, 408f), 760f);
 
-            // 본체 그림에 그려진 전원/디스크 LED(16x16px) 위에 점멸용 원을 겹친다.
+            // 본체 그림의 전원/디스크 LED(16x16px) 위에 점멸 원 겹침
             var ledSize = 16f * _pixel;
             CreateLed("PowerLed", root.transform, clock, TowerPx(tower, 56f, 96f), ledSize, Color.green,
                 new Color(0.05f, 0.2f, 0.05f), true);
@@ -431,12 +431,12 @@ namespace LDY.Script.Editor {
             root.AddComponent<AudioSource>().playOnAwake = false;
         }
 
-        // 이미지 왼쪽 위 기준 픽셀 -> 이미지 중심 기준 로컬 좌표(월드 길이)
+        // 좌상단 기준 px → 중심 기준 로컬(월드 길이)
         private Vector2 TowerPx(Sprite sprite, float px, float py) {
             return new Vector2(px - sprite.rect.width * 0.5f, sprite.rect.height * 0.5f - py) * _pixel;
         }
 
-        // 팬 스프라이트의 중심이 회전 중심이므로 오브젝트를 그대로 돌리면 본체 이미지의 지정 좌표를 축으로 돈다.
+        // 팬 스프라이트 중심이 회전축이라 그냥 돌리면 본체 이미지의 지정 좌표 기준으로 돎
         private void CreateFan(string name, Transform parent, TitleClock clock, Sprite sprite, Vector2 pos,
             float speed) {
             var fan = PlaceSprite(name, parent, sprite, pos, 1);
@@ -456,8 +456,8 @@ namespace LDY.Script.Editor {
             SetBool(blinker, "steady", steady);
         }
 
-        // 마우스 기준점: 가로는 키보드 오른쪽 끝과 본체 왼쪽 끝의 중앙, 세로는 책상 윗면 선과 화면 아래 끝의 중간.
-        // 둘 다 Renderer bounds와 카메라 값에서 계산하므로 배치가 바뀌어도 따라간다.
+        // 가로: 키보드 오른쪽 끝~본체 왼쪽 끝 중앙, 세로: 책상 윗면 선~화면 하단 중간
+        // Renderer bounds·카메라 값으로 계산해서 배치 바뀌어도 따라감
         private void CreateDeskMouse(TitleClock clock, Transform player) {
             var desk = GameObject.Find("Desk").transform;
             var keyboard = desk.Find("Keyboard").GetComponent<SpriteRenderer>();
@@ -473,7 +473,7 @@ namespace LDY.Script.Editor {
             Wire(follower, "rightObstacle", tower);
         }
 
-        // 스프라이트 PPU와 상관없이 원본 1픽셀이 _pixel 월드 길이가 되도록 스케일을 정한다.
+        // PPU와 무관하게 원본 1px = _pixel 월드 길이가 되도록 스케일 결정
         private SpriteRenderer PlaceSprite(string name, Transform parent, Sprite sprite, Vector2 localPosition,
             int order,
             float pixel = 0f) {
@@ -585,7 +585,7 @@ namespace LDY.Script.Editor {
             return action;
         }
 
-        // 창 내용은 처음 열 때 코드가 만든다(WindowPanel). 여기서는 위치와 에셋 슬롯만 연결하고 꺼 둔다.
+        // 창 내용은 첫 열기 때 WindowPanel이 생성. 여기선 위치·슬롯만 연결하고 꺼 둠
         private T CreateWindowPanel<T>(Transform content, string name) where T : WindowPanel {
             var root = new GameObject(name);
             root.transform.SetParent(content, false);
@@ -596,9 +596,9 @@ namespace LDY.Script.Editor {
             return panel;
         }
 
-        // 씬을 저장하기 직전에 에셋 슬롯을 연결하고, 실제로 들어갔는지 다시 읽어 확인한다.
+        // 저장 직전 연결 후 다시 읽어서 실제 반영됐는지 확인
         private void WireWindowAssets(WindowPanel panel) {
-            // NewScene이 참조되지 않은 에셋을 언로드해 처음 불러온 _art가 죽어 있을 수 있으므로 다시 불러온다.
+            // NewScene 언로드로 처음 로드한 _art가 죽어 있을 수 있어서 재로드
             _art = AssetDatabase.LoadAssetAtPath<TitleArtSet>(ArtSetPath);
             var so = new SerializedObject(panel);
             so.FindProperty("art").objectReferenceValue = _art;
@@ -611,7 +611,7 @@ namespace LDY.Script.Editor {
                     $"[Title] {panel.name}: TitleArtSet 연결에 실패했습니다 (_art={(_art == null ? "null" : _art.name)}).");
         }
 
-        // 크레딧 목록은 에셋으로 분리되어 있다. 이미 있으면 손으로 고친 내용을 그대로 둔다.
+        // 기존 크레딧 에셋은 손으로 고친 내용 유지
         private static CreditData LoadOrCreateCreditData() {
             var existing = AssetDatabase.LoadAssetAtPath<CreditData>(CreditDataPath);
             if (existing != null)
@@ -630,8 +630,8 @@ namespace LDY.Script.Editor {
             return data;
         }
 
-        // 아이콘 루트 아래에 발판(Platform: 콜라이더, Tile, Symbol), 판정 영역, 이름 라벨을 만든다.
-        // 크기와 내용은 MenuIconVisual이 정하므로 여기서는 구조만 만든다. 액션은 호출 측에서 붙인다.
+        // 아이콘 루트 아래 발판(Platform: 콜라이더, Tile, Symbol)·판정 영역·이름 라벨 생성
+        // 크기·내용은 MenuIconVisual 담당, 여긴 구조만. 액션은 호출부에서
         private GameObject CreateIcon(Transform parent, string name, bool labelInside, bool usableWhileBlocked) {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
@@ -668,7 +668,7 @@ namespace LDY.Script.Editor {
             return root;
         }
 
-        // 빌드에 포함되지 않도록 EditorOnly 태그를 단 별도 오브젝트에 둔다.
+        // 빌드 제외용 EditorOnly 별도 오브젝트
         private static void CreateProbe(GameObject player) {
             var go = new GameObject("TitleProbe") { tag = "EditorOnly" };
             Wire(go.AddComponent<TitleClickProbe>(), "alt", player.GetComponent<AltModeController>());
@@ -715,7 +715,7 @@ namespace LDY.Script.Editor {
             return prefab;
         }
 
-        // 튜닝 에셋이 없을 때만 타이틀 발판 배치 기준 값으로 만든다.
+        // 튜닝 에셋 없을 때만 발판 배치 기준값으로 생성
         private TitlePlayerTuning EnsureTuning() {
             var tuning = TitlePlayerAssembler.LoadOrCreateTuning(out var created);
             if (!created) return tuning;
@@ -728,14 +728,14 @@ namespace LDY.Script.Editor {
             return tuning;
         }
 
-        // 예전(JJB 컴포넌트) AltPlayer 변환기는 변환이 끝나 삭제했다(2026-11-25). 혹시 남아 있으면 알리기만 한다.
+        // 구 AltPlayer(JJB 컴포넌트) 변환기는 2026-11-25 삭제. 남은 게 있으면 알림만
         private static void WarnIfLegacyPlayer() {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             if (prefab != null && prefab.GetComponent<TitlePlayerMotor>() == null)
                 Debug.LogWarning($"[Title] {PrefabPath}에 TitlePlayerMotor가 없다. 타이틀 전용 플레이어 구성을 확인한다", prefab);
         }
 
-        // 플레이어 애니메이션 컴포넌트를 붙이고 PlayerAnimSet을 연결한다. 이미 만들어진 프리팹에도 적용된다.
+        // 이미 만든 프리팹에도 적용됨
         private static void ApplyPlayerAnimation() {
             var animSet = AssetDatabase.LoadAssetAtPath<PlayerAnimSet>(PlayerAnimSetBuilder.CursorSetPath);
             if (animSet == null)
@@ -755,7 +755,7 @@ namespace LDY.Script.Editor {
             PrefabUtility.UnloadPrefabContents(root);
         }
 
-        // 발판 배치 기준 점프 속도로 맞춘다. Sync Title Tuning From JJB 뒤에 이 셋업을 돌리면 이 값으로 돌아온다.
+        // Sync Title Tuning From JJB 이후에 이 셋업을 돌리면 이 값으로 되돌아가니 주의
         private static void ApplyJumpTuning() {
             var tuning = AssetDatabase.LoadAssetAtPath<TitlePlayerTuning>(TitlePlayerAssembler.TuningPath);
             if (tuning == null || Mathf.Approximately(tuning.jumpSpeed, PlayerJumpSpeed)) return;
@@ -801,7 +801,7 @@ namespace LDY.Script.Editor {
             return false;
         }
 
-        // 라벨에 쓰는 글자가 폰트에 없으면 깨져 보이므로 셋업 때 어떤 글자가 문제인지 알려준다.
+        // 폰트에 없는 글자는 깨져 보여서 셋업 때 미리 경고
         private void WarnMissingGlyphs() {
             var font = _font != null ? _font : TMP_Settings.defaultFontAsset;
             var settings = Object.FindFirstObjectByType<TitleVisualSettings>();

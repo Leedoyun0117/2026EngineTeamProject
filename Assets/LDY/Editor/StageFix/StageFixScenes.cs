@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.StageFixTools {
-    // 씬 열기·닫기 도우미. 메뉴는 씬을 저장하지 않는다(적용 뒤 사용자가 저장).
+    // 메뉴는 씬 저장 안 함(적용 후 사용자가 저장)
     internal static class StageFixScenes {
         public const string Stage14 = "Assets/LDY/Scenes/Imported/Stage1-4.unity";
         public const string Stage15 = "Assets/LDY/Scenes/Imported/Stage1-5_1-5.unity";
@@ -31,7 +31,7 @@ namespace LDY.StageFixTools {
                 EditorSceneManager.CloseScene(scene, true);
         }
 
-        // 파일 안에 가이드가 들어 있는 스테이지 씬 경로(씬을 열지 않고 걸러 낸다).
+        // 씬을 열지 않고 파일 내용에 guid가 있는지로 필터링
         public static List<string> ScenesContaining(string guid) {
             var result = new List<string>();
             foreach (var file in Directory.GetFiles(ImportedFolder, "*.unity")) {

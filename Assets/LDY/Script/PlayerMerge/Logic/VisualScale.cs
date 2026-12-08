@@ -11,7 +11,7 @@ namespace LDY.PlayerMerge {
         public bool UsedDefault { get; }
     }
 
-    // 비주얼 자식 배율로 다른 PPU의 그림을 기준 그림과 같은 월드 크기로 맞춘다.
+    // PPU 다른 그림을 비주얼 자식 배율로 기준 그림과 같은 월드 크기에 맞춤
     public static class VisualScale {
         public const float HeightTolerance = 0.0001f;
 

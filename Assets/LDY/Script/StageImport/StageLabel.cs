@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.StageImport {
-    // 임시 블록·영역 이름표. Scene 뷰 기즈모로만 그려 Game 뷰에는 나오지 않고, EditorOnly 태그 오브젝트에 붙어 빌드에서 빠진다.
+    // Scene 뷰 기즈모로만 그려서 Game 뷰엔 안 나옴. EditorOnly 태그 오브젝트라 빌드 제외
     public sealed class StageLabel : MonoBehaviour {
         [SerializeField] private string text;
 

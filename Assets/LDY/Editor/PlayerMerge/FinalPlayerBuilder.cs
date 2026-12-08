@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // LDY/Player/Merge/1. Build Final Player. A·B·C는 읽기만 하고, 새 최종본과 PlayerCopy Variant만 저장한다.
+    // A·B·C는 읽기만, 새 최종본과 PlayerCopy Variant만 저장
     internal static class FinalPlayerBuilder {
         private const string Title = "[PlayerMerge] 1. Build Final Player";
         private const string SpritePath = PlayerParts.Visual + "/GripPivot/Sprite";

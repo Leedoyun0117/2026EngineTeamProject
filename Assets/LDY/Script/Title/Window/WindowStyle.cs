@@ -109,7 +109,7 @@ namespace LDY.Script {
         // zoneHeight: 구역은 발판 윗면 -ZoneBelow ~ +zoneHeight-ZoneBelow
         // 틈이 없으려면 행 간격 - ZoneBelow 이상, 위 행 발바닥(간격 + 0.02)이 아래 행 구역에 안 들어가려면
         // zoneHeight - ZoneBelow < 행 간격. 위 행 버튼 구역이 좁으면 아래 행 위젯이 대신 선택됨
-        // 이해가 잘 안 될수도 있는데, UI에 따라 점프 거리를 바꾼다는 뜻 입니다.
+        // 요약: UI 행 간격에 맞춰 점프 거리를 바꾼다는 뜻
         private WindowLayout(float rowSpacing, float zoneHeight) {
             RowSpacing = rowSpacing;
             ZoneHeight = zoneHeight;

@@ -3,11 +3,11 @@ using LDY.StageFix.Core;
 using UnityEngine;
 
 namespace LDY.StageFix {
-    // 움직이는 발판(MovingPlatformV/H)이 지형에 맞춰 왕복하게 한다.
-    // MovingBlockMotor는 한 구간을 끝내도 방향을 바꾸지 않아 지형이 없으면 끝없이 간다. 팀원 코드는 고치지 않고,
-    // 정해 둔 범위 끝에 닿으면 모터의 ReverseDirection()을 불러 방향을 바꾼다. 범위는 메뉴가 지형에서 계산해 넣는다.
-    // 범위 밖이 아니어도 모터가 고체(다른 발판·상자 제외)에 막히면 닿기 직전에 방향을 바꾼다.
-    // 일시정지로 멈췄다 풀릴 때는 모터가 같은 방향·같은 위치에서 이어가므로 여기서 건드리지 않는다.
+    // 움직이는 발판(MovingPlatformV/H)을 지형에 맞춰 왕복시킴
+    // MovingBlockMotor는 구간이 끝나도 방향을 안 바꿔서 지형 없으면 끝없이 감. 팀원 코드는 수정 안 하고,
+    // 범위 끝에 닿으면 모터 ReverseDirection() 호출. 범위는 메뉴가 지형에서 계산해 넣음
+    // 범위 안이어도 고체(다른 발판·상자 제외)에 막히면 닿기 직전에 반전
+    // 일시정지 해제 시엔 모터가 같은 방향·위치에서 이어가서 여기선 손대지 않음
     [RequireComponent(typeof(MovingBlockMotor))]
     public sealed class PlatformRangeLimiter : MonoBehaviour {
         [SerializeField] private bool vertical = true;
@@ -65,7 +65,7 @@ namespace LDY.StageFix {
             if (obstacle == null)
                 return;
 
-            // 다른 발판은 MovingBlock이, 상자는 밀어 보다가 MovingBlock이 처리한다.
+            // 다른 발판은 MovingBlock이, 상자는 밀어 본 뒤 MovingBlock이 처리
             if (obstacle.GetComponentInParent<MovingBlock>() != null || obstacle.GetComponentInParent<PushableBlock>() != null)
                 return;
 

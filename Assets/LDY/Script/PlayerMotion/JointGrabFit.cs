@@ -2,15 +2,15 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.PlayerMotion {
-    // 드래그 관절(FixedJoint2D)이 새 상자에 연결된 직후, 물리 스텝 전에 anchor를 "연결 순간의 상대 위치"로 맞춘다.
-    // 태영 DragSkill_HTY는 connectedBody만 넣고 켜며, 관절은 autoConfigureConnectedAnchor(켜짐)에 맡긴다.
-    // 자동 계산이 연결 순간의 위치를 못 잡으면 관절이 상자를 기준점(플레이어 원점)으로 끌어당기고,
-    // 관절은 둘 사이 충돌을 끄므로(enableCollision 0) 상자가 플레이어에 파고든다. 여기서는 자동 계산을 끄고
-    // anchor = 플레이어 기준 상자 중심, connectedAnchor = 상자 원점으로 직접 넣어 지금 거리를 그대로 붙든다.
-    // 잡을 때 이미 콜라이더가 겹쳐 있으면 겹침만큼 상자를 밀어낸 자리(맞닿은 위치)를 목표로 삼는다.
-    // 놓으면 자동 계산 설정을 원래대로 돌린다. 관절은 플레이어(태영) 컴포넌트라 실행 중 값만 바꾼다.
+    // 드래그 관절(FixedJoint2D)이 새 상자에 연결된 직후, 물리 스텝 전에 anchor를 연결 순간의 상대 위치로 고정
+    // 태영 DragSkill_HTY는 connectedBody만 넣고 켜서 autoConfigureConnectedAnchor(켜짐)에 맡김
+    // 자동 계산이 연결 순간 위치를 못 잡으면 관절이 상자를 기준점(플레이어 원점)으로 끌어당기고,
+    // 관절은 둘 사이 충돌을 꺼서(enableCollision 0) 상자가 플레이어에 파고듦 → 자동 계산 끄고
+    // anchor = 플레이어 기준 상자 중심, connectedAnchor = 상자 원점으로 직접 넣어 현재 거리 유지
+    // 잡을 때 이미 겹쳐 있으면 겹침만큼 밀어낸 자리(맞닿은 위치)를 목표로
+    // 놓으면 자동 계산 설정 복구. 관절은 태영 컴포넌트라 실행 중 값만 바꿈(프리팹 수정 없음)
     public sealed class JointGrabFit {
-        // 이보다 깊게 겹쳐 있을 때만 밀어낸다(접촉 여유 안의 미세한 겹침은 무시).
+        // 접촉 여유 안의 미세한 겹침은 무시
         public const float OverlapTolerance = 0.001f;
 
         private readonly List<Collider2D> _a = new List<Collider2D>();
@@ -21,19 +21,18 @@ namespace LDY.PlayerMotion {
         private bool _touched;
         private bool _savedAuto;
 
-        // 연결 순간 상대 위치 유지(anchor 직접 지정).
         public bool KeepOffset = true;
 
-        // 잡을 때 콜라이더가 겹쳐 있으면 맞닿은 위치로 밀어낸다(KeepOffset이 켜져 있을 때만).
+        // KeepOffset 켜져 있을 때만
         public bool ResolveOverlap = true;
 
-        // 떨어진 채 잡아도 맞닿은 위치까지 당겨 붙인다. 상자가 순간이동하므로 기본은 끔.
+        // 떨어진 채 잡아도 맞닿은 위치까지 당김. 상자가 순간이동해서 기본 꺼짐
         public bool SnapToContact;
 
         public Report Last { get; private set; }
         public Rigidbody2D Box => _box;
 
-        // 물리 스텝 전에 매번 부른다. 새 연결을 처음 본 스텝에만 맞춘다.
+        // 매 물리 스텝 전 호출. 새 연결을 처음 본 스텝에만 맞춤
         public void Track(FixedJoint2D joint) {
             var box = joint != null && joint.enabled ? joint.connectedBody : null;
             if (box == null || !KeepOffset) {
@@ -51,7 +50,7 @@ namespace LDY.PlayerMotion {
             Last = Fit(joint, box);
         }
 
-        // 자동 계산 설정을 원래대로 돌린다(놓았을 때, 보정을 껐을 때).
+        // 놓았을 때, 보정을 껐을 때
         public void Restore() {
             if (_touched && _joint != null)
                 _joint.autoConfigureConnectedAnchor = _savedAuto;
@@ -79,7 +78,7 @@ namespace LDY.PlayerMotion {
             if (gap) {
                 var overlapped = distance.isOverlapped && distance.distance < -OverlapTolerance;
                 var apart = !distance.isOverlapped && distance.distance > OverlapTolerance;
-                // B(상자)를 pointA - pointB만큼 옮기면 두 콜라이더가 맞닿는다(겹침이면 밀어내고, 떨어졌으면 당긴다).
+                // B(상자)를 pointA - pointB만큼 옮기면 맞닿음(겹침이면 밀어내고, 떨어졌으면 당김)
                 if ((overlapped && ResolveOverlap) || (apart && SnapToContact))
                     shift = distance.pointA - distance.pointB;
             }
@@ -98,7 +97,7 @@ namespace LDY.PlayerMotion {
             return r;
         }
 
-        // 관절이 맞추려는 두 점(플레이어 쪽 anchor, 상자 쪽 connectedAnchor)의 월드 거리. 0이면 지금 위치를 그대로 붙든다.
+        // 플레이어 쪽 anchor ↔ 상자 쪽 connectedAnchor 월드 거리. 0이면 현재 위치 그대로 유지
         public static float AnchorError(FixedJoint2D joint, Rigidbody2D box) {
             var player = joint != null ? joint.attachedRigidbody : null;
             if (player == null || box == null)
@@ -108,7 +107,7 @@ namespace LDY.PlayerMotion {
             return Vector2.Distance(a, b);
         }
 
-        // 두 몸의 실제(트리거 아닌) 콜라이더 사이 가장 가까운 거리. 음수면 겹침. A = 플레이어, B = 상자.
+        // 트리거 제외. 음수면 겹침. A = 플레이어, B = 상자
         public bool Closest(Rigidbody2D player, Rigidbody2D box, out ColliderDistance2D best) {
             best = default;
             if (player == null || box == null)
@@ -136,7 +135,7 @@ namespace LDY.PlayerMotion {
             return found;
         }
 
-        // 관절 anchor는 몸 transform의 로컬 좌표(크기 포함). GetPoint는 위치·회전만 되돌리므로 크기로 나눈다.
+        // 관절 anchor는 크기 포함 로컬 좌표인데 GetPoint는 위치·회전만 되돌려서 크기로 나눔
         private static Vector2 BodyLocal(Rigidbody2D body, Vector2 world) {
             var local = body.GetPoint(world);
             var s = body.transform.lossyScale;
@@ -156,10 +155,10 @@ namespace LDY.PlayerMotion {
             public bool AutoConfigure;
             public Vector2 AnchorBefore;
             public Vector2 ConnectedAnchorBefore;
-            public float AutoError;        // 태영 설정(자동 계산) 그대로였다면 관절이 메우려 했을 거리
-            public Vector2 CenterOffset;   // 잡기 직전 상자 중심 - 플레이어 원점
-            public float Gap;              // 잡기 직전 콜라이더 사이 거리(음수 = 겹침)
-            public Vector2 Shift;          // 겹침 풀기/붙이기로 옮긴 목표
+            public float AutoError; // 태영 설정(자동 계산)이었다면 관절이 메우려 했을 거리
+            public Vector2 CenterOffset; // 잡기 직전 상자 중심 - 플레이어 원점
+            public float Gap; // 잡기 직전 콜라이더 간 거리(음수 = 겹침)
+            public Vector2 Shift; // 겹침 풀기/붙이기로 옮긴 목표
             public Vector2 AnchorAfter;
             public Vector2 ConnectedAnchorAfter;
         }

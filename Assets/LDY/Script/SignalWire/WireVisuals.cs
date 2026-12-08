@@ -2,7 +2,7 @@ using LDY.Flow;
 using UnityEngine;
 
 namespace LDY.SignalWire {
-    // FlowSettings에서 읽은 색·정렬 설정. 설정이 없으면 코드 기본값.
+    // 설정 없으면 코드 기본값
     internal readonly struct WireVisuals {
         public readonly Color[] Lits;
         public readonly Color[] Terrain;
@@ -39,10 +39,10 @@ namespace LDY.SignalWire {
 
         public Color LitFor(int index) => Lits[((index % Lits.Length) + Lits.Length) % Lits.Length];
 
-        // 월드 번호(1부터)의 지형 색. 범위를 벗어나면 가장 가까운 것.
+        // 범위 밖이면 가장 가까운 값
         public Color TerrainOf(int world) => Terrain[Mathf.Clamp(world - 1, 0, Terrain.Length - 1)];
 
-        // 새긴 홈 색(지형보다 어둡게)과 아래·오른쪽 밝은 테두리 색.
+        // 홈 색은 지형보다 어둡게 + 아래·오른쪽 밝은 테두리
         public static Color Groove(Color terrain) => new Color(terrain.r * 0.55f, terrain.g * 0.55f, terrain.b * 0.55f, 1f);
         public static Color Edge(Color terrain) => new Color(Mathf.Min(1f, terrain.r * 1.3f), Mathf.Min(1f, terrain.g * 1.3f), Mathf.Min(1f, terrain.b * 1.3f), 1f);
         public static Color Brighter(Color c, float t) => Color.Lerp(c, Color.white, t);

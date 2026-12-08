@@ -4,11 +4,11 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Script.Editor {
-    // 프리팹이 없을 때만 한 번 만든다. 이미 있으면 손으로 고친 값을 지키려고 절대 덮어쓰지 않는다.
+    // 최초 1회만 생성. 손으로 고친 값 보호 때문에 기존 프리팹은 절대 덮어쓰지 않음
     public static class LoadingOverlayPrefabBuilder {
         public const string PrefabPath = "Assets/LDY/Prefab/LoadingOverlay.prefab";
 
-        // 원본이 68x68이라 2배 = 136
+        // 원본 68x68의 2배
         private const float HourglassSize = 136f;
         private const float LabelHeight = 48f;
         private const float GroupSpacing = 24f;

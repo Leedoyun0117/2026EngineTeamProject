@@ -2,7 +2,7 @@ using LDY.Death;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 런타임에 붙는 PlayerDeath가 읽는 설정. LDY/Death/Build Death Settings 메뉴로 만든다.
+    // LDY/Death/Build Death Settings 메뉴로 생성
     public sealed class PlayerDeathSettings : ScriptableObject {
         public const string ResourcePath = "LDY/PlayerDeathSettings";
         public const float DefaultRestartDelay = 0.3f;

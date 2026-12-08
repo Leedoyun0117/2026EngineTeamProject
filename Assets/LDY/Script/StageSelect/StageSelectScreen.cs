@@ -6,7 +6,7 @@ using LDY.KeyGuide;
 using UnityEngine;
 
 namespace LDY.StageSelect {
-    // 뷰와 모델을 잇는 진입점. 상태 판정은 모델(=Core)에서 받고 여기서는 이벤트만 연결한다.
+    // 상태 판정은 모델(=Core), 여기선 이벤트 연결만
     public sealed class StageSelectScreen : MonoBehaviour {
         [SerializeField] private TitleBarView titleBar;
         [SerializeField] private AddressBarView addressBar;
@@ -56,7 +56,7 @@ namespace LDY.StageSelect {
             Subscribe();
             Render();
             if (_flow.TryTakeLoadFailure(out var failedId)) ShowFileNotFound(failedId);
-            KeyGuideOverlay.ShowFirstRunIfNeeded(); // 처음 실행이면 들어오는 연출이 끝난 뒤 뜬다
+            KeyGuideOverlay.ShowFirstRunIfNeeded(); // 첫 실행이면 진입 연출 끝난 뒤 표시
         }
 
         private void OnDestroy() {
@@ -79,7 +79,7 @@ namespace LDY.StageSelect {
                 _model.MoveSelection(step);
                 Render();
             };
-            // 키 가이드가 열려 있거나 방금 닫힌 프레임이면 Enter/ESC는 가이드 몫이다(뒤의 설정창·대화상자를 같이 닫지 않게)
+            // 가이드가 열려 있거나 방금 닫힌 프레임이면 Enter/ESC는 가이드 몫(뒤의 설정창·대화상자 동시 닫힘 방지)
             input.Executed += () => {
                 if (KeyGuideOverlay.BlocksInput) return;
                 if (SettingsOpen) settings.Close();
@@ -151,7 +151,7 @@ namespace LDY.StageSelect {
             }
         }
 
-        // 준비 안 된 파일을 실행했거나, 들어가려던 스테이지를 열지 못하고 돌아왔을 때.
+        // 준비 안 된 파일 실행, 또는 스테이지 진입 실패 후 복귀 시
         private void ShowFileNotFound(string id) {
             var entry = _flow.Catalog.Find(id);
             var fileName = entry != null ? entry.fileName : id;
@@ -173,7 +173,7 @@ namespace LDY.StageSelect {
             else dialog.Show(StageSelectText.SettingsFile, StageSelectText.SettingsMissing, _flow.Skin.iconError);
         }
 
-        // 설정.ini 창의 "조작 가이드" 버튼. 설정 창은 열어 둔 채 위에 띄우고, 가이드를 닫으면 설정 창으로 돌아온다.
+        // 설정 창은 열어 둔 채 위에 띄우고, 가이드 닫으면 설정 창으로 복귀
         private void OpenKeyGuide() {
             if (dialog.IsOpen || KeyGuideOverlay.BlocksInput) return;
             KeyGuideOverlay.OpenReview();

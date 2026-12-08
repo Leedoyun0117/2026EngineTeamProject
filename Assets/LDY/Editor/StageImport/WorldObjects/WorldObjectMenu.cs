@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 월드 오브젝트 메뉴(모든 종류) + 종류를 골라 실행하는 창. 수동 실행 전용.
+    // 전체 종류 메뉴 + 종류 선택 창. 수동 실행 전용
     internal static class WorldObjectMenu {
         private const string Root = "LDY/Objects/";
 

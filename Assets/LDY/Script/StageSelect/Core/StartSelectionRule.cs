@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using LDY.Flow.Core;
 
 namespace LDY.StageSelect.Core {
-    // 선택 화면에 들어왔을 때 처음 선택되는 파일.
-    // 방금 클리어로 열린 다음 파일 → 방금 클리어한 파일 → 가장 앞의 미완료(열림) 파일 → 숨기지 않은 첫 파일. 비어 있으면 -1.
+    // 선택 화면 진입 시 첫 선택 파일
+    // 방금 클리어로 열린 다음 파일 → 방금 클리어한 파일 → 가장 앞 미완료(열림) → 숨기지 않은 첫 파일. 없으면 -1
     public static class StartSelectionRule {
         public static int Pick(IReadOnlyList<string> ids, IReadOnlyList<StageStatus> statuses, string justClearedId) {
             if (ids.Count == 0) return -1;

@@ -7,15 +7,15 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // aseprite 임포터가 만든 스프라이트(Frame_N)를 태그 표대로 나눠 PlayerAnimSet에 담는다.
-    // 예전 Pink/V2 세트 메뉴는 2026-11-25에 삭제했다(지금 프리팹·씬은 Cursor 세트만 쓴다).
+    // 임포터가 만든 Frame_N 스프라이트를 태그 표대로 나눠 PlayerAnimSet에 담음
+    // 구 Pink/V2 세트 메뉴는 2026-11-25 삭제(현재 프리팹·씬은 Cursor 세트만 사용)
     public static class PlayerAnimSetBuilder {
         public const string CursorSetPath = "Assets/LDY/Data/PlayerAnimSet_Cursor.asset";
 
         // idle의 110ms 눈 깜빡임 프레임(전체 인덱스 2)
         private const int CursorAltFrame = 2;
 
-        // 기존 aseprite 임포트 설정(Pixels Per Unit 100)과 같다.
+        // 기존 aseprite 임포트 설정(PPU 100)과 맞춤
         private const float DefaultPpu = 100f;
 
         private static readonly Regex FrameName = new(@"^Frame_(\d+)$");
@@ -62,7 +62,7 @@ namespace LDY.Script {
             }
 
             set.Clips = entries.ToArray();
-            // 인스펙터에서 바꾼 값을 덮어쓰지 않도록 비어 있을 때만 idle의 눈 깜빡임 프레임으로 채운다.
+            // 인스펙터 수정값 보호 - 비었을 때만 눈 깜빡임 프레임으로 채움
             if (set.AltSprite == null)
                 set.AltSprite = frames[source.AltFrame];
             EditorUtility.SetDirty(set);
@@ -79,7 +79,7 @@ namespace LDY.Script {
             return false;
         }
 
-        // 파일의 태그 범위와 임포터가 만든 스프라이트 번호가 어긋나면 어떤 태그가 어긋났는지 출력하고 중단한다.
+        // 태그 범위와 스프라이트 번호가 어긋나면 해당 태그 출력 후 중단
         private static bool TryValidateTags(Source source, AsepriteTagInfo info, Sprite[] frames) {
             var present = new bool[frames.Length];
             for (var i = 0; i < frames.Length; i++)
@@ -90,7 +90,7 @@ namespace LDY.Script {
             foreach (var spec in source.Specs)
                 (spec.Optional ? optional : names).Add(spec.Name);
 
-            // 쓰지 않는 태그(push 등)는 파일에 있어도 오류가 아니다. 없어도 경고하지 않도록 MissingOptional에는 넣지 않는다.
+            // 안 쓰는 태그(push 등)는 있어도 오류 아님. 없어도 경고 안 나게 MissingOptional엔 안 넣음
             var allowed = new List<string>(optional);
             allowed.AddRange(CursorTagSpecs.Ignored);
             var errors = TagRangeValidator.Validate(info, present, names, allowed);
@@ -106,7 +106,7 @@ namespace LDY.Script {
             return false;
         }
 
-        // 프레임 이름/개수/순서 또는 임포트 설정이 어긋나면 에러를 내고 중단한다.
+        // 프레임 이름·개수·순서나 임포트 설정이 어긋나면 에러 후 중단
         private static bool TryCollectFrames(Source source, out Sprite[] frames) {
             frames = new Sprite[source.FrameCount];
             var errors = new List<string>();
@@ -178,7 +178,7 @@ namespace LDY.Script {
                 Specs = specs;
             }
 
-            // 태그 범위와 프레임 시간을 파일에서 읽은 값으로 채운 복사본. 범위 검증은 따로 한다.
+            // 태그 범위·프레임 시간을 파일 값으로 채운 복사본. 범위 검증은 별도
             public Source WithFile(AsepriteTagInfo info) {
                 var tags = new List<Tag>();
                 foreach (var spec in Specs)

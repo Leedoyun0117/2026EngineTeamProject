@@ -1,5 +1,5 @@
 namespace LDY.PlayerMerge {
-    // 씬 인스턴스를 최종본으로 바꿀 때 옮기는 오버라이드는 루트의 위치·회전·이름뿐이다. 나머지는 보고만 한다.
+    // 최종본 교체 시 옮기는 오버라이드는 루트 위치·회전·이름만. 나머지는 보고만
     public static class SwapOverrideRule {
         private static readonly string[] CarriedTransformPrefixes = { "m_LocalPosition", "m_LocalRotation", "m_LocalEulerAnglesHint" };
         private const string NameProperty = "m_Name";

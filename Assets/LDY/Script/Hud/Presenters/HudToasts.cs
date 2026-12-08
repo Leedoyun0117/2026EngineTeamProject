@@ -2,7 +2,7 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 상단 중앙 토스트. 다른 프레젠터와 게임 코드는 Push만 쓴다.
+    // 상단 중앙 토스트. 외부는 Push만 사용
     public sealed class HudToasts : MonoBehaviour, IHudTicker {
         [SerializeField] private HudSkin skin;
         [SerializeField] private ToastView view;

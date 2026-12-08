@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 
 namespace LDY.SignalWire.Core {
-    // 신호선을 그리지 않을 연결 목록(데이터). 연결이 드러나면 퍼즐 답이 되는 것을 걸러낸다.
-    // stageId가 "*"이면 모든 스테이지. kind는 소스 종류 또는 대상 종류 이름이다(WireKinds).
+    // 신호선을 그리면 퍼즐 답이 드러나는 연결은 제외(데이터)
+    // stageId "*" = 모든 스테이지. kind는 소스·대상 종류 이름(WireKinds)
     public readonly struct WireExclusionRule {
         public readonly string StageId;
         public readonly string Kind;
@@ -20,7 +20,7 @@ namespace LDY.SignalWire.Core {
         public const string RealBlock = "RealBlock";
         public const string FakeBlock = "FakeBlock";
         public const string DarkOnlyBlock = "DarkOnlyBlock";
-        public const string BlockSwitch = "BlockSwitch";   // HES Block / BlockManager: 진짜·가짜 블록을 밟아 고르는 쪽
+        public const string BlockSwitch = "BlockSwitch"; // HES Block / BlockManager: 진짜·가짜 블록 밟아 고르는 쪽
     }
 
     public static class WireExclusions {
@@ -36,7 +36,7 @@ namespace LDY.SignalWire.Core {
             new WireExclusionRule(AnyStage, WireKinds.DarkOnlyBlock, "어둠 속에서만 보이는 블록 위치가 드러난다"),
         };
 
-        // 소스 종류와 대상(묶음 안 전부)의 종류 중 하나라도 규칙에 걸리면 제외한다.
+        // 소스 종류나 대상(묶음 안 전부) 종류 중 하나라도 걸리면 제외
         public static bool IsExcluded(IReadOnlyList<WireExclusionRule> rules, string stageId, string sourceKind,
             IEnumerable<string> targetKinds, out string reason) {
             reason = null;

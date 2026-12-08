@@ -267,7 +267,7 @@ namespace LDY.Tests {
             }, () => 0f);
         }
 
-        // 컨트롤러처럼 매 틱 돌린다. Stab은 다리 끝이 닿아야 끝나므로(TipArrived) 닿은 것으로 본다.
+        // 컨트롤러처럼 매 틱 실행. Stab은 다리 끝이 닿아야 끝나서(TipArrived) 닿은 걸로 처리
         private static int CountAttacks(SpiderBrain brain, float seconds, bool inZone) {
             var attacks = 0;
             var previous = brain.State;

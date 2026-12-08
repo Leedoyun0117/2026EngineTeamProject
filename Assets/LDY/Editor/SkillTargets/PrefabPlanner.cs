@@ -24,7 +24,7 @@ namespace LDY.SkillTargetsEditor {
         public List<string> RuleIssues { get; } = new List<string>();
     }
 
-    // 규칙 표 → 프리팹별 계획. 프리팹 에셋을 읽기만 한다.
+    // 프리팹 에셋 읽기 전용
     internal static class PrefabPlanner {
         public static PlanSet Build(SkillTargetRules rules) {
             var set = new PlanSet();

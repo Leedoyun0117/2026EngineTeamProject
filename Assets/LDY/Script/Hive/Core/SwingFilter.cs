@@ -1,12 +1,12 @@
 namespace LDY.Hive.Core {
-    // 위치 표본으로 끝점 속도를 구한다. 줄 점은 픽셀 격자에 맞춰져 있어 한 프레임 속도가 떨리므로 지수 이동 평균으로 매끄럽게 한다.
+    // 위치 표본으로 끝점 속도 계산. 줄 점이 픽셀 격자에 스냅돼 있어 프레임 속도가 떨리니 지수 이동 평균으로 평활화
     public sealed class SwingFilter {
         private readonly float _smoothing;
         private bool _hasLast;
         private float _lastX;
         private float _lastY;
 
-        // smoothing: 평균 시간(초). 작을수록 빠르게 따라가고 잡음이 커진다.
+        // 평균 시간(초). 작을수록 빠르지만 노이즈 큼
         public SwingFilter(float smoothing) {
             _smoothing = smoothing < 0.0001f ? 0.0001f : smoothing;
         }
@@ -37,7 +37,7 @@ namespace LDY.Hive.Core {
         }
     }
 
-    // 로프 각도(수직 아래 0도, 도 단위). 줄 시작점에서 끝점까지의 방향.
+    // 수직 아래 0도, 도 단위. 줄 시작점 → 끝점 방향
     public static class RopeAngle {
         public static float Degrees(float anchorX, float anchorY, float tipX, float tipY) {
             var dx = tipX - anchorX;

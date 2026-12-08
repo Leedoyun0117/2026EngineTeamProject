@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.FloorDark {
-    // 드래그로 들고 있는 상자의 그림만 어둠 판 위로 올린다(정렬 순서만 바꾼다. 상자 코드·물리는 그대로).
-    // 내려놓거나 컨트롤러가 꺼지면 원래 값으로 되돌린다. 되돌릴 때 다른 코드가 그 사이 값을 바꿨다면 건드리지 않는다.
+    // 들고 있는 상자 그림만 어둠 판 위로(정렬 순서만 변경, 상자 코드·물리 유지)
+    // 내려놓거나 컨트롤러가 꺼지면 원복. 그 사이 다른 코드가 값을 바꿨으면 손대지 않음
     internal sealed class HeldBoxLift {
         private struct Entry {
             public SpriteRenderer Renderer;
@@ -17,7 +17,7 @@ namespace LDY.FloorDark {
 
         public bool IsLifting => _body != null;
 
-        // held가 없으면 되돌리고, 새 상자를 들면 이전 것을 되돌린 뒤 올린다. 같은 상자면 아무것도 하지 않는다.
+        // held 없으면 원복, 새 상자면 이전 것 원복 후 올림, 같은 상자면 스킵
         public void Apply(Rigidbody2D held, int liftedOrder) {
             if (held == null) {
                 Restore();

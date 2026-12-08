@@ -5,7 +5,7 @@ namespace LDY.Death {
         RestartRequested
     }
 
-    // 죽음은 한 번만 시작하고, 재시작 요청도 한 번만 보낸다.
+    // 사망 시작·재시작 요청 둘 다 1회만
     public sealed class DeathGate {
         public DeathPhase Phase { get; private set; } = DeathPhase.Alive;
         public bool IsDying => Phase != DeathPhase.Alive;

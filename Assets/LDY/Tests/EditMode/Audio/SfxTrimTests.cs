@@ -16,7 +16,7 @@ namespace LDY.Tests {
             Assert.IsTrue(SfxTrim.IsTrimmed(1f, 0.4f));
             Assert.AreEqual(0.48f, SfxTrim.VoiceSeconds(5.31f, 1f, 0.4f, 0.08f), 1e-5f);
 
-            // 0.1초 간격·동시 2: 0.5초 간격 연타는 계속 통과(파일 길이 5.3초로 세던 때는 세 번째부터 막혔다).
+            // 0.1초 간격·동시 2: 0.5초 간격 연타는 계속 통과(파일 길이 5.3초로 셀 땐 세 번째부터 막혔음)
             var gate = new PlaybackGate();
             var voice = SfxTrim.VoiceSeconds(5.31f, 1f, 0.4f, 0.08f);
             for (var i = 0; i < 6; i++)

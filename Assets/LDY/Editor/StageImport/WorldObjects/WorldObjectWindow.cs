@@ -6,7 +6,6 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 종류를 골라 Variant 만들기·Rebind를 실행하는 창.
     internal sealed class WorldObjectWindow : EditorWindow {
         private readonly HashSet<WorldObjectKind> _selected = new HashSet<WorldObjectKind>();
         private Vector2 _scroll;
@@ -37,7 +36,7 @@ namespace LDY.StageImportEditor {
         private void Button(string label, Action<ICollection<WorldObjectKind>> run) {
             if (!GUILayout.Button(label)) return;
             var kinds = _selected.ToList();
-            // 씬을 여닫는 작업이라 GUI 그리기가 끝난 뒤 실행한다.
+            // 씬 여닫는 작업이라 GUI 그리기 끝난 뒤로 미룸
             EditorApplication.delayCall += () => run(kinds);
         }
 

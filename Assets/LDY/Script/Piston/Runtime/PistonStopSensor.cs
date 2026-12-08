@@ -3,8 +3,8 @@ using LDY.Flow;
 using UnityEngine;
 
 namespace LDY.Piston {
-    // 찍는 면에서 찍는 쪽으로 BoxCast해 가장 가까운 바닥(레이어) 또는 IPistonStopper의 면을 찾는다. 플레이어는 멈춤 대상이 아니다.
-    // Down: 머리 아랫변 → 아래, 결과는 윗면. Up: 머리 윗변 → 위, 결과는 아랫면(천장·위쪽 상자).
+    // 찍는 면에서 BoxCast로 가장 가까운 바닥(레이어)·IPistonStopper 면 탐색. 플레이어는 멈춤 대상 아님
+    // Down: 아랫변 → 아래, 결과 윗면. Up: 윗변 → 위, 결과 아랫면(천장·위쪽 상자)
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody2D))]
     public sealed class PistonStopSensor : MonoBehaviour {

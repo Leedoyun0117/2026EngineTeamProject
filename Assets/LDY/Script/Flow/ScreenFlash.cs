@@ -3,16 +3,16 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Flow {
-    // 화면 전체가 짧게 하얗게 번쩍인다. 맨 위 오버레이(로딩 창 1000, TV 2000보다 위, ScreenSpaceOverlay라 CRT 후처리를 받지 않는다).
-    // Rise(짧게) → 정점에서 머무름(Holding: 이 동안 씬을 활성화한다) → Release → 시간 기준으로 줄어든다. 시간은 unscaled.
-    // 프레임이 멈추는 일(씬 활성화)에 알파가 휘둘리지 않게 두 가지를 지킨다.
-    // 1) 정점에 머무는 동안은 시간을 세지 않는다(알파 1 고정).
-    // 2) Release 뒤 첫 프레임은 시간을 진행하지 않는다. 호출한 쪽은 새 장면이 실제로 그려진 뒤(WaitForEndOfFrame 이후)에 Release하고,
-    //    줄어듦은 그다음 프레임부터 정상 프레임 시간으로 흐른다. 그래서 정지 직후 알파가 한 번에 뚝 떨어지지 않는다.
+    // 화면 전체 흰 번쩍임. 최상단 오버레이(로딩 창 1000·TV 2000 위, ScreenSpaceOverlay라 CRT 미적용)
+    // Rise(짧게) → 정점 유지(Holding: 이때 씬 활성화) → Release → 시간 기준 감소. unscaled
+    // 씬 활성화로 프레임이 멈춰도 알파가 튀지 않게 두 가지 처리
+    // 1) 정점 유지 중엔 시간 카운트 안 함(알파 1 고정)
+    // 2) Release 직후 첫 프레임은 시간 진행 안 함. 호출부는 새 장면 렌더 후(WaitForEndOfFrame 이후)에 Release할 것,
+    //    감소는 그다음 프레임부터 정상 프레임 시간으로 → 정지 직후 알파가 뚝 떨어지지 않음
     public sealed class ScreenFlash : MonoBehaviour {
         private const int SortingOrder = 2050;
 
-        // 어떤 프레임이 유난히 길어도 한 프레임에 진행할 최대 시간(초)
+        // 긴 프레임 대비 한 프레임 최대 진행 시간(초)
         private const float MaxStep = 0.05f;
 
         private enum Phase {
@@ -33,26 +33,25 @@ namespace LDY.Flow {
         private int _frames;
         private float _phaseStartedAt;
 
-        // 가장 밝은 상태에 도달했다(Release 전까지 유지). 줄어드는 중이거나 끝났으면 false
+        // Release 전까지 유지. 감소 중이거나 끝났으면 false
         public bool AtPeak => _phase == Phase.Holding;
 
-        // 올라가는 중이거나 머무는 중이거나 줄어드는 중이다
         public bool IsActive => _phase != Phase.Idle;
 
         public void Build(Color color) {
-            _color = new Color(color.r, color.g, color.b, 1f); // 알파는 곡선이 정한다
+            _color = new Color(color.r, color.g, color.b, 1f); // 알파는 곡선이 결정
             var canvas = UiFactory.CreateCanvas("FlashCanvas", SortingOrder, transform);
             _root = canvas.gameObject;
             _image = new GameObject("Flash", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             _image.transform.SetParent(canvas.transform, false);
             _image.sprite = null;
             _image.color = new Color(_color.r, _color.g, _color.b, 0f);
-            _image.raycastTarget = true; // 번쩍이는 동안 뒤의 UI가 눌리지 않게
-            UiFactory.Stretch(_image.rectTransform); // 캔버스(=화면 전체, 레터박스 포함)를 가장자리까지 덮는다
+            _image.raycastTarget = true; // 번쩍이는 동안 뒤 UI 클릭 차단
+            UiFactory.Stretch(_image.rectTransform); // 레터박스 포함 캔버스 전체를 덮음
             _root.SetActive(false);
         }
 
-        // 총 길이(초) 기준으로 올라가는 구간과 줄어드는 구간을 나눠 시작한다.
+        // 총 길이 기준으로 상승·하강 구간 분배 후 시작
         public void Rise(float totalSeconds) {
             if (_root == null) return;
             _riseSeconds = FlashCurve.RiseSeconds(totalSeconds);
@@ -67,7 +66,7 @@ namespace LDY.Flow {
             Advance(0f);
         }
 
-        // 가장 밝은 채로 머물던 것을 끝내고 줄어들기 시작한다. 새 장면이 그려진 뒤에 부른다.
+        // 새 장면 렌더 후에 호출할 것
         public void Release() {
             if (_phase != Phase.Holding && _phase != Phase.Rising) return;
             FlowDbg.Log($"번쩍임 정점 유지 {_frames}프레임 / {Time.realtimeSinceStartup - _phaseStartedAt:0.000}s(실시간) → 하강 시작 alpha=1.00");
@@ -79,7 +78,7 @@ namespace LDY.Flow {
             Advance(0f);
         }
 
-        // 연출 없이 즉시 치운다(씬 정리·오류 경로)
+        // 연출 없이 즉시 제거(씬 정리·오류 경로)
         public void Cancel() {
             _phase = Phase.Idle;
             if (_root != null) _root.SetActive(false);

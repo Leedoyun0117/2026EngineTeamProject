@@ -73,7 +73,7 @@ namespace LDY.Tests {
             Assert.IsTrue(ObjectAnimRules.TryMatch(ObjectAnimRules.SwitchType, "w3.lever", out _));
         }
 
-        // For2_2.Switch도 클래스 이름이 Switch라 짧은 이름으로는 구분되지 않는다.
+        // For2_2.Switch도 클래스명이 Switch라 짧은 이름으론 구분 불가
         [Test]
         public void ShortNameSwitchDoesNotMatch() {
             Assert.IsFalse(ObjectAnimRules.UsesComponentType("Switch"));

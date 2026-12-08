@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.TilesEditor {
-    /// <summary>월드 하나의 지형 룰타일 + 타일셋 그림 위치. 1·2·3스테이지가 같은 규칙으로 쓴다.</summary>
+    /// <summary>월드별 지형 룰타일 + 타일셋 그림 위치. 1·2·3스테이지 공통 규칙</summary>
     public readonly struct GroundSpec {
         public GroundSpec(int world, string groundPath, string sheetPath) {
             World = world;
@@ -23,8 +23,8 @@ namespace LDY.TilesEditor {
     }
 
     /// <summary>
-    /// 지형 룰타일 공통 로직: 이웃 조건 검증, 스프라이트 재지정, 사용처 조사, 백업.
-    /// 규칙 i → {prefix}i, 기본 스프라이트 → {prefix}5. 이웃 조건/순서/output/transform은 건드리지 않는다.
+    /// 지형 룰타일 공통 로직: 이웃 조건 검증, 스프라이트 재지정, 사용처 조사, 백업
+    /// 규칙 i → {prefix}i, 기본 → {prefix}5. 이웃 조건/순서/output/transform은 건드리지 않음
     /// </summary>
     public static class StageGroundRules {
         public const string OwnerLdy = "LDY";
@@ -40,7 +40,6 @@ namespace LDY.TilesEditor {
 
         // ---- 검증 ----
 
-        /// <summary>룰타일 에셋(spec.GroundPath)을 읽어 이웃 조건과 시트 스프라이트를 검증한다.</summary>
         public static bool Analyze(GroundSpec spec, StringBuilder report, out SerializedObject so, out Sprite[] sprites, out Object tile) {
             so = null; sprites = null;
             tile = AssetDatabase.LoadMainAssetAtPath(spec.GroundPath);
@@ -70,7 +69,7 @@ namespace LDY.TilesEditor {
             return ok;
         }
 
-        /// <summary>시트에서 {prefix}0~15 스프라이트를 읽는다. 없는 칸은 null + 보고.</summary>
+        /// <summary>{prefix}0~15 로드. 없는 칸은 null + 보고</summary>
         public static bool LoadSheetSprites(GroundSpec spec, StringBuilder report, out Sprite[] sprites) {
             var all = AssetDatabase.LoadAllAssetRepresentationsAtPath(spec.SheetPath).OfType<Sprite>()
                 .GroupBy(s => s.name).ToDictionary(g => g.Key, g => g.First(), System.StringComparer.Ordinal);
@@ -82,7 +81,7 @@ namespace LDY.TilesEditor {
             return ok;
         }
 
-        // 기대: 규칙 i → g=i/4 (위/아래), k=i%4 (왼/오). 위O: g∈{1,2}, 아래O: g∈{0,1}, 왼O: k∈{1,2}, 오O: k∈{0,1}
+        // 기대값: 규칙 i → g=i/4(위/아래), k=i%4(왼/오). 위O: g∈{1,2}, 아래O: g∈{0,1}, 왼O: k∈{1,2}, 오O: k∈{0,1}
         static string CheckNeighbors(SerializedProperty rule, int i, out bool match) {
             int g = i / 4, k = i % 4;
             var expect = new Dictionary<Vector2Int, int> {
@@ -108,7 +107,6 @@ namespace LDY.TilesEditor {
 
         // ---- 적용 ----
 
-        /// <summary>규칙 0~15 스프라이트와 기본 스프라이트를 시트 스프라이트로 바꾸고 저장한다.</summary>
         public static void Reassign(SerializedObject so, Sprite[] sprites, Object tile) {
             var rules = so.FindProperty("m_TilingRules");
             for (int i = 0; i < RuleCount; i++) {

@@ -4,7 +4,7 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud.Adapters {
-    // 태영 StopObjSkill_HTY가 멈춘 오브젝트. 공개 상태가 없어 비공개 필드를 읽는다.
+    // 태영 StopObjSkill_HTY가 멈춘 오브젝트. 공개 상태가 없어서 private 필드 읽음
     internal sealed class HtyStoppedObjectsSource : IStoppedObjectsSource, IHudRefreshable {
         private static readonly PrivateField<GameObject> StopObject =
             PrivateField<GameObject>.Find(typeof(StopObjSkill_HTY), "_stopObj");

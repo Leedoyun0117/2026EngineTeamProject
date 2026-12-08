@@ -14,9 +14,9 @@ namespace LDY.Tests {
 
         [Test]
         public void PlayerClone_DoesNotPress() {
-            // 복제체는 본체와 같은 프리팹이라 플레이어 컴포넌트가 있고 상자 컴포넌트는 없다.
+            // 복제체는 본체와 같은 프리팹이라 플레이어 컴포넌트 있음, 상자 컴포넌트 없음
             Assert.IsFalse(BoxPressRules.IsPresser(false, true, "Player"));
-            // 혹시 상자 컴포넌트가 같이 있어도 플레이어 컴포넌트·태그가 있으면 상자가 아니다.
+            // 상자 컴포넌트가 같이 있어도 플레이어 컴포넌트·태그가 있으면 상자 아님
             Assert.IsFalse(BoxPressRules.IsPresser(true, true, "Untagged"));
             Assert.IsFalse(BoxPressRules.IsPresser(true, false, "Player"));
         }

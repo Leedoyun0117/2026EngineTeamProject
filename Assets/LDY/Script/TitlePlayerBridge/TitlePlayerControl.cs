@@ -2,8 +2,8 @@ using LDY.TitlePlayer;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 기존 LDY 시스템(PlayerInputLock, Alt/SuspendRequestHub, 창의 점프 차단)을 TitlePlayerMotor에 잇는다.
-    // 스테이지 플레이어의 JJBControlGate와 같은 역할을 JJB 없이 한다.
+    // 기존 LDY 시스템(PlayerInputLock, Alt/SuspendRequestHub, 창의 점프 차단) → TitlePlayerMotor 연결
+    // 스테이지 JJBControlGate와 같은 역할을 JJB 없이 처리
     [DefaultExecutionOrder(-100)]
     [RequireComponent(typeof(TitlePlayerMotor), typeof(PlayerInputLock))]
     public sealed class TitlePlayerControl : MonoBehaviour, IPlayerControl, IJumpBlock {

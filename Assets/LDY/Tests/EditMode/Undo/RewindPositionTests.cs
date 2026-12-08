@@ -69,7 +69,7 @@ namespace LDY.Tests {
             t.RequireGrounded = false;
             t.RejectMovingGround = false;
             Assert.IsTrue(SafeSpotRules.CanRecord(t, Facts(grounded: false, moving: true)));
-            Assert.IsFalse(SafeSpotRules.CanRecord(t, Facts(alt: true))); // Alt·사망·잠금·정지는 끌 수 없다
+            Assert.IsFalse(SafeSpotRules.CanRecord(t, Facts(alt: true))); // Alt·사망·잠금·정지 조건은 끌 수 없음
         }
     }
 
@@ -134,7 +134,7 @@ namespace LDY.Tests {
             var buffer = Filled(new SafeSpot(6f, 0, 0), new SafeSpot(7.5f, 5, 0));
             SafeSpotSelector.Pick(buffer, 10f, 20f, 0f, RewindTuning.Default, null, out var chosen);
             buffer.ResetTo(new SafeSpot(10f, chosen.X, chosen.Y));
-            // 바로 다시 눌러도(2초 뒤) 도착 지점뿐이고 현재 위치와 같아 더 과거로 가지 않는다
+            // 바로 다시 눌러도(2초 뒤) 도착 지점뿐이고 현재 위치와 같아서 더 과거로 안 감
             Assert.AreEqual(PickResult.NoHistory,
                 SafeSpotSelector.Pick(buffer, 10.2f, chosen.X, chosen.Y, RewindTuning.Default, null, out _));
             Assert.AreEqual(PickResult.TooClose,
@@ -163,7 +163,7 @@ namespace LDY.Tests {
             Assert.IsFalse(sampler.Due(0.05f, 0.1f));
             Assert.IsTrue(sampler.Due(0.1f, 0.1f));
             sampler.Mark(5f);
-            Assert.IsTrue(sampler.Due(0.5f, 0.1f)); // 시간이 되감겼다(씬 전환)
+            Assert.IsTrue(sampler.Due(0.5f, 0.1f)); // 시간이 되감김(씬 전환)
         }
 
         [Test]

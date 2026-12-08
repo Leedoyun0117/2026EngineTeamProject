@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 namespace LDY.SignalWire.Core {
-    // 경로 하나(연결 하나). SourceKey·TargetKeys는 같은 소스·같은 대상을 알아보는 정수 id다.
+    // SourceKey·TargetKeys = 같은 소스·대상 식별용 정수 id
     public sealed class NetLinkInput {
         public int Id;
         public int SourceKey;
@@ -10,14 +10,14 @@ namespace LDY.SignalWire.Core {
         public IReadOnlyList<WireCell> Cells = new WireCell[0];
     }
 
-    // 합쳐진 선 한 구간의 소유 연결 하나. StartIndex는 그 연결 경로에서 이 구간을 처음 밟는 칸의 번호.
+    // StartIndex = 그 연결 경로에서 이 구간을 처음 밟는 칸 번호
     public sealed class NetOwner {
         public int LinkId;
         public int StartIndex;
         public bool Forward;
     }
 
-    // 꺾임·갈라짐·끝점·공중/지형 경계 사이의 직선 구간. 칸 사이 한 걸음이 40픽셀이다.
+    // 꺾임·갈라짐·끝점·공중/지형 경계 사이 직선 구간. 한 걸음 = 40픽셀
     public sealed class NetRun {
         public List<WireCell> Cells = new List<WireCell>();
         public bool Air;
@@ -26,15 +26,15 @@ namespace LDY.SignalWire.Core {
         public bool Horizontal => Cells.Count > 1 && Cells[0].Y == Cells[1].Y;
     }
 
-    // 그려질 노드(꺾이는 곳, 갈라지는 곳). Owners는 (연결 id, 그 연결 경로에서의 칸 번호).
+    // Owners = (연결 id, 그 연결 경로에서의 칸 번호)
     public sealed class NetNode {
         public WireCell Cell;
         public bool Branch;
         public List<(int linkId, int index)> Owners = new List<(int, int)>();
     }
 
-    // 여러 경로를 한 선 그물로 합친다. 같은 소스나 같은 대상을 공유하는 연결끼리만 합치고(겹쳐도 남남이면 따로 둔다),
-    // 겹치는 칸 사이 걸음은 한 번만 남긴다. 갈라지는 곳과 꺾이는 곳에 노드를 둔다.
+    // 같은 소스·대상을 공유하는 연결끼리만 합침(겹쳐도 무관한 연결은 따로),
+    // 겹치는 걸음은 한 번만 남기고, 갈라짐·꺾임에 노드 배치
     public sealed class WireNetwork {
         public readonly List<NetRun> Runs = new List<NetRun>();
         public readonly List<NetNode> Nodes = new List<NetNode>();
@@ -143,7 +143,7 @@ namespace LDY.SignalWire.Core {
                 }
             }
 
-            // 소유 연결: 구간의 첫 걸음을 같은 방향 또는 반대 방향으로 밟는 연결.
+            // 구간 첫 걸음을 같은 방향/반대 방향으로 밟는 연결
             for (var r = firstRun; r < Runs.Count; r++) {
                 var run = Runs[r];
                 var last = run.Cells.Count - 1;
@@ -178,7 +178,7 @@ namespace LDY.SignalWire.Core {
             return -1;
         }
 
-        // 연결이 fillSteps걸음만큼 차올랐을 때 이 구간이 찬 비율(0..1)과, 시작 쪽(Cells[0])에서부터 차는지.
+        // fillSteps만큼 찼을 때 이 구간 찬 비율(0..1) + Cells[0] 쪽부터 차는지
         public static float RunFraction(NetRun run, NetOwner owner, float fillSteps, out bool fromFirstCell) {
             fromFirstCell = owner.Forward;
             var k = Math.Max(1, run.Steps);

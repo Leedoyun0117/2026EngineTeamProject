@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 칸의 부품 하나(렌더러)에 그림을 입힌다: 스프라이트, 채우는 방식(PartFit), 콜라이더, 컴포넌트 값, 반복 Animator.
+    // 부품(렌더러) 하나에 스프라이트·채우기 방식(PartFit)·콜라이더·컴포넌트 값·반복 Animator 적용
     internal static class PartArtApplier {
         public static bool Apply(GameObject root, WorldObjectCell cell, WorldPartSpec part, StringBuilder report) {
             var t = part.RendererPath.Length == 0 ? root.transform : root.transform.Find(part.RendererPath);
@@ -40,7 +40,7 @@ namespace LDY.StageImportEditor {
                     FitCollider(t, size, new Vector2((0.5f - pivot.x) * size.x, (0.5f - pivot.y) * size.y));
                     break;
                 case PartFit.TiledKeepSceneSize:
-                    // 프리팹 기본은 그림 한 장 크기. 씬 크기는 임포터(StretchToRect)·Rebind(SizeOverrides.KeepWorldSize)가 정한다.
+                    // 프리팹 기본은 그림 한 장 크기. 씬 크기는 임포터(StretchToRect)·Rebind(SizeOverrides.KeepWorldSize) 담당
                     t.localScale = Vector3.one;
                     renderer.drawMode = SpriteDrawMode.Tiled;
                     renderer.tileMode = SpriteTileMode.Continuous;
@@ -64,7 +64,7 @@ namespace LDY.StageImportEditor {
             return true;
         }
 
-        // 지금 그려지는 가로 길이(월드 단위). Simple이면 스프라이트×스케일, Tiled/Sliced면 size×스케일. 다시 실행해도 같은 값.
+        // 현재 그려지는 가로 길이(월드). Simple = 스프라이트×스케일, Tiled/Sliced = size×스케일. 재실행해도 같은 값
         private static float WorldWidth(SpriteRenderer r) {
             float local = r.drawMode == SpriteDrawMode.Simple ? (r.sprite != null ? r.sprite.bounds.size.x : 1f) : r.size.x;
             return local * Mathf.Abs(r.transform.lossyScale.x);

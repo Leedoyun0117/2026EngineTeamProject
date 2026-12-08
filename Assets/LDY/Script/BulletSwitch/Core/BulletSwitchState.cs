@@ -1,8 +1,8 @@
 using System;
 
 namespace LDY.Cannonball.Core {
-    // 포탄 스위치의 켜짐 상태. latch=true(기본)면 한 번 맞으면 계속 켜져 있다.
-    // latch=false면 마지막으로 맞은 뒤 holdSeconds가 지나면 꺼진다(Tick으로 시간을 흘려 준다).
+    // latch=true(기본)면 한 번 맞으면 계속 켜짐
+    // latch=false면 마지막 피격 후 holdSeconds 지나면 꺼짐(Tick으로 시간 진행)
     public sealed class BulletSwitchState {
         private float _remaining;
 
@@ -15,7 +15,7 @@ namespace LDY.Cannonball.Core {
         public float HoldSeconds { get; }
         public bool IsOn { get; private set; }
 
-        // 포탄이 맞았다. 꺼짐 → 켜짐으로 바뀌면 true.
+        // 꺼짐 → 켜짐 전환 시 true
         public bool Hit() {
             _remaining = HoldSeconds;
             if (IsOn) return false;
@@ -23,7 +23,7 @@ namespace LDY.Cannonball.Core {
             return true;
         }
 
-        // 시간 경과. 켜짐 → 꺼짐으로 바뀌면 true(래치면 절대 꺼지지 않는다).
+        // 켜짐 → 꺼짐 전환 시 true(래치면 절대 안 꺼짐)
         public bool Tick(float deltaTime) {
             if (!IsOn || Latch) return false;
             _remaining -= Math.Max(0f, deltaTime);

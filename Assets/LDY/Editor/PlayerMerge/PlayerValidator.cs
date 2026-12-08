@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // LDY/Player/Validate의 검사 항목. 값을 읽어 PlayerRules로 판정만 하고 아무것도 고치지 않는다.
+    // 판정은 PlayerRules에 위임, 수정 없음
     internal sealed class PlayerValidator {
         private readonly JibinReference _reference;
         private readonly SpriteRows _rows;

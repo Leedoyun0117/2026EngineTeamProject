@@ -18,7 +18,7 @@ namespace LDY.ObjectAnim {
         public float PivotY { get; }
         public float PixelsPerUnit { get; }
 
-        // 피벗이 스프라이트 사각형의 왼쪽·아래에서 몇 픽셀 떨어진 곳인지.
+        // 스프라이트 사각형 좌·하단에서 피벗까지 px
         public float PivotPixelX => PivotX * Width;
         public float PivotPixelY => PivotY * Height;
     }
@@ -29,15 +29,15 @@ namespace LDY.ObjectAnim {
         public bool Ok => Errors.Count == 0;
     }
 
-    // 스프라이트만 바꿔 끼워도 오브젝트가 어긋나지 않는지 검사한다.
-    //   엄격(거부): PPU가 기준과 다르다 / 프레임 크기가 0이다 / 피벗의 픽셀 위치가 프레임마다 다르다.
-    //   허용(경고 한 줄): 프레임 사각형 크기가 다르다. 아세프라이트 임포터가 빈 가장자리를 잘라 프레임마다 크기가 달라지고,
-    //   피벗은 캔버스 기준 위치가 같도록 프레임별로 다시 계산한다(눌림 프레임이 36x8이고 평소가 36x13이어도 바닥 피벗이 같으면 윗면만 내려간다).
+    // 스프라이트만 바꿔 끼워도 오브젝트가 안 어긋나는지 검사
+    //   엄격(거부): PPU 불일치 / 프레임 크기 0 / 피벗 픽셀 위치가 프레임마다 다름
+    //   허용(경고): 프레임 사각형 크기 다름. Aseprite 임포터가 빈 가장자리를 잘라서 프레임마다 크기가 달라지고,
+    //   피벗은 캔버스 기준 위치가 같게 프레임별 재계산됨(눌림 36x8, 평소 36x13이어도 바닥 피벗이 같으면 윗면만 내려감)
     public static class ArtShapeCheck {
         private const float PpuEpsilon = 0.001f;
         private const float PivotPixelEpsilon = 0.05f;
 
-        // frameIndices: frames[i]의 원래 프레임 번호(빈 프레임을 뺐을 때 번호가 밀리지 않도록). null이면 0부터.
+        // frames[i]의 원래 프레임 번호(빈 프레임 제외로 번호 밀림 방지). null이면 0부터
         public static ArtShapeReport Validate(IReadOnlyList<SpriteShape> frames, float expectedPpu,
             IReadOnlyList<int> frameIndices = null) {
             var report = new ArtShapeReport();

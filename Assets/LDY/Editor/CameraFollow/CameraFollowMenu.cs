@@ -68,16 +68,16 @@ namespace LDY.CameraFollow.Editor {
             Debug.Log($"[CameraFollow] {StageFolder} 씬 {paths.Count}개 처리 끝");
         }
 
-        // 걷기 떨림 수정안(F2 "떨림" 탭에서 확인한 뒤 실행).
-        //  A: 플레이어 프리팹의 그림만 1/40 스냅 (PlayerRenderer.pixelSnap)
-        //  B: 카메라가 따라가는 중에는 플레이어 그림 기준으로 스냅 (CameraFollowSettings.followRelativeSnap)
+        // 걷기 떨림 수정안 - F2 "떨림" 탭에서 먼저 확인하고 실행할 것
+        //  A: 플레이어 프리팹 그림만 1/40 스냅(PlayerRenderer.pixelSnap)
+        //  B: 카메라 추적 중엔 플레이어 그림 기준 스냅(CameraFollowSettings.followRelativeSnap)
         [MenuItem(Root + "4. Jitter Fix: Apply (Sprite Snap + Follow Snap)")]
         private static void ApplyJitterFix() => SetJitterFix(true);
 
         [MenuItem(Root + "5. Jitter Fix: Revert")]
         private static void RevertJitterFix() => SetJitterFix(false);
 
-        // 맵이 보이는 범위가 세로 10칸 → 9칸으로 줄어든다. 360px 화면에서 그림 1px = 화면 1px가 된다.
+        // 세로 시야 10칸 → 9칸. 360px 화면에서 그림 1px = 화면 1px로 맞추기 위함
         [MenuItem(Root + "6. Ortho 4.5 (Open Scene)")]
         private static void Ortho45() => SetOrtho(4.5f);
 

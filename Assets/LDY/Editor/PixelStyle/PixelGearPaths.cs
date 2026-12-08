@@ -16,7 +16,7 @@ namespace LDY.PixelStyleEditor
             return SpriteFolder + "/gear_pixel_" + frame + ".png";
         }
 
-        // 원본 gear.aseprite의 프리팹 참조. 원복용.
+        // 원복용 - 원본 gear.aseprite 참조
         public const string OriginalAsepritePath = "Assets/LDY/Sprites/stage1_music_objects/stage1_music_objects/gear.aseprite";
         public const long OriginalSpriteFileId = 2946477816058973573;
         public const long OriginalControllerFileId = 5980690146391866922;

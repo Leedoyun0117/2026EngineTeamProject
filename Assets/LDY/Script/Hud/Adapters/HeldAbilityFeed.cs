@@ -3,8 +3,8 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud.Adapters {
-    // 오브젝트마다 SkillManager에 따로 붙지 않도록 한 번만 구독해 나눠 주는 공유 피드.
-    // SkillManager가 아직 없으면 Poll이 느린 주기로 다시 찾는다(구독이 되면 이후엔 이벤트로만 바뀐다).
+    // 오브젝트마다 SkillManager를 따로 구독하지 않도록 한 번만 구독해서 공유
+    // SkillManager가 아직 없으면 Poll이 느린 주기로 재탐색(구독 성공 후엔 이벤트로만 갱신)
     internal static class HeldAbilityFeed {
         private const float RetrySeconds = 0.5f;
 
@@ -43,7 +43,7 @@ namespace LDY.Hud.Adapters {
             _users = 0;
         }
 
-        // 매 프레임 불러도 된다. 실제 탐색은 RetrySeconds마다 한 번.
+        // 매 프레임 호출 OK, 실제 탐색은 RetrySeconds마다 1회
         public static void Poll() {
             if (_source == null || Time.unscaledTime < _nextTry)
                 return;

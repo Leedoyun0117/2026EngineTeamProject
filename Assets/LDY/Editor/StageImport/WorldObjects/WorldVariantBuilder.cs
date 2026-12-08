@@ -6,8 +6,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 표의 칸 하나 → LDY Variant. 없으면 바탕의 Variant로 만들고, 있으면 그 에셋을 열어 그림만 갱신한다(같은 경로 → GUID 유지).
-    // 바탕(팀원 원본)은 읽기만 한다.
+    // 표 칸 하나 → LDY Variant. 없으면 바탕의 Variant로 생성, 있으면 열어서 그림만 갱신(같은 경로 → GUID 유지)
+    // 바탕(팀원 원본)은 읽기 전용
     internal static class WorldVariantBuilder {
         public static bool Build(WorldObjectCell cell, StringBuilder report) {
             report.AppendLine($"\n== {WorldObjectMap.Info(cell.Kind).Label} 월드 {cell.World}: {cell.VariantPath}");
@@ -29,7 +29,7 @@ namespace LDY.StageImportEditor {
                 }
             } else {
                 FlowPaths.EnsureFolder(WorldObjectPaths.VariantFolder);
-                // 열려 있는 씬을 더럽히지 않도록 프리뷰 씬에서 만든다.
+                // 열린 씬 dirty 방지용 프리뷰 씬
                 var preview = EditorSceneManager.NewPreviewScene();
                 try {
                     var instance = (GameObject)PrefabUtility.InstantiatePrefab(basePrefab, preview);

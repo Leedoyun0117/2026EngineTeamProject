@@ -1,13 +1,13 @@
 using System.Collections.Generic;
 
 namespace LDY.Hud.Core {
-    // 말풍선이 다른 대상 위에 겹쳐 그려지지 않게, 대상 위에 쌓인 다른 대상들을 따라 올라가 덩어리 맨 위를 찾는다.
-    // 말풍선은 대상 윗변 가운데에서 위로 reach(월드 단위)만큼, 좌우로 halfWidth만큼 차지한다고 본다.
+    // 말풍선이 다른 대상 위에 겹치지 않게, 위에 쌓인 대상들을 타고 올라가 덩어리 꼭대기를 찾음
+    // 말풍선 점유 영역 = 윗변 중앙에서 위로 reach(월드), 좌우 halfWidth
     public static class CueStack {
         private const float Epsilon = 0.001f;
         private const int MaxSteps = 64;
 
-        // 반환값은 target과 같은 X·Y·너비에, 윗변만 덩어리 맨 위로 올린 영역(겹치는 것이 없으면 target 그대로).
+        // target과 같은 X·Y·너비에 윗변만 덩어리 꼭대기로 올린 영역(겹침 없으면 target 그대로)
         public static HudRect Lift(HudRect target, IReadOnlyList<HudRect> others, float halfWidth, float reach) {
             var left = target.CenterX - halfWidth + Epsilon;
             var right = target.CenterX + halfWidth - Epsilon;

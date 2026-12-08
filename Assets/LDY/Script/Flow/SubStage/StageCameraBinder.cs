@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 namespace LDY.Flow {
-    // 루트에 "Bounds"/"CameraBounds" 콜라이더가 있으면 그걸, 없으면 루트 타일맵 범위로 만든 사각형을 Confiner에 건다.
+    // 루트에 "Bounds"/"CameraBounds" 콜라이더 있으면 그걸, 없으면 루트 타일맵 범위로 만든 사각형을 Confiner에 연결
     public static class StageCameraBinder {
         private static readonly string[] BoundsNames = { "CameraBounds", "Bounds" };
         private const string GeneratedName = "[Flow] CameraBounds";

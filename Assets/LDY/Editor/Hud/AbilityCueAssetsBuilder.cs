@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Hud.HudEditor {
-    // Resources/LDY/AbilityCueSettings.asset과 외곽선 머티리얼을 만든다. 이미 있으면 빈 값만 채운다(색·시간은 F2에서 바꾼 값 유지).
+    // AbilityCueSettings + 외곽선 머티리얼 생성. 기존 에셋은 빈 값만 채움(F2에서 바꾼 색·시간 보존)
     internal static class AbilityCueAssetsBuilder {
         public const string SettingsPath = "Assets/LDY/Resources/LDY/AbilityCueSettings.asset";
         public const string MaterialPath = HudPaths.Data + "/AbilityCueOutline.mat";
@@ -67,7 +67,7 @@ namespace LDY.Hud.HudEditor {
             return material;
         }
 
-        // 비어 있는 능력만 HudSkin의 능력 색으로 채운다.
+        // 빈 능력만 HudSkin 색으로 채움
         private static void FillColors(AbilityCueSettings settings, HudLog log) {
             var skin = AssetDatabase.LoadAssetAtPath<HudSkin>(HudPaths.Skin);
             var colors = new List<AbilityOutlineColor>(settings.outlineColors);

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Text;
 
 namespace LDY.StageImport.Core {
-    // 같은 이름으로 볼 때 공백·물음표를 지우고 대소문자를 무시한다. "거미 ?" == "거미?" == "거미".
+    // 공백·물음표 제거 + 대소문자 무시. "거미 ?" == "거미?" == "거미"
     public static class CustomNames {
         public static string Normalize(string name) {
             if (string.IsNullOrEmpty(name)) return "";
@@ -21,7 +21,7 @@ namespace LDY.StageImport.Core {
         Group4,
         HorizontalRun,
 
-        // 4방향 묶음을 트리거 영역 오브젝트로 만든다(프리팹을 쓰지 않는다).
+        // 프리팹 없이 4방향 묶음을 트리거 영역 오브젝트로
         Area
     }
 
@@ -30,14 +30,14 @@ namespace LDY.StageImport.Core {
         RepeatPerCell,
         OnePerGroup,
 
-        // 묶음당 하나, 가장 왼쪽 칸(같으면 아래 칸)에 원래 크기로.
+        // 묶음당 하나, 가장 왼쪽 칸(같으면 아래 칸)에 원래 크기로
         OneAtLeft,
 
-        // 묶음당 하나, 맨 위 칸 윗변 가운데를 고정점으로 두고 그 열의 칸 수를 길이로(밧줄).
+        // 묶음당 하나, 맨 위 칸 윗변 가운데 고정 + 그 열의 칸 수를 길이로(밧줄)
         HangFromTop
     }
 
-    // 프리팹 대신 타일로 깐다. None이 아니면 묶는 방식·프리팹은 무시한다.
+    // None이 아니면 묶는 방식·프리팹 무시
     public enum CustomTileReplace {
         None,
         Ground,
@@ -56,14 +56,14 @@ namespace LDY.StageImport.Core {
             SkipIfEmpty = skipIfEmpty;
         }
 
-        // 대응표 항목의 대표 이름. 별칭으로 찾아도 이 이름이 키가 된다.
+        // 별칭으로 찾아도 이 이름이 키
         public string EntryName { get; }
         public CustomBinding Binding { get; }
         public CustomSizing Sizing { get; }
         public bool HasPrefab { get; }
         public CustomTileReplace Tile { get; }
 
-        // 프리팹·그림이 없을 때 분홍 블록 대신 건너뛴다(장식).
+        // 프리팹·그림 없을 때 분홍 블록 대신 스킵(장식용)
         public bool SkipIfEmpty { get; }
 
         public static string TileKey(CustomTileReplace tile) {
@@ -76,8 +76,8 @@ namespace LDY.StageImport.Core {
         }
     }
 
-    // 묶음당 하나 놓을 자리. Rect는 놓을 범위(가운데에 맞춘다).
-    // HangFromTop이면 Rect는 맨 위 칸, 고정점은 그 칸 윗변 가운데(AnchorX, AnchorY), Length는 그 열의 칸 수(맨 위 칸 포함).
+    // Rect는 놓을 범위(가운데 정렬)
+    // HangFromTop이면 Rect는 맨 위 칸, 고정점은 그 칸 윗변 가운데(AnchorX, AnchorY), Length는 그 열 칸 수(맨 위 포함)
     public readonly struct GroupSpot {
         public GroupSpot(GridRect rect, int length) {
             Rect = rect;
@@ -128,7 +128,6 @@ namespace LDY.StageImport.Core {
         }
     }
 
-    // custom 블록 이름으로 대응표 항목을 찾는 쪽.
     public interface ICustomBlockSource {
         bool TryFind(string customName, out CustomRule rule);
     }
@@ -142,7 +141,7 @@ namespace LDY.StageImport.Core {
         }
     }
 
-    // 대표 이름·별칭을 정규화해 찾는다. 같은 정규화 이름이 두 항목에 있으면 먼저 넣은 쪽을 쓰고 Collisions에 남긴다.
+    // 대표 이름·별칭 정규화 후 탐색. 같은 정규화 이름이 두 항목이면 먼저 넣은 쪽 사용 + Collisions에 기록
     public sealed class CustomNameIndex : ICustomBlockSource {
         private readonly Dictionary<string, CustomRule> _byName = new Dictionary<string, CustomRule>();
 
@@ -170,7 +169,7 @@ namespace LDY.StageImport.Core {
         }
     }
 
-    // 계획에서 custom 블록을 가리키는 키. 같은 이름이라도 col이 다르면 충돌 처리가 달라서 col까지 넣는다.
+    // 같은 이름이라도 col이 다르면 충돌 처리가 달라서 col까지 포함
     public static class CustomKey {
         public const string Prefix = "custom:";
         private const char Separator = '|';
@@ -203,7 +202,7 @@ namespace LDY.StageImport.Core {
         public IReadOnlyList<string> CustomIds { get; }
     }
 
-    // 같은 이름(대응표 항목)인데 col이 다른 custom 정의를 찾는다. 둘 다 같은 프리팹으로 가고, 임시 블록이면 col대로 충돌한다.
+    // 같은 이름인데 col이 다른 정의. 둘 다 같은 프리팹으로 가고, 임시 블록이면 col대로 충돌
     public static class CustomColConflicts {
         public static List<ColConflict> Find(IEnumerable<CustomBlock> customs, ICustomBlockSource source) {
             var cols = new Dictionary<string, List<string>>();

@@ -97,7 +97,7 @@ namespace LDY.Tests.Flow {
             Assert.AreEqual(StageStatus.Open, UnlockPolicy.StatusOf(_slots, IndexOf(_slots, "1-2"), loaded));
         }
 
-        // 2-2를 숨기기로 정해도 사슬이 이어지는지: 2-1 클리어로 2-3이 열린다.
+        // 2-2를 숨겨도 사슬 유지 확인: 2-1 클리어로 2-3 열림
         [Test]
         public void HidingTwoTwoKeepsChainCompletable() {
             _slots = WithHidden(FromPlan(_ => true), "1-T", "2-T", "3-T", "2-2");
@@ -108,7 +108,7 @@ namespace LDY.Tests.Flow {
             WholeChainCanBeCompleted();
         }
 
-        // 2-2가 Normal이지만 준비가 안 되면 2-3부터 막힌다. 이 경우 시연 전에 숨기거나 씬을 연결해야 한다.
+        // 2-2가 Normal인데 준비 안 되면 2-3부터 막힘 → 시연 전에 숨기거나 씬 연결 필요
         [Test]
         public void NotReadyTwoTwoIsReportedAsChainBreak() {
             _slots = WithHidden(FromPlan(e => e.Id != "2-2"), "1-T", "2-T", "3-T");

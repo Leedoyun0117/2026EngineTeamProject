@@ -29,11 +29,11 @@ namespace LDY.StageImport.Core {
         public string MapId { get; }
         public string StageId { get; }
 
-        // 대응표·카탈로그에 쓰는 월드. 이름에서 id를 얻었으면 이름의 월드다.
+        // 이름에서 id를 얻었으면 이름의 월드
         public int World { get; }
         public IdSource Source { get; }
 
-        // 맵이 들어 있는 슬롯 번호(1부터).
+        // 1부터
         public int SlotWorld { get; }
     }
 
@@ -68,12 +68,12 @@ namespace LDY.StageImport.Core {
         public List<string> Duplicates { get; } = new List<string>();
         public List<WorldMismatch> WorldMismatches { get; } = new List<WorldMismatch>();
 
-        // 같은 스테이지 id가 두 맵 이상에 붙은 경우. 해당 맵은 모두 Assigned에서 빠진다.
+        // 해당 맵은 전부 Assigned에서 제외
         public List<IdConflict> IdConflicts { get; } = new List<IdConflict>();
     }
 
-    // 맵 이름이 "{숫자}-{숫자|T}"면 그 이름을 id로 쓰고, 아니면 slots[i].ids 순서대로 "{i+1}-T", "{i+1}-1", ... 를 붙인다.
-    // 순서 번호는 이름으로 id를 얻은 맵도 한 자리로 센다.
+    // 맵 이름이 "{숫자}-{숫자|T}"면 그대로 id, 아니면 slots[i].ids 순서로 "{i+1}-T", "{i+1}-1", ...
+    // 이름으로 id 얻은 맵도 순서 번호 한 자리 차지
     public static class StageIdAssigner {
         public static AssignmentResult Assign(CursorStageFile file, SlotIdRule rule) {
             var result = new AssignmentResult();

@@ -17,7 +17,7 @@ namespace LDY.StageImport.Core {
         public override string ToString() => $"{Name}[{From}-{To}]";
     }
 
-    // .aseprite 파일에서 프레임 수와 태그 범위만 읽는다(엔진 없이). 형식: 헤더 128바이트 → 프레임마다 16바이트 머리 + 청크들, 태그는 청크 0x2018.
+    // 엔진 없이 프레임 수·태그 범위만 읽음. 형식: 헤더 128바이트 → 프레임마다 16바이트 머리 + 청크들, 태그는 청크 0x2018
     public static class AsepriteTags {
         private const ushort FileMagic = 0xA5E0;
         private const ushort FrameMagic = 0xF1FA;

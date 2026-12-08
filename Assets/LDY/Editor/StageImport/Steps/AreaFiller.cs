@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.StageImportEditor {
-    // 영역 하나를 채운 결과(Dry Run이면 계획만).
+    // Dry Run이면 계획만
     internal sealed class AreaFillReport {
         public string Marker;
         public AreaFillKind Kind;
@@ -17,17 +17,17 @@ namespace LDY.StageImportEditor {
         public List<GridRect> Pieces = new List<GridRect>();
         public int Create, Keep, Remove, Labels;
 
-        // 신호 묶음(UsesSignalGroup)일 때만: 부모 이름, 처음 상태, 이미 있었는가, 옛 자리(영역 바로 아래)에서 옮긴 수.
+        // 신호 묶음(UsesSignalGroup)일 때만: 부모 이름, 초기 상태, 기존 여부, 옛 자리(영역 바로 아래)에서 옮긴 수
         public string GroupName;
         public bool StartsActive = true;
         public bool GroupExisted;
         public int Moved;
         public bool StateChanged;
 
-        // 영역 이름이 같은 버튼문 영역끼리 부모 하나를 같이 쓰는가(AreaBundleRules). 부모는 영역 아래가 아니라 Imported Areas 바로 아래.
+        // 같은 이름 버튼문 영역끼리 부모 공유 여부(AreaBundleRules). 공유 부모는 영역 아래가 아니라 Imported Areas 바로 아래
         public bool Shared;
 
-        // Apply 뒤: 묶음 부모, 채운 오브젝트(새로 놓은 것 + 그대로 둔 것).
+        // Apply 후: 묶음 부모, 채운 오브젝트(신규 + 유지)
         public GameObject Group;
         public List<GameObject> Placed = new List<GameObject>();
         public string Error;
@@ -46,20 +46,20 @@ namespace LDY.StageImportEditor {
         }
     }
 
-    // 묶음 부모를 영역끼리 같이 쓸 때의 정보. Siblings: 같은 부모를 쓰는 다른 영역들이 놓을 자리 이름(지우지 않고 세지 않는다).
+    // 부모 공유 정보. Siblings = 같은 부모 쓰는 다른 영역들의 자리 이름(삭제·카운트 제외용)
     internal sealed class AreaBundle {
         public string GroupName;
         public bool Shared;
         public HashSet<string> Siblings = new HashSet<string>();
     }
 
-    // Imported Areas 아래 이름 붙은 영역을 기믹 프리팹으로 채운다(규칙: AreaFillRules). 영역 오브젝트는 그대로 두고 그 자식으로 놓는다.
-    // 신호 블록·버튼 문은 영역 아래 부모 하나(SignalGroup_{영역 오브젝트 이름})로 묶는다. 이 부모를 스위치·버튼 door에 연결한다(SignalGroupLinker).
-    // 자식 이름이 자리마다 고정(AreaFill_{종류}_{x}_{y}_{w}x{h})이라 다시 실행하면 있는 것은 두고 빠진 것만 놓는다.
+    // Imported Areas 아래 영역을 기믹 프리팹으로 채움(규칙: AreaFillRules). 영역 오브젝트는 유지하고 그 자식으로 배치
+    // 신호 블록·버튼 문은 SignalGroup_{영역 이름} 부모로 묶어 스위치·버튼 door에 연결(SignalGroupLinker)
+    // 자식 이름이 자리마다 고정(AreaFill_{종류}_{x}_{y}_{w}x{h})이라 재실행해도 빠진 것만 배치
     internal static class AreaFiller {
         public const string RootName = "Imported Areas";
 
-        // 타일맵(3)·오브젝트 위에 그려야 가린다. 원본 Blind는 0이라 땅 타일 밑에 깔린다 → 인스턴스에서만 올린다.
+        // 타일맵(3)·오브젝트 위에 그려야 가려짐. 원본 Blind는 0이라 땅 타일 밑에 깔려서 인스턴스에서만 올림
         public const int BlindSortingOrder = 20;
         private const string EditorOnlyTag = "EditorOnly";
 
@@ -75,7 +75,7 @@ namespace LDY.StageImportEditor {
             return list;
         }
 
-        // StageArea.Label(툴 이름)이 있으면 그것, 없으면 오브젝트 이름에서 "_Area_N"을 뗀 것.
+        // StageArea.Label(툴 이름) 우선, 없으면 오브젝트 이름에서 "_Area_N" 제거
         public static string AreaName(GameObject marker) {
             var area = marker.GetComponent<StageArea>();
             return area != null && !string.IsNullOrEmpty(area.Label) ? area.Label : AreaFillRules.AreaNameOf(marker.name);
@@ -87,7 +87,7 @@ namespace LDY.StageImportEditor {
             return AreaFillRules.KindFor(AreaName(marker));
         }
 
-        // 영역 오브젝트의 트리거 사각형(월드 좌표, 칸 단위로 반올림). 임포터가 칸을 덮는 사각형마다 하나씩 붙였다.
+        // 트리거 사각형(월드 좌표, 칸 단위 반올림). 임포터가 칸 덮는 사각형마다 하나씩 붙여 둠
         public static List<GridRect> RectsOf(GameObject marker) {
             var rects = new List<GridRect>();
             var scale = marker.transform.lossyScale;
@@ -133,7 +133,7 @@ namespace LDY.StageImportEditor {
             foreach (var mesh in TextLabels(marker)) ToSceneViewLabel(mesh);
             if (report.Kind == AreaFillKind.None) return report;
 
-            // 씬마다 다시 불러온다(앞 씬에서 Variant가 새로 만들어졌거나 에셋이 다시 임포트됐어도 지금 것을 쓴다).
+            // 씬마다 재로드(앞 씬에서 Variant 생성·재임포트됐어도 최신 것 사용)
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(report.PrefabPath);
             if (prefab == null) {
                 report.Error = "프리팹을 불러오지 못함: " + report.PrefabPath;
@@ -145,11 +145,11 @@ namespace LDY.StageImportEditor {
                 var oldGroup = report.Shared ? FindGroup(marker, AreaFillRules.GroupName(marker.name)) : null;
                 report.Group = EnsureGroup(HostOf(marker, report.Shared), report.GroupName);
                 parent = report.Group.transform;
-                // 놓는 동안은 켜 둔다(꺼진 부모 아래에서는 렌더러 범위가 비어 그림 맞춤이 어긋난다). 처음 상태는 끝에 정한다.
+                // 배치 중엔 켜 둬야 함 - 꺼진 부모 아래면 렌더러 범위가 비어 그림 맞춤이 틀어짐. 초기 상태는 마지막에 결정
                 report.Group.SetActive(true);
                 foreach (var old in OldPieces(marker, report.Shared))
                     old.transform.SetParent(parent, true);
-                // 영역마다 따로 만들었던 옛 부모는 비었으면 지운다(버튼 door에 들어 있었다면 빈 칸이 되어 다시 연결된다).
+                // 영역별로 따로 만들던 옛 부모는 비었으면 삭제(버튼 door에 있었다면 빈 칸이 돼서 재연결됨)
                 if (oldGroup != null && oldGroup != report.Group && oldGroup.transform.childCount == 0) Object.DestroyImmediate(oldGroup);
             }
 
@@ -157,7 +157,7 @@ namespace LDY.StageImportEditor {
             var existing = new Dictionary<string, GameObject>();
             foreach (var child in Children(parent.gameObject).ToList()) {
                 if (!AreaFillRules.IsPieceName(child.name)) continue;
-                if (bundle != null && bundle.Siblings.Contains(child.name) && !planned.Contains(child.name)) continue; // 같은 부모를 쓰는 다른 영역 것
+                if (bundle != null && bundle.Siblings.Contains(child.name) && !planned.Contains(child.name)) continue; // 같은 부모 쓰는 다른 영역 것
                 if (planned.Contains(child.name) && !existing.ContainsKey(child.name)) existing[child.name] = child;
                 else Object.DestroyImmediate(child);
             }
@@ -177,7 +177,7 @@ namespace LDY.StageImportEditor {
             return report;
         }
 
-        // 묶음 부모가 놓이는 곳: 영역 하나가 쓰면 그 영역 아래, 여러 영역이 같이 쓰면 Imported Areas 바로 아래.
+        // 영역 하나면 그 영역 아래, 여러 영역 공유면 Imported Areas 바로 아래
         private static GameObject HostOf(GameObject marker, bool shared) =>
             shared && marker.transform.parent != null ? marker.transform.parent.gameObject : marker;
 
@@ -195,7 +195,7 @@ namespace LDY.StageImportEditor {
             return group;
         }
 
-        // 묶음으로 옮겨야 할 옛 자리의 채운 오브젝트: 영역 바로 아래 + (같이 쓰는 부모로 바꿀 때) 영역마다 따로 만들었던 부모 아래.
+        // 묶음으로 옮길 옛 오브젝트: 영역 바로 아래 + (공유 부모로 바꿀 때) 영역별 옛 부모 아래
         private static List<GameObject> OldPieces(GameObject marker, bool shared) {
             var list = Children(marker).Where(c => AreaFillRules.IsPieceName(c.name)).ToList();
             if (!shared) return list;
@@ -226,14 +226,14 @@ namespace LDY.StageImportEditor {
             return go;
         }
 
-        // 칸 하나. HES 원본은 1x3.03 크기라 1x1로 되돌리고, 월드 Variant는 그림 크기(ArtBounds) 그대로 그림 중심을 칸 중심에.
+        // HES 원본은 1x3.03이라 1x1로 되돌리고, 월드 Variant는 그림 크기(ArtBounds) 유지한 채 그림 중심을 칸 중심에
         private static void FitDoor(GameObject go, Vector3 center, bool variant) {
             if (!variant) go.transform.localScale = Vector3.one;
             PrefabAligner.Center(go, center);
         }
 
-        // 사각형 크기로 늘린다(스케일). Blind는 1칸 스프라이트 + 같은 크기 BoxCollider2D(트리거)라 스케일 하나로 그림과 트리거가 같이 커진다.
-        // 월드 1 버튼 문(ButtonDoor Variant 없음 → HES StandardDoor 원본)도 같은 방식(원본 그림은 9-슬라이스 테두리가 없어 Tiled로 늘리지 않음).
+        // 스케일로 늘림. Blind는 1칸 스프라이트 + 같은 크기 트리거라 스케일 하나로 그림·트리거가 같이 커짐
+        // 월드 1 버튼 문(Variant 없음 → HES StandardDoor 원본)도 동일. 원본 그림에 9-슬라이스 테두리가 없어 Tiled 불가
         private static void FitStretch(GameObject go, GridRect rect, Vector3 center) {
             var renderer = go.GetComponent<SpriteRenderer>();
             var size = renderer != null && renderer.sprite != null ? (Vector2)renderer.sprite.bounds.size : Vector2.one;
@@ -250,7 +250,7 @@ namespace LDY.StageImportEditor {
             PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
         }
 
-        // 버튼 문 Variant(9-슬라이스 Tiled, 스케일 1): 그림·콜라이더를 사각형 크기로, 그림 중심을 사각형 중심에.
+        // 버튼 문 Variant(9-슬라이스 Tiled, 스케일 1): 그림·콜라이더를 사각형 크기로, 중심 맞춤
         private static void FitTiled(GameObject go, GridRect rect, Vector3 center) {
             go.transform.localScale = Vector3.one;
             go.transform.position = center;
@@ -272,10 +272,10 @@ namespace LDY.StageImportEditor {
             }
         }
 
-        // 저장 전 검증: 계획한 자리마다 정확히 하나, 그 자리 이름의 프리팹 인스턴스(원본 또는 그 월드 Variant). 묶음이면 처음 상태까지.
+        // 저장 전 검증: 자리마다 정확히 1개, 해당 이름의 프리팹 인스턴스(원본 또는 월드 Variant). 묶음이면 초기 상태까지
         private static string Verify(GameObject marker, AreaFillReport report, int world, AreaBundle bundle) {
             var pieces = PieceChildren(marker, report).ToList();
-            // 부모를 같이 쓰는 영역이면 그 영역들이 놓을 것까지 합쳐 센다.
+            // 부모 공유 영역이면 다른 영역 몫까지 합산
             var expected = new HashSet<string>(report.Pieces.Select(p => AreaFillRules.PieceName(report.Kind, p)));
             if (bundle != null) expected.UnionWith(bundle.Siblings);
             if (pieces.Count != expected.Count) return $"채운 오브젝트 {pieces.Count}개, 계획 {expected.Count}개";
@@ -307,7 +307,7 @@ namespace LDY.StageImportEditor {
             return cell.VariantPath;
         }
 
-        // 그대로 둔 것이 그 뒤 World Objects Rebind로 Variant가 됐어도 맞는 것으로 본다.
+        // 유지한 것이 이후 World Objects Rebind로 Variant가 됐어도 정상 처리
         private static HashSet<string> AcceptedPaths(AreaFillKind kind, string areaName, int world) {
             var basePath = AreaFillRules.PrefabPathFor(kind);
             var set = new HashSet<string> { basePath };
@@ -316,7 +316,7 @@ namespace LDY.StageImportEditor {
             return set;
         }
 
-        // 버튼 문 영역 이름("버튼문 테스트 열림")은 월드 표의 custom 이름("버튼 문")과 달라 종류로 바로 찾는다.
+        // 버튼문 영역 이름("버튼문 테스트 열림")이 월드 표 custom 이름("버튼 문")과 달라서 종류로 직접 조회
         private static WorldObjectCell WorldCell(AreaFillKind kind, string areaName, string basePath, int world) {
             if (kind != AreaFillKind.ButtonDoor) return WorldObjectRules.FindCell(areaName, basePath, world);
             return WorldObjectMap.TryGet(WorldObjectKind.ButtonDoor, world, out var cell) ? cell : null;
@@ -326,20 +326,20 @@ namespace LDY.StageImportEditor {
             foreach (Transform child in parent.transform) yield return child.gameObject;
         }
 
-        // 채운 오브젝트: 영역 바로 아래(Blind, 예전 실행) + 묶음 아래.
+        // 영역 바로 아래(Blind, 구버전 실행분) + 묶음 아래
         private static IEnumerable<GameObject> PieceChildren(GameObject marker, AreaFillReport report) {
             var direct = OldPieces(marker, report.Shared);
             var group = report.GroupName == null ? null : FindGroup(HostOf(marker, report.Shared), report.GroupName);
             return group == null ? direct : direct.Concat(Children(group).Where(c => AreaFillRules.IsPieceName(c.name)));
         }
 
-        // 11-28 이전 임포터의 이름표(TextMesh + MeshRenderer, EditorOnly). 플레이 중 Game 뷰에 보이는 원인.
+        // 11-28 이전 임포터 이름표(TextMesh + MeshRenderer, EditorOnly) - 플레이 중 Game 뷰에 보이던 원인
         private static List<TextMesh> TextLabels(GameObject marker) =>
             marker.GetComponentsInChildren<TextMesh>(true)
                 .Where(m => m.CompareTag(EditorOnlyTag) && !PrefabUtility.IsPartOfPrefabInstance(m))
                 .ToList();
 
-        // TextMesh·MeshRenderer를 떼고 StageLabel(Scene 뷰 기즈모로만 그림)로 바꾼다. 글자·위치·EditorOnly 태그는 그대로.
+        // StageLabel(Scene 뷰 기즈모 전용)로 교체. 글자·위치·EditorOnly 유지
         private static void ToSceneViewLabel(TextMesh mesh) {
             var go = mesh.gameObject;
             var text = mesh.text;
@@ -353,10 +353,10 @@ namespace LDY.StageImportEditor {
         }
     }
 
-    // [사용 안 함] 12-02 의승 답변으로 스위치·버튼 door 필드 방식(SignalGroupLinker)으로 바꿨다. 호출하는 곳 없음, 참고용으로 남김.
-    // 신호 문 → HES Receiver.receivers(인스펙터 목록). HES 신호는 씬 하나의 Receiver(싱글턴)와 Semaphore(닿을 때마다 response 반전)뿐이다.
-    // 버튼·레버·스위치(NormalButton.door 등)는 Receiver를 건드리지 않으므로 신호원이 될 수 없다.
-    // 씬에 Semaphore가 있을 때만 연결한다(없으면 Receiver에 넣어도 신호가 오지 않아 나타나는 블록이 영영 안 보인다).
+    // [미사용] 12-02 의승 답변 이후 스위치·버튼 door 방식(SignalGroupLinker)으로 변경. 호출처 없음, 참고용
+    // 신호 문 → HES Receiver.receivers. HES 신호는 씬당 Receiver(싱글턴) + Semaphore(닿을 때마다 response 반전)뿐
+    // 버튼·레버·스위치(NormalButton.door 등)는 Receiver를 안 거쳐서 신호원이 못 됨
+    // Semaphore 있을 때만 연결(없으면 Receiver에 넣어도 신호가 안 와서 나타나는 블록이 영영 안 보임)
     internal static class SignalLink {
         private const string SemaphoreType = "HES.Script.Object.Semaphore";
         private const string ReceiverType = "HES.Script.Object.Receiver";
@@ -374,7 +374,7 @@ namespace LDY.StageImportEditor {
                    (receivers > 0 ? "씬 Receiver 목록에 넣을 것" : "HES Receiver를 새로 놓고 목록에 넣을 것");
         }
 
-        // changed: 씬을 바꿨는가. error: 연결 뒤 목록에 빠진 문이 있으면.
+        // changed: 씬 변경 여부, error: 연결 후 목록에 빠진 문이 있을 때
         public static string Apply(Scene scene, IReadOnlyList<GameObject> doors, out bool changed, out string error) {
             changed = false;
             error = null;
@@ -409,7 +409,7 @@ namespace LDY.StageImportEditor {
                 return error;
             }
 
-            // 빈 칸은 Receiver.Update가 null.CompareTag로 매 프레임 예외를 낸다(원본 프리팹에 빈 칸 3개).
+            // 빈 칸이 있으면 Receiver.Update에서 null.CompareTag로 매 프레임 예외(원본 프리팹에 빈 칸 3개 있음)
             var nulls = 0;
             for (var i = list.arraySize - 1; i >= 0; i--) {
                 if (list.GetArrayElementAtIndex(i).objectReferenceValue != null) continue;

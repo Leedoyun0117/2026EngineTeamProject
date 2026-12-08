@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageFixTools {
-    // 피드백 수정 메뉴. 모두 Dry Run(보고만) → Apply(적용) 순서. 씬은 저장하지 않으니 Apply 뒤 사용자가 저장한다.
+    // 피드백 수정 메뉴. 전부 Dry Run → Apply 순서. 씬 저장은 안 하니 Apply 후 직접 저장
     internal static class StageFixMenu {
         private const string Root = "LDY/Stage Fix/";
 

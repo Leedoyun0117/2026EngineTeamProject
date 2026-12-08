@@ -9,11 +9,11 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.FlowEditor {
-    // 모든 월드가 Imported 씬(씬 하나 = 스테이지 하나, Stage{id}_*.unity). 실제로 있는 것만 Ready, 나머지는 숨김.
-    // id·월드·번호·파일 이름·썸네일·능력은 건드리지 않는다.
-    // 예전 1월드 JJBLevel 하위 루트 방식(SubRootScene·TransformNames·StageLinkRule.ForSubRoot)은 흐름에서 쓰지 않는다. 삭제 후보.
+    // 모든 월드가 Imported 씬 방식(씬 1개 = 스테이지 1개, Stage{id}_*.unity). 실제 있는 것만 Ready, 나머지 숨김
+    // id·월드·번호·파일명·썸네일·능력은 건드리지 않음
+    // 구 1월드 JJBLevel 하위 루트 방식(SubRootScene·TransformNames·ForSubRoot)은 흐름에서 미사용, 삭제 후보
     internal static class StageCatalogSync {
-        // 흐름에서 쓰지 않음(삭제 후보).
+        // 미사용(삭제 후보)
         public const string SubRootScene = "Assets/JJB/JJBLevel.unity";
         public const string ImportedFolder = "Assets/LDY/Scenes/Imported";
 
@@ -64,7 +64,7 @@ namespace LDY.FlowEditor {
             return string.IsNullOrEmpty(subRoot) ? $"{state} {where}" : $"{state} {where}[{subRoot}]";
         }
 
-        // 흐름에서 쓰지 않음(삭제 후보). 씬 안 모든 오브젝트 이름(런타임 SubStageRoots.Find와 같은 범위). 닫혀 있으면 잠깐 추가로 열고 저장 없이 닫는다.
+        // 미사용(삭제 후보). 씬 안 전체 오브젝트 이름(런타임 SubStageRoots.Find와 같은 범위). 닫힌 씬은 잠깐 열었다가 저장 없이 닫음
         private static HashSet<string> TransformNames(string scenePath, FlowLog log) {
             if (!File.Exists(scenePath)) {
                 log.Warn("씬 없음 " + scenePath);

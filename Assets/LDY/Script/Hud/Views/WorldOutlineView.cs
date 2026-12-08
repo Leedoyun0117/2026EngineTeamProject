@@ -2,7 +2,7 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 대상 경계를 감싸는 점선(월드 SpriteRenderer, Tiled). 위치와 크기를 스프라이트 픽셀 격자에 맞춘다.
+    // 대상 경계 점선(월드 SpriteRenderer, Tiled). 위치·크기를 스프라이트 픽셀 격자에 맞춤
     public sealed class WorldOutlineView : MonoBehaviour {
         [SerializeField] private SpriteRenderer outline;
         [SerializeField] [Min(0f)] private float padding;

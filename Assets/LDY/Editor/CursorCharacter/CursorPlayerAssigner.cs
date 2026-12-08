@@ -5,7 +5,7 @@ using UnityEngine;
 using static LDY.Script.PlayerVisualContext;
 
 namespace LDY.Script {
-    // 스테이지 Player.prefab과 시작 화면 AltPlayer.prefab의 PlayerRenderer가 PlayerAnimSet_Cursor를 쓰게 한다.
+    // 스테이지 Player.prefab + 타이틀 AltPlayer.prefab 둘 다 PlayerAnimSet_Cursor로 연결
     internal static class CursorPlayerAssigner {
         public const string TitlePrefabPath = "Assets/LDY/Prefab/AltPlayer.prefab";
 

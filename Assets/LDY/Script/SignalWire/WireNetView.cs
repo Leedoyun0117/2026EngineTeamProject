@@ -3,21 +3,21 @@ using LDY.SignalWire.Core;
 using UnityEngine;
 
 namespace LDY.SignalWire {
-    // 연결 하나의 실행 정보(그리기에 필요한 것만).
+    // 그리기에 필요한 것만
     internal sealed class WireLinkSpec {
-        public int Id;                       // specs 목록 안의 번호
+        public int Id;
         public WireProbe Probe;
         public FlowFill Fill;
         public Color Lit;
         public List<WireCell> Cells;
-        public bool HasSocket;               // 시작 칸이 지형이라 소스 바로 아래 윗면에 소켓이 있는가
-        public int EndDirX, EndDirY;         // 마지막 칸에서 대상 쪽 방향(0,0이면 LED 없음)
+        public bool HasSocket; // 시작 칸이 지형이라 소스 바로 아래 윗면에 소켓 있음
+        public int EndDirX, EndDirY; // 0,0이면 LED 없음
         public int Steps => Cells.Count - 1;
         public float FillSteps => Fill.Progress * Steps;
     }
 
-    // 씬 하나의 신호선 전체를 그린다: 합쳐진 선 구간, 노드, 소스 소켓, 대상 LED.
-    // 팀원 오브젝트의 SpriteRenderer를 건드리지 않고 전부 자기 오브젝트로 그리므로, 다른 스크립트가 색을 덮어써도 영향이 없다.
+    // 합쳐진 선 구간, 노드, 소스 소켓, 대상 LED
+    // 팀원 SpriteRenderer는 안 건드리고 전부 자기 오브젝트로 그림 → 다른 스크립트가 색을 덮어써도 영향 없음
     internal sealed class WireNetView : MonoBehaviour {
         private sealed class RunView {
             public NetRun Run;
@@ -30,7 +30,7 @@ namespace LDY.SignalWire {
             public WireBar Border, Fill;
         }
 
-        // 소켓·LED: 여러 연결이 같은 자리를 쓸 수 있다.
+        // 여러 연결이 같은 자리를 공유할 수 있음
         private sealed class Indicator {
             public List<int> Links = new List<int>();
             public WireBar Border, Fill;
@@ -108,7 +108,7 @@ namespace LDY.SignalWire {
             Refresh();
         }
 
-        // 소스 바로 아래 지형 윗면의 12×4 소켓과, 거기서 선까지 내려가는 짧은 줄.
+        // 소스 바로 아래 지형 윗면 12×4 소켓 + 선까지 내려가는 짧은 줄
         private void BuildSockets(WireSprites sprites, int ppu, int layerId, int groundOrder, int airOrder, int t, WireLattice lattice,
             IWireGrid grid, Color terrain) {
             var byCell = new Dictionary<WireCell, Indicator>();
@@ -134,7 +134,7 @@ namespace LDY.SignalWire {
             }
         }
 
-        // 대상 묶음에서 선이 닿는 옆면의 4×6 LED(1픽셀 어두운 테두리)와 거기로 가는 짧은 줄.
+        // 대상 묶음 옆면 4×6 LED(1픽셀 어두운 테두리) + 거기로 가는 짧은 줄
         private void BuildLeds(WireSprites sprites, int ppu, int layerId, int groundOrder, int airOrder, int t, WireLattice lattice,
             IWireGrid grid, Color terrain) {
             var byKey = new Dictionary<(WireCell, int, int), Indicator>();

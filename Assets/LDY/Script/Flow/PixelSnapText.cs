@@ -2,9 +2,9 @@ using TMPro;
 using UnityEngine;
 
 namespace LDY.Flow {
-    // 글리프마다 왼쪽 아래 꼭짓점을 rect 모서리 기준 정수 좌표로 옮긴다.
-    // 가운데 정렬에서 생기는 0.5px 어긋남으로 픽셀 폰트가 번지는 것을 막는다.
-    // rect 모서리가 캔버스 정수 좌표이고 캔버스 배율이 정수(1280x720 = 2, 1920x1080 = 3)이면 화면 픽셀과 맞는다.
+    // 글리프별 좌하단 꼭짓점을 rect 모서리 기준 정수 좌표로 이동
+    // 가운데 정렬의 0.5px 어긋남으로 픽셀 폰트가 번지는 문제 대응
+    // rect 모서리가 정수 좌표 + 캔버스 배율이 정수(1280x720 = 2, 1920x1080 = 3)여야 화면 픽셀과 맞음
     [ExecuteAlways]
     [DisallowMultipleComponent]
     [RequireComponent(typeof(TMP_Text))]

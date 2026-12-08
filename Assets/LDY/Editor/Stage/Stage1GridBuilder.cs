@@ -28,7 +28,7 @@ namespace LDY.StageEditor {
             ConfigureInvisible(Layer(root, "InvisibleBlock", 3));
         }
 
-        // 안 보이지만 막는 블록: 벽과 같은 Ground 레이어 + 합쳐진 콜라이더, 렌더러는 런타임에만 끈다.
+        // 투명 벽: 벽과 같은 Ground 레이어 + 합쳐진 콜라이더. 렌더러는 에디터에서 보이게 두고 런타임에만 끔
         private static void ConfigureInvisible(GameObject go) {
             ConfigureGround(go);
             ObjectTools.EnsureComponent<HideTilemapRendererAtRuntime>(go);

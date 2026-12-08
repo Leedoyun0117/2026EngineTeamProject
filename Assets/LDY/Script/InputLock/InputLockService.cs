@@ -28,7 +28,7 @@ namespace LDY.Script {
                 _owner = owner;
             }
 
-            // Dispose가 두 번 불려도 한 번만 반납
+            // Dispose 중복 호출 방지
             public void Dispose() {
                 if (_owner == null)
                     return;

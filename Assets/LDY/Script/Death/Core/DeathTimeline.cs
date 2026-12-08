@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 namespace LDY.Death {
-    // 클립을 순서대로 넘기고, 마지막 클립이 끝난 뒤 지연이 지나면 재시작 시점을 한 번만 알린다.
+    // 클립 순차 진행, 마지막 클립 종료 + 지연 후 재시작 시점을 1회 알림
     public sealed class DeathTimeline {
         private readonly float[] _ends;
         private readonly float _restartAt;
@@ -45,7 +45,7 @@ namespace LDY.Death {
             _done = true;
         }
 
-        // 끝난 클립은 건너뛰고, 모두 끝났으면 마지막 클립에 머문다.
+        // 끝난 클립은 스킵, 전부 끝났으면 마지막 클립에 머묾
         private int IndexAt(float time) {
             for (var i = 0; i < _ends.Length; i++)
                 if (time < _ends[i])

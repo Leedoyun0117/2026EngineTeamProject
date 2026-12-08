@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Script {
-    // 씬의 다른 오브젝트가 옛 인스턴스 안을 가리키던 참조를 새 인스턴스의 같은 자리로 옮긴다.
+    // 다른 오브젝트가 옛 인스턴스 내부를 가리키던 참조를 새 인스턴스의 같은 자리로 옮김
     internal sealed class ReferenceRemapper {
         private readonly HierarchyMap _map;
         private readonly GameObject _old;

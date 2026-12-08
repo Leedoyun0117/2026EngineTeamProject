@@ -18,7 +18,7 @@ namespace LDY.Tests {
             Assert.Greater(hold.Progress, 0f);
             Assert.IsFalse(hold.Tick(false, true, 0.1f));
             Assert.AreEqual(0f, hold.Progress);
-            Assert.IsFalse(hold.Tick(true, true, 0.1f)); // 처음부터 다시 센다
+            Assert.IsFalse(hold.Tick(true, true, 0.1f)); // 처음부터 다시 셈
         }
 
         [Test]

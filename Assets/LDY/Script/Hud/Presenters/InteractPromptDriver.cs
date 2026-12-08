@@ -11,9 +11,9 @@ using TMPro;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // F키 상호작용 안내("[F] 로프 잡기" / "[F] 놓기"). 씬·프리팹은 건드리지 않는다: 런타임에 스스로 생기고,
-    // HUD의 능력 흡수 말풍선(AbsorbTooltip)을 복제해 같은 모양·같은 자리 규칙(대상 위 가운데, 흡수와 겹치면 위로)을 쓴다.
-    // 대상 판정은 지빈 JJBPlayerInteract와 같은 원·레이어·IInteract 기준을 읽기만 한다(그 코드는 고치지 않는다).
+    // F키 안내("[F] 로프 잡기" / "[F] 놓기"). 씬·프리팹 수정 없이 런타임 자가 생성,
+    // HUD 흡수 말풍선(AbsorbTooltip)을 복제해 같은 모양·배치 규칙(대상 위 중앙, 흡수와 겹치면 위로) 사용
+    // 대상 판정은 지빈 JJBPlayerInteract와 같은 원·레이어·IInteract 기준을 읽기만(그 코드는 수정 안 함)
     [DefaultExecutionOrder(1000)]
     public sealed class InteractPromptDriver : MonoBehaviour {
         private const float LookupInterval = 0.5f;
@@ -83,7 +83,7 @@ namespace LDY.Hud {
                 Destroy(_anchor.gameObject);
         }
 
-        // 플레이어와 HUD(흡수 말풍선)를 느리게 다시 찾는다. 씬이 바뀌면 HUD가 새로 생기므로 복제본도 새로 만든다.
+        // 플레이어·HUD 느린 재탐색. 씬이 바뀌면 HUD가 새로 생기니 복제본도 새로 생성
         private void Lookup(float deltaTime) {
             if (_player != null && _interact != null && _anchor != null)
                 return;
@@ -140,7 +140,7 @@ namespace LDY.Hud {
             return (_lock != null && _lock.Lock.IsLocked) || (_death != null && _death.IsDying);
         }
 
-        // JJBPlayerInteract.FindTarget과 같은 조건: interactPoint 원 안, objectLayer, 부모 쪽 IInteract.
+        // JJBPlayerInteract.FindTarget과 같은 조건: interactPoint 원 안, objectLayer, 부모 쪽 IInteract
         private Component FindTarget() {
             if (InteractPoint == null || InteractLayer == null || InteractSize == null)
                 return null;
@@ -160,7 +160,7 @@ namespace LDY.Hud {
                     continue;
 
                 if (hit.GetComponentInParent<IInteract>() is Component interactable && interactable != null) {
-                    // 점등 전의 스위치처럼 지금은 안내를 숨겨야 하는 대상은 건너뛴다.
+                    // 점등 전 스위치처럼 지금 안내를 숨겨야 하는 대상은 스킵
                     if (interactable is IInteractGate gate && !gate.PromptAvailable)
                         continue;
                     return interactable;
@@ -194,7 +194,7 @@ namespace LDY.Hud {
             _captionLabel.text = caption;
         }
 
-        // 플레이어 머리 위 가운데(흡수 말풍선과 같은 규칙: 대상 위 가운데). 흡수 말풍선과 겹치면 그 위로 올린다.
+        // 머리 위 중앙(흡수 말풍선과 같은 규칙). 흡수 말풍선과 겹치면 그 위로
         private void Place() {
             _anchor.ShowAbove(WorldBounds.Of(_player));
             if (_absorb == null || _absorb.Tooltip == null || _bubble == null)

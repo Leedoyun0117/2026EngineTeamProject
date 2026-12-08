@@ -8,28 +8,28 @@ using UnityEngine;
 using UnityEngine.Audio;
 
 namespace LDY.BgmEditor {
-    // 메뉴 LDY/Audio/Setup BGM: 월드 → 곡, 화면(타이틀·메뉴) → 곡 매핑 에셋(BgmLibrary)을 만들고 배경음 임포트 설정을 맞춘다.
-    // Dry Run은 바꿀 내용만 콘솔에 적는다. Apply는 에셋 생성/갱신(있으면 같은 에셋 → GUID 유지)과 임포트 설정만 한다. 씬은 건드리지 않는다.
+    // 월드/화면(타이틀·메뉴) → 곡 매핑 에셋(BgmLibrary) 생성 + 배경음 임포트 설정 정리
+    // Dry Run은 변경 예정만 로그. Apply도 에셋(GUID 유지)과 임포트 설정만 건드리고 씬은 손대지 않음
     public static class BgmSetup {
         private const string LibraryPath = "Assets/LDY/Resources/" + BgmLibrary.ResourcePath + ".asset";
         private const string GroupName = "BGM";
         private const float DefaultVolume = 0.5f;
         private const float DefaultCrossfade = 0.5f;
 
-        // 월드 → 곡 파일 이름(확장자 제외). 프로젝트 전체에서 이 이름의 AudioClip을 찾는다. "(2)" 같은 복사본은 이름이 달라 고르지 않는다.
+        // 파일명(확장자 제외)으로 프로젝트 전체 검색. "(2)" 같은 복사본은 이름이 달라서 자연히 제외됨
         private static readonly (int world, string file)[] Rules = {
             (1, "01 Music Player - Coastal Flow"),
             (2, "02 File Explorer - Sunset Spin"),
             (3, "03 Recycle Bin - Long Summer Nights")
         };
 
-        // 화면(타이틀·메뉴) → 곡 파일 이름. 찾는 규칙은 월드 곡과 같다(이름 정확히 일치, 복사본 제외).
+        // 찾는 규칙은 월드 곡과 동일(정확히 일치, 복사본 제외)
         private static readonly (BgmScreen screen, string file)[] ScreenRules = {
             (BgmScreen.Title, "Cafe Start Screen"),
             (BgmScreen.Menu, "Directory Open")
         };
 
-        // 화면 곡 항목을 새로 만들 때의 음량. 이미 있는 항목은 음량·추가 씬 이름을 유지한다.
+        // 신규 화면 항목에만 쓰는 음량. 기존 항목은 음량·추가 씬 이름 유지
         private const float DefaultScreenVolume = 0.38f;
 
         [MenuItem("LDY/Audio/Setup BGM (Dry Run)")]
@@ -97,7 +97,7 @@ namespace LDY.BgmEditor {
                 foreach (var item in clips)
                     library.tracks.Add(new BgmTrack { world = item.world, clip = item.clip });
 
-                // 규칙에 있는 화면은 곡만 바꾸고(없으면 기본 음량으로 추가), 규칙 밖 항목은 손대지 않는다.
+                // 규칙에 있는 화면은 곡만 교체(없으면 기본 음량으로 추가), 규칙 밖 항목은 그대로
                 if (library.screens == null) library.screens = new List<BgmScreenTrack>();
                 foreach (var item in screenClips) {
                     var track = library.TrackFor(item.screen);
@@ -129,7 +129,7 @@ namespace LDY.BgmEditor {
             return found;
         }
 
-        // Load Type = Streaming, Compression = Vorbis. 이미 맞으면 다시 임포트하지 않는다.
+        // Streaming + Vorbis. 이미 맞으면 재임포트 생략
         private static void ImportSettings(string path, bool apply, StringBuilder log) {
             if (!(AssetImporter.GetAtPath(path) is AudioImporter importer)) return;
             var settings = importer.defaultSampleSettings;
@@ -146,7 +146,7 @@ namespace LDY.BgmEditor {
             }
         }
 
-        // 일시정지 설정 창이 쓰는 믹서(FlowSettings.audioMixer)의 BGM 그룹.
+        // 일시정지 설정 창이 쓰는 믹서(FlowSettings.audioMixer)의 BGM 그룹
         private static AudioMixerGroup FindGroup(StringBuilder log) {
             var flow = Resources.Load<FlowSettings>(FlowSettings.ResourcePath);
             var mixer = flow != null ? flow.audioMixer : null;

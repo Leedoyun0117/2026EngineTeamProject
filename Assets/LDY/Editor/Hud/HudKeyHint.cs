@@ -5,13 +5,13 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Hud.HudEditor {
-    // "[키캡] 설명" 묶음. 키캡 글자는 KeyGlyphLabel이 실행 중 HudKeyMap에서 채우고,
-    // 키 상자·묶음 크기는 KeyCapFitter가 글자 폭에서 계산한다(KeyCapSizer).
+    // "[키캡] 설명" 묶음. 키캡 글자는 런타임에 KeyGlyphLabel이 HudKeyMap에서 채우고,
+    // 상자·묶음 크기는 KeyCapFitter가 글자 폭 기준으로 계산(KeyCapSizer)
     internal static class HudKeyHint {
         public static readonly Color Ink = new Color32(0x10, 0x10, 0x18, 0xFF);
         public static readonly Color DisabledInk = new Color32(0x80, 0x80, 0x88, 0xFF);
 
-        // 툴팁 말풍선의 기본값(이전 레이아웃 그룹 값과 같음). 키 상자 규칙은 버튼과 같다.
+        // 툴팁 말풍선 기본값(구 레이아웃 그룹 값과 동일). 키 상자 규칙은 버튼과 같음
         private const int BubblePadLeft = 2, BubblePadRight = 3, BubblePadVertical = 2, BubbleGap = 2;
 
         public static KeyCapParts Build(HudKit kit, RectTransform row, HudKey key, string caption, Color ink) {
@@ -37,7 +37,7 @@ namespace LDY.Hud.HudEditor {
             };
         }
 
-        // 내용 폭에 맞춰 늘어나는 말풍선(hud_tooltip) 안의 키 안내.
+        // 내용 폭 따라 늘어나는 말풍선(hud_tooltip)용
         public static RectTransform Bubble(HudKit kit, RectTransform parent, string name, Vector2 pivot, Vector2 position,
             HudKey key, string caption) {
             if (kit.Ui(parent, name, out var bubble)) {
@@ -50,8 +50,8 @@ namespace LDY.Hud.HudEditor {
             return bubble;
         }
 
-        // KeyCapFitter를 처음 붙일 때만: 크기를 다투는 레이아웃 그룹·피터를 떼고, 규칙·연결을 넣고, 한 번 맞춘다.
-        // 이미 붙어 있으면 빈 연결만 채운다(사람이 고친 규칙·크기는 그대로).
+        // KeyCapFitter 최초 부착 시에만: 크기 다투는 레이아웃 그룹·피터 제거 → 규칙·연결 설정 → 1회 맞춤
+        // 이미 있으면 빈 연결만 채움(사람이 고친 규칙·크기 보존)
         public static KeyCapFitter Fit(HudKit kit, RectTransform target, KeyCapSpec spec, params KeyCapParts[] faces) {
             var fitter = HudKit.Component<KeyCapFitter>(target.gameObject, out var added);
             HudKit.Wire(fitter, "target", target);
@@ -87,7 +87,7 @@ namespace LDY.Hud.HudEditor {
             return fitter;
         }
 
-        // 기존 말풍선은 레이아웃 그룹에 있던 여백·간격을 이어받는다.
+        // 기존 말풍선은 레이아웃 그룹의 여백·간격 승계
         private static KeyCapSpec BubbleSpec(RectTransform bubble) {
             var spec = KeyCapSpec.Button;
             spec.gap = BubbleGap;

@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 namespace LDY.Crt.Editor {
-    // 메뉴는 순서대로 사용자가 직접 누른다. 2번은 팀이 같이 쓰는 렌더러 에셋을 고치므로 확인 창을 띄운다.
+    // 메뉴는 순서대로 수동 실행. 2번은 팀 공용 렌더러 에셋을 고치므로 확인창 띄움
     internal static class CrtMenu {
         private const string Root = "LDY/Crt/";
         private const string Folder = "Assets/LDY/Resources";

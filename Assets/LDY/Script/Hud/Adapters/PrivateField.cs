@@ -2,7 +2,7 @@ using System;
 using System.Reflection;
 
 namespace LDY.Hud.Adapters {
-    // 팀원 코드에 공개 API가 없을 때만 쓰는 읽기 전용 필드 접근. 이름·타입이 바뀌면 null을 돌려 포트를 만들지 않는다.
+    // 팀원 코드에 공개 API가 없을 때만 쓰는 읽기 전용 리플렉션. 이름·타입 바뀌면 null 반환 → 포트 생성 안 함
     internal sealed class PrivateField<TValue> {
         private readonly FieldInfo _field;
 

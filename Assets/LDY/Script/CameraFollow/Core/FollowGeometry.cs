@@ -22,7 +22,7 @@ namespace LDY.CameraFollow.Core {
         public float Height => HalfHeight * 2f;
     }
 
-    // 맵 경계(월드 좌표). 카메라 중심이 아니라 화면이 이 안에 들어와야 한다.
+    // 맵 경계(월드). 카메라 중심이 아니라 화면 전체가 이 안에 들어와야 함
     public readonly struct Area {
         public Area(float minX, float minY, float maxX, float maxY) {
             MinX = minX;
@@ -37,7 +37,7 @@ namespace LDY.CameraFollow.Core {
         public float MaxY { get; }
     }
 
-    // 카메라 중심이 갈 수 있는 한 축의 범위. 맵이 화면보다 좁으면 Min == Max(가운데).
+    // 카메라 중심 이동 범위(축 하나). 맵이 화면보다 좁으면 Min == Max(중앙)
     public readonly struct AxisRange {
         public static readonly AxisRange Unbounded = new AxisRange(float.NegativeInfinity, float.PositiveInfinity);
 

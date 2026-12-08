@@ -37,7 +37,7 @@ namespace LDY.StageSelect {
         public bool Selected { get; }
     }
 
-    // 화면 상태(현재 월드·필터·선택)만 들고, 해금·필터 판정은 Core에 맡긴다.
+    // 화면 상태(월드·필터·선택)만 보유, 해금·필터 판정은 Core
     public sealed class StageSelectModel {
         private readonly StageCatalog _catalog;
         private StageSlot[] _slots;
@@ -72,7 +72,7 @@ namespace LDY.StageSelect {
 
         public void Select(string id) => SelectedId = id;
 
-        // 방금 클리어한 스테이지가 있으면 그것, 없으면 가장 앞의 미완료 칸에 포커스(StartSelectionRule).
+        // StartSelectionRule 기준 포커스
         public void Focus(string justClearedId, ProgressModel progress) {
             Refresh(progress);
             if (_slots.Length == 0) return;
@@ -90,14 +90,14 @@ namespace LDY.StageSelect {
             return SelectedId;
         }
 
-        // 보기 탭 순환(Tab = 다음, Shift+Tab = 이전). 끝에서 처음으로 돈다.
+        // 끝에서 처음으로 순환
         public StageFilterMode NextFilter(int step) {
             var count = System.Enum.GetValues(typeof(StageFilterMode)).Length;
             var next = ((int)Filter + step) % count;
             return (StageFilterMode)(next < 0 ? next + count : next);
         }
 
-        // 트리 순서에서 현재 월드의 앞(-1)·뒤(+1) 월드 번호. 끝이면 -1(돌지 않는다).
+        // 끝이면 -1(순환 없음)
         public int NeighborWorld(int step) {
             var worlds = _catalog.Worlds;
             for (var i = 0; i < worlds.Count; i++) {

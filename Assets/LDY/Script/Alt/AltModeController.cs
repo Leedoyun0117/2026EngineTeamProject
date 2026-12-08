@@ -50,7 +50,7 @@ namespace LDY.Script {
         }
 
         private void Update() {
-            // 포커스 없는 동안은 연출을 멈춤(timeScale은 그대로)
+            // 포커스 없는 동안 연출 정지(timeScale은 유지)
             var dt = Application.isFocused ? Mathf.Min(Time.unscaledDeltaTime, maxDeltaTime) : 0f;
             _machine.Tick(dt);
         }
@@ -73,13 +73,13 @@ namespace LDY.Script {
         public event Action<AltPhase> PhaseChanged;
         public Vector2 CursorWorldPosition => _pointer?.WorldPosition ?? transform.position;
 
-        // 진입(Alt)과 복귀(Return 시작) 때만 소리를 낸다. Normal로 돌아오는 순간은 조용하다.
+        // 소리는 진입(Alt)·복귀 시작 때만. Normal 복귀 순간은 무음
         private static void PlayPhaseSound(AltPhase phase) {
             if (phase == AltPhase.Alt) SfxPlayer.Play(SfxKey.AltEnter);
             else if (phase == AltPhase.Return) SfxPlayer.Play(SfxKey.AltReturn);
         }
 
-        // Alt 도중 꺼져도 timeScale/물리/잔상/잠금 토큰은 복구해야 해서
+        // Alt 도중 꺼져도 timeScale/물리/잔상/잠금 토큰은 복구돼야 함
         private void Recover() {
             if (_machine == null)
                 return;

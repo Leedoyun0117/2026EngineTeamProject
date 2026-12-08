@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LDY.Script {
-    // 화면 영역 안으로 클램프한 마우스의 월드 좌표.
-    // 카메라는 쓸 때마다 확인한다(생성 시점에 못 잡았거나 씬 전환으로 사라졌을 수 있다).
+    // 화면 영역으로 클램프한 마우스 월드 좌표
+    // 카메라는 매번 확인 - 생성 시점에 못 잡았거나 씬 전환으로 사라졌을 수 있음
     public class MouseWorldPointer : IPointerSource {
         private readonly Transform _depthReference;
         private Camera _camera;

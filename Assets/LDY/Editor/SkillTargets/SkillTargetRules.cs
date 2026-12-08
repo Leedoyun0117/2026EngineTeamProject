@@ -4,7 +4,7 @@ using LDY.SkillTargets.Core;
 using UnityEngine;
 
 namespace LDY.SkillTargetsEditor {
-    // 스킬 대상 규칙 표. 능력별 요구사항(abilities)과 기획 대상(targets)을 사람이 고쳐도 된다.
+    // 능력별 요구사항(abilities)·기획 대상(targets)은 사람이 직접 고쳐도 됨
     [CreateAssetMenu(menuName = "LDY/Skill Targets/Rules", fileName = "SkillTargetRules")]
     internal sealed class SkillTargetRules : ScriptableObject {
         [Serializable]

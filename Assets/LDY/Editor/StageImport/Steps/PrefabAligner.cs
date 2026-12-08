@@ -2,13 +2,13 @@ using LDY.StageImport.Core;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 프리팹 피벗이 제각각이라 렌더러 범위로 맞춘다. 범위가 없으면 피벗을 그대로 쓴다.
+    // 프리팹마다 피벗이 제각각이라 렌더러 범위 기준으로 정렬. 범위 없으면 피벗 그대로
     internal static class PrefabAligner {
-        // 그림 범위 중심을 center에 맞춘다(계산은 CellAlign.PivotFor, 테스트: WorldBoxMapTests).
+        // 계산은 CellAlign.PivotFor, 테스트는 WorldBoxMapTests
         public static void Center(GameObject go, Vector3 center) {
             go.transform.position = center;
             if (!TryBounds(go, out var bounds)) return;
-            var offset = bounds.center - center;   // transform이 center에 있을 때 그림 중심과의 차이
+            var offset = bounds.center - center; // transform이 center일 때 그림 중심과의 차이
             go.transform.position = new Vector3(CellAlign.PivotFor(center.x, offset.x), CellAlign.PivotFor(center.y, offset.y),
                 CellAlign.PivotFor(center.z, offset.z));
         }

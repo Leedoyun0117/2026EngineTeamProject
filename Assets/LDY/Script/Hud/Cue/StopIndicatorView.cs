@@ -3,11 +3,11 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 멈춘(StopObjSkill_HTY) 오브젝트를 감싸는 실선 네 모서리 꺾쇠 + 오른쪽 위 "||" 아이콘.
-    // 투명화의 점선 테두리(OpacityOutline)와 헷갈리지 않게 실선으로 그린다. StopCueController가 멈춤/풀림 때 만들고 Tick을 부른다.
-    // 멈춘 순간의 월드 경계로 한 번 배치하고(대상의 자식이 아니라 따로 둠) 멈춘 동안은 움직이지 않는다. 풀리면 0.15초 동안 사라진다.
-    // 긴 대상(화면 폭의 40% 초과, LongTargetAnchor)은 "||"만 화면과 대상이 겹친 영역의 오른쪽 안쪽으로 옮겨 카메라를 부드럽게 따라가고,
-    // 대상이 완전히 화면 밖이면 "||"를 숨긴다. 꺾쇠는 항상 대상 경계 그대로.
+    // 멈춘 오브젝트 네 모서리 실선 꺾쇠 + 우상단 "||" 아이콘
+    // 투명화 점선 테두리(OpacityOutline)와 구분하려고 실선. 생성·Tick은 StopCueController 담당
+    // 멈춘 순간의 월드 경계로 1회 배치(대상 자식 아님), 멈춘 동안 고정. 풀리면 0.15초 페이드
+    // 긴 대상(화면 폭 40% 초과, LongTargetAnchor)은 "||"만 화면∩대상 오른쪽 안쪽으로 옮겨 카메라를 부드럽게 추적,
+    // 대상이 완전히 화면 밖이면 "||" 숨김. 꺾쇠는 항상 대상 경계 그대로
     internal sealed class StopIndicatorView : MonoBehaviour {
         public const int Order = 482; // 바깥선(480)·대상 재그리기(481) 위
         private const float Thickness = 1f / 40f; // 1px (PPU 40)
@@ -29,15 +29,15 @@ namespace LDY.Hud {
         private float _releaseTime = -1f;
         private Bounds _bounds;
         private Transform _icon;
-        private Vector2 _iconHome;     // 작은 대상일 때 "||" 오른쪽 아래 모서리(원래 자리)
-        private Vector2 _iconOffset;   // 긴 대상일 때 카메라 중심 기준 현재 오프셋(부드럽게 따라감)
+        private Vector2 _iconHome; // 작은 대상일 때 "||" 우하단 모서리(원래 자리)
+        private Vector2 _iconOffset; // 긴 대상일 때 카메라 중심 기준 현재 오프셋
         private bool _iconFollowing;
         private float _lastTick = -1f;
         private Camera _camera;
 
         private static float IconWidth => BarWidth * 2f + BarGap;
 
-        // 그릴 경계가 없으면(보이는 렌더러가 하나도 없으면) null.
+        // 보이는 렌더러가 하나도 없으면 null
         public static StopIndicatorView Create(GameObject target, Material material, Transform root) {
             if (target == null || material == null || !TryBounds(target, out var bounds, out var layer))
                 return null;
@@ -55,7 +55,7 @@ namespace LDY.Hud {
                 _releaseTime = now;
         }
 
-        // false면 끝난 것(호출 쪽이 파괴한다).
+        // false면 종료(호출부가 파괴)
         public bool Tick(float now) {
             if (_target == null)
                 return false;
@@ -76,7 +76,7 @@ namespace LDY.Hud {
             return true;
         }
 
-        // 작은 대상: 원래 자리(경계 오른쪽 위) 고정. 긴 대상: 화면∩대상의 오른쪽 끝에서 안쪽, 화면 위아래 여백 안. 카메라 기준 오프셋을 부드럽게 따라간다.
+        // 작은 대상: 경계 우상단 고정. 긴 대상: 화면∩대상 오른쪽 끝 안쪽 + 위아래 여백 안, 카메라 기준 오프셋 부드럽게 추적
         private void UpdateIcon(float now) {
             if (_icon == null)
                 return;
@@ -104,7 +104,7 @@ namespace LDY.Hud {
                 return;
             }
 
-            // 오른쪽 끝(아이콘 오른쪽 모서리) x, 아래 y. 원래 높이(대상 윗변 위)를 화면 안으로 제한한다.
+            // 아이콘 오른쪽 모서리 x, 아래 y. 원래 높이(대상 윗변 위)를 화면 안으로 제한
             var right = LongTargetAnchor.RightInsideX(overlap, LongTargetAnchor.Inset);
             var bottom = LongTargetAnchor.ClampBottom(_iconHome.y, BarHeight, view, LongTargetAnchor.VerticalMargin);
             var center = new Vector2(view.CenterX, view.CenterY);
@@ -137,7 +137,7 @@ namespace LDY.Hud {
             return _camera;
         }
 
-        // 대상 자신과 자식 중 실제로 보이는 렌더러(SpriteOutline.IsDrawn)의 월드 경계. 우리 표시용(DontSave) 렌더러는 뺀다.
+        // 대상 + 자식 중 실제 보이는 렌더러(IsDrawn)의 월드 경계. 표시용(DontSave) 렌더러 제외
         private static bool TryBounds(GameObject target, out Bounds bounds, out int layer) {
             bounds = default;
             layer = 0;
@@ -169,13 +169,13 @@ namespace LDY.Hud {
             var arm = Mathf.Min(ArmLength, (maxX - minX) * 0.5f, (maxY - minY) * 0.5f);
             var t = Thickness;
 
-            // 모서리마다 가로·세로 한 줄씩. 선은 경계 바깥쪽으로 두께만큼 놓는다.
+            // 모서리마다 가로·세로 한 줄씩, 선은 경계 바깥쪽으로 두께만큼
             Corner(minX, minY, 1f, 1f, arm, t, material, layer);
             Corner(maxX, minY, -1f, 1f, arm, t, material, layer);
             Corner(minX, maxY, 1f, -1f, arm, t, material, layer);
             Corner(maxX, maxY, -1f, -1f, arm, t, material, layer);
 
-            // "||": 오른쪽 위 꺾쇠 바로 위, 오른쪽 끝 맞춤. 긴 대상이면 UpdateIcon이 묶음(Icon)만 옮긴다.
+            // 우상단 꺾쇠 바로 위, 오른쪽 끝 정렬. 긴 대상이면 UpdateIcon이 Icon 묶음만 이동
             _bounds = bounds;
             _iconHome = new Vector2(maxX + t, maxY + t + BarGap);
             var icon = new GameObject("Icon") { hideFlags = HideFlags.DontSave };
@@ -186,17 +186,17 @@ namespace LDY.Hud {
             AddBar(-IconWidth, 0f, BarWidth, BarHeight, IconColor, material, layer, _icon);
         }
 
-        // (x, y) 모서리에서 dx, dy 방향(안쪽)으로 팔을 뻗는다.
+        // (x, y) 모서리에서 dx, dy(안쪽) 방향으로 팔 뻗기
         private void Corner(float x, float y, float dx, float dy, float arm, float t, Material material, int layer) {
-            var ox = dx > 0f ? x - t : x;      // 세로선의 x 시작(바깥쪽으로 t)
-            var oy = dy > 0f ? y - t : y;      // 가로선의 y 시작
+            var ox = dx > 0f ? x - t : x; // 세로선 x 시작(바깥쪽으로 t)
+            var oy = dy > 0f ? y - t : y; // 가로선 y 시작
             var hx = dx > 0f ? x - t : x - arm; // 가로선 x 시작(모서리 칸 포함)
             var vy = dy > 0f ? y - t : y - arm; // 세로선 y 시작
             AddBar(hx, oy, arm + t, t, BracketColor, material, layer);
             AddBar(ox, vy, t, arm + t, BracketColor, material, layer);
         }
 
-        // parent가 있으면 (x, y)는 그 묶음 기준 로컬 좌표, 없으면 월드 좌표.
+        // parent 있으면 그 묶음 기준 로컬, 없으면 월드
         private void AddBar(float x, float y, float width, float height, Color color, Material material, int layer, Transform parent = null) {
             var go = new GameObject("Seg") { hideFlags = HideFlags.DontSave };
             go.transform.SetParent(parent != null ? parent : transform, false);
@@ -216,7 +216,7 @@ namespace LDY.Hud {
             _colors.Add(color);
         }
 
-        // 1유닛 크기 흰 픽셀(중심 피벗). 스케일로 선 크기를 정한다.
+        // 1유닛 흰 픽셀(중심 피벗), 선 크기는 스케일로
         private static Sprite Pixel() {
             if (_pixel != null)
                 return _pixel;

@@ -1,13 +1,13 @@
 namespace LDY.Pause.Core {
     public enum HoldWindowAction {
         None,
-        Open, // 창을 띄운다
-        Update, // 이미 떠 있다. 막대만 갱신
-        Close // 취소로 닫는다
+        Open,
+        Update, // 이미 떠 있음. 막대만 갱신
+        Close // 취소로 닫음
     }
 
-    // 길게 누르는 동안 로딩 창을 언제 띄우고 닫을지. 엔진을 모른다.
-    // 누른 시간(held)은 눌렀을 때부터 세므로, 지연(delay) 동안에도 시간은 흐르고 창이 뜨는 순간 막대는 그 시간에 맞는다.
+    // 길게 누르는 동안 로딩 창 열기/닫기 시점 결정. 엔진 의존 없음
+    // held는 누른 순간부터 세서 delay 중에도 흐름 → 창이 뜰 때 막대가 이미 그만큼 차 있음
     public sealed class HoldWindowPlan {
         public bool IsOpen { get; private set; }
 
@@ -24,7 +24,7 @@ namespace LDY.Pause.Core {
             return HoldWindowAction.Close;
         }
 
-        // 창을 로더에 넘겼다. 이후 이쪽에서는 닫지 않는다.
+        // 창을 로더에 넘긴 뒤로는 여기서 안 닫음
         public void Release() => IsOpen = false;
     }
 }

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 
 namespace LDY.Alt.Core {
-    // Alt 동안 멈춘 카메라 추적 대상을 기억했다가 돌려준다. 엔진을 모른다.
-    // - 같은 키를 두 번 멈춰도 처음 값만 기억한다(두 번째 값은 이미 비워진 값일 수 있다).
-    // - Drain은 기억한 모든 항목을 한 번만 돌려주고 비운다.
+    // Alt 동안 비운 추적 대상 보관·복원. 엔진 의존 없음
+    // - 같은 키 두 번 Hold해도 첫 값만 유지(두 번째는 이미 비워진 값일 수 있음)
+    // - Drain은 전부 한 번 반환 후 비움
     public sealed class FollowHold<TKey, TValue> {
         private readonly List<KeyValuePair<TKey, TValue>> _items = new List<KeyValuePair<TKey, TValue>>();
         private readonly HashSet<TKey> _keys = new HashSet<TKey>();
@@ -11,7 +11,7 @@ namespace LDY.Alt.Core {
         public int Count => _items.Count;
         public bool IsHolding => _items.Count > 0;
 
-        // 새로 기억했으면 true. 이미 기억한 키면 false(값은 그대로).
+        // 이미 있는 키면 false(값 유지)
         public bool Hold(TKey key, TValue current) {
             if (!_keys.Add(key)) return false;
             _items.Add(new KeyValuePair<TKey, TValue>(key, current));
@@ -26,10 +26,10 @@ namespace LDY.Alt.Core {
         }
     }
 
-    // 마우스 화면 좌표를 카메라 픽셀 좌표로 바꾼다. 엔진을 모른다.
-    // - 일반 카메라: 카메라 영역(rect) 안으로 자른다.
-    // - RenderTexture 카메라: 영역이 화면이 아니라 텍스처 크기라서 화면 → 텍스처 비율로 먼저 줄인다.
-    // - 창 밖/비정상 값(NaN, 무한대, 화면 크기 0)은 false를 돌려 호출자가 마지막 값을 쓰게 한다.
+    // 마우스 화면 좌표 → 카메라 픽셀 좌표. 엔진 의존 없음
+    // - 일반 카메라: rect 안으로 클램프
+    // - RenderTexture 카메라: 영역이 텍스처 크기라 화면 → 텍스처 비율로 먼저 축소
+    // - 창 밖·비정상 값(NaN, 무한대, 화면 0)은 false → 호출부가 마지막 값 사용
     public static class PointerMapper {
         public static bool TryMap(float mouseX, float mouseY, float screenWidth, float screenHeight,
             float rectX, float rectY, float rectWidth, float rectHeight, bool renderTexture,

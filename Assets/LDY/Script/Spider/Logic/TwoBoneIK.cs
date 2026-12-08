@@ -17,7 +17,7 @@ namespace LDY.Spider {
         }
     }
 
-    // 각도는 월드 기준 라디안(반시계가 +). bendSign +1은 무릎이 목표 방향의 반시계 쪽, -1은 시계 쪽.
+    // 월드 기준 라디안(반시계 +). bendSign +1 = 무릎이 목표 방향 반시계 쪽, -1 = 시계 쪽
     public static class TwoBoneIK {
         private const float MinReach = 1e-4f;
         private const float ClampTolerance = 1e-5f;

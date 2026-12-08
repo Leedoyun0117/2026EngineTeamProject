@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Hud.HudEditor {
-    // WorldLayer/AbilityCues: 능력으로 쓸 수 있는 대상 위 말풍선(템플릿 + 풀) + AbilityCuePresenter. 외곽선은 실행 중에 대상에 붙는다.
+    // WorldLayer/AbilityCues: 능력 대상 위 말풍선(템플릿 + 풀) + Presenter. 외곽선은 런타임에 대상에 부착
     internal static class HudCueSection {
         private const int BubbleSize = 16;
 

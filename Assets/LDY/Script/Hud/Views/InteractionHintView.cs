@@ -11,7 +11,7 @@ namespace LDY.Hud {
         public Image image;
     }
 
-    // 대상 위에 뜨는 월드 스페이스 말풍선. 캔버스 1픽셀 = 월드 1/pixelsPerUnit이라 크기·위치를 픽셀에 맞춘다.
+    // 월드 스페이스 말풍선. 캔버스 1px = 월드 1/pixelsPerUnit이라 크기·위치를 픽셀에 맞춤
     public sealed class InteractionHintView : MonoBehaviour {
         [SerializeField] private RectTransform bubble;
         [SerializeField] private HintIconSlot[] slots = Array.Empty<HintIconSlot>();
@@ -98,7 +98,7 @@ namespace LDY.Hud {
             return absorbText.GetPreferredValues(absorbText.text).x;
         }
 
-        // 말풍선은 아래 가운데가 기준점. 윗줄에 아이콘, 아랫줄에 흡수 문구.
+        // 기준점은 하단 중앙. 윗줄 아이콘, 아랫줄 흡수 문구
         private void Layout(int iconCount, int iconsWidth, bool absorb, int width, int height) {
             if (bubble != null)
                 bubble.sizeDelta = new Vector2(width, height);

@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace LDY.Flow.Core {
-    // 다중 스테이지 씬에서 끌 팀원 매니저를 타입 전체 이름으로 찾은 결과.
-    // 못 찾았을 때 원인(이름 변경 등)을 짐작할 수 있게, 이름 조각(hint)이 들어간 다른 타입도 함께 모은다.
+    // 다중 스테이지 씬에서 끌 팀원 매니저 검색 결과(타입 풀네임 기준)
+    // 못 찾았을 때 원인(이름 변경 등) 추정용으로 hint가 들어간 다른 타입도 수집
     public sealed class ManagerScan {
         private ManagerScan(IReadOnlyList<string> matched, IReadOnlyList<string> similar) {
             Matched = matched;

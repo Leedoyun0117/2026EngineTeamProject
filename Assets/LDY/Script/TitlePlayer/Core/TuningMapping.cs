@@ -1,5 +1,5 @@
 namespace LDY.TitlePlayer.Core {
-    // 스테이지 PlayerMoveSettings에서 뽑은 값. 상승 구간만 담는다.
+    // 스테이지 PlayerMoveSettings에서 상승 구간 값만 추출
     public readonly struct StageMoveValues {
         public StageMoveValues(float maxSpeed, float jumpVelocity, float riseGravity, float timeToApex) {
             MaxSpeed = maxSpeed;
@@ -14,8 +14,8 @@ namespace LDY.TitlePlayer.Core {
         public float TimeToApex { get; }
     }
 
-    // 타이틀 모터(MotorRules)는 기본 중력 + gravityDelay 뒤 extraGravity 힘 + 누르는 시간 상한 모델이다.
-    // 상승 구간이 같아지도록 옮긴다: 지연 0, 추가 중력 = (상승 중력 - 기본 중력) × 질량, 누르는 시간 = 정점 시간 + 한 스텝.
+    // 타이틀 모터(MotorRules) 모델: 기본 중력 + gravityDelay 뒤 extraGravity + 누르는 시간 상한
+    // 상승 구간 일치용 변환: 지연 0, 추가 중력 = (상승 중력 - 기본 중력) × 질량, 누르는 시간 = 정점 시간 + 한 스텝
     public static class TuningMapping {
         public const float MinMoveSpeed = 1f;
 
@@ -31,7 +31,7 @@ namespace LDY.TitlePlayer.Core {
             new MotorTuning(Max(moveSpeed, MinMoveSpeed), current.JumpSpeed, current.MaxJumpHoldTime,
                 current.ExtraGravity, current.GravityDelay);
 
-        // 끝까지 눌렀을 때의 정점 높이(연속 시간).
+        // 끝까지 눌렀을 때 정점 높이(연속 시간)
         public static float Apex(MotorTuning m, float baseGravity, float mass) {
             if (m.JumpSpeed <= 0f || baseGravity <= 0f || mass <= 0f)
                 return 0f;

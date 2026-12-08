@@ -62,7 +62,7 @@ namespace LDY.Tests {
         [Test]
         public void SweepingPastHorizontalNeverLights() {
             var s = new LockSwitchState(3f, 0.2f);
-            // 프레임당 2도로 회전(RotateBlock 기본 속도)하며 수평을 여러 번 지난다.
+            // 프레임당 2도 회전(RotateBlock 기본 속도)하며 수평을 여러 번 통과
             for (var i = 0; i < 400; i++) {
                 s.Tick(i * 2f, Frame);
                 Assert.AreNotEqual(LockSwitchPhase.Lit, s.Phase, "frame " + i);

@@ -14,7 +14,7 @@ namespace LDY.PistonEditor {
         public const string MountArt = ArtFolder + "/piston_mount.aseprite";
         public const string MountBaked = DataFolder + "/Piston_Mount.asset";
 
-        // 아트가 생기기 전에 넣던 임시 그림. 이 그림이 남아 있으면 새 아트로 바꾼다.
+        // 아트 나오기 전 임시 그림. 남아 있으면 새 아트로 교체 대상
         public const string LegacyTileset = "Assets/LDY/Sprites/stage2_explorer_objects/stage2_explorer_objects/tileset_stage2.png";
         public const string FloorSprite = "Assets/LDY/Sprites/Square.png";
 

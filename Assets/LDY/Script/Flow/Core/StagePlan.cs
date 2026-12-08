@@ -27,10 +27,10 @@ namespace LDY.Flow.Core {
         public string FileName => StageNaming.FileName(World, Number);
     }
 
-    // 기획서의 월드·스테이지·사용 능력 표. 능력 id는 Stage1PickupCatalog id와 같다.
+    // 기획서 월드·스테이지·사용 능력 표. 능력 id는 Stage1PickupCatalog id와 동일
     public static class StagePlan {
         public const int WorldCount = 3;
-        // 튜토리얼(T) 칸 + 1~5. T는 카탈로그에서 숨김이라 선택 화면에는 월드마다 5칸이 보인다.
+        // 튜토리얼(T) + 1~5. T는 카탈로그에서 숨김이라 선택 화면엔 월드마다 5칸
         public const int StagesPerWorld = 6;
 
         public static readonly IReadOnlyList<WorldPlan> Worlds = new[] {

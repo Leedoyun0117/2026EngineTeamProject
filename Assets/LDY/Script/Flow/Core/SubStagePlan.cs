@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace LDY.Flow.Core {
-    // 한 씬에 스테이지 루트가 여럿일 때 무엇을 켜고 끌지. 카탈로그에 등록된 루트 이름만 끈다.
+    // 한 씬에 스테이지 루트가 여럿일 때 켜고 끌 대상. 카탈로그 등록 루트만 끔
     public readonly struct SubStagePlan {
         private SubStagePlan(string activate, IReadOnlyList<string> deactivate) {
             Activate = activate;
@@ -24,7 +24,7 @@ namespace LDY.Flow.Core {
             return new SubStagePlan(subRootName, off);
         }
 
-        // 선택 화면을 거치지 않고 실행했을 때: 디자이너가 켜 둔 루트 중 카탈로그 순서상 첫 번째. 없으면 null.
+        // 선택 화면 없이 바로 실행 시: 켜 둔 루트 중 카탈로그 순 첫 번째. 없으면 null
         public static string PickActive(IEnumerable<string> knownRootNamesInOrder, ICollection<string> activeNames) =>
             knownRootNamesInOrder.FirstOrDefault(activeNames.Contains);
     }

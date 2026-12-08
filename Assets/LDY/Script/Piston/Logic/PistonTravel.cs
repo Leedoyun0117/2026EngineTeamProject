@@ -16,7 +16,7 @@ namespace LDY.Piston {
         public StopKind Kind { get; }
     }
 
-    // EndTop: 끝 위치의 고정변 높이(방향 없는 계산에서는 머리 윗변, 방향 포함 계산에서는 Up이면 아랫변).
+    // 방향 없는 계산에선 머리 윗변, 방향 포함 계산에서 Up이면 아랫변
     public readonly struct TravelEnd {
         public TravelEnd(float endTop, bool onStopper) {
             EndTop = endTop;
@@ -27,9 +27,9 @@ namespace LDY.Piston {
         public bool OnStopper { get; }
     }
 
-    // 높이는 모두 머리 윗변(y) 기준. 머리는 윗변을 피벗으로 커지고 줄어든다.
+    // 높이는 머리 윗변(y) 기준. 머리는 윗변 피벗으로 크기 변화
     public static class PistonTravel {
-        // 원래 크기의 머리가 바닥에 닿는 윗변 높이. 줄어든 머리는 여기서 멈춰 아래에 틈이 생긴다.
+        // 줄어든 머리는 여기서 멈춰 아래에 틈 생김
         public static float StrokeLimitTop(float floorTop, float originalHeight) => floorTop + originalHeight;
 
         public static TravelEnd End(float restTop, float strokeLimitTop, StopSurface? obstacle, float height) {
@@ -66,7 +66,7 @@ namespace LDY.Piston {
         public static float MaxOffset(float restBase, TravelEnd end, PistonDirection direction) =>
             Math.Max(0f, PistonAxis.ToAxis(restBase, direction) - PistonAxis.ToAxis(end.EndTop, direction));
 
-        // 줄어든 머리가 끝까지 갔을 때 찍는 면과 멈추는 면 사이 틈.
+        // 줄어든 머리가 끝까지 갔을 때 찍는 면 ↔ 멈추는 면 틈
         public static float Gap(float endBase, float height, float surface, PistonDirection direction) =>
             GapBelow(PistonAxis.ToAxis(endBase, direction), height, PistonAxis.ToAxis(surface, direction));
     }

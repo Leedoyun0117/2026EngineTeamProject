@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.SignalWire {
-    // 대상 오브젝트(묶음이면 자식 전부)의 월드 경계 상자. 꺼져 있는 오브젝트도 스프라이트 크기로 직접 계산한다.
+    // 꺼진 오브젝트도 스프라이트 크기로 직접 계산
     internal static class WireBoxBuilder {
         public static bool TryBuild(GameObject root, ICollection<GameObject> exclude, out WireBox box) {
             box = default;

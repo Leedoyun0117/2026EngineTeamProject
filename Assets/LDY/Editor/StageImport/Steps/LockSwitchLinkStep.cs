@@ -6,8 +6,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 씬의 HorizontalLockSwitch마다 읽을 회전 발판(RotateBlock)을 연결한다. 이미 연결된 것은 덮어쓰지 않는다.
-    // 규칙: LockSwitchLinkRules(1-5는 발판 위치 고정). door(신호 블록)는 SignalGroupLinker가 이어 준다.
+    // HorizontalLockSwitch마다 회전 발판(RotateBlock) 연결. 이미 연결된 건 유지
+    // 규칙은 LockSwitchLinkRules(1-5는 발판 위치 고정). door(신호 블록) 연결은 SignalGroupLinker 담당
     internal sealed class LockSwitchLinkStep : ISceneStep {
         private const string SwitchType = "LDY.LockSwitch.HorizontalLockSwitch";
         private const string PlatformType = "JJB.Script.RotateBlock";

@@ -2,7 +2,7 @@ using LDY.StageImport;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // notes는 EditorOnly 오브젝트(빌드 제외), memo와 원본 정보는 StageRoot의 StageImportInfo에 둔다.
+    // notes는 EditorOnly 오브젝트(빌드 제외), memo·원본 정보는 StageRoot의 StageImportInfo에
     internal sealed class NoteStep : ISceneStep {
         private const string RootName = "Imported Notes";
         private const string StageRootName = "StageRoot";

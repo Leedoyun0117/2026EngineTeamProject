@@ -1,5 +1,5 @@
 namespace LDY.StageImport.Core {
-    // 맵 이름이 "{숫자}-{숫자|T}"이면 그 이름을 스테이지 id로 쓴다. 앞뒤 공백은 무시하고, 숫자 앞의 0은 뗀다("02-03" → "2-3").
+    // 앞뒤 공백 무시, 앞자리 0 제거("02-03" → "2-3")
     public static class StageNameId {
         public const string TutorialMark = "T";
 
@@ -26,7 +26,7 @@ namespace LDY.StageImport.Core {
             return true;
         }
 
-        // char.IsDigit은 전각·다른 문자권 숫자도 받아서 '0'~'9'만 따로 본다.
+        // char.IsDigit은 전각·타 문자권 숫자도 받아서 '0'~'9'만 따로 확인
         private static bool TryNumber(string text, out int value) {
             value = 0;
             if (text.Length == 0 || text.Length > 6) return false;

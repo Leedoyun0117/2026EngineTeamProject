@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Flow {
-    // 신호선 색 한 쌍(평소·켜짐·신호 점).
+    // 평소·켜짐·신호 점
     [System.Serializable]
     public struct WireColorSet {
         public Color dim;
@@ -16,7 +16,7 @@ namespace LDY.Flow {
         };
     }
 
-    // Resources/LDY/FlowSettings 에 하나만 둔다. 부트스트랩이 이걸 읽어 흐름 서비스를 만든다.
+    // Resources/LDY/FlowSettings 에 하나만. 부트스트랩이 읽어서 흐름 서비스 생성
     [CreateAssetMenu(menuName = "LDY/Flow/FlowSettings", fileName = "FlowSettings")]
     public sealed class FlowSettings : ScriptableObject {
         public const string ResourcePath = "LDY/FlowSettings";

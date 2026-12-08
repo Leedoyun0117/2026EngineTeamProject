@@ -4,10 +4,10 @@ using LDY.StageImport.Core;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // darkMask·tabzone·custom 영역 묶음마다 오브젝트 하나, 덮는 사각형마다 BoxCollider2D 트리거 하나.
-    // 영역 오브젝트 자체는 아무것과도 닿지 않게 둔다(표시용). custom 영역은 이름표(EditorOnly, Scene 뷰 전용)를 붙이고,
-    // 규칙이 있는 이름(AreaFillRules: 신호가 가면 나타남 → SwitchToVisibleDoor, 버튼문 → StandardDoor, 올라가면 보이는 영역 → Blind 등)은
-    // AreaFiller가 자식으로 채우고, 신호 묶음은 SignalGroupLinker가 가까운 스위치·버튼 door에 연결한다.
+    // darkMask·tabzone·custom 영역 묶음마다 오브젝트 1개, 덮는 사각형마다 BoxCollider2D 트리거 1개
+    // 영역 오브젝트는 표시용이라 충돌 없음. custom 영역은 이름표(EditorOnly, Scene 뷰 전용) 부착,
+    // 규칙 있는 이름(AreaFillRules: 신호 가면 나타남 → SwitchToVisibleDoor, 버튼문 → StandardDoor, 올라가면 보임 → Blind 등)은
+    // AreaFiller가 자식으로 채우고, 신호 묶음은 SignalGroupLinker가 가까운 스위치·버튼 door에 연결
     internal sealed class AreaStep : ISceneStep {
         private const string RootName = AreaFiller.RootName;
         private const int IgnoreRaycastLayer = 2;
@@ -45,7 +45,7 @@ namespace LDY.StageImportEditor {
                 }
             }
 
-            // 신호 블록·버튼 문 묶음 → 가장 가까운 스위치·버튼 door(빈 것만). 스위치가 아직 없으면 "사용자 확인 필요"로 남는다.
+            // 빈 door만 대상. 스위치가 아직 없으면 "사용자 확인 필요"로 남음
             var link = SignalGroupLinker.Run(context.Scene, fills, true, context.Job.Assignment.StageId);
             foreach (var pair in link.PerGroup) context.Log.Info("신호 묶음 " + pair.Value);
             if (link.Error != null) context.Log.Warn(link.Error);

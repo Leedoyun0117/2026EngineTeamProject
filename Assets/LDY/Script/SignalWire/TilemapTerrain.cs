@@ -5,12 +5,12 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
 namespace LDY.SignalWire {
-    // 씬의 지형 타일맵을 읽어 경로 계산에 "이 칸이 지형인가"를 알려 준다. 막는 콜라이더가 있는 타일맵(Ground)을 지형으로 본다.
-    // 칸 (x, y)는 월드 [x, x+1) × [y, y+1)이고, 타일 한 칸은 1×1 월드 단위로 가정한다.
+    // 막는 콜라이더가 있는 타일맵(Ground)을 지형으로 판단
+    // 칸 (x, y) = 월드 [x, x+1) × [y, y+1), 타일 1칸 = 1×1 월드 단위 가정
     internal sealed class TilemapTerrain : IWireGrid {
         private readonly List<Tilemap> _maps = new List<Tilemap>();
 
-        // 씬 타일맵 렌더러 중 가장 앞쪽 정렬값(선을 이 바로 앞에 그린다). 없으면 HasRenderer=false.
+        // 선을 이 바로 앞에 그림. 없으면 HasRenderer=false
         public int SortingLayerId { get; private set; }
         public int HighestOrder { get; private set; }
         public bool HasRenderer { get; private set; }

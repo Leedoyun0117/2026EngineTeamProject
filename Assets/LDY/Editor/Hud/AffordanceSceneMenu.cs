@@ -10,7 +10,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Hud.HudEditor {
-    // 열린 씬의 능력 대상(Object_HTY)·흡수 대상(IAbsorbable)에 AffordanceView를 자식으로 붙인다. LDY 씬만 고친다.
+    // 능력 대상(Object_HTY)·흡수 대상(IAbsorbable)에 AffordanceView 자식 부착. LDY 씬만 수정
     internal static class AffordanceSceneMenu {
         private const string Root = "LDY/Objects/";
         private const string OwnSceneRoot = "Assets/LDY/";

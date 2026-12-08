@@ -5,7 +5,7 @@ using NUnit.Framework;
 using UnityEngine;
 
 namespace LDY.Tests {
-    // 상태기계 쪽: 상자 포즈가 들어오면 어떤 클립을 고르고 언제 멈추는지. 판정 규칙은 BoxMoveCoreTests.
+    // 상태기계 쪽: 상자 포즈 입력 시 클립 선택·정지 시점. 판정 규칙은 BoxMoveCoreTests
     public class BoxPoseTests {
         private const float Dt = 0.016f;
 
@@ -17,7 +17,7 @@ namespace LDY.Tests {
             Assert.AreEqual(expected, BoxPoseRules.PoseFor(kind));
         }
 
-        // 당길 때 몸은 반대로 움직여도(이동 방향 -1) 그림은 상자(1)를 본다.
+        // 당길 때 몸은 반대로 움직여도(이동 방향 -1) 그림은 상자(1)를 봄
         [TestCase(PlayerAnimId.Pull, 1, -1, 1)]
         [TestCase(PlayerAnimId.Pull, -1, 1, -1)]
         [TestCase(PlayerAnimId.Push, 1, 1, 1)]
@@ -29,7 +29,7 @@ namespace LDY.Tests {
             Assert.AreEqual(expected, BoxPoseRules.Facing(id, boxSide, moveFacing));
         }
 
-        // 센서 사실 → 판정 → 상태기계 클립까지.
+        // 센서 사실 → 판정 → 상태기계 클립까지
         [TestCase(0.9f, 1f, PlayerAnimId.Push, false)]
         [TestCase(0.9f, -1f, PlayerAnimId.Pull, false)]
         [TestCase(-0.9f, 1f, PlayerAnimId.Pull, false)]
@@ -61,7 +61,7 @@ namespace LDY.Tests {
             Assert.IsFalse(machine.Frozen);
         }
 
-        // 잡고 정지: 마지막 push/pull 첫 프레임에서 멈춘다. 같은 클립이어도 정지로 바뀌면 다시 시작(Changed)한다.
+        // 마지막 push/pull 첫 프레임에서 정지. 같은 클립이어도 정지로 바뀌면 재시작(Changed)
         [Test]
         public void HoldFreezesOnLastMoveFirstFrame() {
             var machine = new PlayerAnimStateMachine(new PlayerAnimRules());

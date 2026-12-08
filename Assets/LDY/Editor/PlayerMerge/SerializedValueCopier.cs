@@ -5,7 +5,7 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace LDY.Script {
-    // 컴포넌트의 직렬화 값을 그대로 옮긴다. 원본 계층 안을 가리키는 참조는 대상 계층의 같은 자리로 바꾼다.
+    // 원본 계층 내부를 가리키는 참조는 대상 계층의 같은 자리로 치환
     internal static class SerializedValueCopier {
         private const string ScriptField = "m_Script";
 

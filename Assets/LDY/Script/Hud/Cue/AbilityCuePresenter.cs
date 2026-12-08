@@ -4,9 +4,9 @@ using LDY.StageFix.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 능력을 들고 있는 동안 그 능력으로 쓸 수 있는 화면 안 대상에 외곽선을, 지금 C로 쓰일 대상 하나에만 말풍선을 띄운다.
-    // 말풍선이 다른 대상(쌓인 상자 등)과 겹치면 그 덩어리 맨 위로 올린다.
-    // 능력이 바뀌면 그 프레임에 다시 찾고, 그 외에는 scanInterval마다 찾는다.
+    // 능력 든 동안 쓸 수 있는 화면 안 대상엔 외곽선, 지금 C로 쓰일 대상 하나에만 말풍선
+    // 말풍선이 다른 대상(쌓인 상자 등)과 겹치면 덩어리 꼭대기로 올림
+    // 능력이 바뀐 프레임엔 즉시 재탐색, 그 외엔 scanInterval마다
     public sealed class AbilityCuePresenter : MonoBehaviour, IHudPresenter, IHudTicker {
         [SerializeField] private HudSkin skin;
         [SerializeField] private HudKeyMap keyMap;
@@ -109,14 +109,14 @@ namespace LDY.Hud {
                 }
 
                 var alpha = look.Dimmed ? settings.outOfRangeAlpha : 1f;
-                // 투명화 블록은 단색 복제(하얗게 보임) 대신 블록 자신의 점선 테두리로 알린다: 범위 안 옅게, 조준됨 진하게 깜빡임.
+                // 투명화 블록은 단색 복제(하얗게 보임) 대신 블록 자체 점선 테두리 사용: 범위 안 옅게, 조준 시 진하게 깜빡임
                 if (target.Owner.TryGetComponent<OpacityObj_HTY>(out var opacityBlock)) {
                     opacityBlock.SetCue(OpacityCueRules.Resolve(!look.Dimmed, look.Thick));
                 } else {
                     var level = CuePulse.For(look.Thick, brightness);
                     var color = new Color(baseColor.r * level, baseColor.g * level, baseColor.b * level, baseColor.a * alpha);
                     var width = OutlineStyleRules.Width(look.Thick, settings.outlineWidth, settings.selectedExtraWidth);
-                    // 투명한 부모(콜라이더만 쓰는 벽 덩어리)는 자기 그림 대신 자식 블록마다 바깥선을 단다.
+                    // 투명 부모(콜라이더만 쓰는 벽 덩어리)는 자식 블록마다 바깥선
                     if (target.Parts != null) {
                         foreach (var part in target.Parts)
                             _outlines.Show(part, settings.outlineMaterial, color, width);
@@ -125,7 +125,7 @@ namespace LDY.Hud {
                     }
                 }
 
-                // 말풍선은 지금 C로 실제 쓰일 대상 하나에만. 나머지는 외곽선만.
+                // 말풍선은 지금 C로 쓰일 대상 하나만, 나머지는 외곽선만
                 if (look.ShowKey && !hasBubble) {
                     hasBubble = true;
                     bubbleRect = rect;
@@ -140,7 +140,7 @@ namespace LDY.Hud {
             _outlines.EndFrame();
             var bubble = hasBubble && bubbles != null ? bubbles.Get(0) : null;
             if (bubble != null) {
-                // 이미 멈춘 대상이면 C를 한 번 더 누르면 풀린다(StopObjSkill_HTY.UseSkill). 멈춤 테두리 장식 바깥에 놓는다.
+                // 이미 멈춘 대상은 C 한 번 더 누르면 해제(StopObjSkill_HTY.UseSkill). 멈춤 테두리 바깥에 배치
                 var stopped = _held.Id == AbilityId.Pause && _stopCue.IsStopped(bubbleTarget.Owner.gameObject);
                 var ppu = bubbleTarget.Sprite != null && bubbleTarget.Sprite.sprite != null ? bubbleTarget.Sprite.sprite.pixelsPerUnit : 100f;
                 var clearance = CueBubbleRules.RingClearance(stopped, settings.stopRingMargin, ppu, bubbleRotating);
@@ -150,7 +150,7 @@ namespace LDY.Hud {
                         bubbleTarget.Owner.transform.position.y, MaxReach(bubbleTarget) + clearance)
                     : CueBubbleRules.RaiseTop(bubbleRect, clearance);
                 var hasExtent = bubble.WorldExtent(camera, height, out var halfWidth, out var reach);
-                // 긴 대상: 가운데 대신 화면∩대상의 오른쪽 안쪽 x를 기준으로 쌓기 계산을 하고, 말풍선이 화면 위·아래 밖으로 나가지 않게 한다.
+                // 긴 대상: 중앙 대신 화면∩대상 오른쪽 안쪽 x 기준으로 쌓기 계산, 말풍선이 화면 위아래 밖으로 안 나가게
                 var viewRect = new HudRect(view.x, view.y, view.width, view.height);
                 var isLong = !bubbleRotating && camera != null && LongTargetAnchor.IsLong(targetRect, viewRect);
                 if (isLong && LongTargetAnchor.TryOverlap(targetRect, viewRect, out var overlap)) {
@@ -175,7 +175,7 @@ namespace LDY.Hud {
                 bubbles.HideFrom(bubble != null ? 1 : 0);
         }
 
-        // 긴 대상 말풍선 기준점(아래 가운데)을 화면 안으로 제한하고, 카메라 중심 기준 오프셋을 부드럽게 따라가게 한다(같은 대상인 동안).
+        // 긴 대상 말풍선 기준점(하단 중앙)을 화면 안으로 제한하고 카메라 중심 기준 오프셋을 부드럽게 추적(같은 대상인 동안)
         private HudRect FollowLongAnchor(GameObject owner, HudRect anchor, HudRect view, float reach) {
             var x = anchor.CenterX;
             var top = LongTargetAnchor.ClampBottom(anchor.Top, reach, view, LongTargetAnchor.VerticalMargin);
@@ -194,14 +194,14 @@ namespace LDY.Hud {
             }
 
             _longBubbleTime = now;
-            // 말풍선 배치는 CenterX·Top만 읽는다.
+            // 말풍선 배치는 CenterX·Top만 읽음
             return new HudRect(view.CenterX + _longBubbleOffset.x, view.CenterY + _longBubbleOffset.y, 0f, 0f);
         }
 
         private static readonly float[] CornerBuffer = new float[8];
 
-        // 대상이 자기 위치(회전축)를 중심으로 돌 때 닿는 최대 반경. 스프라이트 로컬 경계 모서리의 월드 위치까지 거리라
-        // 비균일 스케일이 있어도, 어떤 각도에서도 같은 값이다. 스프라이트가 없으면 콜라이더 경계의 반대각선 절반.
+        // 회전축 기준 최대 반경. 스프라이트 로컬 경계 모서리의 월드 위치까지 거리라
+        // 비균일 스케일이어도 어떤 각도에서든 같은 값. 스프라이트 없으면 콜라이더 경계 대각선 절반
         private static float MaxReach(CueTarget target) {
             var pivot = target.Owner.transform.position;
             var sprite = target.Sprite;
@@ -222,8 +222,8 @@ namespace LDY.Hud {
             return CueBubbleRules.MaxReach(pivot.x, pivot.y, CornerBuffer);
         }
 
-        // 지금 C를 누르면 실제로 잡히거나 쓰일 대상. 드래그는 DragSkill_HTY와 같은 기준(잡고 있으면 그것, 아니면 겹친 것 중 첫 DragObj),
-        // 나머지는 TargetSelector_HTY가 고른 대상.
+        // 지금 C 누르면 실제로 잡히거나 쓰일 대상. 드래그는 DragSkill_HTY 기준(잡고 있으면 그것, 아니면 겹친 것 중 첫 DragObj),
+        // 나머지는 TargetSelector_HTY가 고른 대상
         private GameObject ActiveTarget(Transform selected) {
             if (_held.Id == AbilityId.Drag)
                 return _range.DragPick();

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.ObjectsEditor {
-    // 프리팹 → 스프라이트 연결 표. Bind Art 메뉴가 읽는다. ownerApproved에 든 팀원 프리팹만 원본을 직접 고친다.
+    // 프리팹 → 스프라이트 연결 표(Bind Art 메뉴용). ownerApproved에 있는 팀원 프리팹만 원본 직접 수정
     internal sealed class ArtBinding : ScriptableObject {
         public const string AssetPath = "Assets/LDY/Data/ArtBinding.asset";
 

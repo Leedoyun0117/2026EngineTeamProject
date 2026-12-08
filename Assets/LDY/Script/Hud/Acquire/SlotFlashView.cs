@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Hud {
-    // HUD 능력 칸 강조: 흰 테두리 몇 프레임 + 아이콘이 한 칸 위로 튀었다 돌아옴.
+    // 흰 테두리 몇 프레임 + 아이콘 한 칸 튀었다 복귀
     public sealed class SlotFlashView : MonoBehaviour {
         [SerializeField] private GameObject border;
         [SerializeField] private RectTransform icon;

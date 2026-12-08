@@ -6,9 +6,9 @@ using LDY.Flow.Core;
 using UnityEditor;
 
 namespace LDY.FlowEditor {
-    // 카탈로그 칸(튜토리얼·숨김 제외)이 연결할 씬이 Build Settings에 켜져 있는지 검사한다. Apply는 빠진 것만 추가하거나 켠다.
-    // 연결 씬은 StageLinkRule.ForImported(Sync Stage Catalog와 같은 규칙)로 구한다. 고정 매핑(1-5·2-5·3-5)도 그 규칙을 따른다.
-    // 빼지는 않는다: 고아 씬(StageLinkRule.IsOrphan)과 파일이 없는 항목은 로그로만 알린다. 씬 파일·카탈로그는 건드리지 않는다.
+    // 카탈로그 칸(튜토리얼·숨김 제외)의 연결 씬이 Build Settings에 켜져 있는지 검사. Apply는 빠진 것만 추가/활성화
+    // 연결 씬은 StageLinkRule.ForImported(Sync Stage Catalog와 같은 규칙)로 계산. 1-5·2-5·3-5 고정 매핑도 동일
+    // 제거는 안 함: 고아 씬(IsOrphan)·파일 없는 항목은 로그만. 씬·카탈로그 파일 수정 없음
     internal static class BuildScenesVerify {
         [MenuItem("LDY/Build/Verify Build Scenes (Dry Run)", priority = 0)]
         private static void DryRun() => Run(false);
@@ -40,7 +40,7 @@ namespace LDY.FlowEditor {
             var imported = AssetDatabase.FindAssets("t:Scene", new[] { StageCatalogSync.ImportedFolder })
                 .Select(AssetDatabase.GUIDToAssetPath).ToList();
 
-            // 필요한 씬: 타이틀, 선택 화면, 칸마다 연결 규칙이 고른 씬(카탈로그 순서).
+            // 타이틀 → 선택 화면 → 칸별 연결 씬(카탈로그 순서)
             var wanted = new List<(string Label, string Path)> {
                 ("타이틀", FlowPaths.TitleScene),
                 ("선택 화면", FlowPaths.SelectScene)
@@ -82,7 +82,7 @@ namespace LDY.FlowEditor {
                 else scenes[index] = new EditorBuildSettingsScene(path, true);
             }
 
-            // 알림만: 고아 씬이 켜져 있음, 파일이 없는 항목, 같은 경로 중복.
+            // 경고만: 켜진 고아 씬, 파일 없는 항목, 경로 중복
             foreach (var scene in scenes) {
                 var file = Path.GetFileName(scene.path);
                 if (scene.enabled && StageLinkRule.IsOrphan(file))

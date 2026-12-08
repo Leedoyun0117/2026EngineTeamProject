@@ -4,12 +4,12 @@ using LDY.Spider;
 using UnityEngine;
 
 namespace LDY.Hive {
-    // 로프 끝에 매달린 벌집. 팀원 로프 코드(RopeHangController)는 Assembly-CSharp라 참조할 수 없고 건드리지도 않으므로,
-    // 로프가 그리는 LineRenderer(월드 좌표 점 목록)의 마지막 점을 읽어 그 자리를 따라간다.
-    // 상태 전이는 HiveState(Core)가 하고, 이 컴포넌트는 물리와 그림만 맡는다. 곰덫과는 ITrapVictim 계약으로 만난다.
-    // 매달린 동안만 벌집이 플레이어를 죽이고(NeedleKiller), 떨어질 때는 로프 속도를 이어받지 않고 로프 고정점의 x에서 수직으로 떨어진다.
-    // 바닥에 떨어져도 깨지지 않고 그 자리에 남아 벌을 계속 내보낸다. 벌집을 없애는 것은 곰덫뿐이다.
-    // 실행 순서를 로프 줄 그리기(LateUpdate)보다 뒤로 둬 같은 프레임의 최신 점을 읽는다.
+    // 로프 끝 벌집. 팀원 로프 코드(RopeHangController)는 Assembly-CSharp라 참조 불가 + 수정 안 함 →
+    // 로프 LineRenderer(월드 좌표 점 목록)의 마지막 점을 읽어서 따라감
+    // 상태 전이는 HiveState, 여기선 물리·그림만. 곰덫과는 ITrapVictim 계약으로 연결
+    // 매달린 동안만 접촉 사망(NeedleKiller). 낙하 시 로프 속도는 버리고 고정점 x에서 수직 낙하
+    // 바닥에 떨어져도 안 깨지고 남아서 벌 생성. 제거는 곰덫뿐
+    // 같은 프레임 최신 점을 읽으려고 로프 그리기(LateUpdate)보다 실행 순서를 뒤로
     [DefaultExecutionOrder(100)]
     [RequireComponent(typeof(Rigidbody2D))]
     public sealed class HiveController : MonoBehaviour, ITrapVictim {
@@ -57,7 +57,7 @@ namespace LDY.Hive {
             _body.gravityScale = 0f;
             bodyCollider.isTrigger = true;
             swarm.Initialize(settings);
-            // 벌 소리 루프는 런타임에 붙인다(프리팹 수정 없음).
+            // 프리팹 수정 없이 런타임 부착
             if (!TryGetComponent<HiveBuzz>(out var buzz))
                 buzz = gameObject.AddComponent<HiveBuzz>();
             buzz.Bind(this, swarm);
@@ -66,12 +66,12 @@ namespace LDY.Hive {
                 Debug.LogError($"{nameof(HiveController)}: ropeLine(매달릴 로프의 LineRenderer)이 비었습니다. 매달리지 않고 제자리에 있습니다.", this);
         }
 
-        // 곰덫이 닿으면 호출된다. 떨어지는 중이거나 바닥에 남은 벌집만 부서지고(중복 호출은 무시), 곰덫 소리는 곰덫이 낸다(여기서는 내지 않는다).
+        // 곰덫 접촉 시 호출. 낙하 중·바닥 잔류만 파괴(중복 호출 무시), 곰덫 소리는 곰덫 쪽에서 냄
         public void Crush() {
             if (!_state.Crush())
                 return;
 
-            // 곰덫 윗면에서 부서지는 모습을 보이도록, 곰덫 속으로 파고들었으면 아래 끝이 윗면에 오게 올린다.
+            // 곰덫 윗면에서 부서지는 모습이 보이게, 파고들었으면 하단을 윗면까지 올림
             var bounds = bodyCollider.bounds;
             var lift = 0f;
                 if (_hasTrapTop) {
@@ -87,7 +87,7 @@ namespace LDY.Hive {
             UpdateLethal();
         }
 
-        // 곰덫이 닿았을 때 MouseTrap이 먼저 묻는다: 벌집 콜라이더 아래 끝이 곰덫 트리거 위 끝까지 내려왔을 때만 부순다.
+        // MouseTrap이 먼저 확인: 벌집 하단이 곰덫 트리거 상단까지 내려왔을 때만 파괴
         public bool AcceptsTrap(Collider2D trapTrigger) {
             if (!CanBeCrushed || trapTrigger == null || !bodyCollider.enabled)
                 return false;
@@ -147,7 +147,7 @@ namespace LDY.Hive {
         }
 
         private void FixedUpdate() {
-            // 안전장치: 떨어지는 중인데 몸이 Dynamic이 아니면 다시 떨어지게 되돌린다.
+            // 안전장치: 낙하 중인데 Dynamic이 아니면 다시 낙하하도록 복구
             if (_state.Phase == HivePhase.Falling && _body.bodyType != RigidbodyType2D.Dynamic) {
                 _body.bodyType = RigidbodyType2D.Dynamic;
                 _body.gravityScale = settings.GravityScale;
@@ -159,8 +159,8 @@ namespace LDY.Hive {
                 TryLandOnGround();
         }
 
-        // 바닥 착지: 벌집 콜라이더 아래 끝에서 아래로 쏜 캐스트가 '이번 물리 틱 이동량 + 여유' 안에서 Ground를 찾았을 때만 인정한다.
-        // 공중에서 옆·위의 Ground에 닿은 것은 착지가 아니다.
+        // 벌집 하단에서 아래로 쏜 캐스트가 '이번 물리 틱 이동량 + 여유' 안에서 Ground를 찾았을 때만 착지
+        // 공중에서 옆·위 Ground에 닿은 건 착지 아님
         private void TryLandOnGround() {
             var bounds = bodyCollider.bounds;
             var distance = GroundCastRule.CastDistance(_body.linearVelocity.y, Time.fixedDeltaTime, settings.GroundCastMargin);
@@ -184,7 +184,7 @@ namespace LDY.Hive {
             if (!_state.LandOnGround())
                 return;
 
-            // 깨지지 않고 착지한 자리에 남는다: 통과 가능한 트리거 그대로 두고 아래 끝을 바닥 표면에 맞춰 고정한다.
+            // 깨지지 않고 착지 자리에 남음: 통과 가능 트리거 유지 + 하단을 바닥 표면에 맞춰 고정
             var speed = _body.linearVelocity.y;
             StopBody();
             MoveBy(new Vector2(0f, -GroundCastRule.DropToGround(bounds.min.y, groundY)));
@@ -206,7 +206,7 @@ namespace LDY.Hive {
             return true;
         }
 
-        // 로프에서 떨어진다: 로프 속도는 이어받지 않는다. 로프 고정점의 x로 옮겨 수직으로, 가로 속도 0·중력만으로 떨어진다.
+        // 로프 속도는 버림. 고정점 x로 옮겨 가로 속도 0 + 중력만으로 수직 낙하
         private void Detach() {
             if (_hasHangX) {
                 var position = new Vector2(_hangX, _body.position.y);
@@ -228,7 +228,7 @@ namespace LDY.Hive {
             _body.bodyType = RigidbodyType2D.Kinematic;
         }
 
-        // 벌집 자체의 사망 판정은 매달린 동안만 켠다.
+        // 벌집 자체 판정은 매달린 동안만
         private void UpdateLethal() {
             if (hangingKiller != null && hangingKiller.enabled != _state.IsHiveLethal)
                 hangingKiller.enabled = _state.IsHiveLethal;

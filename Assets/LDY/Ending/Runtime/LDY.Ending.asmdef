@@ -5,7 +5,6 @@
         "LDY.Ending.Core",
         "LDY.Flow",
         "LDY.Flow.Core",
-        "LDY.PlayerLocate",
         "LDY.StageSelect",
         "Unity.TextMeshPro",
         "Unity.InputSystem",

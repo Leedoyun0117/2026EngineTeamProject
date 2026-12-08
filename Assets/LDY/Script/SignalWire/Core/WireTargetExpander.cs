@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 namespace LDY.SignalWire.Core {
-    // 중계(SignalRelay)가 끄고 켜는 묶음 목록. id는 오브젝트를 구분하는 정수(런타임에서는 InstanceID).
+    // id는 오브젝트 구분용 정수(런타임에선 InstanceID)
     public sealed class RelayTargets {
         public readonly IReadOnlyList<int> Hide;
         public readonly IReadOnlyList<int> Show;
@@ -12,10 +12,10 @@ namespace LDY.SignalWire.Core {
         }
     }
 
-    // 소스의 직접 대상(door 목록)을 실제로 그릴 대상으로 바꾼다.
-    // - 중계 오브젝트는 그것이 끄는 묶음(Hide)과 켜는 묶음(Show)으로 펼친다(중계가 중계를 가리켜도 한 번씩만 펼친다).
-    // - blocked(소스가 열지 않는 문)는 뺀다.
-    // - 같은 대상이 door와 중계로 두 번 나와도 한 번만 남긴다. 순서는 처음 나온 순서.
+    // 소스의 직접 대상(door 목록) → 실제로 그릴 대상
+    // - 중계 오브젝트는 Hide/Show 묶음으로 펼침(중계가 중계를 가리켜도 한 번씩만)
+    // - blocked(소스가 안 여는 문) 제외
+    // - door·중계로 두 번 나와도 한 번만. 순서는 처음 나온 순
     public static class WireTargetExpander {
         public static List<int> Expand(IReadOnlyList<int> direct, IReadOnlyDictionary<int, RelayTargets> relays,
             ISet<int> blocked, out int relaysExpanded, out int blockedRemoved) {

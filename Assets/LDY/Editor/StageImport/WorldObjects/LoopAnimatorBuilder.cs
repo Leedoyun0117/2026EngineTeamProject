@@ -7,8 +7,8 @@ using UnityEditor.Animations;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 계속 도는 그림(걷기·대기)을 Animator 하나로 붙인다. 원본 스크립트가 그림 상태를 바꾸지 않을 때만 쓴다.
-    // 임포터가 만든 태그 클립의 키를 복사해 LDY 폴더에 반복 클립·컨트롤러를 만든다(렌더러가 Animator와 같은 오브젝트라 경로 "").
+    // 계속 도는 그림(걷기·대기)용 Animator. 원본 스크립트가 그림 상태를 안 바꿀 때만 사용
+    // 태그 클립 키를 복사해 LDY 폴더에 반복 클립·컨트롤러 생성(렌더러가 같은 오브젝트라 경로 "")
     internal static class LoopAnimatorBuilder {
         public static bool Apply(GameObject partGo, WorldObjectCell cell, WorldPartSpec part, StringBuilder report) {
             var keys = ArtFrames.Keys(part.ArtPath, part.LoopTag, out var error);

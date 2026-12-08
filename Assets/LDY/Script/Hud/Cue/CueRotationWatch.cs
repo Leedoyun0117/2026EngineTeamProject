@@ -3,8 +3,8 @@ using JJB.Script;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 회전하는 대상을 알아본다. RotateBlock이 붙어 있거나, 월드 회전각이 프레임 사이에 바뀌는 것을 한 번이라도 보면 회전 대상.
-    // 한 번 회전 대상이면 멈춰서 각도가 안 변해도 그대로 둔다(멈춤/풀림 때 말풍선이 튀지 않게).
+    // RotateBlock이 붙어 있거나, 월드 회전각이 프레임 사이에 한 번이라도 바뀌면 회전 대상
+    // 한 번 회전 대상이면 멈춰서 각도가 안 변해도 유지(멈춤/풀림 때 말풍선 튐 방지)
     internal sealed class CueRotationWatch {
         private const float MinDelta = 0.05f;
         private const int Capacity = 256;

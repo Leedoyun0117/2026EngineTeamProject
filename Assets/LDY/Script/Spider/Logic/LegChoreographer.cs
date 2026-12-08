@@ -17,7 +17,7 @@ namespace LDY.Spider {
         public float RetractArcHeight;
     }
 
-    // 공격하는 다리 한 개의 바늘 끝 경로: 위로 올림(ease-out) → 떨림 → 수직 낙하(ease-in) → 박힘 → 수직으로 뽑음 → 호를 그리며 복귀.
+    // 올림(ease-out) → 떨림 → 수직 낙하(ease-in) → 박힘 → 수직 뽑기 → 호 그리며 복귀
     public sealed class LegChoreographer {
         private readonly SpiderBrain _brain;
         private readonly IGroundProbe _probe;
@@ -41,7 +41,7 @@ namespace LDY.Spider {
 
         public float MarkerGrowth => _brain.State == SpiderState.Telegraph ? _brain.Progress : 1f;
 
-        // 공격 중인 다리의 끝점을 계산한다. 이 다리를 직접 움직일 필요가 없으면 false.
+        // 직접 움직일 필요 없으면 false
         public bool TryStep(float deltaTime, Vec2 currentTip, Vec2 plantedFoot, out Vec2 tip) {
             var state = _brain.State;
             if (state != _previous) {
@@ -74,7 +74,7 @@ namespace LDY.Spider {
             return true;
         }
 
-        // 목표가 굳기 전까지는 올라간 다리 끝이 플레이어의 움직임을 따라간다.
+        // 목표 굳기 전까지 다리 끝이 플레이어를 따라감
         private void Track(float deltaTime, float tipY, float plantedY) {
             if (_brain.IsTargetLocked)
                 return;

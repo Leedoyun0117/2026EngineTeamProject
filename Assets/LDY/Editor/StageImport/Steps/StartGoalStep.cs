@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 템플릿의 PlayerStart·Player·StageGoal을 툴 위치로 옮기고, 골이 더 있으면 같은 구성으로 추가한다.
+    // PlayerStart·Player·StageGoal을 툴 위치로 이동, 골이 더 있으면 같은 구성으로 추가
     internal sealed class StartGoalStep : ISceneStep {
         private const string StartName = "PlayerStart";
         private const string GoalName = "StageGoal";

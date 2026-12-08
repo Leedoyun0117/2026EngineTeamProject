@@ -1,7 +1,7 @@
 using System.Linq;
 
 namespace LDY.PlayerMerge {
-    // 최종 플레이어의 부품 목록. 출처: A(지빈) 게임플레이, B(태영) 스킬, C(LDY) 비주얼·잠금.
+    // 출처: A(지빈) 게임플레이, B(태영) 스킬, C(LDY) 비주얼·잠금
     public static class PlayerParts {
         public const string GroundCheck = "GroundCheck";
         public const string InteractPoint = "InteractPoint";
@@ -14,7 +14,7 @@ namespace LDY.PlayerMerge {
         public const string PlayerTag = "Player";
         public const string PlayerLayer = "Player";
 
-        // JJBLevel이 A에 덮어쓴 값. A 프리팹 기본값(-0.68)은 루트 스케일 2 이전 값이라 쓰지 않는다.
+        // JJBLevel이 A에 덮어쓴 값. A 프리팹 기본값(-0.68)은 루트 스케일 2 이전 값이라 안 씀
         public const float JibinGroundCheckLocalY = -0.065f;
 
         public const float DefaultVisualScale = 0.8f;

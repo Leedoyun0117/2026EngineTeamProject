@@ -10,7 +10,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace LDY.CameraFollow {
-    // F2 창의 "카메라" 탭. 열려 있는 동안 데드존(초록)과 공중 추적 한계선(주황)을 화면에 그린다.
+    // 열려 있는 동안 데드존(초록)·공중 추적 한계선(주황) 표시
     public sealed class CameraTuningTab : ITuningTab {
         private static readonly Color DeadZoneColor = new Color(0.3f, 1f, 0.4f, 0.9f);
         private static readonly Color LimitColor = new Color(1f, 0.6f, 0.2f, 0.9f);
@@ -100,11 +100,11 @@ namespace LDY.CameraFollow {
         }
     }
 
-    // F2 창의 "떨림" 탭. 걷는 중 플레이어가 화면에서 떨리는 원인을 플레이 중에 바로 비교한다.
-    // 토글: 카메라 픽셀 스냅 / 플레이어 그림만 스냅 / 따라가는 중 플레이어 기준 스냅 / 보간 / Ortho 5·4.5 / Brain 업데이트.
-    // 측정: 탭이 열려 있는 동안 렌더 직전(모든 LateUpdate 뒤)마다 몸 x, 보간 x, 그려진 x, 카메라 x, 화면 px를 기록한다.
-    //   흔들림 = 같은 방향으로 걷는 중 화면 픽셀 변화의 방향이 바뀐 횟수. 0에 가까울수록 좋다.
-    // 설정 에셋(CameraFollowSettings)을 바꾼 값은 플레이가 끝날 때 원래대로 돌린다. 나머지는 씬 인스턴스라 저절로 돌아간다.
+    // 걷는 중 플레이어가 화면에서 떨리는 원인을 플레이 중 바로 비교하는 진단 탭
+    // 토글: 카메라 픽셀 스냅 / 플레이어 그림만 스냅 / 추적 중 플레이어 기준 스냅 / 보간 / Ortho 5·4.5 / Brain 업데이트
+    // 측정: 렌더 직전(모든 LateUpdate 후)마다 몸 x, 보간 x, 그려진 x, 카메라 x, 화면 px 기록
+    //   흔들림 = 같은 방향 걷는 중 화면 px 변화 방향이 바뀐 횟수. 0에 가까울수록 좋음
+    // CameraFollowSettings 변경분은 플레이 종료 시 원복. 나머지는 씬 인스턴스라 자동 복구
     public sealed class JitterDiagnosticsTab : ITuningTab {
         private const int HistorySize = 300;
         private const int ShownRows = 12;
@@ -307,10 +307,10 @@ namespace LDY.CameraFollow {
         private static string Range(float min, float max) =>
             min <= max ? $"{min:0.000} ~ {max:0.000}" : "-";
 
-        // 0 = 가장 최근
+        // 0 = 최신
         private Sample At(int back) => _history[(_head - 1 - back + HistorySize * 2) % HistorySize];
 
-        // 토글이 바뀌면 측정을 새로 시작한다(설정별 숫자를 섞지 않게).
+        // 토글이 바뀌면 측정 리셋(설정별 숫자 섞임 방지)
         private void WatchConfig(CameraFollowSettings s, IPlayerVisual visual, Rigidbody2D body, CinemachineBrain brain,
             Camera cam) {
             var config = $"{s.PixelSnap}|{s.FollowRelativeSnap}|{visual?.PixelSnap}|{(body != null ? body.interpolation.ToString() : "")}|" +

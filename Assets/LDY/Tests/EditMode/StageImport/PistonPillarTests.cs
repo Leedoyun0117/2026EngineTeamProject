@@ -32,7 +32,7 @@ namespace LDY.Tests {
             var pillar = At((2, 5), (2, 6), (6, 5), (6, 6), (6, 7));
             var layout = PistonClusterLayout.From(Rect(2, 4, 5, 1), SolidRow(10), MapHeight, pillar);
             CollectionAssert.AreEqual(new[] { 2.5f, 6.5f }, layout.RodXs);
-            Assert.AreEqual(4.5f, layout.AnchorX);   // 루트(고정점)는 여전히 머리 가운데
+            Assert.AreEqual(4.5f, layout.AnchorX); // 루트(고정점)는 여전히 머리 가운데
             Assert.AreEqual(10f, layout.AnchorY);
         }
 
@@ -44,7 +44,7 @@ namespace LDY.Tests {
 
         [Test]
         public void PillarAboveCeiling_Ignored() {
-            // 천장(y 8) 위의 기둥 칸은 다른 구조물 것
+            // 천장(y 8) 위 기둥 칸은 다른 구조물 소속
             var layout = PistonClusterLayout.From(Rect(0, 4, 3, 1), SolidRow(8), MapHeight, At((0, 9)));
             CollectionAssert.AreEqual(new[] { 1.5f }, layout.RodXs);
         }

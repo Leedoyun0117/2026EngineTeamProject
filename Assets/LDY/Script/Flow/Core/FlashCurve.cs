@@ -1,12 +1,12 @@
 using System;
 
 namespace LDY.Flow.Core {
-    // 화면 전체가 짧게 하얗게 번쩍이는 연출의 밝기 곡선. 엔진을 모른다.
-    // 올라가는 구간(Rise, 짧게) → 가장 밝은 채 머무름(씬 활성화처럼 프레임이 멈추는 일은 여기서 한다) → 줄어드는 구간(Fall, 눈에 보이게 길게).
-    // 머무름의 길이는 바깥(실제 작업 시간)이 정하므로 곡선은 두 구간만 안다. 줄어드는 구간은 새 장면이 실제로 그려진 뒤에 시작해야 한다.
+    // 화면 전체 흰색 번쩍임 밝기 곡선. 엔진 의존 없음
+    // Rise(짧게) → 최대 밝기 유지(씬 활성화처럼 프레임 멈추는 작업은 여기서) → Fall(눈에 보이게 길게)
+    // 유지 길이는 외부(실제 작업 시간)가 정해서 곡선은 두 구간만 앎. Fall은 새 장면이 실제로 그려진 뒤 시작해야 함
     //
-    // 길이 근거: 0.1초 안팎의 번쩍임은 한두 프레임짜리 깜빡임으로 읽혀서 "화면이 이상하다"로 보인다.
-    // 총 0.35초면 60fps에서 올라감 약 4프레임, 줄어듦 약 17프레임이라 밝아졌다 사라지는 모양이 눈에 들어온다.
+    // 길이 근거: 0.1초 안팎은 한두 프레임 깜빡임으로 읽혀서 "화면 버그"처럼 보임
+    // 총 0.35초면 60fps 기준 상승 약 4프레임, 하강 약 17프레임이라 밝아졌다 사라지는 모양이 인지됨
     public static class FlashCurve {
         public const float RiseFraction = 0.17f;
 
@@ -14,11 +14,11 @@ namespace LDY.Flow.Core {
 
         public static float FallSeconds(float totalSeconds) => Math.Max(0f, totalSeconds) * (1f - RiseFraction);
 
-        // 0 → 1(직선). 구간이 0이면 바로 1.
+        // 0 → 1 선형. 구간 0이면 즉시 1
         public static float RiseAlpha(float elapsedSeconds, float riseSeconds) =>
             riseSeconds <= 0f ? 1f : Clamp01(elapsedSeconds / riseSeconds);
 
-        // 1 → 0. 처음에 밝음이 조금 남았다가 뒤로 갈수록 빨리 빠지는 곡선((1-t)^2)이라 새 장면이 서서히 드러난다. 구간이 0이면 바로 0.
+        // 1 → 0, (1-t)^2라 초반엔 밝음이 남고 뒤로 갈수록 빨리 빠져서 새 장면이 서서히 드러남. 구간 0이면 즉시 0
         public static float FallAlpha(float elapsedSeconds, float fallSeconds) {
             if (fallSeconds <= 0f) return 0f;
             var rest = 1f - Clamp01(elapsedSeconds / fallSeconds);

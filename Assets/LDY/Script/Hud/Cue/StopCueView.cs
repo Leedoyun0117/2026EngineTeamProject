@@ -2,9 +2,9 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 멈춘 대상 하나에 붙는 표시 묶음: 회색 틴트, 흰색 번쩍임, 둘레 테두리 장식(또는 진행 표시), 퍼지는 픽셀 링.
-    // 전부 대상 스프라이트의 자식이라 회전·이동을 따라가고, 대상이 파괴되면 같이 사라진다. 쓰고 나면 풀로 돌아간다.
-    // 테두리 장식은 대상 스프라이트 로컬 경계를 따르되 스케일은 상쇄해(비균일 스케일 포함) 칸이 항상 정사각형 1/ppu로 보인다.
+    // 멈춘 대상 하나의 표시 묶음: 회색 틴트, 흰 번쩍임, 둘레 장식(또는 진행 표시), 퍼지는 픽셀 링
+    // 전부 대상 스프라이트의 자식 - 회전·이동 따라가고 대상 파괴 시 같이 사라짐. 사용 후 풀로 복귀
+    // 테두리는 로컬 경계를 따르되 스케일 상쇄(비균일 포함)해서 칸이 항상 1/ppu 정사각형
     internal sealed class StopCueView : MonoBehaviour {
         private const int MaxCells = 512;
 
@@ -30,7 +30,7 @@ namespace LDY.Hud {
         private long _ringKey = -1;
         private int _burstRadiusShown = -1;
 
-        // 진행 표시가 들어올 자리. HasProgress면 점선 장식 대신 반시계로 채워지는 테두리를 그린다(HTY 시간 공개 뒤 연결).
+        // HasProgress면 점선 대신 반시계로 채워지는 테두리(HTY 시간 공개 후 연결 예정)
         public StopProgress Progress { get; set; }
 
         public bool Holding => _phase == Phase.Holding;
@@ -64,7 +64,7 @@ namespace LDY.Hud {
                 renderer.enabled = false;
             }
 
-            // 틴트는 단색 실루엣 머티리얼이 아니라 그림을 살리는 전용 머티리얼. 못 구하면 틴트 없이 나머지 연출만 낸다.
+            // 단색 실루엣이 아니라 그림을 살리는 전용 틴트 머티리얼. 못 구하면 틴트만 빼고 진행
             _tint.sharedMaterial = TintMaterial(settings);
             _tint.enabled = false;
         }
@@ -95,7 +95,7 @@ namespace LDY.Hud {
             _releaseTime = now;
         }
 
-        // 풀로 돌려보낼 때. 대상이 이미 파괴됐으면 부르지 않는다(자식이라 같이 파괴됨).
+        // 대상이 이미 파괴됐으면 호출 금지(자식이라 같이 파괴됨)
         public void Recycle(Transform pool) {
             _phase = Phase.Idle;
             _source = null;
@@ -107,13 +107,13 @@ namespace LDY.Hud {
             gameObject.SetActive(false);
         }
 
-        // false를 돌려주면 끝난 것(풀로 돌려보낸다).
+        // false = 종료(풀로 반환)
         public bool Tick(float now, AbilityCueSettings settings) {
             if (_source == null)
                 return false;
 
             var visible = _source.enabled && _source.gameObject.activeInHierarchy && _source.sprite != null;
-            // 틴트·번쩍임은 원본 모습을 복제하므로 알파 0인 투명 부모에선 그리지 않는다(큰 단색 판이 됨). 테두리 링은 경계만 쓰므로 그대로.
+            // 틴트·번쩍임은 원본을 복제하니 알파 0 투명 부모에선 생략(큰 단색 판이 돼 버림). 링은 경계만 써서 그대로
             var drawn = SpriteOutline.IsDrawn(_source);
             var intensity = settings.stopCueIntensity;
             var flashSeconds = StopCueMotion.FlashSeconds(settings.stopFlashSeconds);
@@ -145,14 +145,14 @@ namespace LDY.Hud {
             return true;
         }
 
-        // 테두리 장식·링의 기준(대상 스프라이트 로컬 경계 칸 수). 파편이 시작할 월드 위치 계산에도 쓴다.
+        // 테두리·링 기준(로컬 경계 칸 수). 파편 시작 위치 계산에도 사용
         public bool TryBox(out int cellsW, out int cellsH, out float ppu) {
             cellsW = cellsH = 0;
             ppu = 1f;
             return _source != null && _source.sprite != null && Layout(out cellsW, out cellsH, out ppu);
         }
 
-        // 경계 위 칸 (x,y)의 월드 위치(칸 중심). 대상이 회전해 있어도 맞는다.
+        // 경계 위 칸 (x,y)의 월드 위치(칸 중심). 회전 상태여도 정확
         public Vector3 CellWorld(int x, int y, int cellsW, int cellsH, float ppu) {
             var local = new Vector3((x - (cellsW - 1) * 0.5f) / ppu, (y - (cellsH - 1) * 0.5f) / ppu, 0f);
             return _ring.transform.TransformPoint(local);
@@ -176,7 +176,7 @@ namespace LDY.Hud {
             cellsW = Mathf.Max(2, Mathf.RoundToInt(bounds.size.x * sx * ppu));
             cellsH = Mathf.Max(2, Mathf.RoundToInt(bounds.size.y * sy * ppu));
 
-            // 스케일을 상쇄해 월드에서 1칸 = 1/ppu. 중심은 로컬 경계 중심.
+            // 스케일 상쇄로 월드 1칸 = 1/ppu. 중심 = 로컬 경계 중심
             var inverse = new Vector3(Safe(1f / (scale.x == 0f ? 1e-4f : scale.x)), Safe(1f / (scale.y == 0f ? 1e-4f : scale.y)), 1f);
             foreach (var renderer in new[] { _ring, _burst }) {
                 renderer.transform.localPosition = bounds.center;

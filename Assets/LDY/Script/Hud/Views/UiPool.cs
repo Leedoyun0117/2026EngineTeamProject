@@ -3,7 +3,7 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 프리팹 안의 비활성 템플릿을 복제해 쓰는 월드 표시 풀. 템플릿 자체는 쓰지 않는다.
+    // 프리팹 내 비활성 템플릿 복제 방식. 템플릿 자체는 사용 안 함
     public sealed class UiPool : MonoBehaviour {
         [SerializeField] private UiWorldAnchor template;
 

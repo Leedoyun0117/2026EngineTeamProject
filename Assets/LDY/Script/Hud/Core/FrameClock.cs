@@ -1,5 +1,5 @@
 namespace LDY.Hud.Core {
-    // 프레임 애니메이션 시계. 긴 프레임에도 건너뛴 만큼 정확히 넘어간다.
+    // 긴 프레임이 와도 건너뛴 만큼 정확히 진행
     public sealed class FrameClock {
         private readonly int _frameCount;
         private readonly float _frameSeconds;

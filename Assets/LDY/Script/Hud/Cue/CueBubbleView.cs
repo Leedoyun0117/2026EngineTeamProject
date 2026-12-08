@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Hud {
-    // 대상 위 능력 아이콘 말풍선(HUD 캔버스). pivot이 말풍선 아래 가운데이고, 대상 윗변 위로 height+bob 캔버스 픽셀 띄운다.
+    // 대상 위 능력 아이콘 말풍선(HUD 캔버스). pivot = 말풍선 하단 중앙, 대상 윗변 위로 height+bob 캔버스 px
     [RequireComponent(typeof(RectTransform))]
     public sealed class CueBubbleView : MonoBehaviour {
         [SerializeField] private Image icon;
@@ -17,7 +17,7 @@ namespace LDY.Hud {
         private RectTransform _rect;
         private RectTransform _parent;
 
-        // iconBrightness: 평소 1. 멈춘 대상(C를 한 번 더 누르면 풀림)은 낮춰 "이미 쓴 상태"로 보이게 한다.
+        // 평소 1. 멈춘 대상(C 한 번 더 누르면 해제)은 낮춰서 "이미 쓴 상태"로 표시
         public void Show(Camera camera, HudRect target, Sprite sprite, int heightPixels, float alpha, string glyph,
             float iconBrightness = 1f) {
             if (!gameObject.activeSelf)
@@ -40,7 +40,7 @@ namespace LDY.Hud {
             Place(camera, target, heightPixels);
         }
 
-        // 말풍선이 대상 윗변 위로 차지하는 월드 크기(좌우 반폭, 윗변에서 말풍선 꼭대기까지). Overlay 캔버스 기준.
+        // 말풍선이 윗변 위로 차지하는 월드 크기(좌우 반폭, 윗변~꼭대기). Overlay 캔버스 기준
         public bool WorldExtent(Camera camera, int heightPixels, out float halfWidth, out float reach) {
             halfWidth = reach = 0f;
             _rect ??= (RectTransform)transform;

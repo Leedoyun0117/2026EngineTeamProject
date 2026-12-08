@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace LDY.SkillTargets.Core {
-    // 같은 프리팹·같은 대상 오브젝트를 가리키는 요청을 하나로 합친다.
     public static class TargetMerger {
         public static IReadOnlyList<MergedTarget> Merge(IEnumerable<TargetRequest> requests) {
             return requests

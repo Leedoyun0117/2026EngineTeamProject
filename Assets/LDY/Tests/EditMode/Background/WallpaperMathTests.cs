@@ -110,7 +110,7 @@ namespace LDY.Tests.Background {
             Assert.Throws<ArgumentException>(() => WallpaperMath.FitScreenScale(5f, 0f));
         }
 
-        // 1) 층은 카메라보다 최대 1타일 뒤에 있다.  2) 무늬의 보이는 위상은 카메라 × p 와 같다.
+        // 1) 층은 카메라보다 최대 1타일 뒤  2) 보이는 무늬 위상 = 카메라 × p
         private static void AssertWrapRules(float camera, float p, float tile, float eps) {
             var position = WallpaperMath.WrapPosition(camera, p, tile);
             var lag = camera - position;

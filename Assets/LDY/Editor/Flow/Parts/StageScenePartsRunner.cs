@@ -5,10 +5,10 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 
 namespace LDY.FlowEditor {
-    // 흐름(StagePlan)에 있는 모든 월드의 Imported 씬(Stage{id}_*.unity)을 하나씩 열어 구성을 보고,
-    // Apply면 월드에 맞는 Wallpaper·HUD·카메라 배경색 중 빠지거나 틀린 것만 채운다.
-    // 채운 뒤 다시 읽어 개수를 검증하고, 통과한 씬만 저장한다(실패한 씬은 다시 열어 바뀐 것을 버린다).
-    // 카탈로그가 아니라 기획표와 파일 이름으로 씬을 찾아서 Sync Stage Catalog 전에도 돌릴 수 있다.
+    // StagePlan의 전체 월드 Imported 씬(Stage{id}_*.unity)을 순회하며 구성 점검,
+    // Apply 시 Wallpaper·HUD·카메라 배경색 중 빠지거나 틀린 것만 보충
+    // 보충 후 재검증 통과한 씬만 저장. 실패한 씬은 다시 열어서 변경 폐기
+    // 카탈로그 대신 기획표 + 파일명으로 찾으니 Sync Stage Catalog 전에도 실행 가능
     internal static class StageScenePartsRunner {
         private readonly struct Target {
             public Target(int world, string id, string path) {

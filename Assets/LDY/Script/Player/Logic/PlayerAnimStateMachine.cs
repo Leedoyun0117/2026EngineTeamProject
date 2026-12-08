@@ -16,7 +16,7 @@ namespace LDY.Script {
         public readonly bool Dead;
         public readonly BoxPose BoxPose;
 
-        // BoxPose.Grip(잡고 정지)일 때 멈출 클립이 pull인지(아니면 push).
+        // Grip(잡고 정지)일 때 멈출 클립이 pull인지(아니면 push)
         public readonly bool BoxHoldPull;
 
         public PlayerAnimInput(Vector2 velocity, bool grounded, bool locked, float deltaTime,
@@ -55,7 +55,7 @@ namespace LDY.Script {
         public bool Changed { get; private set; }
         public int EntryFrame { get; private set; }
 
-        // true면 Current 클립의 EntryFrame에서 멈춰 있어야 한다(잡고 정지).
+        // true면 Current 클립 EntryFrame에서 정지
         public bool Frozen { get; private set; }
 
         public PlayerAnimId Tick(in PlayerAnimInput input) {
@@ -85,8 +85,8 @@ namespace LDY.Script {
                 return Current;
             }
 
-            // 상자 포즈는 들어오면 그대로 쓴다. 점프·낙하·로프 중 제외는 BoxMoveTracker가 미리 None으로 걸러 준다.
-            // 잡고 정지(Grip)는 마지막 push/pull 클립의 첫 프레임에서 멈춘다.
+            // 상자 포즈는 들어오면 그대로 사용. 점프·낙하·로프 중 제외는 BoxMoveTracker가 미리 None 처리
+            // Grip은 마지막 push/pull 클립 첫 프레임에서 정지
             if (input.BoxPose != BoxPose.None) {
                 _air.Reset();
                 _airborne = false;
@@ -162,7 +162,7 @@ namespace LDY.Script {
                 return;
             }
 
-            // 잠금 중에는 앉기 타이머가 멈춤
+            // 잠금 중엔 앉기 타이머 정지
             if (input.Locked)
                 return;
 
@@ -182,7 +182,7 @@ namespace LDY.Script {
             EntryFrame = entry;
         }
 
-        // Run은 진입/이탈 속도가 달라서 깜빡이지 않음
+        // Run 진입/이탈 속도를 다르게 해서 경계에서 깜빡임 방지
         private PlayerAnimId Locomotion(float speed) {
             if (speed < _rules.idleSpeedThreshold)
                 return PlayerAnimId.Idle;

@@ -1,5 +1,5 @@
 namespace LDY.SignalWire.Core {
-    // 색(0..1). UnityEngine의 색 타입과 겹치지 않게 따로 둔다.
+    // 색(0..1). UnityEngine 색 타입과 이름 충돌 방지용 별도 타입
     public readonly struct WireTint {
         public readonly float R, G, B, A;
 
@@ -11,7 +11,6 @@ namespace LDY.SignalWire.Core {
         }
     }
 
-    // 흐린 색과 켜짐 색 한 쌍.
     public readonly struct WireColorPair {
         public readonly WireTint Dim;
         public readonly WireTint Lit;
@@ -24,7 +23,7 @@ namespace LDY.SignalWire.Core {
         }
     }
 
-    // 스테이지 안에서 연결마다 돌려 쓰는 팔레트(4쌍).
+    // 스테이지 안에서 연결마다 순환 사용(4쌍)
     public static class WirePalette {
         public static readonly WireColorPair[] Pairs = {
             new WireColorPair(new WireTint(0.65f, 0.88f, 1.00f, 0.85f), new WireTint(0.35f, 0.85f, 1.00f, 1f), new WireTint(0.85f, 0.97f, 1.00f, 1f)),

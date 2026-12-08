@@ -121,7 +121,7 @@ namespace LDY.Tests.StageFix {
 
         [Test]
         public void PushOut_FloorBelow_PushesUp() {
-            // y < 0.1 이면 바닥에 낀다.
+            // y < 0.1이면 바닥에 낌
             Assert.IsTrue(PushOutSearch.TryFind(1f, 0.05f, (x, y) => y < 0.1f, out var dx, out var dy));
             Assert.AreEqual(0f, dx, 1e-5f);
             Assert.GreaterOrEqual(dy, 0.1f);
@@ -193,7 +193,7 @@ namespace LDY.Tests.StageFix {
 
         [Test]
         public void PauseResume_KeepsPositionAndDirection() {
-            // 정지 중에는 위치가 안 변하므로 끝에 닿은 판정이 새로 생기지 않는다. 풀린 뒤 같은 방향으로 이어간다.
+            // 정지 중엔 위치가 안 변해서 끝 도달 판정이 새로 안 생김. 풀린 뒤 같은 방향으로 이어감
             var position = 5f;
             var direction = 1f;
             for (var i = 0; i < 10; i++)

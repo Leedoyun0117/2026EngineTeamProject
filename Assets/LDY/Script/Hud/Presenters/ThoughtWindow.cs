@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 생각.txt 창. 외부에서는 Show(text)만 부른다. 다 쓰고 나서 잠시 뒤 닫힌다.
+    // 외부에선 Show(text)만 호출. 타이핑 끝나고 잠시 뒤 자동으로 닫힘
     public sealed class ThoughtWindow : MonoBehaviour, IHudTicker {
         [SerializeField] private GameObject window;
         [SerializeField] private TMP_Text body;

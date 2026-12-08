@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 비주얼을 PinkVisual 하나로 정리하고, 그림이 A(JJBLevel)와 같은 월드 크기가 되도록 PinkVisual에만 배율을 준다.
+    // 비주얼을 PinkVisual 하나로 정리, A(JJBLevel)와 같은 월드 크기가 되게 PinkVisual에만 배율 적용
     internal sealed class VisualStep {
         private readonly GameObject _jibin;
         private readonly GameObject _final;

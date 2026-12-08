@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 namespace LDY.Hud.Core {
-    // InputSystem 바인딩 경로("<Keyboard>/e")에서 키캡 글자("E")를 만든다.
+    // 바인딩 경로("<Keyboard>/e") → 키캡 글자("E")
     public static class KeyGlyph {
         public const string Unknown = "?";
         private const string Keyboard = "Keyboard";
@@ -44,7 +44,7 @@ namespace LDY.Hud.Core {
             return char.ToUpperInvariant(control[0]) + control.Substring(1);
         }
 
-        // 키보드 바인딩을 먼저 고르고, 없으면 처음 읽히는 바인딩.
+        // 키보드 바인딩 우선, 없으면 처음 읽히는 바인딩
         public static string Pick(IEnumerable<string> paths) {
             if (paths == null)
                 return null;

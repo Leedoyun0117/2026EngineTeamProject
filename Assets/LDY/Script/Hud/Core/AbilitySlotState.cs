@@ -1,7 +1,7 @@
 using System;
 
 namespace LDY.Hud.Core {
-    // 슬롯에 보일 능력. 능력은 있지만 HUD 목록에 대응이 없으면 Unmapped(원래 이름 보관).
+    // 능력은 있는데 HUD 목록에 대응이 없으면 Unmapped(원래 이름 보관)
     public readonly struct AbilitySlotState : IEquatable<AbilitySlotState> {
         public static readonly AbilitySlotState Empty = default;
 

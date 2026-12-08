@@ -5,9 +5,9 @@ using UnityEngine;
 
 namespace LDY.TilesEditor {
     /// <summary>
-    /// Stage1_Ground를 복사해 Stage2_Ground / Stage3_Ground 룰타일을 만든다.
-    /// 규칙 i → tileset_stage{N}_i, 기본 → tileset_stage{N}_5. Stage1_Ground 자체는 읽기만 한다.
-    /// 이미 있으면 새로 만들지 않는다. 수동 실행 전용. 되돌리기: 생성된 Stage{N}_Ground.asset 삭제.
+    /// Stage1_Ground 복사로 Stage2/3_Ground 룰타일 생성
+    /// 규칙 i → tileset_stage{N}_i, 기본 → tileset_stage{N}_5. Stage1_Ground는 읽기만
+    /// 이미 있으면 생성 안 함. 수동 실행. 원복: 생성된 Stage{N}_Ground.asset 삭제
     /// </summary>
     public static class StageGroundRuleTileCreator {
         [MenuItem("LDY/Tiles/Create Stage Ground RuleTiles (2,3)")]
@@ -15,7 +15,7 @@ namespace LDY.TilesEditor {
             var report = new StringBuilder("[StageGroundRuleTiles]\n");
             var stage1 = StageGroundRules.Spec(1);
 
-            // 원본 1스테이지 룰타일의 이웃 조건이 맞는지 먼저 본다 (복사본은 같은 조건을 물려받는다).
+            // 복사본이 이웃 조건을 그대로 물려받으니 원본 조건부터 검증
             var detail = new StringBuilder();
             if (!StageGroundRules.Analyze(stage1, detail, out _, out _, out _)) {
                 Debug.LogError("[StageGroundRuleTiles] Stage1_Ground 검증 실패 → 중단\n" + detail);
@@ -38,7 +38,7 @@ namespace LDY.TilesEditor {
                 return true;
             }
 
-            // 시트 슬라이스가 먼저 있어야 한다 (Setup Stage Tilesets 먼저 실행).
+            // 시트 슬라이스 선행 필요(Setup Stage Tilesets 먼저)
             if (AssetDatabase.LoadMainAssetAtPath(spec.SheetPath) == null) {
                 report.AppendLine("중단: 타일셋 시트가 없음(또는 임포트 안 됨): " + spec.SheetPath);
                 return false;
@@ -69,7 +69,7 @@ namespace LDY.TilesEditor {
 
             var analysis = new StringBuilder();
             if (!StageGroundRules.Analyze(spec, analysis, out var so, out sprites, out var tile)) {
-                // 남겨두면 다음 실행 때 '이미 있음'으로 조용히 통과하므로 되돌린다.
+                // 남겨 두면 다음 실행 때 '이미 있음'으로 조용히 통과해 버려서 삭제
                 AssetDatabase.DeleteAsset(spec.GroundPath);
                 report.AppendLine("중단: 복사본 검증 실패(이웃 조건 불일치) → 복사본 삭제함:\n" + analysis);
                 return false;

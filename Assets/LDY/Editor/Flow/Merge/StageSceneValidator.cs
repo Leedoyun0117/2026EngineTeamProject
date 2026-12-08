@@ -41,7 +41,7 @@ namespace LDY.FlowEditor {
         public bool Passed => Found && Goals >= 1 && Spawn != null;
     }
 
-    // 씬을 읽기만 한다. 고치거나 저장하지 않는다.
+    // 읽기 전용 - 수정·저장 없음
     internal static class StageSceneValidator {
         private static readonly string[] BoundsNames = { "CameraBounds", "Bounds" };
 
@@ -68,7 +68,7 @@ namespace LDY.FlowEditor {
             return checks;
         }
 
-        // 런타임 ConflictingManagers와 같은 규칙(ManagerScan)으로, FlowSettings의 팀원 매니저 타입이 이 씬에 있는지 본다.
+        // 런타임 ConflictingManagers와 같은 규칙(ManagerScan)으로 팀원 매니저 중복 체크
         private static StageCheck CheckConflictingManagers(List<GameObject> all) {
             const string label = "끌 팀원 매니저 타입 (FlowSettings)";
             var settings = AssetDatabase.LoadAssetAtPath<FlowSettings>(FlowPaths.Settings);
@@ -84,7 +84,7 @@ namespace LDY.FlowEditor {
             return new StageCheck(false, label, "씬에 없음: " + string.Join(", ", targets) + similar);
         }
 
-        // 타이틀 플레이어(AltPlayer)의 입력 에셋에 LDY가 이름으로 찾는 맵·액션이 모두 있는지 본다.
+        // LDY가 이름으로 찾는 맵·액션이 AltPlayer 입력 에셋에 다 있는지
         private static StageCheck CheckTitleInput() {
             const string label = "타이틀 입력 액션 (AltPlayer)";
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(FlowPaths.AltPlayer);
@@ -99,7 +99,7 @@ namespace LDY.FlowEditor {
                 : new StageCheck(false, label, $"{actions.name}에 없음: {string.Join(", ", missing)}");
         }
 
-        // 다중 스테이지 모드: 카탈로그에 등록된 루트마다 골·시작 지점·카메라 범위를 본다. 런타임과 같은 규칙을 쓴다.
+        // 다중 스테이지 모드: 카탈로그 루트마다 골·시작점·카메라 범위 체크. 런타임 규칙과 동일
         public static List<SubStageRow> RunSubStages(Scene scene, StageCatalog catalog) {
             var rows = new List<SubStageRow>();
             foreach (var entry in catalog.SubStagesIn(scene.path)) {

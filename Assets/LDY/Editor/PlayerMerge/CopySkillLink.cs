@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 최종본의 복사 스킬이 B'(PlayerCopy 원본) 대신 최종본의 Variant를 복제하게 한다. 태영 파일은 건드리지 않는다.
+    // 복사 스킬이 B'(PlayerCopy 원본) 대신 최종본 Variant를 복제하도록 연결. 태영 파일은 수정 안 함
     internal static class CopySkillLink {
         public static bool Run(MergeLog log) {
             var copy = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPaths.Copy);

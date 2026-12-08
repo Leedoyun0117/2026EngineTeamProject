@@ -6,13 +6,13 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace LDY.StageFixTools {
-    // 1-5 전용: 하얗게(유니티 기본 스프라이트) 또는 비어 보이는 렌더러를 찾아 만들어 둔 aseprite 그림을 씬 인스턴스에만 넣는다.
-    // 기존 "1-5 Blank Art"는 스프라이트가 null/Missing/알파 0/꺼짐인 것만 봐서, 2D 패키지 기본 Square(흰 네모)가 들어 있는 HES Switch를 못 잡았다.
-    // 프리팹 원본·.meta는 건드리지 않는다(씬 오버라이드만). Dry Run은 후보와 PPU·크기·피벗을 보여 주고,
-    // Apply는 Matches에서 Confirmed=true인 항목만, Stage1-5_1-5가 열려 있을 때만 적용하고 dirty 표시만 한다(저장은 사용자).
+    // 1-5 전용: 흰색(유니티 기본 스프라이트)이나 빈 렌더러에 준비된 aseprite 그림을 씬 인스턴스에만 넣음
+    // 기존 "1-5 Blank Art"는 null/Missing/알파 0/꺼짐만 봐서 기본 Square(흰 네모)가 든 HES Switch를 놓쳤음
+    // 프리팹 원본·.meta는 손대지 않고 씬 오버라이드만. Dry Run은 후보·PPU·크기·피벗 표시,
+    // Apply는 Confirmed=true 항목만, Stage1-5_1-5 열려 있을 때만 적용 후 dirty 표시(저장은 사용자)
     internal static class BlankArtFillTool {
         private const float ExpectedPpu = 40f;
-        private const float MinShift = 0.01f;   // 이보다 작은 위치 차이는 보정하지 않는다
+        private const float MinShift = 0.01f; // 이보다 작은 위치 차이는 보정 생략
         private const float AtTolerance = 0.05f; // 매칭표 위치 확인 허용 오차
         private const string W1Root = "Assets/LDY/Sprites/stage1_music_objects/";
         private const string W2 = "Assets/LDY/Sprites/stage2_explorer_objects/stage2_explorer_objects/";
@@ -30,10 +30,10 @@ namespace LDY.StageFixTools {
         }
 
         private sealed class Match {
-            public readonly string ComponentType; // 이 컴포넌트가 붙은 렌더러에 적용(풀 네임)
-            public readonly bool Confirmed;        // true인 항목만 Apply가 적용한다
+            public readonly string ComponentType; // 이 컴포넌트(풀네임)가 붙은 렌더러에 적용
+            public readonly bool Confirmed; // true만 Apply 대상
             public readonly int Chosen;            // Confirmed일 때 쓸 후보 번호
-            public readonly Vector2 At;            // 확정 대상의 월드 위치(다른 위치의 같은 컴포넌트는 적용 안 함)
+            public readonly Vector2 At; // 확정 대상 월드 위치. 다른 위치의 같은 컴포넌트는 제외
             public readonly Candidate[] Candidates;
 
             public Match(string componentType, bool confirmed, int chosen, Vector2 at, params Candidate[] candidates) {
@@ -45,8 +45,8 @@ namespace LDY.StageFixTools {
             }
         }
 
-        // 매칭표. 기획 확인 전에는 Confirmed=false로 두어 Apply가 건드리지 않는다.
-        // HES Switch(1-5 (28.5, 4.5)): 기획 확정(12-06) → 후보 1 월드2 레버.
+        // 기획 확인 전엔 Confirmed=false로 둬서 Apply 대상에서 빼 둘 것
+        // HES Switch(1-5 (28.5, 4.5)): 12-06 기획 확정 → 후보 1 월드2 레버
         private static readonly Match[] Matches = {
             new Match("HES.Script.Object.Switch", true, 1, new Vector2(28.5f, 4.5f),
                 new Candidate(W1Root + "lockswitch_w1.aseprite", "Frame_0",
@@ -130,7 +130,7 @@ namespace LDY.StageFixTools {
             return lines;
         }
 
-        // 흰 네모: 2D 패키지 기본 도형(Square 등)이나 내장 스프라이트. 빈 것: 보이는 오브젝트인데 스프라이트가 null(묶음 부모·코드가 비우는 것은 뺀다).
+        // 흰 네모 = 2D 패키지 기본 도형(Square 등)·내장 스프라이트. 빈 것 = 보이는 오브젝트인데 스프라이트 null(묶음 부모·코드가 비우는 건 제외)
         private static bool IsBlank(SpriteRenderer sr, out string why) {
             why = null;
             if (!sr.gameObject.activeInHierarchy || (sr.hideFlags & HideFlags.DontSave) != 0)
@@ -163,7 +163,7 @@ namespace LDY.StageFixTools {
         private static Sprite Load(Candidate candidate) =>
             AssetDatabase.LoadAllAssetsAtPath(candidate.ArtPath).OfType<Sprite>().FirstOrDefault(s => s.name == candidate.Frame);
 
-        // PPU·픽셀 크기·피벗·월드 크기와, 지금 렌더러 경계 대비 아래쪽이 얼마나 어긋나는지.
+        // PPU·픽셀 크기·피벗·월드 크기 + 현재 렌더러 경계 대비 하단 어긋남
         private static string Describe(Candidate candidate, SpriteRenderer sr) {
             var sprite = Load(candidate);
             if (sprite == null)
@@ -181,7 +181,7 @@ namespace LDY.StageFixTools {
                 + (Mathf.Abs(bottomNew - bottomNow) > 0.05f ? " (피벗 차이로 위치 어긋남: 위치 보정 필요)" : "");
         }
 
-        // 새 그림의 아래 끝·가로 가운데를 지금 렌더러 경계에 맞추는 월드 이동량(회전 없는 인스턴스 기준).
+        // 새 그림 하단·가로 중앙을 현재 렌더러 경계에 맞추는 이동량(회전 없는 인스턴스 기준)
         private static Vector3 Correction(SpriteRenderer sr, Sprite sprite) {
             var scale = sr.transform.lossyScale;
             var local = sprite.bounds;
@@ -196,7 +196,7 @@ namespace LDY.StageFixTools {
             return new Vector3(sprite.bounds.size.x * Mathf.Abs(scale.x), sprite.bounds.size.y * Mathf.Abs(scale.y), 0f);
         }
 
-        // 켜고 끌 때 ObjectAnim Toggle 규칙이 이 인스턴스에 붙을지(ObjectAnimInstaller와 같은 순서로 확인).
+        // 토글 시 ObjectAnim Toggle 규칙이 붙을지 확인(ObjectAnimInstaller와 같은 순서)
         private static IEnumerable<string> ToggleCheck(SpriteRenderer sr, Sprite sprite) {
             var library = Resources.Load<ObjectClipLibrary>(ObjectClipLibrary.ResourcePath);
             if (library == null) {

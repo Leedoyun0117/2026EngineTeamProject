@@ -16,7 +16,7 @@ namespace LDY.StageImport.Core {
         Dark,
         Tab,
 
-        // custom 대응표에서 영역으로 지정한 이름. AreaRegion.Key에 어떤 이름인지 들어 있다.
+        // custom 대응표에서 영역으로 지정한 이름. 이름은 AreaRegion.Key
         Named
     }
 
@@ -30,7 +30,7 @@ namespace LDY.StageImport.Core {
         public AreaKind Area { get; }
     }
 
-    // 툴에 없는 키를 대응표에 추가했을 때 묶는 방식을 알려 주는 쪽.
+    // 툴에 없는 키를 대응표에 추가했을 때 묶는 방식 제공
     public interface IKeyRuleSource {
         bool TryGet(string key, out KeyRule rule);
     }

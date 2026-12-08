@@ -7,7 +7,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.FlowEditor {
-    // stage_select_ui / ingame_hud png를 Point·PPU100·9-slice로 임포트하고 UiSkin에 연결한다.
+    // stage_select_ui / ingame_hud png를 Point·PPU100·9-slice로 임포트 후 UiSkin에 연결
     internal static class UiSkinBuilder {
         private const float PixelsPerUnit = 100f;
 
@@ -62,7 +62,7 @@ namespace LDY.FlowEditor {
             return skin;
         }
 
-        // 탐색기 화면·로딩 창의 글자는 Galmuri9 하나. 크기는 폰트 픽셀 격자(10px)와 같아야 선명하다.
+        // 탐색기·로딩 창 글자는 Galmuri9 하나. 크기가 폰트 픽셀 격자(10px)와 같아야 선명함
         public const int FontSize = 10;
 
         private static void ApplyFont(UiSkin skin, FlowLog log) {

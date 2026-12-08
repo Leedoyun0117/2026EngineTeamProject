@@ -60,7 +60,7 @@ namespace LDY.Tests {
             if (from != PauseWindow.Menu) stack.Push(from);
             Assert.AreEqual(from, stack.Current);
             stack.CloseAll();
-            Assert.IsFalse(stack.IsOpen); // IsOpen이 꺼지면 PauseMenu가 TimeFreeze와 입력 잠금을 푼다
+            Assert.IsFalse(stack.IsOpen); // IsOpen이 꺼지면 PauseMenu가 TimeFreeze·입력 잠금 해제
             Assert.AreEqual(0, stack.Depth);
         }
 
@@ -80,7 +80,7 @@ namespace LDY.Tests {
             Assert.IsTrue(PauseWindowStack.CanToggle(false, true, false));
             Assert.IsFalse(PauseWindowStack.CanToggle(false, true, true));
             Assert.IsFalse(PauseWindowStack.CanToggle(true, true, true));
-            Assert.IsTrue(PauseWindowStack.CanToggle(true, false, false)); // 세션이 끝나도 열린 메뉴는 닫을 수 있다
+            Assert.IsTrue(PauseWindowStack.CanToggle(true, false, false)); // 세션이 끝나도 열린 메뉴는 닫기 가능
         }
     }
 }

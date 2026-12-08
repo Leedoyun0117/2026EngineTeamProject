@@ -7,7 +7,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Tests.PlayerMotion {
-    // 실제 2D 물리를 고정 스텝으로 돌려 땅 판정과 옆면 접촉을 확인한다.
+    // 실제 2D 물리를 고정 스텝으로 돌려 땅 판정·옆면 접촉 확인
     public sealed class PlayerContactPhysicsTests {
         private const float Dt = 0.02f;
         private const string BoxPrefab = "Assets/Main/02.Prefabs/Obj/Box.prefab";

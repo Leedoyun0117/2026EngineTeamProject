@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LDY.PlayerMotion {
-    // 에디터·개발 빌드 전용. F2로 켜고 끈다.
+    // 에디터·개발 빌드 전용. F2 토글
     public sealed class MotionTuningOverlay : MonoBehaviour {
         private const float ButtonWidth = 70f;
         private const float PanelGap = 8f;
@@ -28,7 +28,7 @@ namespace LDY.PlayerMotion {
             go.AddComponent<MotionTuningOverlay>();
         }
 
-        // 다른 코드가 읽기만 한다(예: F2 창이 켜져 있으면 OS 마우스 포인터를 보이게).
+        // 외부는 읽기만(예: F2 창 켜지면 OS 마우스 포인터 표시)
         public static bool IsVisible { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]

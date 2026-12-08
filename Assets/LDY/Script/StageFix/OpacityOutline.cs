@@ -1,8 +1,8 @@
 using UnityEngine;
 
 namespace LDY.StageFix {
-    // 투명해진 블록의 위치를 알려 주는 점선 테두리. 바깥쪽 변(이웃 칸과 맞닿지 않은 변)에만 그린다.
-    // 점선은 8x1 픽셀 무늬(4 켜고 4 끔)를 40PPU로 반복한다. 두께 2/40 유닛 ≈ 도트 2칸.
+    // 투명해진 블록 위치 표시. 이웃 칸과 안 맞닿은 바깥 변에만
+    // 8x1 픽셀 무늬(4 켜고 4 끔)를 40PPU로 반복. 두께 2/40 유닛 ≈ 도트 2칸
     public sealed class OpacityOutline : MonoBehaviour {
         private const float PixelsPerUnit = 40f;
         private const float Thickness = 2f / PixelsPerUnit;
@@ -17,7 +17,7 @@ namespace LDY.StageFix {
             go.transform.SetParent(parent, false);
             var outline = go.AddComponent<OpacityOutline>();
             var half = new Vector2(size.x, size.y) * 0.5f;
-            // 부모 스케일을 되돌려 월드 크기로 그린다.
+            // 부모 스케일 상쇄해서 월드 크기로
             var scale = parent.lossyScale;
             go.transform.localScale = new Vector3(Safe(1f / scale.x), Safe(1f / scale.y), 1f);
 

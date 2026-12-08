@@ -4,7 +4,7 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 대상(부모) 하나의 능력·흡수 여부를 한 번 읽고, 든 능력이 바뀔 때(이벤트)와 R 선택 중에만 AffordanceView를 갱신한다.
+    // 대상의 능력·흡수 여부는 한 번만 읽고, 든 능력 변경(이벤트)·R 선택 중에만 갱신
     [RequireComponent(typeof(AffordanceView))]
     public sealed class AffordanceDriver : MonoBehaviour {
         [SerializeField] private AffordanceView view;
@@ -40,7 +40,7 @@ namespace LDY.Hud {
             _subscribed = false;
         }
 
-        // 든 능력이 없는 동안은 SkillManager를 느리게 다시 찾고, 능력이 있는 동안에만 선택 대상을 본다.
+        // 든 능력 없는 동안은 SkillManager를 느리게 재탐색, 능력 있을 때만 선택 대상 확인
         private void Update() {
             HeldAbilityFeed.Poll();
             if (!_held.HasAbility) {

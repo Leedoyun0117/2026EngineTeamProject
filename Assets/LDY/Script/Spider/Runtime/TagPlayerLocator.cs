@@ -2,7 +2,7 @@ using LDY.PlayerLocate;
 using UnityEngine;
 
 namespace LDY.Spider {
-    // 본체 판별은 PrimaryPlayerLocator에 맡긴다. 플레이어가 없을 때 매 물리 틱마다 씬을 뒤지지 않도록 다시 찾는 간격을 둔다.
+    // 본체 판별은 PrimaryPlayerLocator. 플레이어 없을 때 매 물리 틱 씬 탐색 방지용 재탐색 간격
     public sealed class TagPlayerLocator : IPlayerLocator {
         private const float RetrySeconds = 0.5f;
 

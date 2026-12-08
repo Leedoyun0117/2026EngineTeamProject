@@ -92,7 +92,7 @@ namespace LDY.StageEditor {
         }
     }
 
-    // 투명 블록 위치를 에디터에서 보기 위한 반투명 마커 타일. 런타임에는 렌더러가 꺼진다.
+    // 투명 블록 위치 확인용 반투명 마커 타일. 런타임엔 렌더러 꺼짐
     internal sealed class InvisibleTileFactory {
         private const string TileName = "Stage1_InvisibleBlock";
         private const int Size = 16;

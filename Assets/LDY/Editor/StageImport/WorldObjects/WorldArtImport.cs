@@ -14,7 +14,7 @@ namespace LDY.StageImportEditor {
         public Dictionary<string, ArtBorder> Border { get; } = new Dictionary<string, ArtBorder>();
     }
 
-    // 표의 그림을 칸 크기(PPU 40)·표의 피벗(캔버스 기준)으로 맞춘다. LDY 그림만, 그 그림을 스케일로 보정해 쓰는 다른 프리팹이 없을 때만.
+    // 칸 크기(PPU 40)·표의 피벗(캔버스 기준)으로 맞춤. LDY 그림이면서 그 그림을 스케일 보정해 쓰는 다른 프리팹이 없을 때만
     internal static class WorldArtImport {
         public const float CellPpu = 40f;
 
@@ -141,7 +141,7 @@ namespace LDY.StageImportEditor {
             }
         }
 
-        // 이 그림의 스프라이트를 쓰는 프리팹과, 그 렌더러의 스케일(lossyScale, 축 중 1에서 가장 먼 값).
+        // 이 그림 스프라이트를 쓰는 프리팹 + 렌더러 스케일(lossyScale 중 1에서 가장 먼 축)
         private static List<(string path, float scale)> PrefabUsers(string art) {
             var list = new List<(string, float)>();
             foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" })) {

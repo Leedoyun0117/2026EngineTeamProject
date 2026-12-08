@@ -3,15 +3,15 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script.Editor {
-    // 3-2 층별 어둠 프리팹을 한 번 만든다. 이미 있으면 손으로 고친 값을 지키려고 덮어쓰지 않는다.
-    // 씬은 건드리지 않는다. 만들어진 프리팹을 3-2 씬 원점(0,0,0)에 끌어다 놓는 것은 씬 담당자가 한다.
+    // 3-2 층별 어둠 프리팹 1회 생성. 손으로 고친 값 보호 때문에 기존 프리팹은 덮어쓰지 않음
+    // 씬은 안 건드림. 3-2 씬 원점(0,0,0)에 배치는 씬 담당자 몫
     public static class FloorDarkPrefabBuilder {
         public const string PrefabPath = "Assets/LDY/Prefab/FloorDark/FloorDark_3-2.prefab";
         private const string UnlitMaterialPath = "Packages/com.unity.render-pipelines.universal/Runtime/Materials/Sprite-Unlit-Default.mat";
 
-        // 3-2 타일맵(Platform)에서 읽은 값. 월드 좌표이고 프리팹은 원점에 놓는다고 본다.
-        // 층 바닥 슬래브 중간(y=17.5, 22.5)에서 층을 나눈다. 어둠 판은 오른쪽 어두운 구간(x 11~34, 오른쪽 벽 포함)만 덮는다.
-        // 층 구간은 왼쪽 통로(x 6~)까지 넓혀서, 통로에서도 그 높이의 층으로 센다. 통로를 빼려면 zone의 x를 11로 줄인다.
+        // 3-2 타일맵(Platform) 기준 월드 좌표. 프리팹은 원점에 둔다는 전제
+        // 층 경계는 바닥 슬래브 중간(y=17.5, 22.5). 어둠 판은 오른쪽 어두운 구간(x 11~34, 벽 포함)만
+        // 층 구간은 왼쪽 통로(x 6~)까지 포함 - 통로를 빼려면 zone x를 11로
         private static readonly (string name, float top, float bottom)[] Bands = {
             ("1층", 17.5f, 13f),
             ("2층", 22.5f, 17.5f),

@@ -24,7 +24,7 @@ namespace LDY.Hud.Core {
         }
     }
 
-    // 흡수 안내 표시와 E 입력 결과 판정. before는 입력 직전 프레임 상태, after는 입력을 처리한 뒤 상태.
+    // 흡수 안내 표시 + E 입력 결과 판정. before = 입력 직전 프레임, after = 입력 처리 후
     public static class AbsorbPromptResolver {
         public static AbsorbPrompt Prompt(AbsorbSnapshot now, bool recentlyFailed = false) {
             if (now.IsLocked || !now.HasTarget)

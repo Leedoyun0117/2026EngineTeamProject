@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 namespace LDY.ObjectAnim {
-    // 규칙이 쓰는 그림 파일 표. ArtId는 월드 접두사 + 파일 이름이다(W1·W3에 같은 이름 signal_block이 있어 파일 이름만으로는 구분이 안 된다).
+    // ArtId = 월드 접두사 + 파일명(W1·W3에 같은 이름 signal_block이 있어서 파일명만으론 구분 불가)
     public readonly struct ObjectAnimArt {
         public const float ProjectPpu = 40f;
         private const string W1 = "Assets/LDY/Sprites/stage1_music_objects/stage1_music_objects/";
@@ -19,10 +19,10 @@ namespace LDY.ObjectAnim {
         public string Id { get; }
         public string Path { get; }
 
-        // 파일의 프레임 수. 그림이 바뀌어 표와 달라지면 빌드가 거부한다.
+        // 그림이 바뀌어 표와 달라지면 빌드에서 거부
         public int FrameCount { get; }
 
-        // 완전히 투명한 프레임 번호. 임포터가 빈 프레임은 스프라이트를 만들지 않아(예: wall_barrier의 마지막 vanish 프레임) 라이브러리에는 빈 칸(null)로 둔다.
+        // 완전 투명 프레임 번호. 임포터가 빈 프레임은 스프라이트를 안 만들어서(예: wall_barrier 마지막 vanish) 라이브러리엔 null로
         public int[] BlankFrames { get; }
 
         public bool IsBlank(int frame) => System.Array.IndexOf(BlankFrames, frame) >= 0;
@@ -37,7 +37,7 @@ namespace LDY.ObjectAnim {
             new ObjectAnimArt("w1.wall_barrier", W1 + "wall_barrier.aseprite", 5, 4),
             new ObjectAnimArt("w2.lever", W2 + "lever.aseprite", 2),
             new ObjectAnimArt("w3.lever", W3 + "lever.aseprite", 2),
-            // 1-5 LockSwitch: off 0 / lit 1-2 / pressed 3-4. 파일은 stage1_music_objects 바로 아래에 있다.
+            // 1-5 LockSwitch: off 0 / lit 1-2 / pressed 3-4. 파일은 stage1_music_objects 바로 아래
             new ObjectAnimArt("w1.lockswitch", W1Root + "lockswitch_w1.aseprite", 5)
         };
 

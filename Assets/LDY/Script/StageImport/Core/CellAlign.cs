@@ -1,12 +1,11 @@
 namespace LDY.StageImport.Core {
-    // 칸 중심 맞춤 계산. 임포터(PrefabAligner.Center)와 Snap 메뉴가 같이 쓴다. 칸은 정수 격자, 칸 (n,m)의 중심은 (n+0.5, m+0.5).
+    // 임포터(PrefabAligner.Center)·Snap 메뉴 공용. 칸 (n,m) 중심 = (n+0.5, m+0.5)
     public static class CellAlign {
         public const float Tolerance = 0.001f;
 
-        // 그림 범위 중심을 칸 중심에 맞출 때의 transform 좌표. boundsOffset = 그림 범위 중심 - transform 위치(피벗이 만드는 차이).
+        // boundsOffset = 그림 범위 중심 - transform 위치(피벗이 만드는 차이)
         public static float PivotFor(float cellCenter, float boundsOffset) => cellCenter - boundsOffset;
 
-        // 좌표가 들어 있는 칸의 중심.
         public static float CellCenterOf(float v) => (float)System.Math.Floor(v) + 0.5f;
 
         public static bool IsCentered(float v) => System.Math.Abs(v - CellCenterOf(v)) <= Tolerance;
@@ -30,9 +29,9 @@ namespace LDY.StageImport.Core {
         public float Dy { get; }
     }
 
-    // 월드2 상자 위치 보정. 예전 Main/BoxStage2 그림(PPU 100, 35×40px, 피벗 Bottom)은 그림 중심이 transform보다 (+0.005, +0.2) 위에 있어
-    // 임포터가 transform을 (n+0.495, m+0.3)에 놓았다. 지금 그림은 피벗 Center라 transform이 칸 중심이어야 한다.
-    // 예상 이동량(+0.005, +0.2)과 다른 것은 옮기지 않고 Unexpected로 알린다.
+    // 예전 Main/BoxStage2 그림(PPU 100, 35×40px, 피벗 Bottom)은 그림 중심이 transform보다 (+0.005, +0.2) 위라
+    // 임포터가 transform을 (n+0.495, m+0.3)에 놓았음. 지금 그림은 피벗 Center라 transform이 칸 중심이어야 함
+    // 예상 이동량(+0.005, +0.2)과 다르면 안 옮기고 Unexpected로 보고
     public static class World2BoxSnap {
         public const int World = 2;
         public const float ExpectedDx = 0.005f;

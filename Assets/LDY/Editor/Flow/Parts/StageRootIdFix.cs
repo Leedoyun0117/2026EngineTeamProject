@@ -6,9 +6,9 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 
 namespace LDY.FlowEditor {
-    // 스테이지 개편으로 씬 파일 이름과 id가 어긋난 씬(새 1-5 = Stage1-5_1-5 등)의 StageRoot id를 카탈로그 id에 맞춘다.
-    // 연결 규칙(StageLinkRule)으로 id -> 씬을 찾고, 그 씬의 StageRoot 하나의 stageId만 바꾼다. 다른 것은 건드리지 않는다.
-    // 씬 YAML을 직접 고치지 않고 SerializedObject로 바꾼 뒤 저장한다. Dry Run은 저장하지 않는다.
+    // 개편으로 씬 파일명과 id가 어긋난 씬(새 1-5 = Stage1-5_1-5 등)의 StageRoot id를 카탈로그에 맞춤
+    // StageLinkRule로 id → 씬 조회 후 StageRoot 하나의 stageId만 수정
+    // 씬 YAML 직접 수정 대신 SerializedObject 경유. Dry Run은 저장 안 함
     internal static class StageRootIdFix {
         [MenuItem("LDY/Flow/Fix StageRoot Ids (Dry Run)", priority = 9)]
         private static void DryRun() => Menu(false);

@@ -25,7 +25,7 @@ namespace LDY.StageImportEditor {
 
         public GameObject Prefab(string key) => TryEntry(key, out var entry, out _) ? entry.prefab : null;
 
-        // 프리팹이나 장식 그림 중 하나라도 있으면 분홍 블록이 아니다.
+        // 프리팹이나 장식 그림 중 하나라도 있으면 분홍 블록 아님
         public bool HasContent(string key) =>
             TryEntry(key, out var entry, out _) && (entry.prefab != null || entry.decoration != null);
 

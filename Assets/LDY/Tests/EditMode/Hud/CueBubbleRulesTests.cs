@@ -3,7 +3,7 @@ using NUnit.Framework;
 
 namespace LDY.Tests {
     public class CueBubbleRulesTests {
-        // 폭 4, 높이 1 막대를 중심(0,0)에 두고 각도별로 돌린 모서리 좌표.
+        // 폭 4, 높이 1 막대를 중심(0,0)에 두고 각도별로 돌린 모서리 좌표
         private static float[] Bar(double degrees) {
             var rad = degrees * System.Math.PI / 180.0;
             var c = (float)System.Math.Cos(rad);

@@ -50,7 +50,7 @@ namespace LDY.Tests {
             Assert.AreEqual(state, slot.SourceName);
         }
 
-        // 태영 enum에 값이 추가되면 여기서 알 수 있다(Assembly-CSharp가 없으면 판정 보류).
+        // 태영 enum 값 추가 감지용(Assembly-CSharp 없으면 판정 보류)
         [Test]
         public void EverySkillStateIsMappedOrKnownUnmapped() {
             var type = Type.GetType("SkillState, Assembly-CSharp");

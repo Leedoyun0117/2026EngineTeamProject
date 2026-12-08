@@ -4,13 +4,13 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.StageFix {
-    // 움직이는 발판이 빌드에서 처음부터 안 움직이는 문제의 보정.
-    // MovingBlock.OnEnable이 MovingBlockMotor.StartMoving()을 부르는데, 모터의 Rigidbody(_rb)는 모터 자신의 Awake에서 잡힌다.
-    // 같은 오브젝트 안에서 Awake/OnEnable은 컴포넌트마다 차례로 불리고 그 순서는 정해져 있지 않다(Script Execution Order 미설정).
-    // MovingBlock이 먼저 깨어나면 StartMoving이 _rb == null로 그냥 돌아가고, 다시 부르는 곳이 없어 영영 멈춰 있다.
-    // 에디터 Play와 플레이어 빌드는 이 순서가 다르게 나올 수 있다. 팀원 코드는 고치지 않고,
-    // 씬이 열리면 MovingBlock마다 이 컴포넌트를 붙여 Start(모든 Awake/OnEnable 이후)에서 StartMoving을 한 번 더 부른다.
-    // 이미 움직이는 모터에 StartMoving을 다시 부르면 진행 중인 트윈에 Play()만 하므로 아무 변화가 없다.
+    // 빌드에서 움직이는 발판이 처음부터 멈춰 있는 문제 보정
+    // MovingBlock.OnEnable이 MovingBlockMotor.StartMoving()을 부르는데 모터 _rb는 모터 Awake에서 잡힘
+    // 같은 오브젝트 안 Awake/OnEnable 순서는 미정(Script Execution Order 미설정)
+    // MovingBlock이 먼저 깨면 StartMoving이 _rb == null로 리턴, 재호출이 없어 계속 멈춤
+    // 에디터 Play와 빌드에서 순서가 다르게 나올 수 있음. 팀원 코드는 수정 안 하고,
+    // 씬 로드 시 MovingBlock마다 부착해서 Start(모든 Awake/OnEnable 이후)에서 StartMoving 재호출
+    // 이미 움직이는 모터는 트윈 Play()만 다시 불려서 변화 없음
     [DisallowMultipleComponent]
     public sealed class MovingBlockStartGuard : MonoBehaviour {
         private MovingBlock _block;
@@ -25,7 +25,7 @@ namespace LDY.StageFix {
 
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) {
             foreach (var root in scene.GetRootGameObjects()) {
-                // 꺼진 서브스테이지 안의 발판도 켜질 때 같은 문제가 생기므로 비활성까지 포함한다.
+                // 꺼진 서브스테이지 발판도 켜질 때 같은 문제라 비활성 포함
                 foreach (var block in root.GetComponentsInChildren<MovingBlock>(true)) {
                     if (!block.TryGetComponent(out MovingBlockStartGuard _))
                         block.gameObject.AddComponent<MovingBlockStartGuard>();
@@ -43,7 +43,7 @@ namespace LDY.StageFix {
             if (_block == null || _motor == null || !_block.isActiveAndEnabled)
                 return;
 
-            // _dir은 StartMoving이 실제로 시작했을 때만 정해진다. 0이면 OnEnable 때의 시작이 빠진 것이다.
+            // _dir은 StartMoving이 실제 시작했을 때만 설정 → 0이면 OnEnable 시작 누락
             var missed = _motor.Dir == Vector2.zero;
             _motor.StartMoving();
             MoveDbg.Log($"{name} start missed={missed} dir={_motor.Dir} speed={_motor.MoveSpeed:0.###} pos={Pos()}" +

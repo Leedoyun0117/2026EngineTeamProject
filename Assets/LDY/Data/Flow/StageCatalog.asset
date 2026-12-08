@@ -41,7 +41,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage1-1.unity
     sceneAsset: {fileID: 102900000, guid: 7e98f2906d23d16408ca2761041c6c34, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: 47f4c0cadf3dbda418e95c7ee278926f, type: 3}
     abilities:
     - pause
     state: 1
@@ -52,7 +52,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage1-2.unity
     sceneAsset: {fileID: 102900000, guid: df08d4c887ed10a49a72a285a0ddf610, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: d625ba304d3d8324da7593c6f969a6eb, type: 3}
     abilities:
     - pause
     state: 1
@@ -63,7 +63,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage1-3.unity
     sceneAsset: {fileID: 102900000, guid: 1092363358bd0a94783be837acbdbe77, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: 7ae749a20afe4e64094463ea62813592, type: 3}
     abilities:
     - pause
     - cut
@@ -75,7 +75,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage1-4.unity
     sceneAsset: {fileID: 102900000, guid: d6fcbfe053930f54383e2005d980e7fa, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: 914d25fd94986454dac70d680ca53b72, type: 3}
     abilities:
     - pause
     - drag
@@ -87,7 +87,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage1-5_1-5.unity
     sceneAsset: {fileID: 102900000, guid: 0382ab55c8c5f964b87fd82f309d3fd4, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: bb467271d21883d45934e18eadcede9f, type: 3}
     abilities:
     - pause
     - alpha
@@ -113,7 +113,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage2-1_2-1.unity
     sceneAsset: {fileID: 102900000, guid: 0d92f135a9f8d91489d6b385013482ca, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: 3b219659b1a98534eb274f575a7ff21c, type: 3}
     abilities:
     - drag
     - copy
@@ -125,7 +125,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage2-2_2-2.unity
     sceneAsset: {fileID: 102900000, guid: 08fb29724d7e2ec49bf6ee10922307a5, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: 81c052923e4ef6e41a61505ce2aac13f, type: 3}
     abilities:
     - zoom
     - alpha
@@ -138,7 +138,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage2-3_2-3.unity
     sceneAsset: {fileID: 102900000, guid: 7de5bc34a32d56a469ff7d1949e8b204, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: 2f8aa5dbdc8da9a4081572fcab45c2ef, type: 3}
     abilities:
     - drag
     - alpha
@@ -151,7 +151,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage2-4_2-4.unity
     sceneAsset: {fileID: 102900000, guid: cc9bc3a5a7c5d21418eb86f3ab2e27ca, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: 77ceb43dd6f7c4a45bd6e5bcb42f81a3, type: 3}
     abilities:
     - drag
     - zoom
@@ -163,7 +163,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage2-5_2-5.unity
     sceneAsset: {fileID: 102900000, guid: e98f1152cf0154e43a31eec1c69c7cea, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: ada523d591d1340489fa216b9faa1dec, type: 3}
     abilities:
     - drag
     - alpha
@@ -188,7 +188,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage3-1_3-1.unity
     sceneAsset: {fileID: 102900000, guid: 63d9267f00c0cda4ea89ca069954502d, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: 47ba72538a41d2545b286f61fb19b2b7, type: 3}
     abilities:
     - light
     - cut
@@ -201,7 +201,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage3-2_3-2.unity
     sceneAsset: {fileID: 102900000, guid: fafcdf3bf37c4444e9b8b30a13d67d11, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: 8baa4073d97f2ce449bfcdcc11485610, type: 3}
     abilities:
     - light
     - drag
@@ -213,7 +213,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage3-3_3-3.unity
     sceneAsset: {fileID: 102900000, guid: 0e2a9447c3eec034c8173cd124a4be25, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: 9d66b2ded9e64e54ca74eb372547cc33, type: 3}
     abilities:
     - drag
     - light
@@ -226,7 +226,7 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage3-4_3-4.unity
     sceneAsset: {fileID: 102900000, guid: f40f24336570b7c479c0cb1239fa0fd7, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: 4642b44ab3b3e0e4fb45ba87d8b9e722, type: 3}
     abilities:
     - light
     - copy
@@ -238,6 +238,6 @@ MonoBehaviour:
     scenePath: Assets/LDY/Scenes/Imported/Stage3-6_3-6.unity
     sceneAsset: {fileID: 102900000, guid: d54926d1fd8c9e94a87211072c33f328, type: 3}
     subRootName: 
-    thumbnail: {fileID: 0}
+    thumbnail: {fileID: 21300000, guid: c43c0b44d245c2d45b7053bbf06114ce, type: 3}
     abilities: []
     state: 1

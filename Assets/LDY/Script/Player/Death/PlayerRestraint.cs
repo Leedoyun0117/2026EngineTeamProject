@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Script {
-    // 죽는 동안 플레이어를 멈춘다. Alt는 먼저 끝내야 복귀 처리가 물리 설정을 되돌리지 않는다.
+    // Alt는 먼저 끝내야 함. 안 그러면 Alt 복귀 처리가 물리 설정을 되돌림
     internal static class PlayerRestraint {
         public static void Apply(GameObject player) {
             StopAlt(player);
@@ -28,7 +28,7 @@ namespace LDY.Script {
                 collider.enabled = false;
         }
 
-        // 스프라이트를 매 프레임 덮어쓰는 쪽(팀원 Animator, LDY PlayerRenderer)을 끈다.
+        // 매 프레임 스프라이트 덮어쓰는 쪽(팀원 Animator, LDY PlayerRenderer) 끔
         public static void MuteSpriteDrivers(GameObject player) {
             foreach (var animator in player.GetComponentsInChildren<Animator>())
                 animator.enabled = false;

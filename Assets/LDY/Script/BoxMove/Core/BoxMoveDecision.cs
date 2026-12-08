@@ -4,7 +4,7 @@ namespace LDY.BoxMove.Core {
         Push,
         Pull,
 
-        // 잡고 정지: 마지막 push/pull 첫 프레임에서 멈춘다.
+        // 마지막 push/pull 첫 프레임에서 정지
         Hold
     }
 
@@ -24,10 +24,10 @@ namespace LDY.BoxMove.Core {
         public readonly BoxMoveKind Kind;
         public readonly BoxMoveReason Reason;
 
-        // 상자가 있는 쪽(-1, 0, 1). 그림이 이쪽을 본다.
+        // 상자 쪽(-1, 0, 1). 그림이 이쪽을 봄
         public readonly int Side;
 
-        // Hold일 때 멈출 클립이 pull인지(아니면 push).
+        // Hold일 때 멈출 클립이 pull인지(false면 push)
         public readonly bool HoldPull;
 
         public BoxMoveDecision(BoxMoveKind kind, BoxMoveReason reason, int side, bool holdPull) {

@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.SignalWire {
-    // 씬에서 소스→대상 연결을 모두 읽어 모은 결과. 그리기와 에디터 점검 메뉴가 같이 쓴다.
+    // 그리기·에디터 점검 메뉴 공용
     public sealed class WireInventory {
         public readonly List<WireLink> Links = new List<WireLink>();
         public readonly List<string> Skipped = new List<string>();
@@ -49,7 +49,7 @@ namespace LDY.SignalWire {
 
             DropInactiveTwins(inventory.Links);
 
-            // 같은 소스가 항상 같은 색을 받도록 위치 순으로 정렬한다.
+            // 같은 소스가 항상 같은 색 받게 위치순 정렬
             inventory.Links.Sort((a, b) => {
                 var pa = a.Source.transform.position;
                 var pb = b.Source.transform.position;
@@ -59,7 +59,7 @@ namespace LDY.SignalWire {
             return inventory;
         }
 
-        // 꺼 둔 원래 소스(예: 포탄 스위치로 바꾸고 비활성으로 남긴 레버)가 같은 자리·같은 대상의 켜진 소스와 겹치면 한 줄만 남긴다.
+        // 꺼 둔 원래 소스(예: 포탄 스위치로 바꾸고 비활성으로 남긴 레버)가 같은 자리·대상의 켜진 소스와 겹치면 한 줄만
         private static void DropInactiveTwins(List<WireLink> links) {
             for (var i = links.Count - 1; i >= 0; i--) {
                 var a = links[i];

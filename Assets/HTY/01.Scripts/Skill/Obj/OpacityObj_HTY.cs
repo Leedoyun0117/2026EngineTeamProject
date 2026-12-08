@@ -30,6 +30,9 @@ public class OpacityObj_HTY : MonoBehaviour
     private OpacityOutline _outline;
     private float _flashUntil;
     private OpacityCue _cue;
+
+    // R로 조준된 묶음(OpacityCue.Aimed)의 점선 색. HUD(AbilityCuePresenter)가 선택 외곽선 색(기본 노랑 #FFD84A)으로 맞춘다.
+    public static Color AimedTint = new Color(1f, 0xD8 / 255f, 0x4A / 255f, 1f);
     private int _cueFrame = -10;
 
     public bool IsGhost => _state != null && !_state.BlocksMovement;
@@ -190,7 +193,7 @@ public class OpacityObj_HTY : MonoBehaviour
 
         pulse = Mathf.Max(pulse, OpacityCueRules.Alpha(cue, Time.unscaledTime));
 
-        Color tint = new Color(0.75f, 0.92f, 1f);
+        Color tint = cue == OpacityCue.Aimed ? AimedTint : new Color(0.75f, 0.92f, 1f);
         if (flashing)
         {
             float blink = Mathf.Abs(Mathf.Sin((_flashUntil - Time.time) * 22f));

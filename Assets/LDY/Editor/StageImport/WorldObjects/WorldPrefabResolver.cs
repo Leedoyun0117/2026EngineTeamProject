@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // custom 칸에 놓을 프리팹을 월드 오브젝트 표로 고른다. 칸이 연결돼 있으면 월드 Variant, 빈칸이면 대응표 그대로(없으면 분홍).
+    // 칸이 연결돼 있으면 월드 Variant, 빈칸이면 대응표 그대로(없으면 분홍)
     internal readonly struct WorldPlacement {
         public WorldPlacement(GameObject prefab, PlaceAnchor anchor, bool fromWorldMap) {
             Prefab = prefab;

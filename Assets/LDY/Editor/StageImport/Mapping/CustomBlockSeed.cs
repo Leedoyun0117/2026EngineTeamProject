@@ -26,25 +26,25 @@ namespace LDY.StageImportEditor {
         public CustomSizing Sizing { get; }
         public SeedCertainty Certainty { get; }
 
-        // 확실(Sure)일 때만 앞에서부터 있는 프리팹을 대응표에 넣는다. 애매(Unsure)면 메모에만 적는다.
+        // Sure일 때만 앞에서부터 존재하는 프리팹을 대응표에 넣음. Unsure면 메모만
         public IReadOnlyList<string> Candidates { get; }
         public string Reason { get; }
 
-        // 새 항목을 만들 때만 넣는 값(있는 항목은 사람이 바꿨을 수 있어 건드리지 않는다).
+        // 신규 항목에만 적용(기존 항목은 사람이 바꿨을 수 있음)
         public CustomTileReplace Tile { get; set; }
 
-        // 프리팹 대신 놓을 충돌 없는 장식 그림 경로(.aseprite면 안의 스프라이트). 없으면 SkipIfEmpty대로.
+        // 프리팹 대신 놓을 충돌 없는 장식 그림(.aseprite면 내부 스프라이트). 없으면 SkipIfEmpty 따름
         public string Decoration { get; set; }
         public bool SkipIfEmpty { get; set; }
 
-        // 씬의 다른 오브젝트를 가리켜야 동작하는 필드('스크립트.필드'). 있으면 대응표의 "연결 필요"를 켠다.
+        // 씬의 다른 오브젝트를 참조해야 동작하는 필드('스크립트.필드'). 있으면 대응표 "연결 필요" 켬
         public string[] LinkFields { get; set; } = new string[0];
 
         public string CertaintyLabel =>
             Certainty == SeedCertainty.Sure ? "확실" : Certainty == SeedCertainty.Unsure ? "애매" : "없음";
     }
 
-    // stages.json(17맵)에 쓰인 custom 이름과 0단계 조사 결과. UnityEditor를 쓰지 않아 코어 테스트에서도 읽을 수 있다.
+    // stages.json(17맵)의 custom 이름 + 0단계 조사 결과. UnityEditor 의존 없어서 코어 테스트에서도 사용 가능
     internal static class CustomBlockSeed {
         private const string MainObj = "Assets/Main/02.Prefabs/Obj/";
         private const string Hes = "Assets/HES/prefab/";
@@ -56,11 +56,11 @@ namespace LDY.StageImportEditor {
         public const string PistonPrefab = "Assets/LDY/Prefab/Objects/Piston_LDY.prefab";
         public const string PistonName = "piston";
 
-        // 피스톤 기둥 칸. PistonPlacer가 기둥 위치로만 읽고, 칸 자체에는 아무것도 놓지 않는다.
+        // PistonPlacer가 기둥 위치로만 읽음, 칸 자체엔 아무것도 안 놓음
         public const string PistonPillarName = "피스톤 기둥";
         public static readonly string[] PistonPillarNames = { PistonPillarName, "기둥", "piston_rod", "piston rod" };
 
-        // L/R 특수 규칙에 쓰는 항목 이름
+        // L/R 특수 규칙용
         public const string LrDoorName = "벽 L이랑 R을 둘다 먹어야지 열리는 벽";
         public const string LName = "L";
         public const string RName = "R";

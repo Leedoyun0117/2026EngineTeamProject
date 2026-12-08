@@ -2,8 +2,8 @@ using LDY.Title.Core;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 대상 위에 씌우는 테두리. 창에 묶이지 않으므로 타이틀 메뉴나 HUD에서도 부모에 만들어 쓴다
-    // 사각형은 부모 로컬(Show), 월드(ShowWorld), Renderer.bounds를 매 프레임 따라가는 방식(Follow) 중 고른다
+    // 창에 묶이지 않아서 타이틀 메뉴·HUD에서도 부모에 만들어 사용
+    // 부모 로컬(Show), 월드(ShowWorld), Renderer.bounds 매 프레임 추적(Follow) 중 선택
     public sealed class FocusFrame : MonoBehaviour {
         private Renderer _followed;
         private float _padding;
@@ -30,7 +30,7 @@ namespace LDY.Script {
             return frame;
         }
 
-        // 에셋 없이 스프라이트와 정렬 순서만 아는 호출자용. 값은 만들 때 복사하므로 임시 스타일은 바로 지운다
+        // 에셋 없이 스프라이트·정렬 순서만 아는 호출자용. 값은 생성 시 복사해서 임시 스타일은 바로 삭제
         public static FocusFrame Create(Transform parent, Sprite sprite, int sortingOrder) {
             var style = FocusFrameStyle.CreateDefault(sprite, sortingOrder);
             var frame = Create(parent, style);
@@ -38,19 +38,18 @@ namespace LDY.Script {
             return frame;
         }
 
-        // 부모 로컬 좌표
         public void Show(Rect local) {
             _followed = null;
             ShowLocal(Pad(local));
         }
 
-        // 월드 좌표. 부모에 스케일이 있어도 월드에서 같은 크기로 보이게 변환한다
+        // 부모 스케일이 있어도 월드에서 같은 크기로 보이게 변환
         public void ShowWorld(Rect world) {
             _followed = null;
             ShowLocal(ToLocal(Pad(world)));
         }
 
-        // 대상 Renderer의 bounds를 LateUpdate마다 따라간다. 대상이 사라지면 숨긴다
+        // 대상이 사라지면 숨김
         public void Follow(Renderer target) {
             _followed = target;
             if (target == null) {
@@ -79,7 +78,7 @@ namespace LDY.Script {
             // 스프라이트 슬롯이 비었으면 WindowKit과 같은 1x1 흰 사각형을 늘려 씀
             _renderer.sprite = style.sprite != null ? style.sprite : WindowKit.PixelSprite;
             if (style.sprite != null) {
-                // Sliced는 변 가운데를 늘려서 긴 행에서 점이 막대가 됨. Tiled는 점 크기를 유지하고 반복한다
+                // Sliced는 변 가운데를 늘려 긴 행에서 점이 막대가 됨. Tiled는 점 크기 유지 + 반복
                 _renderer.drawMode = SpriteDrawMode.Tiled;
                 _renderer.tileMode = style.tileMode;
                 _period = style.dotPeriodPixels > 0f ? style.dotPeriodPixels / style.sprite.pixelsPerUnit : 0f;

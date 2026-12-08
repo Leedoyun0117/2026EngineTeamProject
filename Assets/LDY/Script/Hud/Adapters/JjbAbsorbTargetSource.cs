@@ -6,7 +6,7 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud.Adapters {
-    // 지빈 JJBPlayerAbsorb와 같은 원·레이어로 흡수 대상을 찾는다. 보유 여부는 JJBPlayerGimmick.HasGimmick(흡수를 막는 바로 그 값).
+    // 지빈 JJBPlayerAbsorb와 같은 원·레이어로 탐색. 보유 여부는 JJBPlayerGimmick.HasGimmick(흡수를 막는 바로 그 값)
     internal sealed class JjbAbsorbTargetSource : IAbsorbTargetSource, IHudRefreshable, IDisposable {
         private static readonly PrivateField<Transform> AbsorbPoint =
             PrivateField<Transform>.Find(typeof(JJBPlayerAbsorb), "absorbPoint");
@@ -89,7 +89,7 @@ namespace LDY.Hud.Adapters {
             return null;
         }
 
-        // 본체·복제체(또는 그 자식)는 흡수 대상으로 표시하지 않는다.
+        // 본체·복제체(+자식)는 흡수 대상 표시 제외
         private static bool IsPlayer(Component component) => component.GetComponentInParent<JJBPlayer>() != null;
     }
 }

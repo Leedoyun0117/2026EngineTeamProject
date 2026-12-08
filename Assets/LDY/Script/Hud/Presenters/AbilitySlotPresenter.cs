@@ -2,8 +2,8 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 현재 능력 -> 슬롯 아이콘·이름, 실행/해제 키 활성, 조준 키 보이기.
-    // 조준 키는 TargetSelector_HTY로 대상을 고르는 능력일 때만 보인다(AbilityKeyRules). 숨기면 KeyRowFitter가 자리를 비운다.
+    // 현재 능력 → 슬롯 아이콘·이름, 실행/해제 키 활성, 조준 키 표시
+    // 조준 키는 TargetSelector_HTY 쓰는 능력일 때만(AbilityKeyRules). 숨기면 KeyRowFitter가 자리 비움
     public sealed class AbilitySlotPresenter : MonoBehaviour, IHudPresenter, IHudTicker {
         [SerializeField] private HudSkin skin;
         [SerializeField] private AbilitySlotView slot;

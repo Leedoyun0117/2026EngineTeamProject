@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Script {
-    // 프리팹과 씬 인스턴스를 검사해 Console에 표로 낸다. 씬은 열기만 하고 저장하지 않는다.
+    // 프리팹·씬 인스턴스 검사 결과를 Console 표로. 씬은 열기만, 저장 안 함
     internal static class PlayerValidateRunner {
         public static readonly string[] FinalScenes = {
             "Assets/LDY/Scenes/RopeTest.unity",

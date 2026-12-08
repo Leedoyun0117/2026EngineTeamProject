@@ -82,7 +82,7 @@ namespace LDY.Tests {
             Assert.AreEqual(20, cells.Count);
             var pieces = AreaFillRules.Pieces(AreaFillKind.Blind, cells);
             Assert.AreEqual(2, pieces.Count);
-            Assert.AreEqual(20, pieces.Sum(p => p.Width * p.Height));     // 영역 밖 칸을 가리지 않는다
+            Assert.AreEqual(20, pieces.Sum(p => p.Width * p.Height)); // 영역 밖 칸을 안 가림
             CollectionAssert.AreEquivalent(cells, AreaFillRules.CellsOf(pieces));
         }
 
@@ -123,7 +123,7 @@ namespace LDY.Tests {
             var pieces = AreaFillRules.Pieces(AreaFillKind.AppearDoor, AreaFillRules.CellsOf(new[] { R(26, 10, 2, 1) }));
             var planned = pieces.Select(p => AreaFillRules.PieceName(AreaFillKind.AppearDoor, p)).ToList();
 
-            // 첫 실행: 자식은 이름표뿐 → 2개 놓음
+            // 첫 실행: 자식은 이름표뿐 → 2개 배치
             var first = AreaFillRules.Diff(new[] { "Label" }, planned);
             Assert.AreEqual(2, first.Create.Count);
             Assert.AreEqual(0, first.Keep.Count + first.Remove.Count);

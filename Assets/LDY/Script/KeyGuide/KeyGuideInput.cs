@@ -1,7 +1,7 @@
 using UnityEngine.InputSystem;
 
 namespace LDY.KeyGuide {
-    // 한 프레임의 키 입력. Keyboard.current를 직접 읽어 timeScale과 상관없이 동작한다(일시정지 메뉴와 같은 방식).
+    // Keyboard.current 직접 읽어서 timeScale 무관(일시정지 메뉴와 같은 방식)
     public readonly struct KeyGuideInput {
         public readonly bool Previous;
         public readonly bool Next;

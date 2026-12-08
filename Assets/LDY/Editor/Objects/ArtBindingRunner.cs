@@ -19,7 +19,7 @@ namespace LDY.ObjectsEditor {
         public string Owner => ArtBindingPlanner.OwnerOf(PrefabPath);
     }
 
-    // ArtBinding 표를 읽어 계획을 세우고(순수 규칙은 ArtBindingPlanner), 에디터 API로만 적용한다.
+    // 계획은 순수 규칙(ArtBindingPlanner), 적용은 에디터 API로만
     internal static class ArtBindingRunner {
         public const string CustomMapPath = "Assets/LDY/Data/StageImport/CustomBlockMap.asset";
         private const string DefaultSquareGuid = "311925a002f4447b3a28927169b83ea6";
@@ -71,7 +71,7 @@ namespace LDY.ObjectsEditor {
             AssetDatabase.Refresh();
         }
 
-        // 원본→Variant 경로 표. 디스크에 Variant가 있고 ArtBinding에 든 팀원 프리팹만.
+        // 원본→Variant 경로 표. 디스크에 Variant가 있는 ArtBinding 팀원 프리팹만
         public static Dictionary<string, string> OriginalToVariant(ArtBinding binding) {
             var map = new Dictionary<string, string>();
             foreach (var entry in binding.Entries) {
@@ -99,7 +99,7 @@ namespace LDY.ObjectsEditor {
                 : CurrentSprite.Other;
         }
 
-        // 스프라이트와 (조건이 맞으면) 콜라이더만 바꾼다. 다른 컴포넌트·값은 건드리지 않는다.
+        // 스프라이트 + (조건 맞으면) 콜라이더만 수정. 그 외 값은 유지
         private static void Paint(string path, ArtBinding.Entry entry) {
             var root = PrefabUtility.LoadPrefabContents(path);
             try {
@@ -159,7 +159,7 @@ namespace LDY.ObjectsEditor {
             return result;
         }
 
-        // CustomBlockMap에서 원본을 가리키던 항목을 Variant로 바꾼다. locked 항목은 건드리지 않는다.
+        // CustomBlockMap의 원본 참조를 Variant로 교체. locked 항목 제외
         private static void RepointCustomMap(Dictionary<GameObject, GameObject> originalToVariant) {
             var map = AssetDatabase.LoadAssetAtPath<ScriptableObject>(CustomMapPath);
             if (map == null) return;

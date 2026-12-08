@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 #endif
 
 namespace LDY.Hud {
-    // 에디터 플레이 중 숫자키로 HUD 상태를 강제로 띄운다. 0을 누르면 실제 플레이어 연결로 돌아간다.
+    // 에디터 플레이 중 숫자키로 HUD 상태 강제 표시. 0 = 실제 플레이어 연결로 복귀
     // 1 능력 순환 / 2 흡수 대상 / 3 흡수 실패 / 4 토스트 / 5 복제체·전환 / 6 입력 잠금 / 7 일시정지 배지 / 8 생각.txt
     public sealed class HudDebugFeeder : MonoBehaviour {
         [SerializeField] private HudRoot root;

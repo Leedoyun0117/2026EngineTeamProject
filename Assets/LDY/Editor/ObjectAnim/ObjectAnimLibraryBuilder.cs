@@ -9,10 +9,10 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.ObjectAnimEditor {
-    // ObjectAnimArt 표의 그림 파일에서 프레임과 태그 구간을 읽어 Resources의 ObjectClipLibrary 에셋에 굽는다.
-    // 거부(에셋에 넣지 않음): 파일 프레임 수가 표와 다름 / 빈 프레임 표기가 실제와 다름 / 규칙이 쓰는 태그가 없거나 범위를 벗어남 /
-    //                       PPU가 40이 아님 / 피벗 픽셀 위치가 프레임마다 어긋남.
-    // 경고만(연결함): 프레임 사각형 크기가 다름.
+    // ObjectAnimArt 표의 그림에서 프레임·태그 구간을 읽어 Resources ObjectClipLibrary에 굽기
+    // 거부 조건: 프레임 수 불일치 / 빈 프레임 표기 불일치 / 규칙 태그 누락·범위 초과 /
+    //            PPU≠40 / 프레임별 피벗 픽셀 위치 어긋남
+    // 경고만(연결은 함): 프레임 사각형 크기 다름
     public static class ObjectAnimLibraryBuilder {
         public const string AssetPath = "Assets/LDY/Resources/" + ObjectClipLibrary.ResourcePath + ".asset";
 
@@ -110,7 +110,7 @@ namespace LDY.ObjectAnimEditor {
             return true;
         }
 
-        // 표의 BlankFrames가 파일에서 실제로 투명한 프레임과 같은지(임포터가 스프라이트를 만들지 않는 프레임).
+        // 표의 BlankFrames가 실제 투명 프레임(임포터가 스프라이트를 안 만드는 프레임)과 같은지
         private static bool CheckBlankFrames(ObjectAnimArt art, byte[] bytes, List<string> errors) {
             if (!AsepriteBlankScan.TryFindBlankFrames(bytes, out var actual, out var error)) {
                 errors.Add("빈 프레임을 확인하지 못함: " + error);

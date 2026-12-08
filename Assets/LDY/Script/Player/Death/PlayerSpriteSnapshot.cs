@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Script {
-    // 플레이어가 파괴된 뒤에도 대역을 같은 자리·방향·정렬로 그릴 수 있게 보이던 스프라이트를 값으로 남긴다.
+    // 플레이어 파괴 후에도 대역을 같은 자리·방향·정렬로 그리기 위해 값으로 보관
     internal readonly struct PlayerSpriteSnapshot {
         private readonly Vector3 _position;
         private readonly Quaternion _rotation;

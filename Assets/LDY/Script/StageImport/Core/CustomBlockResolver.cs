@@ -5,12 +5,11 @@ namespace LDY.StageImport.Core {
         Skipped,
         Unknown,
 
-        // custom 대응표(CustomBlockMap) 결과
         CustomPrefab,
         CustomPlaceholder,
         CustomArea,
 
-        // 대응표에서 타일로 대체(Key = ground/platform/spike)
+        // Key = ground/platform/spike
         CustomTile
     }
 
@@ -26,7 +25,7 @@ namespace LDY.StageImport.Core {
         public KeyRule Rule { get; }
     }
 
-    // c_* 칸: custom 대응표에서 이름으로 먼저 찾고, 없으면 타일 대응표의 이름(또는 id), 그것도 없으면 col 값으로 기본 타일을 고른다.
+    // c_* 칸: custom 대응표 이름 → 타일 대응표 이름(또는 id) → col 값 기본 타일 순으로 선택
     public static class CustomBlockResolver {
         public static CustomResolution Resolve(CustomBlock custom, IKeyRuleSource mapped) =>
             Resolve(custom, NoCustomBlocks.Instance, mapped);

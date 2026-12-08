@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Hud.HudEditor {
-    // 월드를 따라가는 표시: 흡수 점선(월드 SpriteRenderer), 흡수 툴팁, 전환 마커, 모래시계, 일시정지 배지.
+    // 월드 추적 표시: 흡수 점선(월드 SpriteRenderer), 흡수 툴팁, 전환 마커, 모래시계, 일시정지 배지
     internal static class HudWorldSection {
         private const int OutlineSortingOrder = 500;
         private const float OutlinePadding = 0.05f;
@@ -104,7 +104,7 @@ namespace LDY.Hud.HudEditor {
             HudKit.Wire(presenter, "badges", pool);
         }
 
-        // 따라갈 점(대상 위 가운데)이 pivot. 실제 그림은 자식으로 두고 간격은 자식 위치로 정한다.
+        // pivot = 추적점(대상 위 중앙). 실제 그림은 자식으로 두고 간격은 자식 위치로 조절
         private static UiWorldAnchor Anchor(HudKit kit, RectTransform parent, string name) {
             if (kit.Ui(parent, name, out var rect)) {
                 HudKit.Place(rect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0f), Vector2.zero, Vector2.zero);

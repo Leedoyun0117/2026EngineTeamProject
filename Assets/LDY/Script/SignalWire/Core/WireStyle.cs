@@ -1,5 +1,5 @@
 namespace LDY.SignalWire.Core {
-    // 신호선 모양 설정값(FlowSettings에서 받아 온다). 값은 안전한 범위로 고쳐 쓴다.
+    // FlowSettings 값을 안전 범위로 보정해서 사용
     public readonly struct WireStyle {
         public readonly int PixelsPerUnit;
         public readonly int ThicknessPx;
@@ -10,7 +10,7 @@ namespace LDY.SignalWire.Core {
 
         public WireStyle(int pixelsPerUnit, int thicknessPx, float travelSeconds, float mergeGap, float depthCells, WireRouteCosts costs) {
             PixelsPerUnit = pixelsPerUnit < 1 ? PixelGrid.DefaultPixelsPerUnit : pixelsPerUnit;
-            ThicknessPx = thicknessPx < 2 ? 2 : thicknessPx - (thicknessPx % 2);   // 가운데 선과 한 줄 밝은 테두리를 위해 짝수 두께
+            ThicknessPx = thicknessPx < 2 ? 2 : thicknessPx - (thicknessPx % 2); // 가운데 선 + 밝은 테두리 한 줄을 위해 짝수 두께
             TravelSeconds = travelSeconds < 0f ? 0f : travelSeconds;
             MergeGap = mergeGap < 0f ? 0f : mergeGap;
             DepthCells = depthCells;

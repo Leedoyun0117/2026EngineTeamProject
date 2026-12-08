@@ -6,7 +6,7 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace LDY.StageEditor {
-    // 기요틴 Variant의 아트를 기타 진자로 바꾼다. 팀원 스크립트가 회전시키는 루트 아래에 아트를 붙이고, 팀원 프리팹과 코드는 건드리지 않는다.
+    // 기요틴 Variant 아트를 기타 진자로. 팀원 스크립트가 회전시키는 루트 아래에 붙이기만, 팀원 프리팹·코드는 유지
     internal sealed class GuitarPendulumBuilder {
         public const string ContainerName = "GuitarPendulum";
 
@@ -21,7 +21,7 @@ namespace LDY.StageEditor {
         private const int ChainOrder = 2;
         private const int AnchorOrder = 3;
 
-        // 기타 캔버스(360x120)와 사슬 연결점. 왼쪽 위 원점 픽셀이며 스프라이트 피벗은 캔버스 아래 가운데다.
+        // 기타 캔버스(360x120)·사슬 연결점. 좌상단 원점 픽셀, 피벗은 캔버스 하단 중앙
         private static readonly Vector2 GuitarCanvasPixels = new(360f, 120f);
         private static readonly Vector2 GuitarAttachPixel = new(179f, 0f);
 
@@ -52,7 +52,7 @@ namespace LDY.StageEditor {
             return Mathf.Abs(arm.localScale.y) * spriteHeight;
         }
 
-        // 흰 사각형 팔과 옛 날의 렌더러/판정만 끄고, 오브젝트와 스크립트 참조는 유지한다.
+        // 흰 사각형 팔·옛 날의 렌더러/판정만 끔. 오브젝트·스크립트 참조는 살려 둬야 팀원 코드가 안 깨짐
         private static void HideLegacy(Transform arm, Transform legacyBlade) {
             Disable(arm != null ? arm.GetComponent<SpriteRenderer>() : null);
             if (legacyBlade == null)
@@ -74,7 +74,7 @@ namespace LDY.StageEditor {
                 Object.DestroyImmediate(previous.gameObject);
         }
 
-        // 천장 고정 장식. 부모가 흔들려도 회전하지 않고, 아래쪽 끝이 루트 원점에 닿는다.
+        // 천장 고정 장식. 부모가 흔들려도 안 돌고 하단이 루트 원점에 닿음
         private static void AddAnchor(Transform parent, Sprite sprite, int layer) {
             var go = NewChild(parent, "Anchor", layer);
             go.transform.localPosition = new Vector3(0f, sprite.pivot.y / sprite.pixelsPerUnit, 0f);
@@ -82,7 +82,7 @@ namespace LDY.StageEditor {
             go.AddComponent<KeepWorldRotation>();
         }
 
-        // 피벗이 아래 가운데인 사슬을 팔 끝에서 위로 세로 타일링한다.
+        // 하단 중앙 피벗 사슬을 팔 끝에서 위로 세로 타일링
         private static void AddChain(Transform parent, Sprite sprite, float armLength, int layer) {
             var go = NewChild(parent, "Chain", layer);
             go.transform.localPosition = new Vector3(0f, -armLength - GuitarOverlapUnits, 0f);
@@ -99,7 +99,7 @@ namespace LDY.StageEditor {
             AddDeathZone(go, sprite);
         }
 
-        // 기타 스프라이트 피벗 기준 사슬 연결점 위치
+        // 기타 피벗 기준 사슬 연결점
         private static Vector2 AttachOffsetUnits(Sprite sprite) {
             var pixels = new Vector2(GuitarAttachPixel.x - GuitarCanvasPixels.x * 0.5f,
                 GuitarCanvasPixels.y - GuitarAttachPixel.y);

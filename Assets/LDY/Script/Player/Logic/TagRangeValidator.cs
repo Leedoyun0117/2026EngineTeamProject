@@ -2,9 +2,9 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace LDY.Script {
-    // 파일의 태그 범위가 기대한 태그 이름과 임포트된 스프라이트 번호에 맞는지 검사한다.
+    // 태그 범위가 기대 태그 이름·임포트된 스프라이트 번호와 맞는지 검사
     public static class TagRangeValidator {
-        // optionalNames: 파일에 없어도 되는 태그(없으면 대체 클립을 쓴다). 있으면 범위 검사는 똑같이 한다.
+        // optionalNames: 없어도 되는 태그(없으면 대체 클립). 있으면 범위 검사는 동일
         public static List<string> Validate(AsepriteTagInfo info, IReadOnlyList<bool> spritePresent,
             IReadOnlyCollection<string> expectedNames, IReadOnlyCollection<string> optionalNames = null) {
             var errors = new List<string>();
@@ -23,7 +23,7 @@ namespace LDY.Script {
                 errors.Add($"스프라이트 {count}개 / 프레임 {info.FrameCount}개로 맞지 않음");
         }
 
-        // 파일에 없는 선택 태그 이름. 빌드는 멈추지 않고 경고만 남길 때 쓴다.
+        // 빌드는 안 멈추고 경고만 남길 때용
         public static List<string> MissingOptional(AsepriteTagInfo info, IReadOnlyCollection<string> optionalNames) {
             var names = info.Tags.Select(t => t.Name).ToList();
             return optionalNames.Where(n => !names.Contains(n)).ToList();

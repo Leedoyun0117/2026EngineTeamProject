@@ -2,7 +2,7 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 캔버스 배율(640×360 기준)이 정수가 아닐 때 이 요소만 내림한 정수 배율로 보이게 한다. 글자·도트가 고르게 보인다.
+    // 캔버스 배율(640×360 기준)이 정수가 아닐 때 이 요소만 내림 정수 배율로 - 글자·도트 균일하게
     [RequireComponent(typeof(RectTransform))]
     public sealed class IntegerScaleFit : MonoBehaviour {
         private Canvas _canvas;

@@ -7,8 +7,8 @@ using UnityEngine.SceneManagement;
 using Debug = UnityEngine.Debug;
 
 namespace LDY.Audio {
-    // 효과음 진단 로그 [SfxDbg]. 에디터·개발 빌드에서만 컴파일되고, 릴리스 빌드에서는 호출째 사라진다.
-    // 씬마다 첫 재생 때 출력 환경(리스너·믹서·음소거)을 한 번 찍고, 이후 재생/차단을 한 줄씩 찍는다.
+    // 진단 로그 [SfxDbg]. 에디터·개발 빌드에서만 컴파일, 릴리스에선 호출째 제거
+    // 씬마다 첫 재생 때 출력 환경(리스너·믹서·음소거) 1회, 이후 재생/차단을 한 줄씩
     public sealed partial class SfxPlayer {
         private const float BlockedLogSeconds = 0.5f;
 
@@ -26,7 +26,7 @@ namespace LDY.Audio {
 
         [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
         private void DbgBlocked(SfxKey key, string reason) {
-            // 같은 키의 차단은 잦을 수 있어 0.5초에 한 번만.
+            // 같은 키 차단은 잦을 수 있어서 0.5초에 1회만
             if (_blockedLoggedAt.TryGetValue(key, out var at) && Time.unscaledTime - at < BlockedLogSeconds)
                 return;
             _blockedLoggedAt[key] = Time.unscaledTime;
@@ -119,8 +119,8 @@ namespace LDY.Audio {
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        // 씬에 배치된 효과음 호출부(타입 이름 → 키·트리거). 팀원 코드는 읽기만 하고 이름으로 센다.
-        // 런타임에 붙는 LDY 훅(PlayerJumpSfx·PlayerDeath·SkillChanged 구독)은 스스로 SfxHookLog를 남긴다.
+        // 씬 배치 SFX 호출부(타입 이름 → 키·트리거). 팀원 코드는 읽기만, 이름으로 카운트
+        // 런타임 LDY 훅(PlayerJumpSfx·PlayerDeath·SkillChanged 구독)은 자체적으로 SfxHookLog 남김
         private static readonly string[,] HookTable = {
             { "LButton", "ButtonPress, 트리거 진입/이탈" }, { "RButton", "ButtonPress, 트리거 진입/이탈" },
             { "NormalButton", "ButtonPress" }, { "LongPressButton", "ButtonPress, 트리거 진입/이탈" },

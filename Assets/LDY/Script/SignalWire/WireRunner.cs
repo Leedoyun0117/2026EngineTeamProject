@@ -6,8 +6,8 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 namespace LDY.SignalWire {
-    // 씬 하나에 하나. 첫 프레임이 지나 다른 스크립트가 초기 상태를 잡은 뒤 연결을 읽어 경로를 찾고 선 그물을 만든다.
-    // 씬이 닫히면 같이 사라지므로 따로 정리할 것이 없다(스프라이트 자원만 OnDestroy에서 지운다).
+    // 씬당 하나. 첫 프레임 뒤(다른 스크립트 초기 상태 확정 후) 연결 읽기 → 경로 → 선 그물 생성
+    // 씬과 같이 사라져서 정리 불필요(스프라이트 자원만 OnDestroy에서 해제)
     internal sealed class WireRunner : MonoBehaviour {
         private static readonly int[] Dx = { 1, -1, 0, 0 };
         private static readonly int[] Dy = { 0, 0, 1, -1 };
@@ -68,7 +68,7 @@ namespace LDY.SignalWire {
             return dash > 0 && int.TryParse(stageId.Substring(0, dash), out var w) && w > 0 ? w : 1;
         }
 
-        // 선(공중 케이블)은 오브젝트 뒤에 둬야 해서, 씬의 스프라이트·타일맵 중 가장 뒤 정렬값(배경 벽지는 제외)을 구한다.
+        // 공중 케이블은 오브젝트 뒤에 둬야 해서 씬 스프라이트·타일맵 중 가장 뒤 정렬값(배경 벽지 제외) 계산
         private static int LowestGameplayOrder(UnityEngine.SceneManagement.Scene scene, int layerId) {
             var lowest = 0;
             foreach (var sr in Object.FindObjectsByType<SpriteRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
@@ -80,7 +80,7 @@ namespace LDY.SignalWire {
             return lowest;
         }
 
-        // 연결 하나를 경로(대상 묶음마다 하나)로 바꾼다. 만든 경로 수를 돌려준다.
+        // 대상 묶음마다 경로 하나. 만든 경로 수 반환
         private int BuildLink(WireLink link, int colorIndex, TilemapTerrain terrain, WireStyle style, WireVisuals visuals,
             List<WireLinkSpec> specs, List<NetLinkInput> inputs, Dictionary<int, HashSet<WireCell>> reuse, List<string> pathLogs,
             List<string> skipped) {
@@ -108,7 +108,7 @@ namespace LDY.SignalWire {
                 return 0;
             }
 
-            // 시작: 소스 바로 아래 지형 칸(없으면 소스 칸 그대로, 소켓 없음).
+            // 소스 바로 아래 지형 칸(없으면 소스 칸 그대로, 소켓 없음)
             var start = StartCell(link, terrain, out var hasSocket);
             var sourceKey = link.Source.gameObject.GetInstanceID();
             if (!reuse.TryGetValue(sourceKey, out var used)) reuse[sourceKey] = used = new HashSet<WireCell>();
@@ -160,7 +160,7 @@ namespace LDY.SignalWire {
             return new WireCell(cx, Mathf.FloorToInt(center.y));
         }
 
-        // 마지막 칸 옆에서 대상 사각형에 맞닿은 방향(마지막으로 움직인 방향을 먼저 본다).
+        // 마지막으로 움직인 방향 우선 확인
         private static void EndDirection(List<WireCell> cells, int x0, int y0, int x1, int y1, out int dirX, out int dirY) {
             dirX = 0;
             dirY = 0;
@@ -186,7 +186,7 @@ namespace LDY.SignalWire {
             }
         }
 
-        // 칸 목록을 G(지형)/A(공중) 표시와 함께 한 줄로. 2-3, 1-5, 3-3 경로가 어떻게 나왔는지 로그로 확인하는 용도.
+        // G(지형)/A(공중) 표시 포함 한 줄. 2-3, 1-5, 3-3 경로 확인용 로그
         private static string DescribePath(WireLink link, WireLinkSpec spec, TilemapTerrain terrain) {
             var sb = new StringBuilder();
             sb.Append(link.SourceKind).Append(" '").Append(link.Source.name).Append("' #").Append(spec.Id).Append(" ")

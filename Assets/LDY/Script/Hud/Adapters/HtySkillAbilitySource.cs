@@ -3,7 +3,7 @@ using HTY._01.Scripts.Skill;
 using LDY.Hud.Core;
 
 namespace LDY.Hud.Adapters {
-    // 태영 SkillManager_HTY.CurrentSkill/SkillChanged. 싱글턴이 바뀌면(씬 재시작 등) 새 인스턴스에 다시 구독한다.
+    // 태영 SkillManager_HTY.CurrentSkill/SkillChanged. 싱글턴이 바뀌면(씬 재시작 등) 새 인스턴스에 재구독
     internal sealed class HtySkillAbilitySource : IAbilitySource, IHudRefreshable, IDisposable {
         private SkillManager_HTY _manager;
 
@@ -46,7 +46,7 @@ namespace LDY.Hud.Adapters {
         public static AbilitySlotState SlotOf(SkillManager_HTY manager, SkillSo_HTY skill) =>
             skill == null ? AbilitySlotState.Empty : SkillStateMap.Resolve(StateName(manager, skill));
 
-        // SkillListSo_HTY의 상태 목록과 SO 목록은 같은 순서로 짝지어져 있다.
+        // SkillListSo_HTY의 상태 목록과 SO 목록은 같은 순서로 짝지어져 있다는 전제
         private static string StateName(SkillManager_HTY manager, SkillSo_HTY skill) {
             var list = manager != null ? manager._skillSoList : null;
             if (list != null && list._skillSoList != null && list._stateList != null) {

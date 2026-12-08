@@ -8,8 +8,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Script.Editor {
-    // 씬의 플레이어 프리팹 인스턴스에 남은 JJBPlayerMovement·JJBPlayerJump 값 오버라이드를 지워
-    // PlayerMoveSettings 한 곳의 값을 쓰게 한다. 팀원 씬은 목록만 보여 준다.
+    // 씬 플레이어 인스턴스에 남은 JJBPlayerMovement·JJBPlayerJump 오버라이드 제거 →
+    // PlayerMoveSettings 한 곳 값만 쓰게. 팀원 씬은 목록만 표시
     internal static class PlayerSceneOverrideMenu {
         private const string Root = "LDY/Player/Movement/3. Revert Scene Overrides/";
         private static readonly string[] OwnedPrefixes = { "Assets/LDY/", "Assets/Scenes/LDY_" };

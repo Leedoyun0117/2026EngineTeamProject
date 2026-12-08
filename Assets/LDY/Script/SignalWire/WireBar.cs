@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.SignalWire {
-    // 픽셀 사각형 하나. 좌하단 픽셀 좌표와 크기(픽셀)로 놓는다. 모든 좌표가 정수 픽셀이라 격자에 맞는다.
+    // 좌표가 전부 정수 픽셀이라 격자에 맞음
     internal sealed class WireBar {
         private readonly SpriteRenderer _sr;
         private readonly int _ppu;
@@ -36,8 +36,8 @@ namespace LDY.SignalWire {
         public void Hide() => _sr.enabled = false;
     }
 
-    // 직선 한 줄(구간, 소켓·LED로 가는 짧은 줄). 지형 속이면 "새긴 홈"(어두운 홈 + 아래·오른쪽 밝은 테두리),
-    // 공중이면 어두운 외곽선이 있는 실선 케이블로 그린다. 켜짐은 같은 자리에 소스 색을 앞쪽 끝이 가장 밝게 차오르게 덮는다.
+    // 지형 속이면 "새긴 홈"(어두운 홈 + 아래·오른쪽 밝은 테두리),
+    // 공중이면 어두운 외곽선 실선 케이블. 켜짐은 소스 색이 앞쪽 끝이 가장 밝게 차오르며 덮음
     internal sealed class LineVisual {
         private readonly bool _horizontal;
         private readonly bool _air;
@@ -45,7 +45,7 @@ namespace LDY.SignalWire {
         private readonly WireBar _base, _edge;
         private readonly WireBar _glow, _body, _core, _head;
 
-        // x0,y0,w,h: 선이 덮는 전체 픽셀 사각형. groundOrder/airOrder: 이 선이 쓸 기준 정렬값.
+        // x0,y0,w,h: 선 전체 픽셀 사각형. groundOrder/airOrder: 기준 정렬값
         public LineVisual(Transform parent, WireSprites sprites, int ppu, int layerId, bool air, bool horizontal,
             int x0, int y0, int w, int h, int order, Color terrain, WireVisuals visuals) {
             _air = air;
@@ -85,7 +85,7 @@ namespace LDY.SignalWire {
 
         private readonly WireBar _lit;
 
-        // f: 찬 비율(0..1). anchorLow: 차오르는 쪽이 왼쪽/아래인가. lit: 소스 색, pulse: 앞쪽 끝 색.
+        // f: 찬 비율(0..1), anchorLow: 왼쪽/아래부터 차는지, lit: 소스 색, pulse: 앞쪽 끝 색
         public void SetFill(float f, bool anchorLow, Color lit, Color pulse) {
             if (f <= 0f) {
                 _lit.Hide();
@@ -98,7 +98,7 @@ namespace LDY.SignalWire {
             var full = _horizontal ? _w : _h;
             var len = Mathf.Clamp(Mathf.RoundToInt(f * full), 1, full);
             var start = anchorLow ? 0 : full - len;
-            var front = anchorLow ? len : start;   // 앞쪽 끝의 위치(선 시작에서 front 픽셀)
+            var front = anchorLow ? len : start; // 선 시작에서 front 픽셀
 
             _lit.Color = lit;
             Place(_lit, start, len, 0, 0);
@@ -111,7 +111,7 @@ namespace LDY.SignalWire {
 
             if (_core != null) {
                 _core.Color = WireVisuals.Brighter(lit, 0.55f);
-                // 가운데 1픽셀 줄(두께 2에서는 위쪽/왼쪽 줄)을 더 밝게.
+                // 두께 2에서는 위쪽/왼쪽 줄
                 if (_horizontal) _core.Set(_x0 + start, _y0 + _h - 1, len, 1);
                 else _core.Set(_x0, _y0 + start, 1, len);
             }
@@ -124,7 +124,7 @@ namespace LDY.SignalWire {
             else _head.Hide();
         }
 
-        // 선 방향으로 offset부터 length, 수직 방향으로는 pad만큼(양쪽) 넓혀 놓는다.
+        // 선 방향 offset부터 length, 수직 방향은 양쪽 pad만큼 확장
         private void Place(WireBar bar, int offset, int length, int padStart, int padExtra) {
             if (_horizontal) bar.Set(_x0 + offset, _y0 + padStart, length, _h + padExtra);
             else bar.Set(_x0 + padStart, _y0 + offset, _w + padExtra, length);

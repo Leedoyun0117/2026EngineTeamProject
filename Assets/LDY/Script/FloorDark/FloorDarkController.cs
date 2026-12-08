@@ -4,10 +4,10 @@ using LDY.Script;
 using UnityEngine;
 
 namespace LDY.FloorDark {
-    // 3-2 "층별 어둠". 층마다 어둠 판(검정 스프라이트)을 두고, 밝기 능력을 든 플레이어가 선 층의 판만 0.3초 페이드로 걷는다.
-    // 모든 상태를 매 프레임 입력(플레이어 위치, 들고 있는 능력, 드래그 관절)에서 다시 계산하므로
-    // 능력 교체·사망·재시작·씬 전환·Alt·일시정지 뒤에도 따로 맞출 상태가 없다. 시간은 unscaled라 timeScale 0에서도 진행한다.
-    // 팀원 코드·씬은 읽기만 한다(SkillManager_HTY.CurrentSkill, DragAssist.Joint, "Player" 태그).
+    // 3-2 층별 어둠. 층마다 검정 판을 두고, 밝기 능력 든 플레이어가 선 층만 0.3초 페이드로 걷어 냄
+    // 매 프레임 입력(위치, 능력, 드래그 관절)에서 전부 재계산하는 구조라
+    // 능력 교체·사망·재시작·씬 전환·Alt·일시정지 후에도 따로 맞출 상태가 없음. unscaled라 timeScale 0에서도 진행
+    // 팀원 코드·씬은 읽기만(SkillManager_HTY.CurrentSkill, DragAssist.Joint, "Player" 태그)
     [DisallowMultipleComponent]
     public sealed class FloorDarkController : MonoBehaviour {
         private const float PlayerFindInterval = 0.25f;
@@ -17,10 +17,10 @@ namespace LDY.FloorDark {
         public sealed class FloorEntry {
             public string name = "층";
 
-            // 이 층으로 치는 영역. 컨트롤러 로컬 좌표(Rect). 플레이어 발 위치(transform.position)가 안에 있으면 그 층이다.
+            // 컨트롤러 로컬 Rect. 플레이어 발 위치(transform.position)가 안에 있으면 이 층
             public Rect zone = new Rect(0f, 0f, 1f, 1f);
 
-            // 이 층을 덮는 어둠 판. 위치·크기는 판의 Transform(1x1 스프라이트를 늘려 쓴다).
+            // 위치·크기는 판 Transform으로(1x1 스프라이트를 늘려 씀)
             public SpriteRenderer plate;
         }
 
@@ -59,7 +59,7 @@ namespace LDY.FloorDark {
             _player = null;
             _nextFind = 0f;
             PreparePlates();
-            // 첫 프레임이 그려지기 전에 지금 입력대로 맞춘다(밝은 채로 한 프레임 보이지 않게).
+            // 첫 프레임 렌더 전에 맞춰 둬야 밝은 화면이 한 프레임 번쩍이지 않음
             Refresh(0f);
         }
 
@@ -80,7 +80,7 @@ namespace LDY.FloorDark {
             _lift.Apply(hasPlayer ? HeldBody() : null, heldBoxSortingOrder);
         }
 
-        // 사망 등으로 플레이어가 꺼져 있으면(태그 검색에서 빠짐) 능력도 층도 없는 것으로 보고 모두 어둡게 둔다.
+        // 사망 등으로 플레이어가 꺼져 있으면(태그 검색에서 빠짐) 능력·층 없음으로 보고 전부 어둡게
         private bool TryGetPlayer(out GameObject player) {
             if (_player == null || !_player.activeInHierarchy) {
                 _player = null;
@@ -108,7 +108,7 @@ namespace LDY.FloorDark {
             return FloorDarkRules.NoFloor;
         }
 
-        // 태영 DragSkill_HTY가 켠 관절을 LDY DragAssist가 이미 찾아 둔다. 읽기만 한다.
+        // 태영 DragSkill_HTY가 켠 관절은 LDY DragAssist가 이미 찾아 둠. 읽기만
         private Rigidbody2D HeldBody() {
             if (!liftHeldBox)
                 return null;
@@ -178,7 +178,7 @@ namespace LDY.FloorDark {
                 if (plate == null)
                     continue;
 
-                // 어둠 판 자리(1x1 스프라이트를 늘려 쓰는 Transform의 크기)
+                // 1x1 스프라이트를 늘려 쓰는 Transform 크기
                 Gizmos.matrix = plate.transform.localToWorldMatrix;
                 Gizmos.color = new Color(0f, 0f, 0f, 0.6f);
                 Gizmos.DrawWireCube(Vector3.zero, Vector3.one);

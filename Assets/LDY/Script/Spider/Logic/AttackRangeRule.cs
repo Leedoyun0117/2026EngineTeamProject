@@ -27,7 +27,7 @@ namespace LDY.Spider {
         public float Clamp(float x) => HasBounds ? Math.Clamp(x, Min, Max) : x;
     }
 
-    // 다리는 자기 쪽(몸 중심 기준 같은 방향)의 목표만, 다리별 최소/최대 반경 안에서만 노린다.
+    // 다리는 자기 쪽(몸 중심 기준 같은 방향) 목표만, 다리별 최소/최대 반경 안에서만
     public static class AttackRangeRule {
         public static int Pick(float targetX, float bodyX, IReadOnlyList<float> legX, IReadOnlyList<bool> alive,
             IReadOnlyList<LegReach> reach) {
@@ -48,8 +48,8 @@ namespace LDY.Spider {
             return best;
         }
 
-        // 구역 모드용: 다리마다 소켓 x ± horizontal 안만 닿는다. 목표를 그 범위로 당긴 점이 가장 가까운 다리를 고른다(동률이면 소켓이 더 가까운 다리).
-        // horizontal이 음수인 다리(바닥에 못 닿음)는 제외한다. 고를 다리가 없으면 -1.
+        // 구역 모드: 다리마다 소켓 x ± horizontal 안만. 그 범위로 당긴 점이 가장 가까운 다리 선택(동률이면 소켓이 더 가까운 쪽)
+        // horizontal 음수(바닥에 못 닿음)는 제외. 없으면 -1
         public static int PickReachable(float targetX, IReadOnlyList<float> legX, IReadOnlyList<bool> alive,
             IReadOnlyList<float> horizontal, out float strikeX) {
             var best = -1;
@@ -90,7 +90,7 @@ namespace LDY.Spider {
 
         public static int SideOf(float legX, float bodyX) => legX < bodyX ? -1 : 1;
 
-        // 목표가 한쪽 앞다리 사정거리 가운데에 오도록 서야 할 몸 x. 살아 있는 다리가 없는 쪽이면 반대쪽에서 접근한다.
+        // 목표가 앞다리 사정거리 가운데 오게 서는 몸 x. 살아 있는 다리 없는 쪽이면 반대쪽에서 접근
         public static float StandoffBodyX(float targetX, float bodyX, IReadOnlyList<float> legX,
             IReadOnlyList<bool> alive, float standoff, CombatZone zone) {
             var side = targetX >= bodyX ? 1 : -1;

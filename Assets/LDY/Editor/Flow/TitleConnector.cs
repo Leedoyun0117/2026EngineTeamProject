@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace LDY.FlowEditor {
-    // 타이틀(LDY 소유)의 AsyncSceneLoader.sceneName을 선택 화면으로 바꾼다. 타입은 Assembly-CSharp에 있어 이름으로 찾는다.
+    // 타이틀(LDY 소유) AsyncSceneLoader.sceneName을 선택 화면으로. Assembly-CSharp 타입이라 이름으로 찾음
     internal static class TitleConnector {
         private const string LoaderType = "LDY.Script.AsyncSceneLoader";
 

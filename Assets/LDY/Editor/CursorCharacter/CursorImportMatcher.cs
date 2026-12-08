@@ -7,8 +7,8 @@ using UnityEditor.U2D.Aseprite;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 새 캐릭터 aseprite의 임포트 설정 여섯 가지(Import Mode, Layer Import Mode, PPU, Pivot, Filter, Compression)만
-    // pinkV2에서 읽어 직접 대입한다. 스프라이트 이름, 레이어 데이터, ID는 건드리지 않는다.
+    // 임포트 설정 6개(Import Mode, Layer Import Mode, PPU, Pivot, Filter, Compression)만
+    // pinkV2에서 복사. 스프라이트 이름·레이어 데이터·ID는 건드리면 참조가 깨져서 제외
     internal static class CursorImportMatcher {
         private static readonly string[] SettingsPrefixes = { "asepriteImporterSettings.", "m_AsepriteImporterSettings." };
         private static readonly BuildTarget Platform = BuildTarget.StandaloneWindows64;

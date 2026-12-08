@@ -24,7 +24,7 @@ namespace LDY.Spider {
 
         public Vec2 Socket => ((Vector2)upper.position).ToVec2();
 
-        // 위·아래 마디를 편 길이(바늘 끝까지). Initialize 뒤에 쓴다.
+        // 바늘 끝까지. Initialize 뒤에만 유효
         public float Length => _upperLength + _lowerLength;
 
         public void Initialize(float tipRadius) {
@@ -56,7 +56,7 @@ namespace LDY.Spider {
             needle.enabled = active;
         }
 
-        // 거미가 죽은 뒤에는 바늘이 켜져 있어도 플레이어를 죽이지 못하게 끈다.
+        // 죽은 뒤엔 바늘이 켜져 있어도 플레이어를 못 죽이게 끔
         public void Disarm() => SetNeedleActive(false);
 
         public void Sever() {

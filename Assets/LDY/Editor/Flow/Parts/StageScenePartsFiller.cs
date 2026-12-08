@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.FlowEditor {
-    // 씬 하나에 쓸 월드 에셋. 씬을 열 때마다 Load로 새로 읽는다(앞 씬에서 읽은 것을 재사용하지 않음).
+    // 씬 열 때마다 새로 Load - 앞 씬 에셋은 OpenScene 때 언로드될 수 있어서 재사용 금지
     internal readonly struct StageSceneAssets {
         private StageSceneAssets(int world, GameObject hud, GameObject wallpaper, Color32 top) {
             World = world;
@@ -44,8 +44,8 @@ namespace LDY.FlowEditor {
         }
     }
 
-    // 2스테이지 씬과 같은 방법으로 넣는다: HUD는 HUD 프리팹 인스턴스를 루트에 하나,
-    // Wallpaper는 월드 매핑(WallpaperPaths.Prefab)의 프리팹 하나(다른 월드 것은 지우고, 기존 창 배경은 끄기만).
+    // 2스테이지 씬과 같은 방식: HUD는 프리팹 인스턴스를 루트에 1개,
+    // Wallpaper는 월드 매핑(WallpaperPaths.Prefab) 1개(다른 월드 것은 삭제, 창 배경은 끄기만)
     internal static class StageScenePartsFiller {
         public static bool Fill(Scene scene, string part, StageSceneAssets assets, FlowLog log) {
             switch (part) {

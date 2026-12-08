@@ -2,7 +2,7 @@ using LDY.Flow.Core;
 using UnityEngine;
 
 namespace LDY.Flow {
-    // 어떤 씬에서 플레이를 시작해도 첫 씬 로드 전에 흐름 서비스를 하나 만든다.
+    // 어느 씬에서 시작해도 첫 씬 로드 전에 흐름 서비스 1개 생성
     internal static class FlowBootstrap {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Create() {

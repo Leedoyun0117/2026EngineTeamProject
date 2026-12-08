@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using LDY.Hud.Core;
 
 namespace LDY.Hud {
-    // HudDebugFeeder가 HUD에 강제로 넣는 가짜 상태. 모든 포트를 한곳에서 흉내 낸다.
+    // HudDebugFeeder용 가짜 상태. 모든 포트를 한곳에서 흉내
     public sealed class HudDebugState : IAbilitySource, IAbsorbTargetSource, IControlTargetSource, IInputLockSource,
         IStoppedObjectsSource {
         public readonly List<HudRect> StoppedTargets = new List<HudRect>();

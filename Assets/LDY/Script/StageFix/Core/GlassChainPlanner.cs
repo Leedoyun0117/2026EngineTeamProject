@@ -24,9 +24,9 @@ namespace LDY.StageFix.Core {
         public float Delay { get; }
     }
 
-    // 유리 바닥 연쇄 파괴 계획. 깨진 칸에서 같은 줄로 이어진 칸을 가까운 순서로 정한다.
-    // 이어짐: 같은 줄(세로 차이 rowTolerance 이내)에서 가로 간격이 한 칸(pitch) 이내. 한 칸이라도 비면 거기서 끊긴다.
-    // 지연: 깨진 칸에서 몇 칸째인지(hops) x interval. 좌우로 동시에 퍼진다.
+    // 깨진 칸에서 같은 줄로 이어진 칸을 가까운 순으로 정렬
+    // 이어짐: 같은 줄(세로 차 rowTolerance 이내) + 가로 간격 한 칸(pitch) 이내. 한 칸이라도 비면 끊김
+    // 지연 = hops × interval. 좌우 동시 전파
     public static class GlassChainPlanner {
         public const float DefaultInterval = 0.04f;
 

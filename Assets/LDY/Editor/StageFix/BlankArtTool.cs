@@ -6,9 +6,9 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 namespace LDY.StageFixTools {
-    // 1-5 전용: 그림이 비어 보이는 렌더러를 찾는다(스프라이트 null / Missing 참조 / 알파 0 / 꺼진 렌더러 / 타일맵의 빈 타일).
-    // Dry Run은 목록만, Apply는 "프리팹 원본에는 값이 있는데 씬 오버라이드로 비워진 것"만 오버라이드를 되돌린다.
-    // 코드가 일부러 비우는 것(VisibilityFxDriver의 빈 프레임, 투명화 블록의 사라짐, 하이라이트용 투명 부모)은 "의도"로 따로 적고 건드리지 않는다.
+    // 1-5 전용: 비어 보이는 렌더러 탐색(스프라이트 null / Missing / 알파 0 / 꺼진 렌더러 / 타일맵 빈 타일)
+    // Dry Run은 목록만, Apply는 "프리팹엔 값이 있는데 씬 오버라이드로 비워진 것"만 오버라이드 복원
+    // 코드가 일부러 비우는 것(VisibilityFxDriver 빈 프레임, 투명화 블록, 하이라이트용 투명 부모)은 "의도"로 분류하고 제외
     internal static class BlankArtTool {
         private enum Kind { NullSprite, MissingSprite, ZeroAlpha, Disabled }
 
@@ -85,7 +85,7 @@ namespace LDY.StageFixTools {
             return kinds;
         }
 
-        // 코드가 일부러 비우거나 숨기는 경우의 이유. 해당 없으면 null.
+        // 해당 없으면 null
         private static string Intent(SpriteRenderer sr) {
             if (sr.GetComponent<OpacityObj_HTY>() != null)
                 return "투명화 블록(OpacityObj_HTY)이 투명 상태를 그림 알파로 표현";

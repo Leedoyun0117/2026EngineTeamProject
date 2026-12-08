@@ -2,8 +2,8 @@ using LDY.TitlePlayer.Core;
 using UnityEngine;
 
 namespace LDY.TitlePlayer {
-    // Rigidbody2D 이동·점프와 접지 판정만 한다. 규칙 계산은 MotorRules에 맡긴다.
-    // 잠금 어댑터(OnEnable에서 SetLocked 호출)보다 먼저 Awake가 돌아야 해서 순서를 앞당긴다.
+    // Rigidbody2D 이동·점프·접지 판정만. 규칙 계산은 MotorRules
+    // 잠금 어댑터(OnEnable에서 SetLocked 호출)보다 Awake가 먼저 돌아야 해서 실행 순서 앞당김
     [DefaultExecutionOrder(-150)]
     [RequireComponent(typeof(Rigidbody2D), typeof(TitlePlayerInput))]
     public sealed class TitlePlayerMotor : MonoBehaviour, IMovementLock, IMotorReadout {

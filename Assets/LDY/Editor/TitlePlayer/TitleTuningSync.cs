@@ -4,8 +4,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script.Editor {
-    // 스테이지 PlayerMoveSettings 값을 TitlePlayerTuning으로 옮긴다.
-    // 타이틀 발판은 현재 타이틀 점프 정점 기준이라, 옮긴 정점이 더 낮으면 점프 값은 두고 속도만 옮긴다.
+    // 스테이지 PlayerMoveSettings → TitlePlayerTuning
+    // 타이틀 발판이 현재 점프 정점 기준이라, 옮길 정점이 더 낮으면 점프 값은 두고 속도만 이관
     public static class TitleTuningSync {
         private const string Root = "LDY/Player/Sync Title Tuning From Stage/";
         private const string AltPlayer = "Assets/LDY/Prefab/AltPlayer.prefab";

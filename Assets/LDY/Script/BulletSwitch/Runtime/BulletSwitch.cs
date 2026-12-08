@@ -5,10 +5,10 @@ using LDY.Cannonball.Core;
 using UnityEngine;
 
 namespace LDY.Cannonball {
-    // 포탄(HES Bullet)이 트리거에 닿으면 작동하는 스위치. 플레이어가 닿아도 작동하지 않는다.
-    // 작동하면 door에 담긴 오브젝트를 끄고, 맞은 포탄은 없앤다. latch=true(기본)면 한 번 켜지면 유지한다.
-    // 팀원 Bullet·Switch·Cannon은 건드리지 않는다(포탄은 타입 이름 문자열로만 알아본다). 규칙은 BulletHitRules/BulletSwitchState(Core).
-    // _isActive: 신호선·ObjectAnim(LeverSpriteDriver)이 레버와 같은 이름으로 읽는다.
+    // 포탄(HES Bullet)이 닿으면 작동. 플레이어 접촉엔 무반응
+    // 작동 시 door 오브젝트를 끄고 포탄 제거. latch=true(기본)면 유지
+    // 팀원 Bullet·Switch·Cannon은 수정 없음(포탄은 타입 이름으로만 판별). 규칙은 BulletHitRules/BulletSwitchState
+    // _isActive: 신호선·ObjectAnim(LeverSpriteDriver)이 레버와 같은 이름으로 읽으니 이름 바꾸지 말 것
     public sealed class BulletSwitch : MonoBehaviour {
         [SerializeField] private List<GameObject> door = new List<GameObject>();
         [SerializeField] private bool latch = true;
@@ -39,7 +39,7 @@ namespace LDY.Cannonball {
             Apply();
         }
 
-        // 부딪힌 콜라이더에서 포탄 오브젝트를 찾는다(없으면 null).
+        // 없으면 null
         private static GameObject FindBullet(Collider2D other) {
             var names = new List<string>();
             GameObject withComponent = null;

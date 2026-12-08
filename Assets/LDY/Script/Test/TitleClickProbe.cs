@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LDY.Script {
-    // 에디터·개발 빌드 전용. 화면 글자는 기본 꺼짐, F2로 켜고 끈다.
+    // 에디터·개발 빌드 전용. 화면 글자는 기본 꺼짐, F2 토글
     public class TitleClickProbe : MonoBehaviour {
         [SerializeField] private AltModeController alt;
 

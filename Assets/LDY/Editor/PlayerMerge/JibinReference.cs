@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // A(지빈) 프리팹을 읽어 JJBLevel 기준 월드 값을 만든다. GroundCheck는 JJBLevel 오버라이드 값을 쓴다.
+    // A(지빈) 프리팹 → JJBLevel 기준 월드 값. GroundCheck만 JJBLevel 오버라이드 값 사용
     internal sealed class JibinReference {
         private JibinReference() { }
 

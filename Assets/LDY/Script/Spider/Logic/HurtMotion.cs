@@ -25,7 +25,7 @@ namespace LDY.Spider {
         }
     }
 
-    // 남은 다리가 소켓을 축으로 흔들리는 각도. 시작과 끝에서 0이라 튀지 않는다.
+    // 시작·끝에서 0이라 안 튐
     public static class LegFlail {
         public static float Degrees(float progress, float time, float amplitude, float hertz, float phase) {
             var envelope = MathF.Sin(MathF.PI * Easing.Clamp01(progress));
@@ -51,7 +51,7 @@ namespace LDY.Spider {
         }
     }
 
-    // 다리가 잘린 뒤 남은 다리로 서도록, 살아 있는 다리의 기준 x를 원래 폭 안에 고르게 다시 펼친다.
+    // 다리 잘린 뒤 남은 다리 기준 x를 원래 폭 안에 고르게 재배치
     public static class StanceLayout {
         public static void Spread(IReadOnlyList<float> original, IReadOnlyList<bool> alive, float[] result) {
             var liveCount = 0;

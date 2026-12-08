@@ -1,8 +1,8 @@
 namespace LDY.BoxMove.Core {
-    // 매 프레임 센서 사실을 받아 push/pull/hold/none을 정한다.
-    // - 로프 중, 또는 땅에서 groundGrace 넘게 떨어져 있으면 none(점프·낙하·로프 그림으로 넘김).
-    // - 잡음: 상자 쪽 입력 = push, 반대 입력 = pull(뒷걸음), 입력 없음 = 마지막 push/pull 첫 프레임에서 정지.
-    // - 안 잡음: 옆면에 닿은 상자 쪽으로 입력할 때만 push.
+    // 프레임마다 push/pull/hold/none 판정
+    // - 로프 중이거나 groundGrace 넘게 체공이면 none(점프·낙하·로프 그림으로)
+    // - 잡음: 상자 쪽 입력 = push, 반대 = pull(뒷걸음), 입력 없음 = 마지막 push/pull 첫 프레임에서 정지
+    // - 안 잡음: 옆면에 닿은 상자 쪽으로 입력할 때만 push
     public sealed class BoxMoveTracker {
         private readonly BoxMoveSettings _settings;
         private float _airTime = float.PositiveInfinity;
@@ -26,7 +26,7 @@ namespace LDY.BoxMove.Core {
                 _dragSide = 0;
             }
             else {
-                // 새로 잡으면 방향과 정지 클립(push)을 새로 시작한다.
+                // 새로 잡으면 방향·정지 클립(push) 초기화
                 if (!_wasDragging) {
                     _dragSide = 0;
                     _lastPull = false;

@@ -2,7 +2,6 @@ using System;
 using System.Linq;
 
 namespace LDY.Flow.Core {
-    // Dry Run 출력용 한 줄 요약.
     public static class ProgressSummary {
         public static string Describe(ProgressModel progress) {
             var cleared = progress.Records.Where(p => p.Value.Cleared).Select(p => p.Key)

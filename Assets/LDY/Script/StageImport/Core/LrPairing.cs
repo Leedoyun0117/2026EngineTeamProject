@@ -2,17 +2,17 @@ using System.Collections.Generic;
 
 namespace LDY.StageImport.Core {
     public enum LrStatus {
-        // L·R 칸이 없다
+        // L·R 칸 없음
         NotUsed,
 
-        // LRDoor 1개 + L 1묶음 + R 1묶음: L/R 버튼을 그 칸으로 옮긴다
+        // LRDoor 1개 + L 1묶음 + R 1묶음: L/R 버튼을 그 칸으로 이동
         Aligned,
 
-        // 짝이 안 맞아 옮기지 않는다(Reason)
+        // 짝 불일치라 안 옮김(Reason)
         Mismatch
     }
 
-    // 같은 맵의 LRDoor(custom 묶음)와 "L"·"R" 칸을 짝짓는다. 이어진 칸은 한 묶음으로 본다.
+    // 이어진 칸은 한 묶음
     public sealed class LrPairing {
         private LrPairing(LrStatus status, string reason, GridRect door, GridRect l, GridRect r) {
             Status = status;
@@ -52,7 +52,7 @@ namespace LDY.StageImport.Core {
         private static LrPairing Fail(LrStatus status, string reason) =>
             new LrPairing(status, reason, default, default, default);
 
-        // 계획에서 대응표 항목 이름(col 무관)이 같은 칸을 모아 4방향으로 묶는다.
+        // 대응표 항목 이름(col 무관)이 같은 칸을 4방향으로 묶음
         private static List<List<GridPoint>> Groups(ImportPlan plan, string entryName) {
             var cells = new HashSet<GridPoint>();
             foreach (var item in plan.Prefabs)

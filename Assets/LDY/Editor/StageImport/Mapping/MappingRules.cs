@@ -2,7 +2,7 @@ using LDY.Stage;
 using LDY.StageImport.Core;
 
 namespace LDY.StageImportEditor {
-    // 대응표 항목을 코어의 묶는 방식으로 읽는다. 툴 기본 키가 아닌 항목(c_* 이름 등)에 쓰인다.
+    // 툴 기본 키가 아닌 항목(c_* 등)을 코어 묶음 방식으로 해석
     internal sealed class MappingRules : IKeyRuleSource {
         private readonly StageTileMap _map;
 

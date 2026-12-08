@@ -3,8 +3,8 @@ using LDY.Flow;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 닿으면 죽는 트리거 자식("Hazard"). 분홍 블록 col=hazard와 같은 LDY StageDeathZone을 쓴다. 범위는 루트 그림 범위.
-    // 이미 있으면 크기만 다시 맞춘다.
+    // 즉사 트리거 자식("Hazard"). 분홍 블록 col=hazard와 같은 StageDeathZone 사용, 범위 = 루트 그림 범위
+    // 이미 있으면 크기만 재조정
     internal static class HazardChild {
         private const string Name = "Hazard";
 

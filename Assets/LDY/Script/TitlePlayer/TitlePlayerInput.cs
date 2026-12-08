@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LDY.TitlePlayer {
-    // 프로젝트 방식대로 PlayerInput의 Move/Jump 액션을 읽는다. 점프 누름은 다음 FixedUpdate가 가져갈 때까지 보관한다.
-    // 액션이 없으면 그 입력만 0/false가 되고 에러는 한 번만 남는다(PlayerInputActions).
+    // PlayerInput Move/Jump 액션 읽기. 점프 누름은 다음 FixedUpdate가 가져갈 때까지 보관
+    // 액션 없으면 그 입력만 0/false + 에러 1회(PlayerInputActions)
     [RequireComponent(typeof(PlayerInput))]
     public sealed class TitlePlayerInput : MonoBehaviour {
         private OptionalLookup<InputAction> _move;

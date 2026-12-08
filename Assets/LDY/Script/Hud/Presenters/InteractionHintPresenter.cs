@@ -5,8 +5,8 @@ using LDY.PlayerLocate;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 플레이어 가까이의 대상 하나(또는 R로 고른 대상)에 능력·흡수 힌트를 띄운다. HUD 프리팹과 따로 씬에 놓는다.
-    // 대상 목록은 주기적인 OverlapCircle로 만든다(프레임마다 오브젝트 전체 검색을 하지 않는다).
+    // 근처 대상 하나(또는 R 선택 대상)에 능력·흡수 힌트. HUD 프리팹과 별도로 씬에 배치
+    // 매 프레임 전체 검색 대신 주기적 OverlapCircle로 목록 갱신
     public sealed class InteractionHintPresenter : MonoBehaviour {
         [SerializeField] private InteractionHintView view;
         [SerializeField] [Min(0.5f)] private float nearDistance = 2.5f;
@@ -87,7 +87,7 @@ namespace LDY.Hud {
             _shown = _hasShown ? _found[index] : default;
         }
 
-        // R로 대상을 고르는 중: 능력을 들고 있고 선택기가 대상을 쥐고 있을 때.
+        // 능력을 들고 있고 선택기가 대상을 쥐고 있을 때
         private HintTargetInfo SelectedTarget() {
             if (_selector == null || !_ability.Slot.HasAbility || _selector._currentTarget == null)
                 return default;

@@ -4,7 +4,7 @@ using LDY.PlayerMotion;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // F2 창의 "능력 표시" 탭. 외곽선 색(능력별), 깜빡임 주기, 말풍선 높이, 히트스톱 길이 등을 바꾸고 SO에 저장한다.
+    // 능력별 외곽선 색·깜빡임 주기·말풍선 높이·히트스톱 길이 등 조정 후 SO에 저장
     public sealed class AbilityCueTuningTab : ITuningTab {
         private static readonly AbilityId[] Abilities = { AbilityId.Pause, AbilityId.Cut, AbilityId.Drag, AbilityId.Alpha, AbilityId.Zoom };
         private static readonly string[] AbilityNames = { "일시정지", "잘라내기", "드래그", "투명도", "확대·축소" };
@@ -70,7 +70,7 @@ namespace LDY.Hud {
 
         public void DrawScreen() { }
 
-        // R·G·B(·알파) 슬라이더 한 묶음. 알파는 틴트 세기라 함께 조절한다.
+        // 알파는 틴트 세기라 같이 조절
         private static Color ColorRow(string label, Color color, float maxAlpha) {
             GUILayout.Label(label);
             return new Color(TuningGui.Slider("  R", color.r, 0f, 1f), TuningGui.Slider("  G", color.g, 0f, 1f),

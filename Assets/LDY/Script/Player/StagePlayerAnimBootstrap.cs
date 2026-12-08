@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Script {
-    // 스테이지 플레이어용 조립. 루트 프리팹을 건드리지 않도록 필요한 어댑터를 런타임에 붙인다.
+    // 루트 프리팹 수정 없이 필요한 어댑터를 런타임 부착
     [DefaultExecutionOrder(-100)]
     [RequireComponent(typeof(PlayerRenderer))]
     public class StagePlayerAnimBootstrap : MonoBehaviour {

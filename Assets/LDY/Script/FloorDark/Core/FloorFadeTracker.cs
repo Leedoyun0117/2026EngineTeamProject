@@ -1,8 +1,8 @@
 using System;
 
 namespace LDY.FloorDark {
-    // 층마다 알파를 목표값으로 일정한 속도로 옮긴다. 시간은 호출하는 쪽이 unscaled 델타를 넘긴다.
-    // 속도 = |어둠 - 밝음| / fadeSeconds 라서, 완전히 오가면 fadeSeconds가 걸리고 중간에 방향이 바뀌어도 이어서 움직인다.
+    // 층별 알파를 목표값으로 등속 이동. 시간은 호출부가 unscaled 델타로 넘김
+    // 속도 = |어둠 - 밝음| / fadeSeconds라 완전 왕복은 fadeSeconds, 중간에 방향 바뀌어도 이어서 진행
     public sealed class FloorFadeTracker {
         private readonly float[] _alpha;
         private readonly float[] _target;
@@ -31,11 +31,11 @@ namespace LDY.FloorDark {
             if (InRange(floor)) _target[floor] = float.IsNaN(alpha) ? 0f : alpha;
         }
 
-        // 지금 알파를 목표에 바로 맞춘다(첫 평가, 씬 시작, 컨트롤러가 다시 켜질 때).
+        // 첫 평가·씬 시작·재활성 시 즉시 목표값으로
         public void Snap() => Array.Copy(_target, _alpha, _alpha.Length);
 
-        // swing: 알파 한 번 왕복(어둠<->밝음)의 크기. fullSwingSeconds 이하이면 즉시 맞춘다.
-        // 값이 바뀐 층이 있으면 true.
+        // swing = 어둠↔밝음 알파 차이. fullSwingSeconds 이하면 즉시
+        // 값이 바뀐 층이 있으면 true
         public bool Step(float unscaledDelta, float swing, float fullSwingSeconds) {
             var changed = false;
             var instant = !(fullSwingSeconds > 0f) || !(swing > 0f);

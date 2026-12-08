@@ -6,11 +6,11 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.PistonEditor {
-    // Piston_LDY (루트 = 천장 고정점, PistonRig)
+    // Piston_LDY 구조 (루트 = 천장 고정점, PistonRig)
     //   Mount: SpriteRenderer(Simple). 천장 면에 한 번
     //   Rod  : SpriteRenderer(Tiled) + PistonRod. 콜라이더 없음
     //   Head : 원점 = 머리 윗변. Kinematic Rigidbody2D, BoxCollider2D, SpriteRenderer(Tiled), Motor·Sensor·Crush, Object_HTY(CanResize)·ReScaleObject_HTY
-    // 이미 있으면 그 에셋을 열어 갱신한다(같은 경로 → GUID 유지).
+    // 기존 에셋은 열어서 갱신(같은 경로 → GUID 유지)
     internal static class PistonPrefabBuilder {
         private const string RootName = "Piston_LDY";
 
@@ -87,7 +87,7 @@ namespace LDY.PistonEditor {
             return true;
         }
 
-        // HTY처럼 localScale을 0.5배로 바꿔 머리 윗변이 그대로인지 재고 되돌린다.
+        // HTY처럼 localScale 0.5배로 바꿔서 윗변이 고정되는지 확인 후 원복
         private static void ReportShrinkAnchor(Transform head, SpriteRenderer renderer, StringBuilder report) {
             if (renderer.sprite == null) return;
             var scale = head.localScale;

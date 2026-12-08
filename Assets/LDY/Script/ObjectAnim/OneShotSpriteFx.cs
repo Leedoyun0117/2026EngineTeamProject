@@ -3,12 +3,12 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.ObjectAnim {
-    // 꺼진 오브젝트 자리에 남겨 두는 일회용 효과. 클립을 한 번 재생하고 스스로 사라진다.
+    // 꺼진 오브젝트 자리에 남는 일회용 효과. 1회 재생 후 자체 삭제
     public sealed class OneShotSpriteFx : MonoBehaviour {
         private readonly SpriteFramePlayer _player = new SpriteFramePlayer();
         private SpriteRenderer _renderer;
 
-        // 원본의 모양(위치·크기·정렬·색)을 읽어 복사한다. 원본 렌더러는 건드리지 않는다.
+        // 원본 모양(위치·크기·정렬·색)만 복사, 원본 렌더러는 안 건드림
         public static void Spawn(SpriteRenderer source, PlayerAnimClip clip, Scene scene) {
             if (source == null || clip == null || !scene.IsValid() || !scene.isLoaded) return;
 
@@ -48,7 +48,7 @@ namespace LDY.ObjectAnim {
             }
 
             var sprite = _player.Sprite;
-            if (_renderer.sprite != sprite) // 빈 프레임은 null이라 그대로 감춘다
+            if (_renderer.sprite != sprite) // 빈 프레임은 null이라 그대로 숨김
                 _renderer.sprite = sprite;
         }
     }

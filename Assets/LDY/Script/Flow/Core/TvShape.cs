@@ -3,26 +3,26 @@ using System;
 namespace LDY.Flow.Core {
     public enum TvDirection {
         None,
-        Closing, // 꺼지는 중(밝기 1 → 0)
-        Opening // 켜지는 중(0 → 1)
+        Closing, // 밝기 1 → 0
+        Opening // 0 → 1
     }
 
-    // 브라운관이 꺼지고 켜지는 진행도. 1이 켜진 상태, 0이 완전히 꺼진 상태. 엔진을 모른다.
-    // 한 값을 오르내리기만 하므로 켜지는 도중에 다시 꺼져도(켜지는 첫 0.25초 안에 사망 등) 지금 모양에서 이어서 꺼진다.
+    // 브라운관 꺼짐/켜짐 진행도. 1 = 켜짐, 0 = 완전 꺼짐. 엔진 의존 없음
+    // 값 하나만 오르내려서 켜지는 도중 다시 꺼져도(켜짐 첫 0.25초 안에 사망 등) 현재 모양에서 이어서 꺼짐
     public sealed class TvOpenness {
         public float Value { get; private set; } = 1f;
         public TvDirection Direction { get; private set; }
 
         public bool IsClosed => Value <= 0f;
 
-        // 꺼지기 시작한 순간부터는 아직 값이 1이어도 켜진 상태로 치지 않는다.
+        // 꺼지기 시작한 순간부턴 값이 아직 1이어도 켜진 걸로 안 침
         public bool IsOpen => Value >= 1f && Direction != TvDirection.Closing;
 
         public void Close() => Direction = IsClosed ? TvDirection.None : TvDirection.Closing;
 
         public void Open() => Direction = Value >= 1f ? TvDirection.None : TvDirection.Opening;
 
-        // 연출 없이 완전히 꺼진 상태로(다른 연출이 화면을 가리는 동안 몰래 꺼 두고 곧 Open으로 켜기 위해)
+        // 연출 없이 즉시 꺼짐 - 다른 연출이 화면을 가리는 동안 몰래 꺼 뒀다가 곧 Open으로 켜는 용도
         public void SnapClosed() {
             Value = 0f;
             Direction = TvDirection.None;
@@ -33,7 +33,7 @@ namespace LDY.Flow.Core {
             Direction = TvDirection.None;
         }
 
-        // 시간이 0 이하이면 그 방향은 한 번에 끝난다.
+        // 시간 0 이하면 그 방향은 즉시 완료
         public void Tick(float deltaSeconds, float offSeconds, float onSeconds) {
             var step = Math.Max(0f, deltaSeconds);
             if (Direction == TvDirection.Closing) {
@@ -47,7 +47,7 @@ namespace LDY.Flow.Core {
         }
     }
 
-    // 화면에서 아직 보이는 창(정수 격자 좌표, 왼쪽 아래 기준). 창 바깥은 검은 막이 덮는다.
+    // 화면에 아직 보이는 창(정수 격자, 좌하단 기준). 바깥은 검은 막
     public readonly struct TvWindow {
         public readonly bool Visible;
         public readonly int Left;
@@ -55,7 +55,7 @@ namespace LDY.Flow.Core {
         public readonly int Bottom;
         public readonly int Top;
 
-        // 줄이나 점으로 줄어든 구간: 밝은 흰색으로 칠한다(꺼지는 브라운관의 마지막 빛)
+        // 줄·점으로 줄어든 구간은 밝은 흰색(꺼지는 브라운관의 마지막 빛)
         public readonly bool Bright;
 
         public TvWindow(int left, int right, int bottom, int top, bool bright) {
@@ -71,9 +71,9 @@ namespace LDY.Flow.Core {
         public int Height => Top - Bottom;
     }
 
-    // 진행도(openness) → 보이는 창의 모양.
-    // 1 → LineSplit 구간: 가로는 그대로 두고 세로가 줄어 가로 한 줄이 된다.
-    // LineSplit → 0 구간: 그 줄이 가운데 점으로 모인다. 0이면 아무것도 안 보인다. 켜질 때는 같은 길을 거꾸로 간다.
+    // openness → 보이는 창 모양
+    // 1 → LineSplit: 가로 유지, 세로가 줄어 가로 한 줄로
+    // LineSplit → 0: 그 줄이 중앙 점으로 모임. 0이면 안 보임. 켜질 땐 역순
     public static class TvShape {
         public const float LineSplit = 0.3f;
         public const int LineUnits = 1;
@@ -109,7 +109,7 @@ namespace LDY.Flow.Core {
         }
     }
 
-    // 640x360 기준 화면을 정수 배율로만 늘린다(일시정지 메뉴의 PauseScale과 같은 규칙. Flow는 Pause를 참조하지 않아 따로 둔다).
+    // 640x360 기준 정수 배율만 허용(PauseScale과 같은 규칙인데 Flow가 Pause를 참조 안 해서 따로 둠)
     public static class IntegerScale {
         public const float BaseWidth = 640f;
         public const float BaseHeight = 360f;

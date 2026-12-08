@@ -3,7 +3,7 @@ using LDY.FlowEditor;
 using UnityEditor;
 
 namespace LDY.StageImportEditor {
-    // 연결 자체는 템플릿 생성 경로(StageSceneBuilder)가 한다. 여기서는 연결 상태만 읽어 알려 준다.
+    // 실제 연결은 StageSceneBuilder 쪽. 여기선 상태만 읽어서 알림
     internal static class CatalogStep {
         public static string Describe(string stageId, string scenePath) {
             var catalog = AssetDatabase.LoadAssetAtPath<StageCatalog>(FlowPaths.Catalog);

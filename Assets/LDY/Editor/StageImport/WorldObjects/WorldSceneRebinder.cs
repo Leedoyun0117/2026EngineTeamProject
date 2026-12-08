@@ -8,10 +8,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.StageImportEditor {
-    // 열린 Imported 씬 하나에서 고른 종류만 월드 Variant로 바꾼다.
-    //   (1) 팀원 원본 인스턴스 → 같은 인스턴스의 프리팹만 교체(위치·이름·링크 오버라이드 유지)
-    //   (2) 분홍 임시 블록 "Temp_이름"(프리팹 아님) → 같은 칸에 Variant를 놓고 임시 블록·이름표를 지운다
-    // 개수(InstanceRebindCheck)와 자리를 검증하고, 실패하면 error를 채운다(호출한 쪽이 저장하지 않음).
+    // 열린 Imported 씬 하나에서 고른 종류만 월드 Variant로 교체
+    //   (1) 팀원 원본 인스턴스 → 프리팹만 교체(위치·이름·링크 오버라이드 유지)
+    //   (2) 분홍 임시 블록 "Temp_이름"(프리팹 아님) → 같은 칸에 Variant 배치 후 임시 블록·이름표 삭제
+    // 개수(InstanceRebindCheck)·위치 검증 실패 시 error 채움(호출부가 저장 안 함)
     internal static class WorldSceneRebinder {
         private const float Tolerance = 0.001f;
 
@@ -82,7 +82,7 @@ namespace LDY.StageImportEditor {
             return head + " ✓" + string.Concat(notes.Select(n => "\n        " + n));
         }
 
-        // 그림 범위(월드 단위 크기·중심). 교체 전후를 비교해 크기가 바뀐 인스턴스를 알린다(실패는 아님).
+        // 교체 전후 비교로 크기 바뀐 인스턴스 알림용(실패 처리는 아님)
         private static Bounds? Footprint(GameObject go) {
             var renderers = go.GetComponentsInChildren<Renderer>().Where(r => r.enabled && r.bounds.size != Vector3.zero).ToList();
             if (renderers.Count == 0) return null;
@@ -104,7 +104,7 @@ namespace LDY.StageImportEditor {
 
         private static bool OnGrid(float v) => Mathf.Abs(v - Mathf.Round(v)) <= 0.01f;
 
-        // 인스턴스가 들어 있는 custom 묶음 이름("Custom/문/문_group/StandardDoor" → "문"). 같은 바탕의 문·버튼 문을 가른다.
+        // 예: "Custom/문/문_group/StandardDoor" → "문". 바탕이 같은 문·버튼 문 구분용
         private static string CustomNameOf(GameObject go) {
             var names = new List<string>();
             for (var t = go.transform.parent; t != null; t = t.parent) names.Add(t.name);
@@ -163,7 +163,7 @@ namespace LDY.StageImportEditor {
             return head + $" ✓ (이름표 {labels}개 지움)";
         }
 
-        // PlaceholderBlock: 루트 = 영역 중심, 자식 Block의 스케일 = 영역 크기.
+        // 루트 = 영역 중심, 자식 Block 스케일 = 영역 크기
         private static Rect AreaOf(GameObject temp) {
             var body = temp.transform.Find("Block");
             var size = body != null ? (Vector2)body.lossyScale : Vector2.one;
@@ -184,7 +184,7 @@ namespace LDY.StageImportEditor {
             return ok;
         }
 
-        // 분홍 블록 묶음마다 붙은 이름표(EditorOnly, StageLabel). 그 이름의 임시 블록이 씬에 하나도 남지 않았을 때만 지운다.
+        // 묶음별 이름표(EditorOnly, StageLabel). 해당 이름 임시 블록이 씬에 하나도 안 남았을 때만 삭제
         private static int RemoveLabels(Scene scene, string customName) {
             var labels = ImportedScenes.AllObjects(scene)
                 .Where(go => !PrefabUtility.IsPartOfAnyPrefab(go) && go.TryGetComponent<StageLabel>(out var l) && l.Text == customName)

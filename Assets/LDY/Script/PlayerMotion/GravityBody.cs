@@ -2,7 +2,7 @@ using LDY.PlayerMotion.Core;
 using UnityEngine;
 
 namespace LDY.PlayerMotion {
-    // 원하는 중력 가속도를 Rigidbody2D.gravityScale로 바꿔 적용하고 낙하 속도를 제한한다.
+    // 목표 중력 가속도를 gravityScale로 환산 적용 + 낙하 속도 제한
     public sealed class GravityBody {
         private readonly Rigidbody2D _body;
 

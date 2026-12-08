@@ -4,9 +4,9 @@ using LDY.PlayerLocate;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 점프 소리. 팀원 점프 코드(JJBPlayerJump)에는 알림 이벤트가 없고 고치지도 않으므로, IPlayerMotionSource를 읽어
-    // 접지 → 공중 + 위 속도로 이륙을 감지해 SfxKey.Jump를 낸다. StagePlayerAnimBootstrap이 런타임으로 붙인다(프리팹 수정 없음).
-    // 복사 플레이어가 함께 뛰어도 겹치지 않게 본체만 낸다.
+    // 팀원 점프 코드(JJBPlayerJump)엔 알림 이벤트가 없고 수정도 안 해서 IPlayerMotionSource를 읽어
+    // 접지 → 공중 + 위 속도로 이륙 감지 후 SfxKey.Jump. StagePlayerAnimBootstrap이 런타임 부착(프리팹 수정 없음)
+    // 복사 플레이어가 같이 뛰어도 소리 겹침 방지로 본체만
     [DisallowMultipleComponent]
     public sealed class PlayerJumpSfx : MonoBehaviour {
         private const float PrimaryRefreshSeconds = 0.5f;

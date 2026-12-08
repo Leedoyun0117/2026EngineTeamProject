@@ -1,10 +1,10 @@
 using UnityEngine;
 
 namespace LDY.Script {
-    // 컴포넌트의 켜짐/꺼짐(m_Enabled)을 옮긴다. SerializedValueCopier는 NextVisible만 돌아 이 값을 옮기지 못한다.
-    // 그래서 AddComponent로 새로 붙은 컴포넌트는 원본이 꺼져 있어도 켜진 채로 남았다(Player Light, FixedJoint2D).
+    // m_Enabled 복사 전용. SerializedValueCopier는 NextVisible만 돌아서 이 값을 못 옮김
+    // 그 탓에 AddComponent로 붙은 컴포넌트가 원본이 꺼져 있어도 켜진 채 남던 문제 있었음(Player Light, FixedJoint2D)
     internal static class EnabledStateCopier {
-        // 바꿨으면 true. 켜짐/꺼짐이 없는 컴포넌트(Transform, Rigidbody2D 등)는 건너뛴다.
+        // 켜짐/꺼짐 없는 컴포넌트(Transform, Rigidbody2D 등)는 스킵. 변경 시 true
         public static bool Copy(Component source, Component target, string label, MergeLog log, bool apply = true) {
             if (!TryGet(source, out var wanted) || !TryGet(target, out var current) || wanted == current)
                 return false;

@@ -13,7 +13,7 @@ namespace LDY.Flow.Core {
         public bool HasSpawnComponent { get; }
     }
 
-    // 런타임에는 프리팹 출처를 알 수 없어서 인스턴스 이름(복제 접미사 제외)으로 골·시작 지점을 가린다.
+    // 런타임엔 프리팹 출처를 몰라서 인스턴스 이름(복제 접미사 제외)으로 골·시작점 판별
     public static class StageObjectNames {
         public const string GoalPrefab = "Stage1_GoalMusicFile";
         public const int NoSpawn = -1;
@@ -37,7 +37,7 @@ namespace LDY.Flow.Core {
             return NoSpawn;
         }
 
-        // 순위가 가장 높은 후보, 같으면 계층 순서상 앞의 것. 없으면 -1.
+        // 최고 순위, 동률이면 계층 순서상 앞. 없으면 -1
         public static int BestSpawn(IReadOnlyList<SpawnCandidate> candidates) {
             var best = -1;
             var bestRank = int.MaxValue;
