@@ -1,0 +1,80 @@
+{
+    "scenes": [
+        {
+            "path": "Assets/Scenes/LDY_TitleScene.unity",
+            "buildIndex": 0
+        },
+        {
+            "path": "Assets/LDY/Scenes/StageSelect.unity",
+            "buildIndex": 1
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage1-1.unity",
+            "buildIndex": 2
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage1-2.unity",
+            "buildIndex": 3
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage1-3.unity",
+            "buildIndex": 4
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage1-4.unity",
+            "buildIndex": 5
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage1-5_1-5.unity",
+            "buildIndex": 6
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage2-1_2-1.unity",
+            "buildIndex": 7
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage2-2_2-2.unity",
+            "buildIndex": 8
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage2-3_2-3.unity",
+            "buildIndex": 9
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage2-4_2-4.unity",
+            "buildIndex": 10
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage2-5_2-5.unity",
+            "buildIndex": 11
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage3-1_3-1.unity",
+            "buildIndex": 12
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage3-2_3-2.unity",
+            "buildIndex": 13
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage3-3_3-3.unity",
+            "buildIndex": 14
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage3-4_3-4.unity",
+            "buildIndex": 15
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage3-5_3-5.unity",
+            "buildIndex": 16
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage3-6_3-6.unity",
+            "buildIndex": 17
+        },
+        {
+            "path": "Assets/LDY/Scenes/Imported/Stage1-5_1-5.unity",
+            "buildIndex": 18
+        }
+    ]
+}
