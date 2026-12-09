@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LDY.PlayerLocate {
-    // "Player" 태그 오브젝트 중 본체 하나를 찾는다. 태그로 플레이어를 찾는 LDY 런타임 코드는 모두 여기를 거친다.
-    // 판별 규칙은 PrimaryPlayerRule에 있다. 비활성 오브젝트는 FindGameObjectsWithTag가 돌려주지 않는다.
+    // 태그로 플레이어 찾는 LDY 런타임 코드는 전부 여기 경유
+    // 판별 규칙은 PrimaryPlayerRule. 비활성 오브젝트는 FindGameObjectsWithTag에 안 잡힘
     public static class PrimaryPlayerLocator {
         public const string Tag = "Player";
 

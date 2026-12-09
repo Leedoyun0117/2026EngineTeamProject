@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 대상 스프라이트마다 SpriteOutline을 하나씩 붙여 두고, 이번 프레임에 쓰지 않은 것은 숨긴다.
+    // 대상 스프라이트마다 SpriteOutline 1개, 이번 프레임에 안 쓴 건 숨김
     public sealed class CueOutlineSet {
         private readonly Dictionary<SpriteRenderer, SpriteOutline> _outlines = new Dictionary<SpriteRenderer, SpriteOutline>();
         private readonly HashSet<SpriteRenderer> _used = new HashSet<SpriteRenderer>();

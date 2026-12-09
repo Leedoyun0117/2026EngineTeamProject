@@ -148,7 +148,7 @@ namespace LDY.Tests {
 
         [Test]
         public void RealFileNames_AllHaveDistinctNormalForms() {
-            // stages.json에 실제로 쓰인 이름 중 정규화가 겹치는 것은 의도한 것(같은 이름)뿐이어야 한다.
+            // stages.json 실제 이름 중 정규화가 겹치는 건 의도한 것(같은 이름)뿐이어야 함
             var names = new[] { "360도 회전 블록", "360도 회전하는 블록", "길게 누르기 버튼", "길게 누르는 버튼" };
             Assert.AreEqual(names.Length, new HashSet<string>(names.Select(CustomNames.Normalize)).Count);
         }

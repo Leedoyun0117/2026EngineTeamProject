@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 대응표에 프리팹이 없는 custom 블록 자리. 반투명 분홍 단색 사각형, 충돌은 툴의 col 값을 따른다. 이름표는 BlockLabel이 묶음마다 따로 붙인다.
+    // 대응 프리팹 없는 custom 블록 자리. 반투명 분홍 사각형, 충돌은 툴 col 값 따름. 이름표는 BlockLabel이 묶음별로
     internal static class PlaceholderBlock {
         public const string NamePrefix = "Temp_";
         private static readonly Color Pink = new Color(1f, 0.4f, 0.75f, 0.5f);
@@ -25,7 +25,7 @@ namespace LDY.StageImportEditor {
             return root;
         }
 
-        // solid: 막힘 / oneway: 위에서만 밟힘 / hazard: 닿으면 죽음 / none·그 밖: 충돌 없음
+        // solid: 막힘 / oneway: 위에서만 / hazard: 즉사 / none·기타: 충돌 없음
         private static void AddCollision(GameObject body, string col) {
             switch (col) {
                 case "solid":
@@ -51,7 +51,7 @@ namespace LDY.StageImportEditor {
         }
     }
 
-    // 이름표. EditorOnly 태그(빌드 제외) + Scene 뷰 기즈모(StageLabel)로만 그린다. Game 뷰에 렌더되는 글자 컴포넌트는 쓰지 않는다.
+    // EditorOnly(빌드 제외) + Scene 뷰 기즈모(StageLabel)로만 그림. Game 뷰에 렌더되는 글자 컴포넌트는 금지
     internal static class BlockLabel {
         private const string EditorOnlyTag = "EditorOnly";
 

@@ -10,8 +10,8 @@ using UnityEngine.Tilemaps;
 
 namespace LDY.TilesEditor {
     /// <summary>
-    /// 룰타일 규칙 ↔ 스프라이트 시트 위치 매핑을 JSON으로 덤프한다 (읽기 전용 조사 도구).
-    /// 쓰기는 프로젝트 루트의 _incoming/tiles/ 에만 한다. 에셋·씬·.meta는 수정하지 않는다.
+    /// 룰타일 규칙 ↔ 시트 위치 매핑 JSON 덤프(읽기 전용 조사 도구)
+    /// 출력은 프로젝트 루트 _incoming/tiles/ 에만. 에셋·씬·.meta 수정 없음
     /// </summary>
     public static class RuleTileMappingDump {
         const string MenuPath = "LDY/Tiles/Dump Rule Tile Mapping";
@@ -104,7 +104,7 @@ namespace LDY.TilesEditor {
             int n = pos != null ? pos.arraySize : 0;
             for (int i = 0; i < n; i++) {
                 var v = pos.GetArrayElementAtIndex(i).vector3IntValue;
-                int val = (vals != null && i < vals.arraySize) ? vals.GetArrayElementAtIndex(i).intValue : 0; // 값 없으면 상관없음
+                int val = (vals != null && i < vals.arraySize) ? vals.GetArrayElementAtIndex(i).intValue : 0; // 값 없으면 상관없음 취급
                 cells[new Vector2Int(v.x, v.y)] = val;
                 info.neighbors.Add(new NeighborInfo { x = v.x, y = v.y, value = val, valueName = val == 1 ? "This" : val == 2 ? "NotThis" : "DontCare" });
             }

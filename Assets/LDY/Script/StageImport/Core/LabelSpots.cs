@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace LDY.StageImport.Core {
-    // 이름표 자리. 칸 (x, y)는 월드 [x, x+1] x [y, y+1]을 차지한다.
+    // 칸 (x, y) = 월드 [x, x+1] x [y, y+1]
     public readonly struct LabelSpot {
         public LabelSpot(float x, float y) {
             X = x;
@@ -14,7 +14,7 @@ namespace LDY.StageImport.Core {
     }
 
     public static class LabelSpots {
-        // 4방향 묶음마다 하나. 묶음 경계 사각형의 가로 가운데, 맨 윗변.
+        // 묶음 경계 사각형 가로 가운데, 맨 윗변
         public static List<LabelSpot> PerGroup(IEnumerable<GridPoint> cells) {
             var set = new HashSet<GridPoint>(cells);
             var spots = new List<LabelSpot>();

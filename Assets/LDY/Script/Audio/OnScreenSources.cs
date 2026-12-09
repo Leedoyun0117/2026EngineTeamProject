@@ -5,8 +5,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Audio {
-    // 화면 안에 있을 때만 소리를 내야 하는 키(예: 대포)의 발사 지점을 찾아 둔다. 팀원 Cannon 코드는 고치지 않고
-    // 타입 이름(Cannon, CannonFor)으로 씬에서 찾는다. 찾은 것이 없으면 평소처럼 재생한다.
+    // 화면 안 조건이 붙은 키(대포 등)의 발사 지점 탐색. 팀원 Cannon 코드는 수정 없이
+    // 타입 이름(Cannon, CannonFor)으로 씬에서 찾음. 못 찾으면 평소대로 재생
     internal static class OnScreenSources {
         private static readonly List<Transform> Cannons = new List<Transform>();
         private static int _scannedScene = -1;
@@ -41,7 +41,7 @@ namespace LDY.Audio {
                     return true;
             }
 
-            // 대포를 하나도 못 찾았으면(다른 종류의 호출) 막지 않는다.
+            // 대포를 하나도 못 찾았으면(다른 종류의 호출) 차단 안 함
             if (seen > 0)
                 LogMuted(key, seen);
             return seen == 0;

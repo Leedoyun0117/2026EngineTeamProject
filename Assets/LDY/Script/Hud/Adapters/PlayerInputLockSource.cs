@@ -3,8 +3,8 @@ using LDY.Script;
 using UnityEngine;
 
 namespace LDY.Hud.Adapters {
-    // PlayerInputLock(컷씬·사망 잠금 토큰)과 PlayerDeath.IsDying. 둘 다 실행 중에 붙을 수 있어 없으면 매번 다시 찾는다.
-    // SuspendRequestHub(줄 매달림·Alt)는 조작이 가능한 정지라 넣지 않는다. 허브를 꺼내면 JJBControlGate가 붙는 부작용도 있다.
+    // PlayerInputLock(컷씬·사망 잠금 토큰) + PlayerDeath.IsDying. 둘 다 런타임에 붙을 수 있어 없으면 매번 재탐색
+    // SuspendRequestHub(줄 매달림·Alt)는 조작 가능한 정지라 제외. 허브를 꺼내면 JJBControlGate가 붙는 부작용도 있음
     internal sealed class PlayerInputLockSource : IInputLockSource, IHudRefreshable {
         private readonly GameObject _player;
         private PlayerInputLock _lock;

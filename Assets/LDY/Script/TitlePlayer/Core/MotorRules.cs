@@ -16,7 +16,7 @@ namespace LDY.TitlePlayer.Core {
         public float GravityDelay { get; }
     }
 
-    // 점프 유지 중인지, 이번 점프에서 얼마나 눌렀는지, 공중에 얼마나 있었는지.
+    // 점프 유지 여부, 이번 점프 누른 시간, 공중 체류 시간
     public readonly struct MotorState {
         public MotorState(bool rising, float holdTime, float airTime) {
             Rising = rising;
@@ -54,7 +54,7 @@ namespace LDY.TitlePlayer.Core {
         }
     }
 
-    // null이면 그 축 속도를 건드리지 않는다.
+    // null이면 그 축 속도 유지
     public readonly struct MotorResult {
         public MotorResult(float? velocityX, float? velocityY, float forceY, MotorState state) {
             VelocityX = velocityX;
@@ -69,9 +69,9 @@ namespace LDY.TitlePlayer.Core {
         public MotorState State { get; }
     }
 
-    // 타이틀 전용 규칙(코요테 타임 없음, 스테이지의 PlayerMotion과 다름):
-    // 접지 상태에서만 점프, 누르는 동안 maxJumpHoldTime까지 상승, 떼면 상승 속도를 0으로,
-    // 공중에 gravityDelay보다 오래 있으면 extraGravity를 아래로 더한다. 잠금·정지 중에는 아무것도 하지 않는다.
+    // 타이틀 전용 규칙(코요테 타임 없음, 스테이지 PlayerMotion과 다름):
+    // 접지 상태에서만 점프, 누르는 동안 maxJumpHoldTime까지 상승, 떼면 상승 속도 0,
+    // 공중 gravityDelay 초과 시 extraGravity 추가. 잠금·정지 중엔 아무것도 안 함
     public static class MotorRules {
         public static float? TargetVelocityX(float moveX, float moveSpeed, bool locked, bool suspended) {
             if (locked || suspended) return null;

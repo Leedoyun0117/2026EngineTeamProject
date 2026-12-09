@@ -10,13 +10,13 @@ namespace LDY.StageImportEditor {
         public const string Settings = Data + "/StageImportSettings.asset";
         public const string CustomMap = Data + "/CustomBlockMap.asset";
 
-        // 설정 경로에 파일이 없을 때 차례로 찾아보는 곳. 실제 내보내기 파일은 Data에 있다(설정 경로는 새 JSON stages_1204.json).
+        // 설정 경로에 파일 없을 때 순서대로 찾는 곳. 실제 내보내기 파일은 Data에 있음(설정 경로는 새 JSON stages_1204.json)
         public static readonly string[] JsonCandidates = { DefaultJson, "Assets/LDY/Data/stages1.json" };
         public const string LegacyTileMap = "Assets/LDY/Data/Stage/StageTileMap.asset";
         public const string TempPrefabs = "Assets/LDY/Prefabs/StageImport";
         public const string TempSprite = "Assets/LDY/Sprites/Square.png";
 
-        // 흡수 픽업 그림 ui_{능력}.aseprite/.png를 차례로 찾는 폴더(읽기만 한다).
+        // 흡수 픽업 그림 ui_{능력}.aseprite/.png 검색 폴더(읽기 전용)
         public static readonly string[] PickupArtFolders = {
             "Assets/LDY/Sprites/stage1_music_objects/stage1_music_objects",
             "Assets/Main/04.Sprites"
@@ -36,7 +36,7 @@ namespace LDY.StageImportEditor {
             return settings;
         }
 
-        // StageImportSettings의 jsonPath(임포터가 읽는 파일). 없으면 후보 중 있는 것.
+        // StageImportSettings.jsonPath. 없으면 후보 중 존재하는 것
         public static string ConfiguredJson() {
             var settings = AssetDatabase.LoadAssetAtPath<StageImportSettings>(Settings);
             if (settings != null && System.IO.File.Exists(settings.jsonPath)) return settings.jsonPath;

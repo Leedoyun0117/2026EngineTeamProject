@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.StageImportEditor {
-    // "연결 필요" 항목의 인스턴스마다 LinkGuard를 돌리고 항목별 개수·필드를 로그에 남긴다.
+    // "연결 필요" 항목 인스턴스마다 LinkGuard 실행, 항목별 개수·필드 로그
     internal static class LinkSweep {
         public static int Run(Scene scene, CustomBlockMap map, IEnumerable<(string entryName, GameObject instance)> instances,
             FlowLog log) {

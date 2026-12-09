@@ -5,7 +5,7 @@ using UnityEngine.Serialization;
 
 namespace LDY.Script {
     // unscaled 시간이라 Alt(timeScale 0) 중에도 진행됨
-    // 끝 크기와 가림막 계산은 ZoomFraming(순수 함수)이 맡고, 여기서는 카메라와 가림막에 적용만 한다
+    // 끝 크기·가림막 계산은 ZoomFraming(순수 함수), 여기선 카메라·가림막 적용만
     public class MonitorZoomRig : MonoBehaviour, ICameraRewind {
         [SerializeField] private Camera viewCamera;
         [SerializeField] private Transform screenQuad;

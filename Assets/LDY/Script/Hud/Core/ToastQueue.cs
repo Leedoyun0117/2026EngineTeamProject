@@ -19,7 +19,7 @@ namespace LDY.Hud.Core {
         }
     }
 
-    // 표시 1개 + 대기열. 같은 문구는 새로 쌓지 않고 남은 시간만 갱신, 대기가 꽉 차면 가장 오래된 대기를 버린다.
+    // 표시 1개 + 대기열. 같은 문구는 남은 시간만 갱신, 대기가 꽉 차면 가장 오래된 대기 폐기
     public sealed class ToastQueue {
         private readonly int _maxWaiting;
         private readonly List<Toast> _waiting = new List<Toast>();

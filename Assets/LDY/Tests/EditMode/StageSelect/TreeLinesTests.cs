@@ -103,7 +103,7 @@ namespace LDY.Tests.StageSelect {
 
         [Test]
         public void PhaseIsSharedAtJunctions() {
-            // 세로선 위 한 점과 그 점에서 시작하는 가로선이 같은 켜짐 값을 갖고, 양쪽 이웃은 반대 값이다.
+            // 세로선 위 한 점과 거기서 시작하는 가로선은 켜짐 값이 같고, 양쪽 이웃은 반대 값
             var drawing = TreeLines.Build(Explorer, Metrics);
             foreach (var h in drawing.Segments.Where(s => s.Axis == LineAxis.Horizontal)) {
                 var v = drawing.Segments.Single(s => s.Axis == LineAxis.Vertical && s.X == h.X);

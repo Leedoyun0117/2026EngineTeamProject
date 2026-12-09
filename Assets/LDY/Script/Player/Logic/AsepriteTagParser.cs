@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 
 namespace LDY.Script {
-    // .aseprite 바이너리에서 프레임 수, 프레임 시간, 태그 범위만 읽는다.
+    // .aseprite 바이너리에서 프레임 수·시간·태그 범위만 읽음
     public static class AsepriteTagParser {
         private const int HeaderSize = 128;
         private const int FrameHeaderSize = 16;

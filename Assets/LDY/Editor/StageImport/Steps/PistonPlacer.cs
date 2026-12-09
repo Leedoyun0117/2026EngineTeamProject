@@ -5,8 +5,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 피스톤 프리팹(PistonRig)은 칸 덩어리 하나에 하나: 덩어리 크기가 머리, 기둥은 덩어리 위 ground 칸까지.
-    // 맵에 기둥 칸(custom "피스톤 기둥")이 머리 위에 있으면 그 열마다 기둥을 세우고, 없으면 가운데 하나.
+    // 칸 덩어리 1개당 PistonRig 1개: 덩어리 크기 = 머리, 기둥은 덩어리 위 ground 칸까지
+    // 머리 위에 기둥 칸(custom "피스톤 기둥")이 있으면 그 열마다 기둥, 없으면 중앙에 1개
     internal static class PistonPlacer {
         private const string RodName = "Rod";
         private const string MountName = "Mount";
@@ -30,7 +30,7 @@ namespace LDY.StageImportEditor {
                 context.Log.Warn($"piston 덩어리 {layout.Head}가 사각형이 아니라 덮는 사각형 크기로 놓음");
         }
 
-        // 첫 기둥은 프리팹의 Rod·Mount를 옮기고, 나머지는 복제한다(인스턴스에 더한 오브젝트, 원본 프리팹은 그대로).
+        // 첫 기둥은 프리팹 Rod·Mount 이동, 나머지는 복제(인스턴스에만 추가, 원본 프리팹 유지)
         private static void PlaceRods(GameObject go, PistonLayout layout, SceneContext context) {
             var rod = go.transform.Find(RodName);
             var mount = go.transform.Find(MountName);
@@ -68,7 +68,7 @@ namespace LDY.StageImportEditor {
             return set;
         }
 
-        // 기둥 칸: custom 이름이 피스톤 기둥 항목(별칭 포함)인 칸.
+        // custom 이름이 피스톤 기둥(별칭 포함)인 칸
         private static HashSet<GridPoint> PillarCells(ImportPlan plan) {
             var set = new HashSet<GridPoint>();
             foreach (var item in plan.Prefabs)

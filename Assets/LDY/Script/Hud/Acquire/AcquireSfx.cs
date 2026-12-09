@@ -10,13 +10,13 @@ namespace LDY.Hud {
         Duplicate
     }
 
-    // 획득 연출 효과음 호출 지점. 클립은 AbilityCueSettings에서 연결하고, 비어 있으면 아무것도 하지 않는다.
+    // 클립은 AbilityCueSettings에서 연결, 비어 있으면 무시
     [RequireComponent(typeof(AudioSource))]
     public sealed class AcquireSfx : MonoBehaviour {
         private AudioSource _source;
 
         public void Play(AcquireSound sound) {
-            // 흡수 순간(히트스톱 시작)에만 능력 흡수·교체 소리. 나머지 단계는 AbilityCueSettings 클립이 있을 때만 난다.
+            // 흡수 순간(히트스톱 시작)만 흡수·교체 소리. 나머지 단계는 AbilityCueSettings 클립이 있을 때만
             if (sound == AcquireSound.Absorb)
                 SfxPlayer.Play(SfxKey.AbilityAbsorb);
 

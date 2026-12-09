@@ -2,9 +2,9 @@ using LDY.StageFix.Core;
 using UnityEngine;
 
 namespace LDY.StageFix {
-    // 포탄이 반드시 사라지게 한다. 유리·바닥·벽 같은 고체에 닿으면 사라지고, 화면 안에 들어왔다가 밖으로 나가도 사라진다.
-    // (대포가 화면 위쪽 밖에 있어서 포탄이 화면 밖에서 태어나므로, 한 번 화면 안에 들어온 뒤의 이탈만 센다. 너무 오래 산 포탄도 정리.)
-    // 포탄 프리팹(Bullet_CD)에 붙인다. 포탄 본체(HES Bullet)는 고치지 않는다.
+    // 포탄 확실히 제거용. 고체(유리·바닥·벽)에 닿거나 화면 안에 들어왔다 나가면 삭제
+    // 대포가 화면 위 밖에 있어 포탄이 화면 밖에서 생성됨 → 한 번 들어온 뒤 이탈만 셈. 너무 오래 산 포탄도 정리
+    // 포탄 프리팹(Bullet_CD)에 부착. HES Bullet 본체는 수정 안 함
     public sealed class BulletSweeper : MonoBehaviour {
         private const float GlassProbeRadius = 0.16f;
 
@@ -34,8 +34,8 @@ namespace LDY.StageFix {
                 Despawn(_everVisible && !visible ? "left-screen" : "max-age");
         }
 
-        // 포탄 본체(HES Bullet)는 바닥 감지(OverlapCircle, 반지름 0.13)가 먼저 걸리면 유리를 깨기 전에 자신만 지울 수 있다.
-        // 그 틈에 유리가 안 깨지고 포탄만 사라지는 일이 없게, 가까운 유리는 여기서도 확실히 깬다.
+        // HES Bullet은 바닥 감지(OverlapCircle, 반지름 0.13)가 먼저 걸리면 유리를 깨기 전에 자기만 삭제될 수 있음
+        // 유리는 안 깨지고 포탄만 사라지는 경우 방지로 가까운 유리는 여기서도 깸
         private void FixedUpdate() {
             var hits = Physics2D.OverlapCircleAll(transform.position, GlassProbeRadius);
             foreach (var hit in hits)

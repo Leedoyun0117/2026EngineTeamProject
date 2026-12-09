@@ -4,8 +4,8 @@ using LDY.Script;
 using UnityEngine;
 
 namespace LDY.ObjectAnim {
-    // 오브젝트 그림(.aseprite)의 프레임과 태그 구간을 런타임에서 읽을 수 있게 구워 둔 표.
-    // 에디터 메뉴 "LDY/ObjectAnim/Build Library"가 만든다. 에셋이 없으면 연결은 통째로 꺼진다.
+    // 오브젝트 그림(.aseprite) 프레임·태그 구간을 런타임용으로 구워 둔 표
+    // 메뉴 "LDY/ObjectAnim/Build Library"로 생성. 에셋 없으면 연결 전체 꺼짐
     public sealed class ObjectClipLibrary : ScriptableObject {
         public const string ResourcePath = "LDY/ObjectAnim/ObjectAnimLibrary";
 
@@ -29,7 +29,7 @@ namespace LDY.ObjectAnim {
         [NonSerialized] private Dictionary<Sprite, ArtData> _bySprite;
         [NonSerialized] private Dictionary<string, PlayerAnimClip> _cache;
 
-        // 렌더러의 현재 스프라이트가 이 표의 어느 그림 파일에 속하는지(프레임 번호는 상관없다).
+        // 프레임 번호와 무관하게 어느 그림 파일 소속인지만 확인
         public bool TryFind(Sprite sprite, out ArtData art) {
             art = null;
             if (sprite == null) return false;
@@ -44,7 +44,7 @@ namespace LDY.ObjectAnim {
             return _bySprite.TryGetValue(sprite, out art);
         }
 
-        // 태그 구간을 SpriteFramePlayer가 읽는 클립으로 만든다. 같은 요청은 한 번만 만든다.
+        // 같은 요청은 캐시해서 한 번만 생성
         public bool TryGetClip(ArtData art, ClipSpec spec, out PlayerAnimClip clip) {
             clip = null;
             if (art == null || spec.IsEmpty) return false;

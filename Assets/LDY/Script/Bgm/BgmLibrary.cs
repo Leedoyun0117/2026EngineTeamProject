@@ -10,7 +10,7 @@ namespace LDY.Bgm {
         public AudioClip clip;
     }
 
-    // 스테이지가 아닌 화면의 종류. 판별은 FlowSettings의 타이틀/선택 화면 씬 경로가 먼저다.
+    // 스테이지 외 화면 종류. 판별은 FlowSettings의 타이틀/선택 화면 씬 경로 우선
     public enum BgmScreen {
         None = 0,
         Title = 1,
@@ -27,8 +27,8 @@ namespace LDY.Bgm {
         public List<string> extraSceneNames = new List<string>();
     }
 
-    // 월드 번호 → 배경음, 화면 종류(타이틀·메뉴) → 배경음. LDY/Audio/Setup BGM (Apply) 메뉴가 만든다.
-    // Resources/LDY/Audio/BgmLibrary 에 있어야 BgmPlayer가 찾는다.
+    // 월드/화면(타이틀·메뉴) → 배경음. Setup BGM (Apply) 메뉴로 생성
+    // Resources/LDY/Audio/BgmLibrary 위치여야 BgmPlayer가 찾음
     [CreateAssetMenu(menuName = "LDY/Audio/Bgm Library", fileName = "BgmLibrary")]
     public sealed class BgmLibrary : ScriptableObject {
         public const string ResourcePath = "LDY/Audio/BgmLibrary";
@@ -41,7 +41,7 @@ namespace LDY.Bgm {
         [Tooltip("타이틀·메뉴(스테이지 선택) 화면 곡")]
         public List<BgmScreenTrack> screens = new List<BgmScreenTrack>();
 
-        // 월드에 배정된 곡. 없으면 null(무음).
+        // 없으면 null(무음)
         public AudioClip ClipFor(int world) {
             if (world <= 0) return null;
             foreach (var track in tracks)
@@ -50,7 +50,7 @@ namespace LDY.Bgm {
             return null;
         }
 
-        // 화면에 배정된 항목. 없으면 null(무음).
+        // 없으면 null(무음)
         public BgmScreenTrack TrackFor(BgmScreen screen) {
             if (screen == BgmScreen.None || screens == null) return null;
             foreach (var track in screens)
@@ -59,7 +59,7 @@ namespace LDY.Bgm {
             return null;
         }
 
-        // 씬 이름이 어느 화면의 추가 이름 목록에 있는가. 없으면 None.
+        // 화면별 추가 이름 목록에서 검색. 없으면 None
         public BgmScreen ScreenByExtraName(string sceneName) {
             if (string.IsNullOrEmpty(sceneName) || screens == null) return BgmScreen.None;
             foreach (var track in screens) {

@@ -10,9 +10,9 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
 namespace LDY.PistonEditor {
-    // 2-2 전용: 씬의 모든 Piston_LDY를 표로 보고하고(Log), 머리가 받침에 닿은 채 놓여 움직일 거리가 0에 가까운(또는 마운트가 천장에서 떨어져 떠 있는)
-    // 피스톤을 "마운트 면에서 위로 접힌 위치에서 시작해 내려찍는" 배치로 고친다(Dry Run/Apply).
-    // 씬 인스턴스 값만 바꾼다(Piston_LDY 프리팹은 그대로). Apply는 씬을 저장하지 않는다. Down 방향만 고친다(Up은 표에만 나온다).
+    // 2-2 전용: 씬의 Piston_LDY 전체를 표로 보고. 머리가 받침에 붙어서 이동 거리가 0에 가깝거나 마운트가 천장에서 뜬
+    // 피스톤을 "마운트 면 쪽으로 접힌 상태에서 시작해 내려찍는" 배치로 수정
+    // 씬 인스턴스 값만 수정(프리팹 유지), 저장 안 함. Down만 고치고 Up은 표에만 표시
     internal static class PistonStartFixMenu {
         private const string Root = "LDY/Objects/";
         private const string SceneNamePrefix = "Stage2-2_";
@@ -20,7 +20,7 @@ namespace LDY.PistonEditor {
         private const string GateSettingsPath = "Assets/LDY/Data/Piston/PistonSettings_2-2_Gate.asset";
         private const string DefaultSettingsPath = "Assets/LDY/Data/Piston/PistonSettings_Default.asset";
         private const float SensorWidthRatio = 0.9f;
-        private const float DesignHeadHeight = 3f;   // 맵 툴 칸 기준 기본 머리 높이(3x3)
+        private const float DesignHeadHeight = 3f; // 맵 툴 칸 기준 기본 머리 높이(3x3)
 
         [MenuItem(Root + "Log 2-2 Piston Table", priority = 98)]
         public static void LogTable() => Run(plan: false, apply: false);
@@ -43,7 +43,7 @@ namespace LDY.PistonEditor {
             public StartFixPlan Plan;
             public bool HasPlan;
             public string Note;
-            public bool GateReset;   // 예전 Gate 메뉴로 붙은 전용 설정·1.2칸 머리: 3x3 기본으로 되돌린다
+            public bool GateReset; // 옛 Gate 메뉴의 전용 설정·1.2칸 머리 → 3x3 기본으로 원복
         }
 
         private static void Run(bool plan, bool apply) {
@@ -104,7 +104,6 @@ namespace LDY.PistonEditor {
                 rig.transform.position = new Vector3(rig.transform.position.x, i.Plan.Mount, rig.transform.position.z);
                 rig.Configure(size, rod, PistonDirection.Down);
 
-                // 예전 Gate 메뉴로 붙은 전용 설정이 있으면 기본 설정으로 되돌린다.
                 if (gate != null && standard != null)
                     foreach (var type in new[] { typeof(PistonMotor), typeof(PistonStopSensor), typeof(PistonCrush) }) {
                         var comp = rig.GetComponentInChildren(type, true);
@@ -143,7 +142,7 @@ namespace LDY.PistonEditor {
             info.SurfaceText = surfaceText;
             info.Stroke = float.IsNaN(info.Surface) ? 8f : Mathf.Max(0f, head.yMin - info.Surface);
 
-            // 마운트(루트)가 붙을 천장 아랫면과 그 타일 두께: 루트 x 한 칸에서 루트 높이부터 위로 처음 만나는 타일.
+            // 마운트가 붙을 천장 아랫면·타일 두께: 루트 x 칸에서 루트 높이부터 위로 첫 타일
             var mount = rig.transform.position;
             var column = Mathf.FloorToInt(mount.x);
             for (var y = Mathf.FloorToInt(mount.y - 0.05f); y < Mathf.FloorToInt(mount.y) + 30; y++) {
@@ -163,7 +162,7 @@ namespace LDY.PistonEditor {
             var floor = float.IsNaN(info.Surface) ? head.yMin - 8f : info.Surface;
             var settings = info.Motor != null ? new SerializedObject(info.Motor).FindProperty("settings")?.objectReferenceValue : null;
             info.GateReset = settings != null && AssetDatabase.GetAssetPath(settings) == GateSettingsPath;
-            // GateReset이면 머리 3칸 기본 크기로 다시 계획한다(마운트가 떨어져 있는 것으로 넘겨 고침이 필요하게 만든다).
+            // GateReset이면 3칸 기본 크기로 재계획(마운트가 떨어진 걸로 취급해서 강제로 수정 대상에 넣음)
             info.Plan = info.GateReset
                 ? PistonStartFix.Plan(info.MountFace - 1f, info.MountFace - 1f, DesignHeadHeight, floor, info.MountFace, info.Retract)
                 : PistonStartFix.Plan(mount.y, head.yMax, head.height, floor, info.MountFace, info.Retract);
@@ -204,7 +203,7 @@ namespace LDY.PistonEditor {
             log.AppendLine();
         }
 
-        // 머리 아랫변 아래로 가장 가까운 Ground 타일 윗면(머리 안쪽에 들어온 타일은 제외).
+        // 머리 아랫변 아래 가장 가까운 Ground 윗면(머리 안쪽에 겹친 타일은 제외)
         private static float FindFloor(Tilemap ground, int x0, int x1, float faceY, out string text) {
             for (var y = Mathf.FloorToInt(faceY - 0.001f); y > Mathf.FloorToInt(faceY) - 60; y--)
                 for (var x = x0; x <= x1; x++) {

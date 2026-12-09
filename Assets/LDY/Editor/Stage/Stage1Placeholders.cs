@@ -59,7 +59,7 @@ namespace LDY.StageEditor {
             Marker("Start")
         };
 
-        // 흡수 UI는 Stage1PickupCatalog에서 읽는다. 크기·레이어는 기존 Ui 프리팹과 같다.
+        // 흡수 UI 목록은 Stage1PickupCatalog 기준. 크기·레이어는 기존 Ui 프리팹과 맞춤
         private static readonly Vector2 PickupSize = Vector2.one * 0.8f;
 
         public static PlaceholderSpec Pickup(Stage1PickupCatalog.Entry entry) =>

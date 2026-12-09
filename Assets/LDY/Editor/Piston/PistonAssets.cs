@@ -7,7 +7,7 @@ using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
 namespace LDY.PistonEditor {
-    // 설정·그림 에셋을 만들거나 읽는다. 그림은 원본을 윗변 가운데 피벗(PPU = 칸당 픽셀, Full Rect, 원본 border 그대로)으로 복사해 Tiled로 쓴다.
+    // 그림은 원본을 윗변 중앙 피벗(PPU = 칸당 픽셀, Full Rect, border 유지)으로 복사해 Tiled로 사용
     internal static class PistonAssets {
         public static PistonSettings EnsureSettings(StringBuilder report) {
             var settings = AssetDatabase.LoadAssetAtPath<PistonSettings>(PistonPaths.Settings);
@@ -54,7 +54,7 @@ namespace LDY.PistonEditor {
             AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
         }
 
-        // 비어 있거나 예전 임시 그림(타일셋)이면 새 아트로 바꾼다. 사람이 다른 그림을 지정했으면 그대로 둔다.
+        // 비었거나 옛 임시 그림(타일셋)일 때만 새 아트로. 사람이 지정한 그림은 유지
         private static Sprite Pick(Sprite current, string artPath, StringBuilder report) {
             if (current != null && AssetDatabase.GetAssetPath(current) != PistonPaths.LegacyTileset) return current;
             var sprite = LoadSprite(artPath);
@@ -74,7 +74,7 @@ namespace LDY.PistonEditor {
             return AssetDatabase.LoadAllAssetRepresentationsAtPath(path).OfType<Sprite>().FirstOrDefault(s => s.name == sprite.name) ?? sprite;
         }
 
-        // 원본 스프라이트의 Sprite Border를 Sprite Editor 데이터로 넣는다(Aseprite 임포터는 다시 임포트해도 border를 유지한다).
+        // 원본 Sprite Border를 Sprite Editor 데이터로 기록(Aseprite 임포터는 재임포트해도 border 유지)
         private static bool EnsureBorder(Sprite sprite, Vector4 border, StringBuilder report) {
             var path = AssetDatabase.GetAssetPath(sprite);
             var importer = AssetImporter.GetAtPath(path);
@@ -107,7 +107,7 @@ namespace LDY.PistonEditor {
             return true;
         }
 
-        // 같은 경로에 덮어써 GUID를 유지한다(프리팹 참조가 끊기지 않게). border는 원본 값을 그대로 옮긴다.
+        // 같은 경로에 덮어써서 GUID 유지 - 프리팹 참조 끊김 방지
         private static Sprite Bake(Sprite source, string path, float pixelsPerCell, StringBuilder report) {
             if (source == null) return null;
             var rect = source.rect;

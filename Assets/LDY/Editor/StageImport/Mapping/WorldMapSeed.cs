@@ -15,7 +15,7 @@ namespace LDY.StageImportEditor {
         public IReadOnlyList<string> Candidates { get; }
     }
 
-    // 대응표를 처음 만들 때 넣을 기본값. 앞 후보부터 있는 프리팹을 쓴다.
+    // 대응표 최초 생성 기본값. 앞 후보부터 존재하는 프리팹 사용
     internal static class WorldMapSeed {
         private const string MainObj = "Assets/Main/02.Prefabs/Obj/";
         private const string MainSkill = "Assets/Main/02.Prefabs/SkillBlock/";
@@ -31,7 +31,7 @@ namespace LDY.StageImportEditor {
         };
 
         public static IEnumerable<SeedPrefab> Prefabs(int world) {
-            // 월드별 상자 Variant(WorldBoxMap)를 먼저, 아직 없으면 예전 원본을 쓴다.
+            // 월드별 상자 Variant(WorldBoxMap) 우선, 없으면 구 원본
             var box = WorldBoxMap.PathFor(world, out _);
             yield return world == 2
                 ? new SeedPrefab(BoxKey, ClusterMode.PerCell, box, MainObj + "BoxStage2.prefab", MainObj + "Box.prefab")

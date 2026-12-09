@@ -4,9 +4,9 @@ using HES.Script.Object;
 using UnityEngine;
 
 namespace LDY.StageFix {
-    // HTY NormalBtnofCanon(버튼)의 "신호가 왔는가"를 팀원 코드를 고치지 않고 읽는다.
-    // 버튼은 눌리면 door 목록을 SetActive(false)로 끄고, StopBlack_HTY가 고정된 문만 건너뛴다.
-    // 그래서 신호 = (버튼이 눌려 있음) 또는 (같은 버튼의 다른 문이 꺼져 있음).
+    // HTY NormalBtnofCanon 신호 여부를 팀원 코드 수정 없이 읽기
+    // 버튼은 눌리면 door 목록을 SetActive(false), StopBlack_HTY 고정된 문만 스킵
+    // 그래서 신호 = (버튼 눌림) 또는 (같은 버튼의 다른 문이 꺼짐)
     internal static class ButtonSignalProbe {
         private const float RefreshSeconds = 0.5f;
 
@@ -29,7 +29,7 @@ namespace LDY.StageFix {
             if (DoorField == null || door == null)
                 return false;
 
-            // 영구 멈춤 벽은 신호를 받지 않는다(고정이 풀려도 사라지지 않음).
+            // 영구 멈춤 벽은 신호 무시(고정이 풀려도 안 사라짐)
             if (PermanentStopLatch.BlocksSignal(door))
                 return false;
 

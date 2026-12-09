@@ -12,7 +12,7 @@ namespace LDY.Script {
             _lock = inputLock;
         }
 
-        // 잠금 중이거나, 포커스 잃은 뒤 Alt를 뗄 때까지는 입력 없음으로 침
+        // 잠금 중이거나, 포커스 잃은 뒤 Alt를 뗄 때까지는 입력 없음 처리
         private bool Available {
             get {
                 if (_lock.IsLocked || !Application.isFocused)

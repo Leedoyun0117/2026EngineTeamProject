@@ -9,8 +9,8 @@ namespace LDY.Spider {
         Cut
     }
 
-    // 서 있는 발은 월드에 고정되고, 기준 위치에서 멀어진 다리만 호를 그리며 옮겨 간다.
-    // 다리는 짝수/홀수 두 묶음으로 나뉘며, 한 묶음에서는 한 번에 한 다리만 들린다.
+    // 서 있는 발은 월드 고정, 기준 위치에서 멀어진 다리만 호를 그리며 이동
+    // 짝수/홀수 두 묶음, 한 묶음에선 한 번에 한 다리만 들림
     public sealed class FootPlanter {
         private readonly float _threshold;
         private readonly float _stepTime;
@@ -84,7 +84,7 @@ namespace LDY.Spider {
             _phase[next] = LegPhase.Stepping;
         }
 
-        // 쉬는 동안 한 다리의 발을 to로 옮겨 딛게 한다(서 있는 다리만, 같은 묶음에서 다른 다리가 들려 있으면 하지 않음). 성공하면 true.
+        // 서 있는 다리만, 같은 묶음 다른 다리가 들려 있으면 스킵
         public bool TryStepTo(int leg, Vec2 to) {
             if (leg < 0 || leg >= _phase.Length || _phase[leg] != LegPhase.Planted || GroupIsLifted(_phase, leg))
                 return false;

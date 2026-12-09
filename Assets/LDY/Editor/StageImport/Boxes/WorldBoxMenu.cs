@@ -13,8 +13,8 @@ using UnityEngine.SceneManagement;
 
 namespace LDY.StageImportEditor {
     /// <summary>
-    /// 상자 전용 메뉴. Variant 만들기·씬 교체는 월드 오브젝트 표(WorldObjectMap의 Box 칸)로 처리하고,
-    /// 여기는 상자만의 일(대응표 box 항목 올리기, 월드2 상자 칸 중심 맞춤)만 한다. 수동 실행 전용.
+    /// 상자 전용 메뉴. Variant 생성·씬 교체는 월드 오브젝트 표(WorldObjectMap의 Box 칸)에서 처리하고
+    /// 여기선 상자 고유 작업(대응표 box 항목 업그레이드, 월드2 상자 칸 중심 정렬)만. 수동 실행 전용
     /// </summary>
     public static class WorldBoxMenu {
         private const string Root = "LDY/Objects/";
@@ -32,7 +32,7 @@ namespace LDY.StageImportEditor {
         public static void RebindApply() => WorldObjectRunner.Rebind(BoxOnly, apply: true);
 
         // ================= 1-b. 대응표(StageTileMap_World{n})의 box 항목을 Variant로 =================
-        // 앞으로 임포트할 때 원본 대신 Variant가 놓이도록. 기본값(원본 상자)인 항목만 바꾸고 직접 지정한 값은 둔다.
+        // 이후 임포트 때 원본 대신 Variant가 놓이도록. 기본값(원본 상자) 항목만 교체, 직접 지정한 값은 유지
 
         [MenuItem(Root + "Upgrade Box In World Maps (Dry Run)", priority = 65)]
         public static void UpgradeMapsDryRun() => UpgradeMaps(apply: false);
@@ -53,7 +53,7 @@ namespace LDY.StageImportEditor {
         }
 
         // ================= 3. 월드2 상자를 칸 중심으로 =================
-        // 대상: LDY Imported 월드2 씬의 BoxStage2_LDY 인스턴스만. 예상 이동량(World2BoxSnap)과 다른 것은 옮기지 않고 목록으로 남긴다.
+        // LDY Imported 월드2 씬의 BoxStage2_LDY만 대상. 예상 이동량(World2BoxSnap)과 다르면 옮기지 않고 목록에 남김
 
         [MenuItem(Root + "Snap World2 Boxes To Cell Center (Dry Run)", priority = 70)]
         public static void SnapDryRun() => Snap(apply: false);
@@ -96,7 +96,7 @@ namespace LDY.StageImportEditor {
         private static string SnapScene(Scene scene, string scenePath, string variantPath, bool apply, StringBuilder report,
                                         ref int total, ref int moved, ref int unexpected, out string error) {
             error = null;
-            // 씬을 열 때마다 다시 불러온다(열기 전 캐시는 언로드로 파괴될 수 있음).
+            // 씬 열 때마다 재로드 - 열기 전 캐시는 언로드로 파괴될 수 있음
             var variant = AssetDatabase.LoadAssetAtPath<GameObject>(variantPath);
             if (variant == null) { error = "Variant를 불러오지 못함: " + variantPath; return "실패 (Variant 로드 실패)"; }
 
@@ -119,7 +119,7 @@ namespace LDY.StageImportEditor {
             foreach (var p in plans.Where(p => p.plan.Kind == SnapKind.Move))
                 p.go.transform.position = new Vector3(p.plan.TargetX, p.plan.TargetY, p.before.z);
 
-            // 검증: 개수 그대로, 옮긴 것과 이미 중심이던 것은 소수부 0.5/0.5, 예상 밖은 제자리.
+            // 검증: 개수 동일, 옮긴 것·원래 중심이던 것은 소수부 0.5/0.5, 예상 밖 항목은 제자리
             int after = ImportedScenes.InstanceRoots(scene).Count(r => r.path == variantPath);
             if (after != boxes.Count) { error = $"인스턴스 수 바뀜: 기대 {boxes.Count}, 실제 {after}"; return counts + " ✗ 검증 실패"; }
             foreach (var p in plans) {
@@ -140,15 +140,15 @@ namespace LDY.StageImportEditor {
     }
 
     /// <summary>
-    /// 씬에서 선택한 BoxStage2_LDY 상자들 → Piston_LDY 하나. 원본 맵에 piston 기호가 칠해지기 전까지 쓰는 임시 변환.
-    /// 상자 칸 = floor(위치). 머리·고정점·기둥 길이는 임포터와 같은 PistonClusterLayout(천장·바닥 = 씬 Ground 타일맵).
-    /// 방향은 New Piston Direction 선택(기본 Auto)을 따르고 Dry Run에 판단 근거를 보인다.
-    /// Apply는 Undo 한 번으로 되돌릴 수 있고 씬을 저장하지 않는다. 원본 맵 JSON은 건드리지 않는다.
+    /// 선택한 BoxStage2_LDY 상자들 → Piston_LDY 하나. 원본 맵에 piston 기호가 칠해지기 전까지 쓰는 임시 변환
+    /// 상자 칸 = floor(위치). 머리·고정점·기둥 길이는 임포터와 같은 PistonClusterLayout(천장·바닥 = 씬 Ground)
+    /// 방향은 New Piston Direction 선택(기본 Auto) 따름. 판단 근거는 Dry Run에 표시
+    /// Apply는 Undo 한 번으로 복구, 씬 저장 안 함. 원본 맵 JSON 수정 없음
     /// </summary>
     public static class BoxClusterToPiston {
         private const string Root = "LDY/Objects/";
         private const string BoxPrefab = WorldObjectPaths.VariantFolder + "/BoxStage2_LDY.prefab";
-        private const string PistonPrefab = WorldObjectPaths.VariantFolder + "/Piston_LDY.prefab";   // PistonPaths.Prefab 와 같아야 한다
+        private const string PistonPrefab = WorldObjectPaths.VariantFolder + "/Piston_LDY.prefab"; // PistonPaths.Prefab과 같아야 함
         private const string GroundName = "Ground";
         private const string RodName = "Rod";
         private const string MountName = "Mount";
@@ -270,7 +270,7 @@ namespace LDY.StageImportEditor {
             Debug.Log(log.ToString());
         }
 
-        // 임포터(PistonPlacer)와 같게: 첫 기둥 x = RodXs[0] - AnchorX. 기둥 칸이 없으니 하나뿐이다.
+        // PistonPlacer와 동일: 첫 기둥 x = RodXs[0] - AnchorX. 기둥 칸이 없어서 하나뿐
         private static void PlaceRod(GameObject go, PistonLayout layout) {
             float offset = layout.RodXs[0] - layout.AnchorX;
             foreach (var name in new[] { RodName, MountName }) {

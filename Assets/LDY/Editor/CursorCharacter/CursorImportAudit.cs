@@ -4,8 +4,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 읽기 전용 검사. 에셋을 쓰거나 다시 임포트하지 않는다.
-    // 지금 디스크에 있는 player_anim_cursor.aseprite(.meta) 기준으로 프레임 수와 PlayerAnimSet 참조 상태를 보고한다.
+    // 읽기 전용. 에셋 쓰기·재임포트 없음
+    // 현재 디스크의 player_anim_cursor.aseprite(.meta) 기준 프레임 수와 PlayerAnimSet 참조 상태 보고
     public static class CursorImportAudit {
         private const int ExpectedFrames = 58;
 

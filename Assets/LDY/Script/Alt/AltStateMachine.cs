@@ -20,7 +20,7 @@ namespace LDY.Script {
         public IAltState Current { get; private set; }
 
         public void Switch<T>() where T : IAltState {
-            // Exit에서 예외가 나도 Current는 넘어가야 상태가 안 꼬임
+            // Exit에서 예외 나도 Current는 넘겨야 상태가 안 꼬임
             try {
                 Current?.Exit();
             }

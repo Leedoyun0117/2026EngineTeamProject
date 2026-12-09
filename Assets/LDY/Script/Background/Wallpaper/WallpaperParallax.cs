@@ -1,15 +1,15 @@
 using UnityEngine;
 
 namespace LDY.Background {
-    // 바탕화면 루트. 카메라 위치·화면 크기를 읽어 각 층에 넘긴다.
-    // CinemachineBrain(기본 실행 순서 0, LateUpdate에서 카메라 이동) 다음에 돌도록 실행 순서를 뒤로 둔다.
+    // 카메라 위치·화면 크기를 읽어 각 층에 전달하는 루트
+    // CinemachineBrain(실행 순서 0, LateUpdate에서 이동) 뒤에 돌아야 해서 실행 순서를 뒤로 뺌
     //
-    // 편집 모드 미리보기에서 씬이 dirty 되지 않게 하는 방법:
-    //  1) 층은 계산값이 현재값과 다를 때만 쓴다. 저장된 씬을 다시 열면 같은 값이 나오므로 아무것도 쓰지 않는다.
-    //  2) 편집 모드에서는 Game 뷰 비율 대신 고정 비율(EditPreviewAspect)로 크기를 계산한다.
-    //     Game 뷰 창 크기만 바꿨을 때 값이 바뀌어 dirty 되는 일이 없다.
-    //  3) 프리팹 편집 화면·프리뷰 씬, 다른 씬의 카메라에는 반응하지 않는다.
-    //  값이 바뀌는 건 사람이 카메라·배율·p를 직접 바꿨을 때뿐이고, 그때는 이미 씬이 dirty 상태다.
+    // 편집 모드 미리보기 dirty 방지책:
+    //  1) 계산값이 현재값과 다를 때만 기록. 저장된 씬을 다시 열면 같은 값이라 아무것도 안 씀
+    //  2) 편집 모드에선 Game 뷰 비율 대신 고정 비율(EditPreviewAspect)로 계산
+    //     Game 뷰 창 크기만 바꿔도 값이 변해 dirty 되는 걸 막음
+    //  3) 프리팹 편집 화면·프리뷰 씬·다른 씬 카메라엔 반응 안 함
+    //  값이 바뀌는 건 사람이 카메라·배율·p를 직접 바꿨을 때뿐이고 그땐 이미 dirty 상태
     [ExecuteAlways]
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(ExecutionOrder)]

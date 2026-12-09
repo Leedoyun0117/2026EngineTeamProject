@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace LDY.Hud.HudEditor {
-    // InteractionHint.prefab 만들기와 열린 씬에 놓기. 프리팹이 이미 있으면 건드리지 않는다(사람이 고친 값 보존).
+    // 기존 프리팹은 손대지 않음(사람이 고친 값 보존)
     internal static class InteractionHintBuilder {
         public const string PrefabPath = HudPaths.PrefabFolder + "/InteractionHint.prefab";
         private const int SortingOrder = 600;

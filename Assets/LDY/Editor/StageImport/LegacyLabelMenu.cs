@@ -8,8 +8,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 11-28 이전 임포터가 만든 이름표는 TextMesh + MeshRenderer라 EditorOnly 태그여도 에디터 플레이 중 Game 뷰에 보인다.
-    // Imported 씬의 그런 이름표를 지금 방식(StageLabel, Scene 뷰 기즈모 전용)으로 바꾼다. 글자·위치·태그는 그대로 둔다.
+    // 11-28 이전 임포터 이름표는 TextMesh + MeshRenderer라 EditorOnly 태그여도 플레이 중 Game 뷰에 보이는 문제
+    // 현재 방식(StageLabel, Scene 뷰 기즈모 전용)으로 교체. 글자·위치·태그 유지
     internal static class LegacyLabelMenu {
         private const string Root = "LDY/Stage Import/";
         private const string SceneFolder = "Assets/LDY/Scenes/Imported";
@@ -81,7 +81,7 @@ namespace LDY.StageImportEditor {
             label.SetText(text);
         }
 
-        // 임포터가 붙인 이름표만: EditorOnly 태그가 달린 TextMesh.
+        // EditorOnly 태그 붙은 TextMesh = 임포터가 붙인 이름표
         private static IEnumerable<TextMesh> Labels(UnityEngine.SceneManagement.Scene scene) =>
             scene.GetRootGameObjects()
                 .SelectMany(r => r.GetComponentsInChildren<TextMesh>(true))

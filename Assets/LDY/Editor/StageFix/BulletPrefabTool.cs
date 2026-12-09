@@ -5,13 +5,13 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageFixTools {
-    // Bullet_CD 프리팹(팀원 HES/Main 소유, 소유자 허락 받음): 트리거 콜라이더, speed 12, BulletSweeper 추가.
-    // YAML을 직접 고치지 않고 프리팹 편집 API로 바꾼다.
+    // Bullet_CD 프리팹(HES/Main 소유, 허락 받음): 트리거 콜라이더, speed 12, BulletSweeper 추가
+    // YAML 직접 수정 대신 프리팹 편집 API 사용
     internal static class BulletPrefabTool {
         public const string Path = "Assets/Main/02.Prefabs/Obj/Bullet_CD.prefab";
         public const float TargetSpeed = 12f;
 
-        // 1-4 배치(씬 값)에서 읽은 낙하 거리: 대포 발사 위치 y와 위쪽 벽 바닥, 유리 윗면.
+        // 1-4 씬 배치 기준 낙하 거리: 대포 발사 y, 위쪽 벽 바닥, 유리 윗면
         private const float FireY = 18.08f - 0.381f * 3f;
         private const float WallBottom = 14f - 0.5f;
         private const float GlassTop = 0.5f + 0.5f;

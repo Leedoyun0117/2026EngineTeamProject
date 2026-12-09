@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.StageSelect {
-    // 설정.ini 창: 음량 3개 + 화면 모드. 값은 바로 적용·저장된다(타이틀 설정창과 같은 저장소).
+    // 음량 3개 + 화면 모드. 값은 즉시 적용·저장(타이틀 설정창과 같은 저장소)
     public sealed class SettingsDialogView : MonoBehaviour {
         private const float Width = 264f;
         private const float Height = 174f;
@@ -19,7 +19,7 @@ namespace LDY.StageSelect {
         private readonly Dictionary<VolumeKind, (Slider slider, TextMeshProUGUI value)> _rows =
             new Dictionary<VolumeKind, (Slider, TextMeshProUGUI)>();
 
-        // 키보드로 고르는 줄: 전체 음량, 배경음, 효과음, 화면 모드, 타이머 표시, 닫기 버튼
+        // 키보드 포커스 줄: 전체 음량, 배경음, 효과음, 화면 모드, 타이머 표시, 닫기
         public const int FocusCount = 6;
         private const int ScreenRow = 3;
         private const int TimerRow = 4;
@@ -45,7 +45,7 @@ namespace LDY.StageSelect {
         public bool IsOpen => _root != null && _root.activeSelf;
         public event Action Closed;
 
-        // 키보드 포커스 줄(-1이면 표시 없음). 마우스만 쓰는 선택 화면은 부르지 않아 모양이 그대로다.
+        // -1이면 표시 없음. 마우스만 쓰는 선택 화면은 호출 안 해서 모양 그대로
         public int Focus => _focus;
 
         public void SetFocus(int index) {
@@ -61,7 +61,7 @@ namespace LDY.StageSelect {
         public void MoveFocus(int direction) =>
             SetFocus((_focus + direction + FocusCount * 2) % FocusCount);
 
-        // 왼쪽(-1)/오른쪽(+1). 음량 줄은 한 칸(10%), 화면 모드 줄은 전체 화면/창 모드 전환
+        // 음량 줄은 10%씩, 화면 모드 줄은 전체 화면/창 모드 전환
         public void AdjustFocused(int direction) {
             if (_focus >= 0 && _focus < _rowKinds.Length) {
                 var slider = _rows[_rowKinds[_focus]].slider;
@@ -72,11 +72,11 @@ namespace LDY.StageSelect {
                 SetScreenMode(direction > 0 ? false : true);
             }
             else if (_focus == TimerRow) {
-                SetTimerShown(direction < 0); // 왼쪽 = 켜기, 오른쪽 = 끄기 (화면 모드 줄과 같은 배치)
+                SetTimerShown(direction < 0); // 왼쪽 = 켜기, 오른쪽 = 끄기(화면 모드 줄과 같은 배치)
             }
         }
 
-        // Enter. 화면 모드·타이머 줄은 전환, 닫기 줄은 닫는다.
+        // 화면 모드·타이머 줄은 전환, 닫기 줄은 닫기
         public void ActivateFocused() {
             if (_focus == ScreenRow) SetScreenMode(_settings.IsFullScreen ? false : true);
             else if (_focus == TimerRow) SetTimerShown(!_settings.ShowStageTimer);
@@ -87,7 +87,7 @@ namespace LDY.StageSelect {
             if (_okCaption != null) _okCaption.text = caption;
         }
 
-        // 닫힘 알림 없이 숨긴다(바깥이 창 순서를 직접 관리할 때)
+        // 바깥이 창 순서를 직접 관리할 때용
         public void Hide() {
             if (_root != null) _root.SetActive(false);
         }
@@ -103,7 +103,7 @@ namespace LDY.StageSelect {
             var window = ui.Panel("Window", blocker.transform).rectTransform;
             window.anchorMin = window.anchorMax = window.pivot = new Vector2(0.5f, 0.5f);
             window.sizeDelta = new Vector2(Width, Height);
-            window.gameObject.AddComponent<UiSlideIn>(); // 창이 열릴 때마다 위에서 내려온다
+            window.gameObject.AddComponent<UiSlideIn>(); // 열릴 때마다 위에서 내려옴
             _factory = ui;
             _window = window;
             BuildTitle(ui, window);
@@ -124,14 +124,14 @@ namespace LDY.StageSelect {
             okRect.anchoredPosition = new Vector2(0f, 8f);
             okRect.sizeDelta = new Vector2(64f, 18f);
             ok.onClick.AddListener(Close);
-            // 닫기 버튼 뒤에 깔리는 포커스 바탕: 버튼보다 2px씩 크게
+            // 버튼보다 2px씩 크게
             UiFactory.Place(okMark.rectTransform, Width * 0.5f - 34f, Height - 8f - 18f - 2f, 68f, 22f);
 
             _root.SetActive(false);
         }
 
-        // 왼쪽 아래에 버튼 하나를 더한다(선택 화면의 "조작 가이드"). 마우스 전용이라 키보드 포커스 줄(FocusCount)은 그대로다.
-        // 부르지 않으면(일시정지 메뉴의 설정 창) 버튼이 없다. Build 뒤에 한 번만 부른다.
+        // 왼쪽 아래 추가 버튼(선택 화면 "조작 가이드"). 마우스 전용이라 FocusCount는 그대로
+        // 안 부르면(일시정지 메뉴 설정 창) 버튼 없음. Build 뒤 1회만 호출
         public void AddExtraButton(string name, string caption, Action onClick) {
             if (_factory == null || _window == null || _window.Find(name) != null) return;
             var button = _factory.NewButton(name, _window, caption);
@@ -250,7 +250,7 @@ namespace LDY.StageSelect {
 
         private void ShowScreenMode() => ShowScreenMode(_settings.IsFullScreen);
 
-        // 화면 모드 변경은 다음 프레임에 반영돼서 누른 값으로 바로 표시한다.
+        // 화면 모드 변경이 다음 프레임에 반영돼서 누른 값으로 바로 표시
         private void ShowScreenMode(bool fullScreen) {
             _fullScreen.sprite = fullScreen ? _skin.buttonPressed : _skin.button;
             _windowed.sprite = fullScreen ? _skin.button : _skin.buttonPressed;

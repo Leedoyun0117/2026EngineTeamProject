@@ -7,7 +7,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 오염된 .meta를 버리고 aseprite 파일을 새로 임포트한 뒤, 세트 빌드, 연결, 덤프까지 이어서 실행한다.
+    // 오염된 .meta 폐기 → aseprite 재임포트 → 세트 빌드·연결·덤프까지 일괄
     internal static class CursorCleanReimport {
         private const string BackupPath = "Temp/player_anim_cursor_backup.aseprite";
         private const string ExpectedLayerName = "player_anim_cursor";

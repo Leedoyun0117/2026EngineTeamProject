@@ -3,7 +3,7 @@ using NUnit.Framework;
 using static LDY.Tests.Flow.FlowTestSlots;
 
 namespace LDY.Tests.Flow {
-    // 1월드 연결을 JJBLevel 하위 루트에서 Imported 씬으로 바꿔도 진행도 id(1-1~1-5)는 그대로여야 기존 기록이 읽힌다.
+    // 1월드 연결을 JJBLevel 하위 루트 → Imported 씬으로 바꿔도 진행도 id(1-1~1-5)가 같아야 기존 기록이 읽힘
     public class ProgressIdCompatTests {
         // 2026-11-29에 하위 루트 방식으로 저장된 실제 progress.json.
         private const string SavedBeforeSwitch = "{\n  \"version\": 1,\n  \"stages\": [\n" +
@@ -19,8 +19,8 @@ namespace LDY.Tests.Flow {
             "Assets/LDY/Scenes/Imported/Stage1-2_1-2.unity",
             "Assets/LDY/Scenes/Imported/Stage1-3_1-3.unity",
             "Assets/LDY/Scenes/Imported/Stage1-4_1-4.unity",
-            "Assets/LDY/Scenes/Imported/Stage1-5.unity", // 기존 1-5(고아). 연결 안 됨
-            "Assets/LDY/Scenes/Imported/Stage3-5_3-5.unity", // 옛 3-5(고아). 연결 안 됨
+            "Assets/LDY/Scenes/Imported/Stage1-5.unity", // 기존 1-5(고아). 미연결
+            "Assets/LDY/Scenes/Imported/Stage3-5_3-5.unity", // 옛 3-5(고아). 미연결
             "Assets/LDY/Scenes/Imported/Stage1-5_1-5.unity", // 새 1-5
             "Assets/LDY/Scenes/Imported/Stage2-1_2-1.unity"
         };

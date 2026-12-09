@@ -3,7 +3,6 @@ using LDY.Stage;
 using UnityEditor;
 
 namespace LDY.StageImportEditor {
-    // abs_{id}의 id로 Stage1PickupCatalog 항목을 찾는다.
     internal sealed class PickupCatalogLookup {
         private readonly Stage1PickupCatalog _catalog;
 

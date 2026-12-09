@@ -8,10 +8,10 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 열려 있는 Imported 씬 하나에 신호 연결 단계(SignalGroupLinker: door·중계, SignalFixedLinks: 1-5 고정 연결)만 다시 적용한다.
-    // 영역을 채우지 않고(프리팹을 새로 놓거나 지우지 않음) 씬을 다시 임포트하지도 않는다. 이미 채워진 묶음(SignalGroup_*)과
-    // 기존 "사라지는 블록_group"만 잇고, 아직 채워지지 않은 영역은 건너뛴다(Fill Imported Areas가 할 일).
-    // 이미 다른 오브젝트가 들어 있는 door는 덮어쓰지 않는다. Dry Run은 아무것도 바꾸거나 저장하지 않는다.
+    // 열린 Imported 씬 하나에 신호 연결 단계(SignalGroupLinker: door·중계, SignalFixedLinks: 1-5 고정)만 재적용
+    // 영역 채우기·재임포트는 안 함(프리팹 추가/삭제 없음). 이미 채워진 묶음(SignalGroup_*)과
+    // 기존 "사라지는 블록_group"만 연결, 안 채워진 영역은 스킵(Fill Imported Areas 담당)
+    // 이미 다른 오브젝트가 든 door는 유지. Dry Run은 변경·저장 없음
     internal static class RelinkSignalsMenu {
         private const string Root = "LDY/Stage Import/";
 

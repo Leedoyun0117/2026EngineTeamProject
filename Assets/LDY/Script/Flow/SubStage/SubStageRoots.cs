@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Flow {
-    // 씬에서 스테이지 루트를 이름으로 찾고 켜고 끈다(런타임 메모리에서만, 씬 파일은 그대로).
+    // 런타임 메모리에서만 켜고 끔, 씬 파일은 그대로
     public static class SubStageRoots {
         public static GameObject Find(Scene scene, string rootName) {
             foreach (var root in scene.GetRootGameObjects())

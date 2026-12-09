@@ -21,7 +21,7 @@ namespace LDY.StageImportEditor {
         public string FileName => Path.GetFileName(ScenePath);
     }
 
-    // LDY Imported 씬 목록·인스턴스 찾기·열었다 되돌리기. 상자 Snap과 월드 오브젝트 Rebind가 같이 쓴다.
+    // 상자 Snap·월드 오브젝트 Rebind 공용
     internal static class ImportedScenes {
         public const string Folder = "Assets/LDY/Scenes/Imported";
         private static readonly Regex SceneName = new Regex(@"^Stage(\d+)-\d+_", RegexOptions.Compiled);
@@ -32,7 +32,7 @@ namespace LDY.StageImportEditor {
                 var path = AssetDatabase.GUIDToAssetPath(g);
                 if (!path.StartsWith("Assets/LDY/")) continue;
                 var file = Path.GetFileName(path);
-                // 스테이지 개편으로 파일 이름과 월드가 다른 씬(Stage1-5_1-5 = 새 1-5, Stage3-5_3-5 = 고아)은 흐름 id의 월드를 쓴다. 고아 씬은 건드리지 않는다.
+                // 개편으로 파일명과 월드가 다른 씬(Stage1-5_1-5 = 새 1-5, Stage3-5_3-5 = 고아)은 흐름 id의 월드 사용. 고아 씬은 제외
                 if (StageLinkRule.TryPinnedId(file, out var pinnedId) && StageLinkRule.TryWorldOfId(pinnedId, out var pinnedWorld)) {
                     list.Add(new ImportedScene(path, pinnedWorld));
                     continue;
@@ -47,7 +47,7 @@ namespace LDY.StageImportEditor {
             return list.OrderBy(t => t.ScenePath, StringComparer.Ordinal).ToList();
         }
 
-        // 가장 바깥 프리팹 인스턴스 루트와 그 프리팹 경로.
+        // 최상위 프리팹 인스턴스 루트 + 프리팹 경로
         public static IEnumerable<(GameObject go, string path)> InstanceRoots(Scene scene) {
             foreach (var root in scene.GetRootGameObjects())
             foreach (var tr in root.GetComponentsInChildren<Transform>(true)) {
@@ -57,7 +57,7 @@ namespace LDY.StageImportEditor {
             }
         }
 
-        // 다른 프리팹 안에 중첩된 인스턴스 중 경로가 맞는 것의 수(건드리지 않고 알리기만).
+        // 다른 프리팹 안에 중첩돼 수정 불가한 인스턴스 수(알림용)
         public static int NestedInstances(Scene scene, Func<string, bool> match) {
             var n = 0;
             foreach (var root in scene.GetRootGameObjects())
@@ -76,8 +76,8 @@ namespace LDY.StageImportEditor {
                 yield return tr.gameObject;
         }
 
-        // 씬마다 body를 돌리고, 끝나면 저장 안 한 메모리 변경(Dry Run, 검증 실패)을 버리고 원래 씬 구성으로 되돌린다.
-        // 열려 있는 씬에 저장 안 한 변경이 있으면 먼저 묻고, 취소하면 false.
+        // 씬마다 body 실행 후 미저장 변경(Dry Run, 검증 실패)은 폐기하고 원래 씬 구성으로 복구
+        // 열린 씬에 미저장 변경 있으면 먼저 확인, 취소 시 false
         public static bool ForEach(IEnumerable<ImportedScene> scenes, Action<ImportedScene, Scene> body) {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
             var setup = EditorSceneManager.GetSceneManagerSetup();
@@ -97,7 +97,7 @@ namespace LDY.StageImportEditor {
         }
     }
 
-    // 교체 전 transform. 교체 뒤 같은 자리·부모·순서인지 본다. 스케일은 기대값을 따로 받는다(Variant가 스케일을 1로 되돌리는 경우).
+    // 교체 전후 같은 자리·부모·순서인지 비교용. Variant가 스케일을 1로 되돌리는 경우가 있어 스케일 기대값은 따로 받음
     internal readonly struct TransformSnapshot {
         public TransformSnapshot(GameObject go, Vector3 expectedScale) {
             Go = go;

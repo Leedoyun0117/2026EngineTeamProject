@@ -1,19 +1,18 @@
 using System;
 
 namespace LDY.FloorDark {
-    // 층별 어둠의 조절 값. 인스펙터에서 고치고, 계산은 아래 읽기 값(Safe*)만 쓴다.
+    // 계산엔 Safe* 읽기 값만 사용
     [Serializable]
     public sealed class FloorDarkSettings {
         public const float DefaultDarkAlpha = 0.97f;
         public const float DefaultFadeSeconds = 0.3f;
 
-        // 어두운 층 판의 알파. 거의 검정이라 0.97(윤곽 힌트 없음).
+        // 거의 검정 0.97(윤곽 힌트 없음)
         public float darkAlpha = DefaultDarkAlpha;
 
-        // 걷힌 층 판의 알파.
         public float litAlpha = 0f;
 
-        // 완전히 어둠 <-> 완전히 밝음을 오가는 데 걸리는 시간(초, unscaled). 0 이하면 즉시.
+        // 완전 어둠 ↔ 완전 밝음 소요 시간(초, unscaled). 0 이하면 즉시
         public float fadeSeconds = DefaultFadeSeconds;
 
         public float SafeDarkAlpha => Clamp01(darkAlpha);

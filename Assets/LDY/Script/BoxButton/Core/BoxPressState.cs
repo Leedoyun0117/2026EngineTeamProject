@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 
 namespace LDY.BoxButton.Core {
-    // 상자 전용 버튼의 눌림 상태. 올라와 있는 상자를 id로 센다(둘이 겹쳐도 마지막 하나가 내려갈 때 풀린다).
-    // latch=true(기본)면 한 번 눌린 뒤 상자가 내려가도 눌린 채로 둔다.
+    // 올라온 상자를 id로 카운트 - 둘이 겹쳐도 마지막 하나가 내려갈 때 풀림
+    // latch=true(기본)면 한 번 눌린 뒤엔 상자가 내려가도 유지
     public sealed class BoxPressState {
         private readonly HashSet<int> _on = new HashSet<int>();
 
@@ -14,19 +14,19 @@ namespace LDY.BoxButton.Core {
         public bool IsPressed { get; private set; }
         public int BoxCount => _on.Count;
 
-        // 눌림이 새로 바뀌면 true.
+        // 새로 눌렸을 때만 true
         public bool Enter(int boxId) {
             _on.Add(boxId);
             return Refresh();
         }
 
-        // 눌림이 풀리면 true(래치면 풀리지 않는다).
+        // 풀렸을 때 true(래치면 안 풀림)
         public bool Exit(int boxId) {
             _on.Remove(boxId);
             return Refresh();
         }
 
-        // 상자가 사라진 경우 등 목록만 비운다.
+        // 상자가 사라진 경우 등 목록만 초기화
         public bool Clear() {
             _on.Clear();
             return Refresh();

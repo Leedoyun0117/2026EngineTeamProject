@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LDY.StageSelect {
-    // 키보드 조작만 이벤트로 바꾼다. 대화상자·설정창이 열려 있을 때의 처리는 화면(StageSelectScreen)이 정한다.
+    // 키보드 → 이벤트 변환만. 대화상자·설정창 열림 처리는 StageSelectScreen 담당
     public sealed class StageSelectInput : MonoBehaviour {
         public event Action<int> Moved;
         public event Action Executed;

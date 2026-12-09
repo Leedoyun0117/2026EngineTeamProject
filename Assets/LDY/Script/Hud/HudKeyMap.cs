@@ -30,7 +30,7 @@ namespace LDY.Hud {
         }
     }
 
-    // HUD 키캡 글자의 출처. 키 글자는 코드에 두지 않고 여기 바인딩에서 읽는다.
+    // 키캡 글자 출처. 글자를 코드에 박지 않고 여기 바인딩에서 읽음
     [CreateAssetMenu(fileName = "HudKeyMap", menuName = "LDY/HUD/Key Map")]
     public sealed class HudKeyMap : ScriptableObject {
         public HudKeyBinding[] bindings = Array.Empty<HudKeyBinding>();

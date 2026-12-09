@@ -7,9 +7,9 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace LDY.KeyGuide {
-    // ◀ / ▶ 화살표 하나. 좌우가 같은 컴포넌트를 쓰고 방향만 다르다.
-    // 상태 3종(기본/눌림/비활성). Button(Selectable)을 쓰지 않고 포인터 이벤트만 받아서 EventSystem 선택(키보드 포커스)을 가져가지 않는다.
-    // KeyGuideSkin에 화살표 그림이 있으면 그림, 없으면 버튼 바탕 + 기호 글자.
+    // ◀ / ▶ 공용 컴포넌트, 방향만 다름
+    // 상태 3종(기본/눌림/비활성). Selectable 대신 포인터 이벤트만 받아서 EventSystem 선택(키보드 포커스)을 안 뺏음
+    // KeyGuideSkin에 그림 있으면 그림, 없으면 버튼 바탕 + 기호 글자
     public sealed class KeyGuideArrowView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler,
         IPointerClickHandler {
         public const float Size = 18f;
@@ -63,16 +63,16 @@ namespace LDY.KeyGuide {
             if (sprite != null) {
                 _face.sprite = sprite;
                 _face.type = sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
-                // 비활성 그림이 따로 없으면 기본 그림을 흐리게
+                // 비활성 그림 따로 없으면 기본 그림을 흐리게
                 _face.color = state == KeyGuideArrowState.Disabled && _skin.arrowDisabled == null
                     ? new Color(1f, 1f, 1f, 0.35f)
                     : Color.white;
-                _face.rectTransform.localScale = new Vector3(_previous ? -1f : 1f, 1f, 1f); // 그림은 ▶ 하나, ◀은 뒤집는다
+                _face.rectTransform.localScale = new Vector3(_previous ? -1f : 1f, 1f, 1f); // 그림은 ▶ 하나만 두고 ◀은 반전
                 _glyph.gameObject.SetActive(false);
                 return;
             }
 
-            // 그림이 없을 때: 바탕은 기존 버튼 스프라이트, 위에 기호
+            // 그림 없을 때: 바탕은 기존 버튼 스프라이트 + 기호
             _face.rectTransform.localScale = Vector3.one;
             _face.sprite = state == KeyGuideArrowState.Pressed ? _ui.buttonPressed : _ui.button;
             _face.color = _face.sprite != null ? Color.white : _ui.face;

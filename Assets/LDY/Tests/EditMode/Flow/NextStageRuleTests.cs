@@ -15,7 +15,7 @@ namespace LDY.Tests.Flow {
 
         private NextStageDecision Decide(string id) => NextStageRule.Decide(_slots, IndexOf(_slots, id), _progress);
 
-        // 실제 흐름처럼 방금 깬 기록을 먼저 넣고 판정한다
+        // 실제 흐름처럼 방금 깬 기록을 먼저 넣고 판정
         private NextStageDecision ClearThenDecide(string id) {
             ClearUpTo(_progress, _slots, id);
             return Decide(id);
@@ -56,7 +56,7 @@ namespace LDY.Tests.Flow {
 
         [Test]
         public void LockedNextReturnsToSelect() {
-            // 기록 없이(= 건너뛰기로 들어온 상황) 판정하면 다음 칸은 막혀 있다
+            // 기록 없이(= 건너뛰기 진입) 판정하면 다음 칸은 막힘
             var decision = Decide("1-2");
 
             Assert.AreEqual(NextStageReason.NextLocked, decision.Reason);
@@ -82,6 +82,27 @@ namespace LDY.Tests.Flow {
             var decision = NextStageRule.Decide(_slots, _slots.Length - 1, _progress);
 
             Assert.AreEqual(NextStageReason.LastStage, decision.Reason);
+        }
+
+        [Test]
+        public void OnlyTheLastSlotIsFinal() {
+            Assert.IsTrue(NextStageRule.IsFinal(_slots, _slots.Length - 1));
+            Assert.IsFalse(NextStageRule.IsFinal(_slots, _slots.Length - 2));
+            Assert.IsFalse(NextStageRule.IsFinal(_slots, IndexOf(_slots, "1-5")));
+        }
+
+        [Test]
+        public void SlotBeforeHiddenTailIsFinal() {
+            var last = _slots[_slots.Length - 1].Id;
+            _slots = WithHidden(PlannedReadiness(), last);
+
+            Assert.IsTrue(NextStageRule.IsFinal(_slots, _slots.Length - 2));
+        }
+
+        [Test]
+        public void OutsideTheCatalogIsNotFinal() {
+            Assert.IsFalse(NextStageRule.IsFinal(_slots, -1));
+            Assert.IsFalse(NextStageRule.IsFinal(_slots, _slots.Length));
         }
 
         [Test]

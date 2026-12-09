@@ -1,9 +1,9 @@
 using UnityEngine;
 
 namespace LDY.Piston {
-    // 루트 = 고정점. Down이면 천장 고정점, Up이면 바닥 고정점. 방향은 회전이 아니라 이 값으로 정한다(루트·머리 회전은 0).
-    // 머리 오브젝트의 원점은 머리의 고정변(Down: 윗변, Up: 아랫변)이라 HTY 크기 조절이 그 변을 기준으로 줄고 는다.
-    // Up이면 머리·기둥·고정부 그림을 세로로 뒤집는다(flipY는 원점 기준이라 원점 위쪽에 그려지고, 줄무늬 면이 위로 간다).
+    // 루트 = 고정점(Down: 천장, Up: 바닥). 방향은 회전이 아니라 이 값(루트·머리 회전은 0)
+    // 머리 원점을 고정변(Down: 윗변, Up: 아랫변)에 둬서 HTY 크기 조절이 그 변 기준으로 동작
+    // Up이면 그림 flipY(원점 기준이라 원점 위쪽에 그려지고 줄무늬 면이 위로 감)
     [DisallowMultipleComponent]
     public sealed class PistonRig : MonoBehaviour {
         [SerializeField] private Transform head;
@@ -47,7 +47,7 @@ namespace LDY.Piston {
             rodRenderer.tileMode = SpriteTileMode.Continuous;
             rodRenderer.size = new Vector2(rodWidth, rodLength);
 
-            // 기둥·고정부(복제본 포함): 루트 바로 아래 자식 중 머리가 아닌 그림
+            // 루트 직속 자식 중 머리가 아닌 그림(복제본 포함)
             foreach (Transform child in transform) {
                 if (child == head) continue;
                 var renderer = child.GetComponent<SpriteRenderer>();
@@ -57,7 +57,7 @@ namespace LDY.Piston {
             }
         }
 
-        // 머리 콜라이더의 월드 사각형(회전·스케일 포함). 편집기 도구가 씬의 피스톤 자리를 잴 때 쓴다.
+        // 회전·스케일 포함. 에디터 도구가 씬 피스톤 자리 측정에 사용
         public Rect HeadWorldRect() {
             if (head == null || headCollider == null) return new Rect(transform.position, Vector2.zero);
             var t = headCollider.transform;

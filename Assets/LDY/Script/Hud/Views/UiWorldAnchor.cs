@@ -2,7 +2,7 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 월드 좌표를 따라가는 캔버스 요소. 따라갈 점은 이 RectTransform의 pivot에 놓이고, 간격은 프리팹의 자식 배치가 정한다.
+    // 월드 좌표 추적 캔버스 요소. 추적점은 pivot, 간격은 프리팹 자식 배치로 조절
     [RequireComponent(typeof(RectTransform))]
     public sealed class UiWorldAnchor : MonoBehaviour {
         private RectTransform _rect;

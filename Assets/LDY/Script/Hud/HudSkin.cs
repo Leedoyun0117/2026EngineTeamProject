@@ -12,7 +12,7 @@ namespace LDY.Hud {
         public Color color = Color.white;
     }
 
-    // HUD 글꼴, 능력 아이콘·이름·색, 문구. 프리팹 생성 메뉴와 런타임 프레젠터가 같이 참조한다.
+    // HUD 글꼴, 능력 아이콘·이름·색, 문구. 프리팹 생성 메뉴·런타임 프레젠터 공용
     [CreateAssetMenu(fileName = "HudSkin", menuName = "LDY/HUD/Skin")]
     public sealed class HudSkin : ScriptableObject {
         [Header("Font")]

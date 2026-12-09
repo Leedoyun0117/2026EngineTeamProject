@@ -5,7 +5,6 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 칸마다·가로 런·4방향 묶음 프리팹을 "Imported Objects" 아래에 놓는다.
     internal sealed class PrefabStep : ISceneStep {
         private const string RootName = "Imported Objects";
         private const float HiddenAlpha = 0.5f;
@@ -124,7 +123,7 @@ namespace LDY.StageImportEditor {
         }
     }
 
-    // 가로 런 프리팹(이동 발판)을 칸 수만큼 넓힌다. 플레이어가 자식으로 붙는 발판이라 스케일 대신 크기를 바꾼다.
+    // 플레이어가 자식으로 붙는 발판이라 스케일 대신 크기로 넓혀야 함(스케일이면 플레이어도 늘어남)
     internal static class RunWidth {
         public static void Apply(GameObject go, int width) {
             var renderer = go.GetComponentInChildren<SpriteRenderer>();

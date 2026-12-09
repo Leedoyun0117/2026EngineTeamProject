@@ -1,7 +1,7 @@
 using System.Diagnostics;
 
 namespace LDY.Piston {
-    // 에디터와 개발 빌드에서만 남는 피스톤 진단 로그. 릴리스 빌드에서는 호출과 인자 계산이 통째로 빠진다.
+    // 에디터·개발 빌드 전용 진단 로그. 릴리스에선 호출·인자 계산째 제거
     public static class PistonDbg {
         private const string Tag = "[PistonDbg] ";
 

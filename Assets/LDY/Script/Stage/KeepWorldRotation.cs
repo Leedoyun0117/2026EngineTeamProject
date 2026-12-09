@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Stage {
-    // 회전하는 부모 아래에 있어도 월드 회전을 고정한다. 천장에 고정된 장식에 쓴다.
+    // 회전하는 부모 아래에서도 월드 회전 고정. 천장 고정 장식용
     public sealed class KeepWorldRotation : MonoBehaviour {
         [SerializeField] private Vector3 eulerAngles;
 

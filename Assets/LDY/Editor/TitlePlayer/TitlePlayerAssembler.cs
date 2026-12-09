@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script.Editor {
-    // 타이틀 전용 플레이어 컴포넌트를 붙이고 연결한다. 변환 메뉴, TitleSceneSetup, AltTestSceneSetup이 같이 쓴다.
+    // 변환 메뉴·TitleSceneSetup·AltTestSceneSetup 공용
     public static class TitlePlayerAssembler {
         public const string TuningPath = "Assets/LDY/Data/Player/TitlePlayerTuning.asset";
         private const string GroundCheckName = "GroundCheck";

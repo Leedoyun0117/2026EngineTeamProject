@@ -2,8 +2,8 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 흡수 성공 이벤트 하나를 받아 AcquireSequence 순서대로 히트스톱 → 아이콘 비행 → 칸 강조 → 배너를 실행한다.
-    // 각 단계의 그림은 뷰가, 순서와 길이는 AcquireSequence가 맡는다.
+    // 흡수 성공 이벤트 → AcquireSequence 순서대로 히트스톱 → 아이콘 비행 → 칸 강조 → 배너
+    // 그림은 뷰, 순서·길이는 AcquireSequence 담당
     public sealed class AbilityAcquirePresenter : MonoBehaviour, IHudPresenter, IHudTicker {
         [SerializeField] private HudSkin skin;
         [SerializeField] private HudKeyMap keyMap;

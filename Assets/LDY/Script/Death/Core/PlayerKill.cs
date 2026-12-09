@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Death {
-    // LDY 쪽 사망 판정의 공통 통로. 연출 컴포넌트가 없는 대상(복사 플레이어 등)은 기존 KillHitbox처럼 파괴한다.
+    // LDY 사망 판정 공통 통로. 연출 컴포넌트 없는 대상(복사 플레이어 등)은 기존 KillHitbox처럼 파괴
     public static class PlayerKill {
         public static void Request(Collider2D hit, DeathCause cause, float? pullToX = null) {
             if (hit == null)

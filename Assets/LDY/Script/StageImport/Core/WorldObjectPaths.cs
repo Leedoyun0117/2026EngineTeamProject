@@ -1,5 +1,5 @@
 namespace LDY.StageImport.Core {
-    // 월드 오브젝트 표가 쓰는 경로. 그림 폴더 이름은 프로젝트에 들어온 그대로("stage3_recycle_objects (1)" 포함).
+    // 그림 폴더 이름은 프로젝트에 들어온 그대로("stage3_recycle_objects (1)" 포함, 바꾸지 말 것)
     public static class WorldObjectPaths {
         public const string VariantFolder = "Assets/LDY/Prefab/Objects";
         public const string BaseFolder = VariantFolder + "/Base";

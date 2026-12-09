@@ -11,7 +11,7 @@ namespace LDY.StageSelect {
         private const float TabHeight = 13f;
         private const float Top = 2f;
 
-        // 탭 줄 전체 높이. 씬 빌더가 탭 영역 크기를 이 값으로 잡는다(선택 탭은 Top만큼 위로 솟는다).
+        // 씬 빌더가 탭 영역 크기로 사용(선택 탭은 Top만큼 위로 솟음)
         public const float Height = Top + TabHeight;
 
         private readonly Dictionary<StageFilterMode, Image> _tabs = new Dictionary<StageFilterMode, Image>();

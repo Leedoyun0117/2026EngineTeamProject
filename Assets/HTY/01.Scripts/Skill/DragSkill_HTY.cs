@@ -1,12 +1,15 @@
 using HTY._01.Scripts.Skill;
 using JJB.Script.Player;
+using LDY.Script;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// 상자 이동은 물리 스텝(FixedUpdate)에서 HeldBoxDrive가 한다. 이동 코드(JJBPlayer.FixedUpdate → Drive, 기본 순서 0)가
+// 플레이어 속도를 정한 뒤에 돌도록 실행 순서를 늦춘다(LDY DragAssist 10000보다는 먼저).
+[DefaultExecutionOrder(9000)]
 public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
 {
-    private float dragSpeedMultiplier = 0.98f;
-
     private bool _canDrag;
     public float _detectRange { get; private set; } = 0.7f;
     private DragObj _dragObj;
@@ -14,22 +17,26 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
     public SkillSo_HTY _skillSO { get; set; }
     public SkillState _skillState { get; set; }
     private JJBPlayerJump _groundCheck;
+    private JJBPlayerMovement _movement;
     private Rigidbody2D _playerRb;
     private Collider2D _playerCollider;
     private Collider2D _boxCollider;
 
-    private float _saveMass;
-    private RigidbodyType2D _saveBodyType;
     private float _lockedScaleX;
     private float _grabOffsetX;
-    private float _prevPlayerX;
 
-    private readonly RaycastHit2D[] _hitBuffer = new RaycastHit2D[8];
+    private readonly HeldBoxDrive _drive = new HeldBoxDrive();
+    private static readonly List<Collider2D> _attachedBuffer = new List<Collider2D>();
+    private readonly Collider2D[] _overlapBuffer = new Collider2D[8];
     private ContactFilter2D _wallFilter;
+
+    // 지금 잡고 있는 상자(없으면 null). HUD 등이 읽는다.
+    public GameObject HeldObject => _dragObj != null ? _dragObj.gameObject : null;
 
     public void Init()
     {
         _groundCheck = GetComponentInParent<JJBPlayerJump>();
+        _movement = GetComponentInParent<JJBPlayerMovement>();
         _playerRb = GetComponentInParent<Rigidbody2D>();
         _playerCollider = _playerRb.GetComponent<Collider2D>();
 
@@ -44,14 +51,18 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
         _wallFilter.SetLayerMask(Physics2D.GetLayerCollisionMask(_playerRb.gameObject.layer));
     }
 
-    public bool CanUse() => _canDrag && _groundCheck.IsGrounded;
+    public bool CanUse() => _canDrag && (_groundCheck == null || _groundCheck.IsGrounded);
 
-    public bool BoxPosCheck(GameObject dragBox)
+    public bool BoxPosCheck(Collider2D boxColl)
     {
-        float offset1 = dragBox.transform.localScale.x / 2;
-        float offset2 = Mathf.Abs(_playerRb.transform.localScale.x) / 2;
+        Bounds pBounds = _playerCollider.bounds;
+        Bounds bBounds = boxColl.bounds;
 
-        return Mathf.Abs(_playerRb.position.x - dragBox.transform.position.x) + 0.1f > offset1 + offset2;
+        float overlapY = Mathf.Min(pBounds.max.y, bBounds.max.y) - Mathf.Max(pBounds.min.y, bBounds.min.y);
+        if (overlapY < 0.15f) return false;
+
+        float minDistX = pBounds.extents.x + bBounds.extents.x - 0.05f;
+        return Mathf.Abs(pBounds.center.x - bBounds.center.x) >= minDistX;
     }
 
     public void UseSkill()
@@ -79,29 +90,32 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
         }
 
         if (nearColl == null) return;
-        if (!BoxPosCheck(nearColl.gameObject)) return;
+        // 곰덫처럼 트리거(공격 범위)와 solid가 같이 붙은 대상은 solid로 판정한다.
+        nearColl = SolidOf(nearColl);
+        if (!BoxPosCheck(nearColl)) return;
 
-        if (nearColl.gameObject.TryGetComponent(out DragObj drag))
+        if (nearColl.gameObject.TryGetComponent(out DragObj drag) && drag._rb != null)
         {
+            float dirToBox = Mathf.Sign(drag._rb.position.x - _playerRb.position.x);
+            float minSafeDist = _playerCollider.bounds.extents.x + nearColl.bounds.extents.x + DragTuning.GrabGap;
+            float currentDist = Mathf.Abs(drag._rb.position.x - _playerRb.position.x);
+            float targetOffsetX = Mathf.Max(currentDist, minSafeDist) * dirToBox;
+
+            // 정해진 간격 자리가 벽에 파묻히면(상자 뒤가 바로 벽) 지금 거리를 간격으로 쓴다. 지금 자리도 파묻혀 있을 때만 잡지 않는다.
+            Vector2 shift = new Vector2(_playerRb.position.x + targetOffsetX - drag._rb.position.x, 0f);
+            Vector2 targetBoxCenter = (Vector2)nearColl.bounds.center + shift;
+            if (IsBoxOverlappingWall(nearColl, drag._rb, targetBoxCenter))
+            {
+                targetOffsetX = currentDist * dirToBox;
+                if (IsBoxOverlappingWall(nearColl, drag._rb, nearColl.bounds.center)) return;
+            }
+
             _dragObj = drag;
             _boxCollider = nearColl;
+            _grabOffsetX = targetOffsetX;
 
-            _saveMass = drag._rb.mass;
-            _saveBodyType = drag._rb.bodyType;
-
-            drag._rb.linearVelocity = Vector2.zero;
-            drag._rb.angularVelocity = 0f;
-            drag._rb.bodyType = RigidbodyType2D.Kinematic;
-
-            if (_playerCollider != null && _boxCollider != null)
-                Physics2D.IgnoreCollision(_playerCollider, _boxCollider, true);
-
-            float dirToBox = Mathf.Sign(drag._rb.position.x - _playerRb.position.x);
-            float minSafeDist = _playerCollider.bounds.extents.x + _boxCollider.bounds.extents.x + 0.04f;
-            float currentDist = Mathf.Abs(drag._rb.position.x - _playerRb.position.x);
-            _grabOffsetX = Mathf.Max(currentDist, minSafeDist) * dirToBox;
-
-            _prevPlayerX = _playerRb.transform.position.x;
+            // 상자는 Dynamic 그대로 두고 FixedUpdate에서 속도로 옮긴다(충돌 무시·회전 고정·놓을 때 복구 포함).
+            _drive.Begin(_playerRb, drag._rb, targetOffsetX, _movement != null ? _movement.Settings.StepTolerance : 0f);
 
             Vector3 scale = _playerRb.transform.localScale;
             scale.x = Mathf.Abs(scale.x) * dirToBox;
@@ -112,20 +126,46 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
         }
     }
 
+    private static Collider2D SolidOf(Collider2D coll)
+    {
+        if (!coll.isTrigger || coll.attachedRigidbody == null) return coll;
+
+        Collider2D solid = coll;
+        _attachedBuffer.Clear();
+        coll.attachedRigidbody.GetAttachedColliders(_attachedBuffer);
+        foreach (Collider2D c in _attachedBuffer)
+        {
+            if (c != null && !c.isTrigger && c.enabled)
+            {
+                solid = c;
+                break;
+            }
+        }
+        _attachedBuffer.Clear();
+        return solid;
+    }
+
+    private bool IsBoxOverlappingWall(Collider2D boxColl, Rigidbody2D boxBody, Vector2 targetCenter)
+    {
+        Vector2 checkSize = (Vector2)boxColl.bounds.size - new Vector2(0.06f, 0.06f);
+        if (checkSize.x <= 0.01f || checkSize.y <= 0.01f) return false;
+
+        int count = Physics2D.OverlapBox(targetCenter, checkSize, 0f, _wallFilter, _overlapBuffer);
+        for (int i = 0; i < count; i++)
+        {
+            Collider2D other = _overlapBuffer[i];
+            if (other != _playerCollider && other != boxColl && other.attachedRigidbody != boxBody)
+                return true;
+        }
+        return false;
+    }
+
     private void ReleaseDrag(bool canDragAfter)
     {
-        if (_dragObj == null) return;
-
-        if (_playerCollider != null && _boxCollider != null)
-            Physics2D.IgnoreCollision(_playerCollider, _boxCollider, false);
-
-        _dragObj._rb.bodyType = _saveBodyType;
-        _dragObj._rb.mass = _saveMass;
-        _dragObj._rb.linearVelocity = Vector2.zero;
-
+        _canDrag = canDragAfter;
+        _drive.End();
         _dragObj = null;
         _boxCollider = null;
-        _canDrag = canDragAfter;
     }
 
     public void Enter()
@@ -143,8 +183,10 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
     {
         if (Keyboard.current.cKey.isPressed)
         {
-            if (_dragObj == null)
+            if (_dragObj == null && _canDrag)
+            {
                 UseSkill();
+            }
         }
         else
         {
@@ -152,58 +194,24 @@ public class DragSkill_HTY : MonoBehaviour, ISkill_HTY
         }
     }
 
+    // 공중(잠깐의 유예 뒤), 상자가 세로로 떨어짐, 상자 사라짐, 걸림이면 놓는다. C를 계속 누르고 있으면 땅에서 다시 잡을 수 있다.
+    private void FixedUpdate()
+    {
+        if (!_drive.Active) return;
+
+        bool grounded = _groundCheck == null || _groundCheck.IsGrounded;
+        if (_drive.Step(Time.fixedDeltaTime, grounded) == HeldBoxDrive.Outcome.Release)
+            ReleaseDrag(true);
+    }
+
     private void LateUpdate()
     {
         if (_dragObj == null) return;
 
-        // 1. 캐릭터 방향 고정
+        // 캐릭터 방향 고정
         Vector3 scale = _playerRb.transform.localScale;
         scale.x = _lockedScaleX;
         _playerRb.transform.localScale = scale;
-
-        // 2. 이번 프레임 플레이어가 이동한 거리 계산 및 감속 배율(dragSpeedMultiplier) 적용
-        float currentPlayerX = _playerRb.transform.position.x;
-        float rawDeltaX = currentPlayerX - _prevPlayerX;
-        float scaledDeltaX = rawDeltaX * dragSpeedMultiplier;
-
-        if (Mathf.Abs(scaledDeltaX) > 0.0001f)
-        {
-            float dir = Mathf.Sign(scaledDeltaX);
-            float dist = Mathf.Abs(scaledDeltaX);
-
-            // 미는 방향이면 상자 기준, 당기는 방향이면 플레이어 기준으로 벽 충돌 검사
-            Collider2D leadCollider = (dir == Mathf.Sign(_grabOffsetX)) ? _boxCollider : _playerCollider;
-            int hitCount = leadCollider.Cast(Vector2.right * dir, _wallFilter, _hitBuffer, dist + 0.03f);
-
-            for (int i = 0; i < hitCount; i++)
-            {
-                var hit = _hitBuffer[i];
-                if (hit.collider == _playerCollider || hit.collider == _boxCollider) continue;
-
-                // 바닥(법선이 위를 향함)은 무시하고 수직 벽(법선 X가 큼)만 차단
-                if (Mathf.Abs(hit.normal.x) > 0.5f)
-                {
-                    dist = Mathf.Max(0f, hit.distance - 0.03f);
-                    scaledDeltaX = dist * dir;
-                    _playerRb.linearVelocity = new Vector2(0f, _playerRb.linearVelocity.y);
-                    break;
-                }
-            }
-        }
-
-        // 3. 감속 및 벽 제한이 적용된 최종 X 좌표로 플레이어와 상자를 동시에 이동
-        float finalPlayerX = _prevPlayerX + scaledDeltaX;
-        float finalBoxX = finalPlayerX + _grabOffsetX;
-
-        Vector3 pPos = _playerRb.transform.position;
-        pPos.x = finalPlayerX;
-        _playerRb.transform.position = pPos;
-
-        Vector3 bPos = _dragObj.transform.position;
-        bPos.x = finalBoxX;
-        _dragObj.transform.position = bPos;
-
-        _prevPlayerX = finalPlayerX;
     }
 
     private void OnDrawGizmos()

@@ -5,7 +5,7 @@ namespace LDY.Spider {
     public static class LegPicker {
         private const float TieEpsilon = 1e-4f;
 
-        // 목표에 가장 가까운 살아 있는 다리. 거리가 같으면 몸 중심(다리 평균)에 더 가까운 안쪽 다리.
+        // 거리 같으면 몸 중심(다리 평균)에 가까운 안쪽 다리
         public static int Pick(float targetX, IReadOnlyList<float> legX, IReadOnlyList<bool> alive) {
             var center = Center(legX);
             var best = -1;

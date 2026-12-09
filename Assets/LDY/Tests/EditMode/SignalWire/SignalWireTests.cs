@@ -32,7 +32,7 @@ namespace LDY.Tests {
 
         [Test]
         public void Router_PrefersGroundOverAir() {
-            // 지형 띠(y=0)를 따라 가는 편이 빈 공간(y=2)을 가로지르는 것보다 싸다.
+            // 지형 띠(y=0)를 따라가는 편이 빈 공간(y=2) 가로지르기보다 쌈
             var grid = new MapGrid(
                 "..............",
                 "..............",

@@ -5,7 +5,7 @@ using LDY.FlowEditor;
 using LDY.StageImport.Core;
 
 namespace LDY.StageImportEditor {
-    // 씬을 만들지 않고 맵별 요약만 만든다.
+    // 씬 생성 없이 맵별 요약만
     internal static class PreviewReport {
         public static string Build(ImportSource source, FlowLog log) {
             var sb = new StringBuilder();
@@ -103,8 +103,8 @@ namespace LDY.StageImportEditor {
         Fail
     }
 
-    // 칸 수를 자동(실제 에셋)·임시(분홍·1월드 타일·표시용 영역)·불가(에셋·대응 없음, 건너뜀)로 나눈다.
-    // L/R 정렬: 버튼을 옮기는 L·R 칸 수(짝이 맞을 때만), 타일 대체: 대응표에서 타일로 바꾼 칸 수.
+    // 칸 분류: 자동(실제 에셋) / 임시(분홍·1월드 타일·표시용 영역) / 불가(에셋·대응 없음, 스킵)
+    // L/R 정렬 = 버튼 옮기는 L·R 칸 수(짝 맞을 때만), 타일 대체 = 대응표에서 타일로 바꾼 칸 수
     internal readonly struct BlockTally {
         private BlockTally(int auto, int temp, int fail, int lrAligned, int tileReplaced) {
             Auto = auto;

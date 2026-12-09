@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 같은 경고는 플레이 세션마다 한 번만 남긴다.
+    // 같은 경고는 플레이 세션당 1회만
     public static class HudWarnings {
         private static readonly HashSet<string> Seen = new HashSet<string>();
 

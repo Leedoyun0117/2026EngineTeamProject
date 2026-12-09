@@ -7,7 +7,7 @@ namespace LDY.Script {
         public readonly PlayerAnimId Id;
         public readonly bool Loop;
 
-        // 파일에 없어도 빌드를 멈추지 않는 태그. 없으면 런타임에 PlayerAnimFallback 대체 클립(Grab)을 쓴다.
+        // 없어도 빌드 안 멈추는 태그. 런타임엔 PlayerAnimFallback(Grab)으로 대체
         public readonly bool Optional;
 
         public TagSpec(string name, PlayerAnimId id, bool loop, bool optional = false) {
@@ -18,7 +18,7 @@ namespace LDY.Script {
         }
     }
 
-    // player_anim_cursor.aseprite 태그 이름과 PlayerAnimId, 반복 여부. 범위와 프레임 시간은 파일에서 읽는다.
+    // 범위·프레임 시간은 파일에서 읽음
     internal static class CursorTagSpecs {
         public static readonly TagSpec[] All = {
             new("idle", PlayerAnimId.Idle, true),
@@ -33,7 +33,7 @@ namespace LDY.Script {
             new("rope_hang", PlayerAnimId.RopeHang, true),
             new("rope_climb", PlayerAnimId.RopeClimb, true),
             new("rope_climb_down", PlayerAnimId.RopeClimbDown, true),
-            // 밀기와 당기기는 같은 그림을 쓴다: Push 클립도 pull 태그(새 그림)로 굽는다. 파일의 push 태그는 쓰지 않는다(Ignored).
+            // 밀기/당기기 같은 그림 사용 - Push 클립도 pull 태그(새 그림)로 굽고, 파일의 push 태그는 무시
             new("pull", PlayerAnimId.Push, true),
             new("pull", PlayerAnimId.Pull, true, true),
             new("grip", PlayerAnimId.Grip, true, true),
@@ -42,15 +42,15 @@ namespace LDY.Script {
             new("death", PlayerAnimId.Death, false)
         };
 
-        // 파일에 있어도 빌드에 쓰지 않는 태그. 검증에서 "기대한 이름이 아님" 오류로 멈추지 않게 허용한다.
+        // 파일에 있어도 빌드에 안 쓰는 태그. 검증 단계에서 "예상 외 이름"으로 멈추지 않게 허용
         public static readonly string[] Ignored = { "push" };
 
-        // 자기 이름과 다른 태그를 빌려 쓰는 클립과 그 클립 본래 이름(보고 표시용).
+        // 다른 태그를 빌려 쓰는 클립 → 본래 이름(보고 표시용)
         private static readonly Dictionary<PlayerAnimId, string> Borrowed = new() { [PlayerAnimId.Push] = "push" };
 
         public static IReadOnlyCollection<string> Names => All.Select(s => s.Name).Distinct().ToArray();
 
-        // 보고용 이름. 다른 태그를 빌려 쓰는 클립은 "push(=pull 태그)"처럼 표시한다.
+        // 보고용. 빌려 쓰는 클립은 "push(=pull 태그)" 식으로 표시
         public static string Label(PlayerAnimId id) =>
             Borrowed.TryGetValue(id, out var own) ? $"{own}(={NameOf(id)} 태그)" : NameOf(id);
 

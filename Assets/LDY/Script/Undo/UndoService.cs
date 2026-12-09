@@ -3,11 +3,11 @@ using LDY.Rewind;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 사용 안 함: Z는 이제 "이전 안전한 위치로 복귀"만 한다(UndoRunner). 능력 되돌리기는 기능에서 제외했다.
-    // 팀원 코드가 이미 이 메서드들을 부르고 있을 수 있어 시그니처는 그대로 두고 내부는 아무 일도 하지 않는다(no-op).
-    // 되돌리기 기록 로직(UndoLedger, UndoExecutors)은 지우지 않고 테스트와 함께 남겨 두었다.
+    // 미사용: Z는 이제 "이전 안전 위치 복귀"만(UndoRunner). 능력 되돌리기는 기능에서 제외
+    // 팀원 코드가 이미 이 메서드를 호출할 수 있어서 시그니처는 유지하고 내부는 no-op(삭제 금지)
+    // 기록 로직(UndoLedger, UndoExecutors)은 테스트와 함께 보존
     public static class UndoService {
-        internal static readonly UndoLedger Ledger = new UndoLedger(); // 사용 안 함
+        internal static readonly UndoLedger Ledger = new UndoLedger(); // 미사용
 
         public static void RecordScale(ReScaleObject_HTY target, ReScaleObject_HTY.ScaleState previous) { }
 

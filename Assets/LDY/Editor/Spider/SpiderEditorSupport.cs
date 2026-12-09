@@ -70,7 +70,7 @@ namespace LDY.SpiderEditor {
         }
     }
 
-    // 팀원 코드(HTY DragObj)는 어셈블리가 달라 이름으로 찾아 붙인다. 팀원 코드는 건드리지 않는다.
+    // 팀원 코드(HTY DragObj)는 어셈블리가 달라서 이름으로 부착. 팀원 코드 수정 없음
     internal static class ExternalComponents {
         public const string DragObj = "DragObj";
 

@@ -9,20 +9,20 @@ using UnityEngine.Tilemaps;
 
 namespace LDY.StageImportEditor {
     /// <summary>
-    /// 열린 씬의 Ground 타일맵에서 정해 둔 칸만 지운다(프리셋). 다른 타일맵·오브젝트는 건드리지 않고 Dry Run에 보인다.
-    /// 프리셋 "2-2 피스톤 #1 방": x94 y2~4 기둥 타일을 지워 3×3 피스톤 머리가 방 바닥(y2~4)에 놓이고 천장(y8) 아래까지 3칸 올라가게 한다.
-    /// Apply는 Undo 한 번으로 되돌릴 수 있고 씬을 저장하지 않는다. 피스톤 자체는 Set Selected Piston Direction 메뉴로 옮긴다.
+    /// 열린 씬 Ground 타일맵에서 프리셋에 정해 둔 칸만 삭제. 다른 타일맵·오브젝트는 Dry Run에 표시만
+    /// 프리셋 "2-2 피스톤 #1 방": x94 y2~4 기둥 타일 제거 → 3×3 피스톤 머리가 방 바닥(y2~4)에 놓이고 천장(y8) 아래까지 3칸 상승
+    /// Apply는 Undo 한 번으로 복구, 씬 저장 안 함. 피스톤 이동은 Set Selected Piston Direction 메뉴로
     /// </summary>
     public static class GroundCellFix {
         private const string Root = "LDY/Objects/2-2 Piston #1 Room/";
         private const string GroundName = "Ground";
-        private const float LargeObject = 8f;   // 이보다 큰 렌더러(배경 등)는 칸 검사에서 따로 적고 경고하지 않는다
+        private const float LargeObject = 8f; // 이보다 큰 렌더러(배경 등)는 따로 기록만, 경고 안 함
 
         private sealed class Preset {
             public string Title;
             public string SceneName;
             public Vector3Int[] Clear;   // 지울 Ground 칸
-            public RectInt HeadTarget;   // 머리가 놓일 칸 범위(검사만)
+            public RectInt HeadTarget; // 검사용
         }
 
         private static readonly Preset Room22 = new Preset {
@@ -81,7 +81,7 @@ namespace LDY.StageImportEditor {
                     targetIssues++;
                 }
 
-                if (preset.Clear.Contains(cell)) continue;   // 위에서 이미 보고
+                if (preset.Clear.Contains(cell)) continue; // 위에서 이미 보고함
                 targetIssues += ReportOthers(cell, maps, ground, scene, log, "  ");
             }
 
@@ -111,7 +111,7 @@ namespace LDY.StageImportEditor {
             Debug.Log(log.ToString());
         }
 
-        // 그 칸에 걸친 다른 타일맵의 타일과 오브젝트(콜라이더·작은 렌더러·프리팹 루트 위치). 경고 수를 돌려준다.
+        // 그 칸에 걸친 다른 타일맵 타일·오브젝트(콜라이더·작은 렌더러·프리팹 루트). 경고 수 반환
         private static int ReportOthers(Vector3Int cell, List<Tilemap> maps, Tilemap ground, Scene scene, StringBuilder log, string indent) {
             var count = 0;
             foreach (var map in maps) {

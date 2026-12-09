@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 namespace LDY.PlayerLocate {
-    // "Player" 태그 후보 하나. 판별에 필요한 값만 담아 Unity 없이 테스트한다.
+    // 판별에 필요한 값만 담아 Unity 없이 테스트용
     public readonly struct PlayerCandidate {
         public PlayerCandidate(string name, bool hasActiveInput) {
             Name = name;
@@ -11,7 +11,7 @@ namespace LDY.PlayerLocate {
 
         public string Name { get; }
 
-        // PlayerInput이 있고 켜져 있다(isActiveAndEnabled)
+        // isActiveAndEnabled 기준
         public bool HasActiveInput { get; }
     }
 
@@ -34,13 +34,13 @@ namespace LDY.PlayerLocate {
         public PrimaryReason Reason { get; }
         public bool Found => Index >= 0;
 
-        // 규칙으로 하나를 가리지 못해 남은 후보 중 첫 번째를 골랐다(호출 쪽이 경고를 남긴다).
+        // 규칙으로 못 가려서 첫 후보 선택(호출 쪽에서 경고)
         public bool IsAmbiguous => Reason == PrimaryReason.Fallback;
     }
 
-    // "Player" 태그가 여럿일 때(복사 플레이어 등) 본체 하나를 고르는 규칙.
-    // 1) 활성 PlayerInput이 있는 것 → 2) 이름에 Copy/Clone이 없는 것 순서로 좁히고,
-    // 하나로 좁혀지지 않으면 남은 후보 중 첫 번째(Fallback)를 고른다.
+    // "Player" 태그가 여럿일 때(복사 플레이어 등) 본체 선택 규칙
+    // 1) 활성 PlayerInput → 2) 이름에 Copy/Clone 없음 순으로 좁힘
+    // 그래도 여럿이면 첫 번째(Fallback)
     public static class PrimaryPlayerRule {
         private static readonly string[] CopyMarkers = { "Copy", "Clone" };
 
@@ -61,7 +61,7 @@ namespace LDY.PlayerLocate {
             return new PrimaryPick(pool[0], PrimaryReason.Fallback);
         }
 
-        // 골처럼 본체만 반응해야 하는 곳에서 쓴다. 태그 후보가 없으면 가릴 수 없으므로 통과시킨다.
+        // 골처럼 본체만 반응해야 하는 곳용. 후보가 없으면 못 가리니 통과
         public static bool IsPrimary(IReadOnlyList<PlayerCandidate> candidates, int index) {
             if (candidates == null || candidates.Count == 0) return true;
             return index >= 0 && Pick(candidates).Index == index;

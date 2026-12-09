@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Spider {
-    // 찍을 자리를 보여 준다: 고정 크기 테두리 원 안에서 채운 원이 커지고, 가득 차는 순간 찍는다. 깜빡이지 않는다.
+    // 고정 크기 테두리 원 안에서 채운 원이 커지고 가득 차는 순간 찍음. 깜빡임 없음
     public sealed class TelegraphMarker : MonoBehaviour {
         private const int RingResolution = 128;
         private const float RingThickness = 0.07f;

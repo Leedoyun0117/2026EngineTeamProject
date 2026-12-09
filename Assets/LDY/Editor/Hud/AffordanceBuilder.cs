@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Hud.HudEditor {
-    // AffordanceView.prefab 한 개. 이미 있으면 건드리지 않는다. 그림은 프로젝트에 있는 HUD 그림만 쓴다.
+    // AffordanceView.prefab 1개, 기존 파일은 손대지 않음. 그림은 프로젝트 HUD 그림만 사용
     internal static class AffordanceBuilder {
         public const string PrefabPath = HudPaths.PrefabFolder + "/AffordanceView.prefab";
         private const int SortingOrder = 590;

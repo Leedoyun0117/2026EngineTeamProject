@@ -10,7 +10,7 @@ namespace LDY.Flow.Core {
         public ProgressFormatException(string message) : base(message) { }
     }
 
-    // {"version":1,"stages":[{"id":"1-T","cleared":true,"best":12.5}],"unlocked":["2-T"]}
+    // 형식 예: {"version":1,"stages":[{"id":"1-T","cleared":true,"best":12.5}],"unlocked":["2-T"]}
     public static class ProgressJson {
         public const int Version = 1;
 

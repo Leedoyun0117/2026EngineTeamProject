@@ -3,8 +3,8 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 풀릴 때 터지는 픽셀 파편. 정사각형 하나짜리 스프라이트를 코드로 만들어 쓰고, 정해진 개수만 돌려 쓴다.
-    // 위치는 칸 단위로만 움직이고 월드 격자(칸 크기)에 스냅한다.
+    // 해제 시 터지는 픽셀 파편. 정사각 1칸 스프라이트를 코드로 생성, 고정 개수 재활용
+    // 칸 단위 이동 + 월드 격자 스냅
     internal sealed class StopDebrisPool {
         private const int Capacity = 48;
         private const float PieceCells = 2f;

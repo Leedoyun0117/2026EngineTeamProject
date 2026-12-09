@@ -6,7 +6,7 @@ namespace LDY.Script {
     }
 
     public static class RendererReadinessRules {
-        // 세트만 없으면 애니메이션 없이 기본 스프라이트를 유지한다. 소스나 렌더 대상이 없으면 동작할 수 없다.
+        // 세트만 없으면 애니 없이 기본 스프라이트 유지. 소스·렌더 대상 없으면 동작 불가
         public static RendererReadiness Evaluate(bool hasSource, bool hasTarget, bool hasAnimSet) {
             if (!hasSource || !hasTarget)
                 return RendererReadiness.Broken;

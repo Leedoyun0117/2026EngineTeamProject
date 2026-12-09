@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace LDY.StageImport.Core {
     public static class RegionFinder {
-        // 같은 행에서 가로로 이어진 칸. 아래 행부터, 왼쪽부터.
+        // 아래 행부터, 왼쪽부터
         public static List<GridRect> HorizontalRuns(int width, int height, Func<int, int, bool> match) {
             var runs = new List<GridRect>();
             for (var y = 0; y < height; y++) {
@@ -23,7 +23,6 @@ namespace LDY.StageImport.Core {
             return runs;
         }
 
-        // 상하좌우로 이어진 칸 묶음.
         public static List<List<GridPoint>> Connected4(int width, int height, Func<int, int, bool> match) {
             var seen = new bool[width * height];
             var regions = new List<List<GridPoint>>();
@@ -64,7 +63,7 @@ namespace LDY.StageImport.Core {
         }
     }
 
-    // 칸 묶음을 겹치지 않는 사각형 몇 개로 덮는다. 가로 런을 만든 뒤 같은 폭의 위 행 런을 이어 붙인다.
+    // 가로 런 생성 후 같은 폭의 위 행 런을 이어 붙임
     public static class RectCover {
         public static List<GridRect> Cover(IReadOnlyCollection<GridPoint> cells) {
             var set = new HashSet<GridPoint>(cells);

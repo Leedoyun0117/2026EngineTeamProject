@@ -29,9 +29,9 @@ namespace LDY.Hud.Core {
         public bool IsEmpty => !Outline && !HasBadge && !AbsorbKey;
     }
 
-    // 오브젝트 능력 x 든 능력 x 선택 상태 -> 어떤 표시를 켤지.
-    // 잘림(Cut)은 항상 약하게, 들고 있으면 강하게. 나머지 능력은 그 능력을 들고 있을 때만 강하게.
-    // [E]는 빈 손일 때만(들고 있으면 흡수가 막힌다). 선택 테두리는 R로 고른 대상.
+    // 오브젝트 능력 × 든 능력 × 선택 상태 → 켤 표시
+    // Cut은 항상 약하게, 들고 있으면 강하게. 나머지는 그 능력을 들고 있을 때만 강하게
+    // [E]는 빈손일 때만(들고 있으면 흡수 불가). 선택 테두리는 R로 고른 대상
     public static class AffordanceResolver {
         public static AffordanceState Resolve(AffordanceInput input) {
             var heldMatches = input.Held.IsMapped && input.Held.Id == input.ObjectAbility;

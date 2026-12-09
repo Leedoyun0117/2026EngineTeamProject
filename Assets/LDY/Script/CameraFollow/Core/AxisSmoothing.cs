@@ -2,7 +2,7 @@ using System;
 
 namespace LDY.CameraFollow.Core {
     public static class AxisSmoothing {
-        // Unity Mathf.SmoothDamp와 같은 식. 목표를 지나치지 않는다.
+        // Mathf.SmoothDamp와 같은 식. 목표를 지나치지 않음
         public static float SmoothDamp(float current, float target, ref float velocity, float smoothTime,
             float maxSpeed, float dt) {
             if (dt <= 0f)
@@ -34,7 +34,7 @@ namespace LDY.CameraFollow.Core {
             return output;
         }
 
-        // 1/ppu 격자로 반올림하되 범위를 넘으면 범위 안쪽 격자로 옮긴다.
+        // 1/ppu 격자 반올림, 범위를 넘으면 범위 안쪽 격자로
         public static float PixelSnap(float value, int pixelsPerUnit, AxisRange range) {
             if (pixelsPerUnit <= 0)
                 return value;
@@ -48,10 +48,10 @@ namespace LDY.CameraFollow.Core {
             return snapped;
         }
 
-        // 따라가는 중에 쓰는 스냅. 카메라 = 스냅(앵커) - 스냅(앵커 - 카메라).
-        // 결과는 1/ppu 격자 위에 있고, 앵커(그림 스냅 위치)와의 간격이 정수 px라서
-        // 둘이 같은 속도로 움직이는 동안 화면 속 플레이어가 앞뒤로 1px씩 흔들리지 않는다.
-        // 범위를 벗어나면 일반 PixelSnap으로 돌아간다.
+        // 추적 중 스냅. 카메라 = 스냅(앵커) - 스냅(앵커 - 카메라)
+        // 결과가 1/ppu 격자 위 + 앵커(그림 스냅 위치)와의 간격이 정수 px라서
+        // 같은 속도로 움직이는 동안 화면 속 플레이어가 1px씩 앞뒤로 흔들리지 않음
+        // 범위 밖이면 일반 PixelSnap으로
         public static float FollowSnap(float camera, float anchor, int pixelsPerUnit, AxisRange range) {
             if (pixelsPerUnit <= 0)
                 return camera;

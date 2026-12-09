@@ -20,7 +20,7 @@ namespace LDY.Flow.Core {
         public static StageLink Hidden(string reason) => new StageLink(false, "", "", reason);
     }
 
-    // 카탈로그 항목 하나를 실제 씬·루트에 맞춰 Ready 또는 숨김으로 정한다. 있는 것만 Ready.
+    // 카탈로그 항목을 실제 씬·루트와 대조해 Ready/숨김 결정. 존재하는 것만 Ready
     public static class StageLinkRule {
         public const string ImportedPrefix = "Stage";
 
@@ -35,20 +35,21 @@ namespace LDY.Flow.Core {
             return new StageLink(true, scenePath, subRootName, "루트 있음");
         }
 
-        // 스테이지 개편으로 씬 파일 이름과 id가 어긋난 칸. 씬 파일은 이름을 바꾸지 않으므로 id -> 파일 이름을 직접 적는다.
-        // 새 1-5 = 새 JSON(stages_1204)에서 임포트한 Stage1-5_1-5 씬, 새 2-5 = 기존 2-6 씬, 새 3-5 = 기존 3-6 씬.
-        // 고아(어느 칸에도 연결하지 않음): 기존 1-5(Stage1-5.unity), 기존 2-5(Stage2-5_2-5.unity), 옛 3-5(Stage3-5_3-5.unity).
+        // 개편으로 씬 파일명과 id가 어긋난 칸. 씬 파일 이름은 안 바꾸니 id → 파일명을 직접 매핑
+        // 새 1-5 = 새 JSON(stages_1204)에서 임포트한 Stage1-5_1-5, 새 3-5 = 기존 3-6 씬
+        // 새 2-5 = Stage2-5_2-5: 팀원 커밋 a4dc883("2-6 to 2-5", 12/5)이 기존 2-6 내용을 이 파일로 옮기고 Stage2-6_2-6.unity 삭제
+        // 고아(연결 안 함): 기존 1-5(Stage1-5.unity), 옛 3-5(Stage3-5_3-5.unity)
         private static readonly Dictionary<string, string> SceneFileOverrides = new Dictionary<string, string> {
             ["1-5"] = "Stage1-5_1-5.unity",
-            ["2-5"] = "Stage2-6_2-6.unity",
+            ["2-5"] = "Stage2-5_2-5.unity",
             ["3-5"] = "Stage3-6_3-6.unity"
         };
 
         public static bool TryGetOverride(string id, out string fileName) =>
             SceneFileOverrides.TryGetValue(id ?? "", out fileName);
 
-        // 씬 파일 이름이 지정(고정) 목록의 파일이면 그 칸의 id. 파일 이름만 보고 id를 추정하면 틀리는 도구가 월드를 정할 때 쓴다.
-        // 예: Stage1-5_1-5.unity -> "1-5".
+        // 고정 목록 파일이면 해당 칸 id. 파일명만으로 id를 추정하면 틀리는 도구들이 월드 판정할 때 사용
+        // 예: Stage1-5_1-5.unity -> "1-5"
         public static bool TryPinnedId(string fileName, out string id) {
             id = null;
             var name = fileName ?? "";
@@ -61,8 +62,8 @@ namespace LDY.Flow.Core {
             return false;
         }
 
-        // 파일 이름은 지정 id의 기본 이름(Stage{id}.unity, Stage{id}_*.unity)인데 그 칸에 연결된 파일은 따로 있는 고아 씬.
-        // 예: Stage1-5.unity(기존 1-5), Stage2-5_2-5.unity(기존 2-5), Stage3-5_3-5.unity(옛 3-5). 도구가 건드리지 않게 거를 때 쓴다.
+        // 이름은 기본형(Stage{id}.unity, Stage{id}_*.unity)인데 그 칸엔 다른 파일이 연결된 고아 씬
+        // 예: Stage1-5.unity(기존 1-5), Stage3-5_3-5.unity(옛 3-5). 2-5는 고정 파일이 Stage2-5_2-5라 고아 없음. 도구에서 제외 필터용
         public static bool IsOrphan(string fileName) {
             var name = fileName ?? "";
             if (TryPinnedId(name, out _)) return false;
@@ -73,7 +74,7 @@ namespace LDY.Flow.Core {
             return false;
         }
 
-        // 스테이지 id의 월드 번호. "1-5" -> 1. 읽지 못하면 false.
+        // "1-5" -> 1. 파싱 실패 시 false
         public static bool TryWorldOfId(string id, out int world) {
             world = 0;
             var text = id ?? "";
@@ -81,8 +82,8 @@ namespace LDY.Flow.Core {
             return dash > 0 && int.TryParse(text.Substring(0, dash), out world);
         }
 
-        // Imported 씬 이름은 Stage{id}_{맵 이름}.unity 또는 Stage{id}.unity. 정확히 하나일 때만 연결한다.
-        // 파일 이름 지정(SceneFileOverrides)이 있는 id는 그 파일만 본다.
+        // Stage{id}_{맵 이름}.unity 또는 Stage{id}.unity. 정확히 하나일 때만 연결
+        // SceneFileOverrides에 있는 id는 그 파일만 봄
         public static StageLink ForImported(string id, IEnumerable<string> scenePaths) {
             var paths = (scenePaths ?? Enumerable.Empty<string>()).Where(p => !string.IsNullOrEmpty(p)).ToList();
             if (TryGetOverride(id, out var pinned)) {

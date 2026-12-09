@@ -2,13 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.Piston {
-    // 머리 고정변(Down: 윗변, Up: 아랫변)을 대기 높이에서 PistonCycle이 정한 만큼 찍는 쪽으로 옮긴다.
-    // 방향은 루트 PistonRig.Direction. 루트(마운트)가 고정점이다.
+    // 머리 고정변(Down: 윗변, Up: 아랫변)을 PistonCycle 값만큼 찍는 쪽으로 이동
+    // 방향은 루트 PistonRig.Direction, 루트(마운트)가 고정점
     //
-    // 확대·축소(HTY ReScaleObject_HTY)는 머리 transform의 localScale을 바꾼다. 이 모터가 그 값을 읽어(PistonScale)
-    //  - 대기 위치(기둥 길이)·머리 높이·찍는 거리를 마운트 기준으로 같은 비율로 다시 계산하고(작아지면 훑는 구간도 줄어 포탄이 지나갈 공간이 생긴다),
-    //  - 커질 자리가 없으면(천장·벽·바닥과 겹침) 크기를 되돌리고 경고를 남긴다.
-    // 머리는 Kinematic이고 위치는 이 모터만 정한다(매 스텝 절대 위치). 물리 접촉이나 HTY의 밀어내기로 위치가 어긋나도 다음 스텝에 바로잡힌다.
+    // HTY ReScaleObject_HTY가 머리 localScale을 바꾸면 그 값을 읽어(PistonScale)
+    //  - 기둥 길이·머리 높이·찍는 거리를 마운트 기준 같은 비율로 재계산(작아지면 훑는 구간도 줄어 포탄 통과 공간 생김)
+    //  - 커질 자리가 없으면(천장·벽·바닥 겹침) 크기 되돌리고 경고
+    // 머리는 Kinematic, 위치는 이 모터만 결정(매 스텝 절대 위치). 물리 접촉·HTY 밀어내기로 어긋나도 다음 스텝에 복구
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D), typeof(PistonStopSensor))]
     public sealed class PistonMotor : MonoBehaviour {
@@ -30,14 +30,14 @@ namespace LDY.Piston {
 
         private Vector3 _baseScale = Vector3.one;
         private float _scale = 1f;
-        private float _mountU;          // 마운트(루트) 높이(진행축)
-        private float _restOffset1;     // 마운트 → 대기 머리 고정변 거리(기본 크기)
-        private float _height1;         // 머리 높이(기본 크기)
-        private float _stroke1;         // 찍는 거리(기본 크기, 바닥까지)
-        private float _edgeFromOrigin1; // 머리 원점 → 고정변 y 차이(기본 크기)
+        private float _mountU; // 진행축 기준
+        private float _restOffset1; // 기본 크기 기준
+        private float _height1;
+        private float _stroke1; // 바닥까지
+        private float _edgeFromOrigin1; // 기본 크기 기준
         private float _x0;
         private float _surface;
-        private float _anchorFaceY = float.NaN;   // 마운트가 붙은 천장(바닥) 면의 y. 없으면 NaN
+        private float _anchorFaceY = float.NaN; // 마운트가 붙은 천장(바닥) 면 y. 없으면 NaN
         private PistonPhase _lastPhase = PistonPhase.Idle;
         private bool _started;
         private Vector2 _lastTarget;
@@ -47,7 +47,7 @@ namespace LDY.Piston {
         public bool IsSlamming { get; private set; }
         public float Scale => _scale;
 
-        // 이번 스텝에 찍는 면이 갈 높이(Down: 머리 아랫변, Up: 머리 윗변).
+        // Down: 머리 아랫변, Up: 머리 윗변
         public float TargetFace { get; private set; }
 
         private void Awake() {
@@ -87,7 +87,7 @@ namespace LDY.Piston {
                           (_stroke1 < PistonStartFix.StuckStroke ? " ⚠ 움직일 거리가 거의 0(배치 위치 문제: Fix 2-2 Piston Start 메뉴)" : ""));
         }
 
-        // 크기 변경은 HTY가 Update에서 하므로 LateUpdate에서 받아 자리를 확인한다(물리 스텝 전).
+        // HTY가 Update에서 크기를 바꿔서 LateUpdate에서 받아 자리 확인(물리 스텝 전)
         private void LateUpdate() {
             if (!_started) return;
             var wanted = PistonScale.Factor(transform.localScale.y, _baseScale.y);
@@ -139,7 +139,7 @@ namespace LDY.Piston {
             _lastPhase = _cycle.Phase;
         }
 
-        // 새 크기(s)의 머리가 지금 자리에서 천장·벽·바닥과 겹치지 않는가. 마운트가 붙은 면(타일 안쪽 접힘 포함)은 겹침으로 보지 않는다.
+        // 마운트가 붙은 면(타일 안쪽 접힘 포함)은 겹침으로 안 봄
         private bool HasRoomFor(float s, out string why) {
             why = null;
             var height = _height1 * s;

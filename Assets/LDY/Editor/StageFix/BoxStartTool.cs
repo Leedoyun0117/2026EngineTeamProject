@@ -4,7 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace LDY.StageFixTools {
-    // 1-4 전용: BoxStage1_LDY 인스턴스를 플레이어 시작(2.5, 1) 바로 오른쪽 (3.5, 1.5)로 옮긴다.
+    // 1-4 전용: BoxStage1_LDY를 플레이어 시작점(2.5, 1) 바로 오른쪽 (3.5, 1.5)로 이동
     internal static class BoxStartTool {
         public const string BoxName = "BoxStage1_LDY";
         public static readonly Vector2 Target = new Vector2(3.5f, 1.5f);

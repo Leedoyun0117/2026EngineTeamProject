@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.SkillTargetsEditor {
-    // 스테이지 임포터 대응표(CustomBlockMap, StageTileMap_World*)의 프리팹을 규칙과 비교한다. 읽기만 한다.
+    // 임포터 대응표(CustomBlockMap, StageTileMap_World*)의 프리팹을 규칙과 비교. 읽기 전용
     internal static class ImporterMapCheck {
         private const string Folder = "Assets/LDY/Data/StageImport";
 

@@ -7,7 +7,7 @@ namespace LDY.Pause.Core {
         Other
     }
 
-    // 키 가이드의 한 줄. Keys는 키보드 그림에서 켤 칸의 id(KeyPicture.Cells), Mouse는 마우스 그림을 켠다.
+    // Keys = 키보드 그림에서 켤 칸 id(KeyPicture.Cells), Mouse = 마우스 그림 켜기
     public sealed class KeyEntry {
         public KeyEntry(KeyTab tab, string label, string description, string source, bool mouse, params string[] keys)
             : this(tab, label, description, source, mouse, false, keys) {
@@ -24,7 +24,7 @@ namespace LDY.Pause.Core {
             Keys = keys;
         }
 
-        // 플레이어가 쓰지 않는 개발·디버그 키. 일반 키 가이드에서는 숨긴다(KeyGuideFilter).
+        // 개발·디버그 키. 일반 키 가이드에선 숨김(KeyGuideFilter)
         public bool Developer { get; }
 
         public static KeyEntry ForDeveloper(KeyTab tab, string label, string description, string source,
@@ -33,13 +33,13 @@ namespace LDY.Pause.Core {
         public KeyTab Tab { get; }
         public string Label { get; }
         public string Description { get; }
-        public string Source { get; } // 확인한 코드 위치(보고용, 화면에는 안 나온다)
+        public string Source { get; } // 확인한 코드 위치(보고용, 화면 비노출)
         public bool Mouse { get; }
         public IReadOnlyList<string> Keys { get; }
     }
 
-    // 키 가이드에 보이는 모든 키는 여기 한 표에만 있다. 새 키는 코드에서 읽는 곳을 확인한 뒤에만 더한다.
-    // 아직 코드에서 읽는 곳을 못 찾은 키(Y 조작 전환 등)는 일부러 넣지 않았다.
+    // 키 가이드 키는 이 표 한 곳에서만 관리. 새 키는 코드에서 읽는 곳 확인 후 추가
+    // 읽는 곳 못 찾은 키(Y 조작 전환 등)는 일부러 제외
     public static class KeyGuideTable {
         public static readonly IReadOnlyList<KeyEntry> Entries = new[] {
             new KeyEntry(KeyTab.General, "A / D", "왼쪽 / 오른쪽으로 이동", "JJBInput Move(A,D), RopeInput", false, "A", "D"),
@@ -59,8 +59,8 @@ namespace LDY.Pause.Core {
             KeyEntry.ForDeveloper(KeyTab.Other, "F4", "화면 효과(CRT) 켜기/끄기", "CrtRuntime.ToggleKey", "F4")
         };
 
-        // 개발 키(F4 등)를 키 가이드에 보일지. 기본은 숨김(에디터·개발 빌드 포함). 필요할 때만
-        // Player Settings > Scripting Define Symbols에 LDY_SHOW_DEV_KEYS를 넣는다.
+        // 개발 키(F4 등) 노출 여부. 기본 숨김(에디터·개발 빌드 포함)
+        // 필요할 때만 Scripting Define Symbols에 LDY_SHOW_DEV_KEYS 추가
 #if LDY_SHOW_DEV_KEYS
         public const bool ShowDeveloperKeys = true;
 #else
@@ -70,7 +70,7 @@ namespace LDY.Pause.Core {
         public static readonly IReadOnlyList<string> TabNames = new[] { "일반", "능력", "기타" };
     }
 
-    // 키보드 그림의 칸. 단위: 1 = 키 한 칸. 코드가 사각형으로 그리는 임시 그림이다.
+    // 단위: 1 = 키 한 칸. 코드로 그리는 사각형 임시 그림
     public sealed class KeyCell {
         public KeyCell(string id, string caption, float x, float y, float width, bool developer = false) {
             Developer = developer;
@@ -120,7 +120,7 @@ namespace LDY.Pause.Core {
         }
     }
 
-    // 키 가이드에 실제로 보일 줄·칸을 고른다. 개발 키는 includeDeveloper가 켜졌을 때만 남긴다.
+    // 개발 키는 includeDeveloper일 때만 남김
     public static class KeyGuideFilter {
         public static IReadOnlyList<KeyEntry> Visible(IReadOnlyList<KeyEntry> table, bool includeDeveloper) {
             var result = new List<KeyEntry>(table.Count);
@@ -139,7 +139,7 @@ namespace LDY.Pause.Core {
         }
     }
 
-    // 키 가이드 창의 상태: 탭(좌우), 줄(위아래), 맨 아래 "뒤로 가기" 칸. 엔진을 모른다.
+    // 탭(좌우), 줄(위아래), 맨 아래 "뒤로 가기" 상태. 엔진 의존 없음
     public sealed class KeyGuideModel {
         private readonly IReadOnlyList<KeyEntry> _table;
         private readonly WrapCursor _tab = new WrapCursor(KeyGuideTable.TabNames.Count);
@@ -179,7 +179,7 @@ namespace LDY.Pause.Core {
 
         public void SetFocus(int index) => _focus.Set(index);
 
-        // 이 탭에서 쓰는 키 id 전부(강조용)
+        // 탭 강조용
         public ISet<string> TabKeys() {
             var set = new HashSet<string>();
             foreach (var row in _rows)
@@ -188,7 +188,7 @@ namespace LDY.Pause.Core {
             return set;
         }
 
-        // 선택한 줄의 키만(더 진하게 강조)
+        // 선택 줄 키는 더 진하게
         public bool IsSelectedKey(string id) {
             var entry = SelectedEntry;
             if (entry == null) return false;

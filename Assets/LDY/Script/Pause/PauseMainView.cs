@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Script {
-    // 일시정지 메뉴 첫 화면: 항목 5개. 키보드 선택 표시와 마우스 클릭을 같이 받는다.
+    // 첫 화면 5개 항목. 키보드 선택 표시·마우스 클릭 동시 지원
     internal sealed class PauseMainView {
         private const float Width = 232f;
         private const float RowHeight = 18f;
@@ -14,7 +14,7 @@ namespace LDY.Script {
         private const string Title = "일시정지";
         private const string Hint = "위/아래 선택   Enter 실행   ESC 닫기";
 
-        // PauseItem 순서와 같다
+        // PauseItem 순서와 일치해야 함
         private static readonly string[] Labels = { "계속하기", "설정", "키 가이드", "다시 시작", "스테이지 선택" };
 
         private readonly Image[] _backs = new Image[Labels.Length];

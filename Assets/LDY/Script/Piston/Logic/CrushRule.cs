@@ -28,7 +28,7 @@ namespace LDY.Piston {
         public float Squeeze { get; }
     }
 
-    // head.MinY는 이번 스텝에 머리가 내려갈 아랫변. supportTop은 플레이어 발밑 바닥·상자 윗면(없으면 공중).
+    // head.MinY는 이번 스텝에 머리가 내려갈 아랫변. supportTop은 발밑 바닥·상자 윗면(없으면 공중)
     public static class CrushRule {
         public static bool IsCrushed(bool movingDown, Span head, Span player, float? supportTop, CrushTolerance tolerance) {
             if (!movingDown || !supportTop.HasValue) return false;
@@ -43,7 +43,7 @@ namespace LDY.Piston {
             return head.MinY - supportTop.Value < player.Height - tolerance.Squeeze;
         }
 
-        // 방향 포함. Up이면 head.MaxY가 찍는 면, 플레이어는 머리 위, support는 플레이어 머리 위 천장·상자의 아랫면.
+        // 방향 포함 버전. Up이면 head.MaxY가 찍는 면, support는 플레이어 머리 위 천장·상자 아랫면
         public static bool IsCrushed(bool movingToward, Span head, Span player, float? support, CrushTolerance tolerance,
             PistonDirection direction) {
             if (direction == PistonDirection.Down) return IsCrushed(movingToward, head, player, support, tolerance);

@@ -7,9 +7,10 @@ namespace HES.Script.Object.For2_2 {
         [SerializeField] private float coolTime;
         [SerializeField] private GameObject bulletPrefab;
         [SerializeField] private Transform firePos;
-        [SerializeField] private Switch switch1;
+        private ISwitch switch1;
 
         private void Awake() {
+            switch1 = GetComponentInChildren<ISwitch>();
             switch1.Onpress += StartShoot;
         }
 

@@ -1,9 +1,9 @@
 using UnityEngine;
 
 namespace LDY.Spider {
-    // 거미 처치 전까지 거미 뒤(골 쪽)로 지나가지 못하게 막는 보이지 않는 벽. 레이어 오버라이드 없이 모든 물체를 막는 단순한 고체 콜라이더다.
-    // 벽 오브젝트는 Ground 레이어가 아니라(기본 Default) 땅으로 인식되지 않는다. 벽은 바닥부터 천장 위까지라 위에 설 수 없다.
-    // 거미의 Defeated(onDefeated와 같은 시점에 한 번 나감)를 받아 꺼진다.
+    // 거미 처치 전까지 골 쪽 통과를 막는 투명 벽. 레이어 오버라이드 없는 단순 고체 콜라이더
+    // Ground 아닌 Default 레이어라 땅으로 인식 안 됨. 바닥~천장 위까지라 위에 설 수 없음
+    // 거미 Defeated(onDefeated와 같은 시점 1회)를 받아 꺼짐
     [RequireComponent(typeof(BoxCollider2D))]
     public sealed class SpiderBlockWall : MonoBehaviour {
         [SerializeField] private SpiderController spider;
@@ -74,7 +74,7 @@ namespace LDY.Spider {
             _collider.isTrigger = false;
             _collider.size = new Vector2(thickness, height);
             _collider.offset = new Vector2(0f, (bottomY + topY) * 0.5f - transform.position.y);
-            // 단순한 고체 벽: 레이어 오버라이드를 쓰지 않는다(예전 설정이 남아 있으면 지운다).
+            // 구버전 설정이 남아 있을 수 있어서 초기화
             _collider.includeLayers = 0;
             _collider.excludeLayers = 0;
             _collider.enabled = _gate.Blocking;

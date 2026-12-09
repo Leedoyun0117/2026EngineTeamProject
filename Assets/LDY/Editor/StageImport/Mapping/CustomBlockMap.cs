@@ -4,8 +4,8 @@ using LDY.StageImport.Core;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 툴의 custom 블록(c_*)을 이름으로 프리팹에 잇는 표. 사람이 고쳐도 된다.
-    // 다시 실행하면 빈 칸(프리팹·별칭·메모)만 채우고, locked를 켠 항목은 아예 건드리지 않는다.
+    // 툴 custom 블록(c_*) 이름 → 프리팹 표. 직접 수정 가능
+    // 재실행 시 빈 칸(프리팹·별칭·메모)만 채우고 locked 항목은 아예 건드리지 않음
     [CreateAssetMenu(menuName = "LDY/Stage Import/Custom Block Map", fileName = "CustomBlockMap")]
     internal sealed class CustomBlockMap : ScriptableObject {
         [Serializable]

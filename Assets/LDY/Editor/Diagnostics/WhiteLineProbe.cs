@@ -6,14 +6,14 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Diagnostics {
-    // 플레이 중 화면에 보이는 흰 세로줄을 찾는 진단 메뉴. 아무것도 저장하지 않는다.
-    // 1) 메인 카메라를 Game 뷰 크기로 한 번 더 그려 흰 픽셀이 세로로 길게 이어진 열을 찾는다.
-    // 2) 그 열을 덮는 렌더러를 하나씩 잠깐 꺼서 다시 그려 보고, 흰 열이 사라지면 그 렌더러를 원인으로 적는다.
-    // 3) 카메라 그림에 흰 열이 없으면 Overlay UI나 Game 뷰 기즈모 쪽이므로, 오른쪽 가장자리 UI 그래픽을 적는다.
+    // 플레이 중 흰 세로줄 원인 찾기용 진단 메뉴. 저장 없음
+    // 1) 메인 카메라를 Game 뷰 크기로 재렌더 → 흰 픽셀이 세로로 길게 이어진 열 탐색
+    // 2) 그 열을 덮는 렌더러를 하나씩 꺼 보며 재렌더, 흰 열이 사라지면 원인으로 기록
+    // 3) 카메라 그림에 없으면 Overlay UI나 기즈모 쪽이라 오른쪽 가장자리 UI 그래픽 나열
     internal static class WhiteLineProbe {
-        private const float WhiteMin = 0.85f;       // 세 채널 모두 이 값 이상이면 흰 픽셀
-        private const float ColumnFill = 0.5f;      // 열 높이의 이 비율 이상이 흰 픽셀이면 흰 열
-        private const float UiEdge = 0.05f;         // 오른쪽 가장자리 UI 검사 폭(화면 폭 비율)
+        private const float WhiteMin = 0.85f; // 세 채널 모두 이 이상이면 흰 픽셀
+        private const float ColumnFill = 0.5f; // 열 높이 중 이 비율 이상이 흰색이면 흰 열
+        private const float UiEdge = 0.05f; // 오른쪽 가장자리 UI 검사 폭(화면 폭 비율)
 
         [MenuItem("LDY/Debug/Probe White Vertical Line (Play Mode)")]
         private static void Probe() {
@@ -149,7 +149,7 @@ namespace LDY.Diagnostics {
             return text + $", 재질 {(r.sharedMaterial ? r.sharedMaterial.name : "없음")}";
         }
 
-        // Overlay UI는 카메라 그림에 안 들어가므로 화면 오른쪽 가장자리를 덮는 밝은 그래픽을 따로 적는다.
+        // Overlay UI는 카메라 렌더에 안 잡혀서 따로 나열
         private static void AppendEdgeUi(StringBuilder sb, int w, int h) {
             var edge = w * (1f - UiEdge);
             var corners = new Vector3[4];

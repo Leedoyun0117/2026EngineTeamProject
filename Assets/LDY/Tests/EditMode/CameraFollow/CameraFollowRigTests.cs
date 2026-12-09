@@ -125,8 +125,8 @@ namespace LDY.Tests.CameraFollow {
             Assert.That(AxisSmoothing.PixelSnap(51.14f, 40, range), Is.EqualTo(51.125f).Within(1e-5f));
         }
 
-        // 걷는 중 떨림 재현: 플레이어 그림은 1/40 스냅, 카메라는 플레이어보다 일정 간격(소수 px) 뒤에서 같은 속도로 따라간다.
-        // 일반 스냅은 화면 속 간격이 n/n+1px로 프레임마다 바뀌고, FollowSnap은 한 값으로 고정된다.
+        // 걷는 중 떨림 재현: 플레이어 그림은 1/40 스냅, 카메라는 일정 간격(소수 px) 뒤에서 같은 속도로 추적
+        // 일반 스냅은 화면 속 간격이 n/n+1px로 프레임마다 바뀌고, FollowSnap은 한 값 고정
         [Test]
         public void FollowSnap_KeepsScreenGapConstantWhileFollowing() {
             const int ppu = 40;

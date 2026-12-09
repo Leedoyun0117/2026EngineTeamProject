@@ -3,9 +3,9 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 최종 플레이어(PlayerMerged)의 B(태영) 부품 켜짐/꺼짐만 B 원본 값으로 맞춘다. 다른 값은 건드리지 않는다.
-    // "1. Build Final Player"를 다시 돌리면 팀원이 최종본에 직접 고친 값까지 B·A 값으로 되돌아갈 수 있어서 따로 둔다.
-    // B 원본(Main/02.Prefabs/Player/Player.prefab)은 읽기만 한다.
+    // 최종 플레이어의 B(태영) 부품 켜짐/꺼짐만 B 원본에 맞춤
+    // "1. Build Final Player"를 다시 돌리면 팀원이 최종본에 직접 고친 값까지 되돌아갈 수 있어서 분리해 둠
+    // B 원본(Main/02.Prefabs/Player/Player.prefab)은 읽기 전용
     internal static class HtyEnabledSync {
         private const string Root = "LDY/Player/Merge/";
         private const string Title = "[PlayerMerge] Sync HTY On-Off";

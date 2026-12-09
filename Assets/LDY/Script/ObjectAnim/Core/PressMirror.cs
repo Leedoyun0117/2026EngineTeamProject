@@ -3,8 +3,8 @@ namespace LDY.ObjectAnim {
 
     public enum PressEdge { None, Pressed, Released }
 
-    // 팀원 버튼 코드(HES ButtonParent·ButtonBox)가 보는 트리거 진입/이탈을 같은 규칙으로 따라가는 눌림 상태.
-    // HES는 개수를 세지 않는다. 들어올 때 눌림, 나갈 때 해제(둘 이상 겹쳐도 첫 이탈에 풀림)라서 여기도 같게 센다.
+    // 팀원 버튼 코드(HES ButtonParent·ButtonBox)와 같은 규칙으로 트리거 진입/이탈 추적
+    // HES가 개수를 안 세서(진입 시 눌림, 이탈 시 해제 - 둘 이상 겹쳐도 첫 이탈에 풀림) 여기도 똑같이 맞춤
     public sealed class PressMirror {
         private readonly PressMode _mode;
 

@@ -15,8 +15,8 @@ namespace LDY.BackgroundEditor {
         Blocked
     }
 
-    // 기존 창 배경(StageBackground 루트)은 지우지 않고 끄기만 한 뒤 월드 번호에 맞는 Wallpaper를 넣는다.
-    // Wallpaper가 이미 있으면 씬 전체를 건너뛴다(사람이 다시 켠 창 배경도 그대로 둔다).
+    // 기존 창 배경(StageBackground)은 삭제 대신 비활성화만 하고 월드에 맞는 Wallpaper 추가
+    // Wallpaper가 이미 있으면 씬 통째로 스킵(사람이 다시 켠 창 배경 보존)
     public static class WallpaperSceneReplacer {
         public static ReplaceResult Replace(Scene scene, out string detail) {
             detail = "";
@@ -34,8 +34,8 @@ namespace LDY.BackgroundEditor {
             return ReplaceResult.Replaced;
         }
 
-        // 씬에 world의 Wallpaper가 정확히 하나, 바탕 띠는 FitScreen이 되게 한다.
-        // 다른 월드·월드를 모르는·중복 Wallpaper는 지우고, 창 배경은 Replace처럼 끄기만 한다. prefab은 호출하는 쪽이 새로 읽어 넘긴다.
+        // 씬에 해당 월드 Wallpaper 정확히 1개 + 바탕 띠 FitScreen 보장
+        // 다른 월드·월드 불명·중복 Wallpaper는 삭제, 창 배경은 끄기만. prefab은 호출부가 새로 로드해서 넘길 것
         public static ReplaceResult EnsureWorld(Scene scene, int world, GameObject prefab, out string detail) {
             detail = "";
             if (prefab == null) {
@@ -79,7 +79,7 @@ namespace LDY.BackgroundEditor {
             return notes.Count > 0 ? ReplaceResult.Replaced : ReplaceResult.AlreadyHasWallpaper;
         }
 
-        // 씬 루트이거나 바깥쪽 프리팹 인스턴스의 루트면 그것을, 다른 프리팹 안에 박혀 있으면 null.
+        // 씬 루트 or 최상위 프리팹 인스턴스 루트만 반환. 다른 프리팹 안에 중첩돼 있으면 지울 수 없어서 null
         private static GameObject RemovableRoot(GameObject go) {
             if (!PrefabUtility.IsPartOfPrefabInstance(go)) return go;
             var nearest = PrefabUtility.GetNearestPrefabInstanceRoot(go);
@@ -102,7 +102,7 @@ namespace LDY.BackgroundEditor {
         private static StageBackground[] OldBackgrounds(Scene scene) =>
             scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<StageBackground>(true)).ToArray();
 
-        // 씬 이름(Stage2-1_2-1) → 없으면 기존 창 배경 이름(Stage2_FileExplorer_BG)에서 월드 번호를 읽는다.
+        // 씬 이름(Stage2-1_2-1) 우선, 없으면 기존 창 배경 이름(Stage2_FileExplorer_BG)에서 월드 번호 추출
         private static bool TryWorld(Scene scene, out int world) {
             if (BackgroundWorld.TryFromAssetName(scene.name, out world)) return true;
             foreach (var background in OldBackgrounds(scene)) {

@@ -1,7 +1,7 @@
 using System;
 
 namespace LDY.StageImport.Core {
-    // Unity 셀 좌표. 맵 왼쪽 아래가 (0,0).
+    // 맵 왼쪽 아래가 (0,0)
     public readonly struct GridPoint : IEquatable<GridPoint> {
         public GridPoint(int x, int y) {
             X = x;

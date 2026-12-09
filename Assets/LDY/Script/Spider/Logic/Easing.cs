@@ -14,7 +14,7 @@ namespace LDY.Spider {
             return 1f - inverse * inverse * inverse;
         }
 
-        // 0에서 시작해 peak 지점에서 1까지 빠르게 올랐다가 부드럽게 0으로 돌아오는 한 번의 펄스.
+        // peak에서 1까지 빠르게 올랐다 부드럽게 0으로 돌아오는 단일 펄스
         public static float Pulse(float t, float peak = 0.3f) {
             t = Clamp01(t);
             return t < peak ? EaseOut(t / peak) : 1f - Smooth((t - peak) / (1f - peak));

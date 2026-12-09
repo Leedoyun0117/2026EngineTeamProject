@@ -3,7 +3,7 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud.Adapters {
-    // 복제체(CopyPlayer_HTY가 만든 JJBPlayer)를 찾고, 본체의 JJBPlayerMovement.IsPlayObj로 지금 조작 대상을 판단한다.
+    // 복제체(CopyPlayer_HTY가 만든 JJBPlayer) 탐색 + 본체 JJBPlayerMovement.IsPlayObj로 현재 조작 대상 판단
     internal sealed class MovementControlTargetSource : IControlTargetSource, IHudRefreshable {
         private const float ScanInterval = 0.2f;
 

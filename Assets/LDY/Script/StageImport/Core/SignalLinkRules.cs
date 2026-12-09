@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace LDY.StageImport.Core {
-    // 신호 블록·버튼 문 묶음(SignalGroup_*)을 켜고 끄는 HES 스위치·버튼. 필드 이름은 HES 코드 그대로.
+    // SignalGroup_* 묶음을 켜고 끄는 HES 스위치·버튼. 필드 이름은 HES 코드 그대로
     public enum SignalSourceKind {
         Switch,          // door (GameObject)
         NormalButton,    // door (GameObject)
@@ -13,11 +13,11 @@ namespace LDY.StageImport.Core {
 
     public enum SignalLinkStatus {
         Link,          // 새로 연결
-        AlreadyLinked, // 이미 이 묶음이 연결돼 있음
-        NeedsUser      // 연결하지 않음 → 사용자 확인 필요
+        AlreadyLinked, // 이미 연결됨
+        NeedsUser // 연결 안 함 → 사용자 확인 필요
     }
 
-    // 씬의 스위치·버튼 하나. Linked: 지금 door(또는 receiver 목록)에 들어 있는 오브젝트 이름(빈 칸 제외).
+    // Linked: 현재 door(또는 receiver 목록)에 든 오브젝트 이름(빈 칸 제외)
     public sealed class SignalSource {
         public SignalSource(int id, SignalSourceKind kind, string name, float x, float y, IReadOnlyList<string> linked) {
             Id = id;
@@ -37,7 +37,7 @@ namespace LDY.StageImport.Core {
         public override string ToString() => $"{Kind} '{Name}' @({X:0.##},{Y:0.##})";
     }
 
-    // 연결할 묶음 하나. Rects: 묶음이 덮는 칸(거리 계산용).
+    // Rects: 거리 계산용 칸
     public sealed class SignalRequest {
         public SignalRequest(string group, AreaFillKind kind, IReadOnlyList<GridRect> rects, bool ignoreMaxDistance = false,
             (float x, float y)? pinnedPoint = null) {
@@ -49,10 +49,10 @@ namespace LDY.StageImport.Core {
             IgnoreMaxDistance = ignoreMaxDistance;
         }
 
-        // 같은 이름의 버튼문 영역들을 한 묶음으로 묶고 버튼이 하나뿐일 때(AreaBundleRules)만 12칸 제한을 무시한다.
+        // 같은 이름 버튼문 영역을 하나로 묶고 버튼이 하나뿐일 때(AreaBundleRules)만 12칸 제한 무시
         public bool IgnoreMaxDistance { get; }
 
-        // 1-5처럼 사용자가 정한 연결: 이 위치에 가장 가까운 스위치·버튼을 쓰고 거리 제한(12칸)은 보지 않는다(SignalFixedLinks).
+        // 1-5처럼 사용자가 정한 연결: 이 위치에 가장 가까운 스위치·버튼 사용, 12칸 제한 무시(SignalFixedLinks)
         public (float x, float y)? PinnedPoint { get; }
 
         public string Group { get; }
@@ -62,7 +62,7 @@ namespace LDY.StageImport.Core {
 
     public sealed class SignalLinkPlan {
         public SignalRequest Request;
-        public SignalSource Source; // 가장 가까운 스위치·버튼(없으면 null)
+        public SignalSource Source; // 없으면 null
         public float Distance;
         public SignalLinkStatus Status;
         public string Reason;       // NeedsUser일 때 까닭
@@ -79,10 +79,10 @@ namespace LDY.StageImport.Core {
     }
 
     public static class SignalLinkRules {
-        // 영역에서 이보다 먼 스위치·버튼은 "가까운 것 없음"으로 본다(칸 단위).
+        // 이보다 멀면 "가까운 것 없음"(칸)
         public const float MaxDistance = 12f;
 
-        // HES 코드가 door를 다루는 방식(보고용).
+        // 보고용
         public static string Behavior(SignalSourceKind kind) {
             switch (kind) {
                 case SignalSourceKind.Switch:
@@ -96,8 +96,8 @@ namespace LDY.StageImport.Core {
             }
         }
 
-        // 이 스위치·버튼이 이 묶음을 의도대로 다룰 수 있는가. HES 스위치·버튼은 모두 door를 "끄는" 쪽이라
-        // 꺼 둔 묶음을 켜야 하는 "나타남"은 어느 것으로도 의도대로 되지 않는다.
+        // HES 스위치·버튼은 전부 door를 "끄는" 쪽이라
+        // 꺼 둔 묶음을 켜야 하는 "나타남"은 어느 것으로도 의도대로 안 됨
         public static bool CanDrive(AreaFillKind kind, SignalSourceKind source, out string why) {
             why = null;
             if (kind != AreaFillKind.AppearDoor) return AreaFillRules.UsesSignalGroup(kind);
@@ -119,7 +119,7 @@ namespace LDY.StageImport.Core {
             return false;
         }
 
-        // 점(x,y)에서 사각형들(칸 [X, X+W] × [Y, Y+H])까지 가장 짧은 거리. 안에 있으면 0.
+        // 칸 [X, X+W] × [Y, Y+H]. 안이면 0
         public static float Distance(float x, float y, IEnumerable<GridRect> rects) {
             var best = float.MaxValue;
             foreach (var r in rects) {
@@ -131,9 +131,9 @@ namespace LDY.StageImport.Core {
             return best;
         }
 
-        // 묶음마다 가장 가까운 스위치·버튼 하나. 다른 후보로 넘어가지 않는다.
-        // 가까운 순서로 차지하며, claimed(같은 실행에서 이미 차지한 스위치 Id)는 갱신된다.
-        // 이미 다른 오브젝트가 들어 있거나 먼저 차지된 스위치는 연결하지 않고 NeedsUser.
+        // 묶음마다 가장 가까운 스위치·버튼 하나. 다른 후보로 안 넘어감
+        // 가까운 순으로 차지, claimed(같은 실행에서 차지된 스위치 Id) 갱신
+        // 이미 다른 오브젝트가 있거나 먼저 차지된 스위치면 연결 안 하고 NeedsUser
         public static List<SignalLinkPlan> Assign(IReadOnlyList<SignalRequest> requests, IReadOnlyList<SignalSource> sources, IDictionary<int, string> claimed) {
             var plans = new List<SignalLinkPlan>();
             foreach (var request in requests) {

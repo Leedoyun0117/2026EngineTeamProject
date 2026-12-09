@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 작업표시줄 오른쪽 조작 대상 이름, 복제체가 있을 때 조작 중이 아닌 쪽 위의 전환 마커.
+    // 작업표시줄 오른쪽 조작 대상 이름 + 복제체 있을 때 비조작 쪽 위 전환 마커
     public sealed class ControlTargetPresenter : MonoBehaviour, IHudPresenter, IHudTicker {
         [SerializeField] private HudSkin skin;
         [SerializeField] private TMP_Text label;

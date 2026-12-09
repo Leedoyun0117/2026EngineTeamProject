@@ -7,8 +7,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Script {
-    // 키 가이드 창: 탭 + 키보드/마우스 그림(임시 사각형) + 키별 설명 목록 + 뒤로 가기.
-    // 내용은 모두 KeyGuideModel(KeyGuideTable)에서 온다. 여기에는 키 이름이 없다.
+    // 탭 + 키보드/마우스 임시 그림 + 키 설명 목록 + 뒤로 가기
+    // 내용은 전부 KeyGuideModel(KeyGuideTable)에서. 여기엔 키 이름 없음
     internal sealed class PauseKeyGuideView {
         private const float Width = 380f;
         private const float Height = 246f;
@@ -144,7 +144,7 @@ namespace LDY.Script {
             }
         }
 
-        // 마우스 그림도 임시 사각형: 몸통 + 가운데 줄
+        // 임시 사각형: 몸통 + 가운데 줄
         private void BuildMouse(UiFactory ui, RectTransform window) {
             const float x = 176f;
             const float y = 46f;

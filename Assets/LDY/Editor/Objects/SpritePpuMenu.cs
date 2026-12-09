@@ -40,7 +40,7 @@ namespace LDY.ObjectsEditor {
             Report(SpriteUsageScanner.Scan(), "ppu_apply.md", "Fix Sprite PPU (Apply) 결과: 적용 " + targets.Count, true);
         }
 
-        // LDY 소유 텍스처 중, 쓰는 곳이 전부 (PPU 40 또는 단순 그리기·스케일 1)인 것만.
+        // LDY 소유 + 사용처가 전부 (PPU 40 또는 단순 그리기·스케일 1)인 텍스처만
         private static List<string> Eligible(List<SpriteUsage> rows) =>
             rows.Where(r => r.TexturePath != null && ObjectOwner.IsLdy(r.TexturePath))
                 .GroupBy(r => r.TexturePath)
@@ -49,14 +49,14 @@ namespace LDY.ObjectsEditor {
                 .ToList();
 
         // ---- 상자 그림 (월드2 document_box, 월드3 trash_box) ----
-        // 경로는 LDY.StageImport.Core의 WorldBoxMap.DocumentArt / TrashArt와 같아야 한다(이 어셈블리는 그쪽을 참조하지 않음).
+        // 경로는 WorldBoxMap.DocumentArt / TrashArt와 맞춰야 함(이 어셈블리는 그쪽 참조 안 함)
         private const string TrashIncoming = "Assets/LDY/Sprites/trash_box.aseprite";
         internal static readonly string[] BoxArts = {
             "Assets/LDY/Sprites/stage2_explorer_objects/stage2_explorer_objects/document_box.aseprite",
             "Assets/LDY/Sprites/stage3_recycle_objects (1)/stage3_recycle_objects/trash_box.aseprite",
         };
 
-        // 40×40 상자 그림: (처음이면 trash_box를 월드3 폴더로 옮기고) PPU 40, Point, Mip OFF, 압축 없음, 피벗 Center(캔버스 기준).
+        // 40×40 상자 그림: (최초면 trash_box를 월드3 폴더로 이동) PPU 40, Point, Mip OFF, 무압축, 피벗 Center(캔버스 기준)
         [MenuItem(Root + "Apply Box Art Import Settings", priority = 2)]
         private static void ApplyBoxArt() {
             bool move = AssetImporter.GetAtPath(TrashIncoming) != null;
@@ -103,7 +103,7 @@ namespace LDY.ObjectsEditor {
 
         internal static void Reimport(string path) => Reimport(path, null);
 
-        // pivot을 주면 Aseprite 그림의 기본 피벗을 캔버스 기준 그 정렬로 바꾼다(텍스처는 무시).
+        // pivot 지정 시 Aseprite 기본 피벗을 캔버스 기준으로 변경(텍스처는 무시)
         internal static void Reimport(string path, SpriteAlignment? pivot) {
             var importer = AssetImporter.GetAtPath(path);
             switch (importer) {

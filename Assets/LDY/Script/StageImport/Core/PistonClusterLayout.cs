@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 
 namespace LDY.StageImport.Core {
-    // 붙어 있는 piston 칸 덩어리 하나 → 피스톤 하나. 덩어리를 덮는 사각형이 머리.
-    // 천장 고정(Down, 기본): 머리 윗변 가운데 위로 처음 만나는 단단한 칸 아랫변이 고정점.
-    // 바닥 고정(Up): 머리 아랫변 가운데 아래로 처음 만나는 단단한 칸 윗변이 고정점.
+    // 붙어 있는 piston 칸 덩어리 하나 = 피스톤 하나. 덩어리 덮는 사각형이 머리
+    // 천장 고정(Down, 기본): 머리 윗변 가운데 위로 처음 만나는 단단한 칸 아랫변이 고정점
+    // 바닥 고정(Up): 머리 아랫변 가운데 아래로 처음 만나는 단단한 칸 윗변이 고정점
     public readonly struct PistonLayout {
         public PistonLayout(GridRect head, float anchorX, float anchorY, bool isRectangle)
             : this(head, anchorX, anchorY, isRectangle, new[] { anchorX }) {
@@ -30,11 +30,11 @@ namespace LDY.StageImport.Core {
         public float RodLength => FromFloor ? Head.Y - AnchorY : AnchorY - (Head.Y + Head.Height);
         public bool IsRectangle { get; }
 
-        // 기둥 중심 x(월드 좌표). 맵에 기둥 칸이 있으면 그 열마다, 없으면 머리 가운데 하나.
+        // 월드 좌표. 기둥 칸 있으면 그 열마다, 없으면 머리 가운데 하나
         public IReadOnlyList<float> RodXs { get; }
     }
 
-    // 방향 자동 판단 결과. FromFloor = Up.
+    // FromFloor = Up
     public readonly struct PistonMountGuess {
         public PistonMountGuess(bool fromFloor, string reason) {
             FromFloor = fromFloor;
@@ -49,7 +49,7 @@ namespace LDY.StageImport.Core {
         public static PistonLayout From(IReadOnlyList<GridPoint> cells, Func<int, int, bool> isSolid, int mapHeight) =>
             From(cells, isSolid, mapHeight, null);
 
-        // isPillar: 기둥 칸. 머리와 고정면 사이에 있는 기둥 칸의 열마다 기둥을 세우고, 고정점은 그 열들 중 머리에 가장 가까운 면.
+        // isPillar: 기둥 칸. 머리~고정면 사이 기둥 칸 열마다 기둥, 고정점은 그 열들 중 머리에 가장 가까운 면
         public static PistonLayout From(IReadOnlyList<GridPoint> cells, Func<int, int, bool> isSolid, int mapHeight,
             Func<int, int, bool> isPillar) => From(cells, isSolid, mapHeight, isPillar, false);
 
@@ -77,8 +77,8 @@ namespace LDY.StageImport.Core {
             return new PistonLayout(head, head.CenterX, anchorY, cells.Count == head.Width * head.Height, rods, fromFloor);
         }
 
-        // 머리 위가 천장이면 Down, 머리 아래가 바닥이고 위가 비어 있으면 Up, 둘 다 없으면 Down(기본).
-        // 위아래를 보는 열은 기둥을 세울 열과 같다(기둥 칸 열, 없으면 가운데).
+        // 머리 위 천장 → Down, 아래 바닥 + 위 빔 → Up, 둘 다 없으면 Down(기본)
+        // 확인하는 열 = 기둥 세울 열(기둥 칸 열, 없으면 가운데)
         public static PistonMountGuess Guess(IReadOnlyList<GridPoint> cells, Func<int, int, bool> isSolid, int mapHeight,
             Func<int, int, bool> isPillar) {
             var head = Bounds(cells);
@@ -112,7 +112,7 @@ namespace LDY.StageImport.Core {
             return new GridRect(minX, minY, maxX - minX + 1, maxY - minY + 1);
         }
 
-        // 머리와 고정면 사이(위: 머리 윗변~천장, 아래: 바닥~머리 아랫변)에 기둥 칸이 있는 열.
+        // 위: 머리 윗변~천장, 아래: 바닥~머리 아랫변
         private static List<int> PillarColumns(GridRect head, Func<int, int, bool> isSolid, Func<int, int, bool> isPillar,
             int mapHeight, bool below) {
             var list = new List<int>();
@@ -153,7 +153,7 @@ namespace LDY.StageImport.Core {
             return mapHeight;
         }
 
-        // 머리 아랫변(headBottom) 아래로 처음 만나는 단단한 칸의 윗변 y. 없으면 0(맵 바닥).
+        // 없으면 0(맵 바닥)
         private static int FloorBelow(int x, int headBottom, Func<int, int, bool> isSolid) {
             for (var y = headBottom - 1; y >= 0; y--)
                 if (isSolid(x, y))

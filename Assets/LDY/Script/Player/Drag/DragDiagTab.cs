@@ -3,8 +3,8 @@ using LDY.PlayerMotion;
 using UnityEngine;
 
 namespace LDY.Script {
-    // F2 창의 "드래그" 탭. 탭이 열려 있는 동안 매 물리 스텝을 기록하고(최근 300스텝), CSV로 복사한다.
-    // 보정·가드 면제를 바로 켜고 끌 수 있어 같은 자리에서 전후를 비교할 수 있다.
+    // 탭이 열려 있는 동안 매 물리 스텝 기록(최근 300스텝), CSV 복사
+    // 보정·가드 면제를 즉석 토글해서 같은 자리에서 전후 비교용
     public sealed class DragDiagTab : ITuningTab {
         private Vector2 _scroll;
         private string _copied = "";
@@ -103,7 +103,7 @@ namespace LDY.Script {
                 $"      상자 회전 최대 {h.MaxRotation:0.0}°");
         }
 
-        // 마지막 잡기: 태영 설정(자동 계산)대로였다면 관절이 메우려 했을 거리 = 원인 확인값.
+        // 태영 설정(자동 계산)이었다면 관절이 메우려 했을 거리 = 원인 확인값
         private static void DrawGrab(JointGrabFit.Report g) {
             if (!g.Applied) {
                 GUILayout.Label("  마지막 잡기: 기록 없음");

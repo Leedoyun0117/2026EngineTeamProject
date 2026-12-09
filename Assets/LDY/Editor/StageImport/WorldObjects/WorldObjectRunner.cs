@@ -7,7 +7,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 메뉴·창이 부르는 세 가지 일: 표 보고, Variant 만들기, Imported 씬 Rebind. 실제 작업은 역할별 클래스가 한다.
+    // 진입점 3개: 표 보고, Variant 생성, Imported 씬 Rebind. 실제 작업은 역할별 클래스에 위임
     internal static class WorldObjectRunner {
         private const string Tag = "[WorldObject]";
 
@@ -108,7 +108,7 @@ namespace LDY.StageImportEditor {
             foreach (var c in blank) report.AppendLine($"  {WorldObjectMap.Info(c.Kind).Label} 월드 {c.World}: {string.Join(", ", c.ArtPaths)}");
         }
 
-        // 팀원 씬은 고치지 않고, 바꿀 원본을 쓰는 곳만 알린다.
+        // 팀원 씬은 수정 안 하고 바꿀 원본 사용처만 알림
         private static void AppendTeamScenes(StringBuilder report, ICollection<WorldObjectKind> kinds) {
             var guids = WorldObjectMap.All.Where(c => kinds.Contains(c.Kind) && !c.BasePath.StartsWith("Assets/LDY/"))
                 .Select(c => c.BasePath).Distinct().Select(p => (p, guid: AssetDatabase.AssetPathToGUID(p))).ToList();

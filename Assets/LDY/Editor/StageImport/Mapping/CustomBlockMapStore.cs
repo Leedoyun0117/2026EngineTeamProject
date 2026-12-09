@@ -5,11 +5,11 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // CustomBlockMap을 읽는다. 없으면 만들고, 초기값과 파일에 새로 나온 이름으로 빈 칸만 채운다.
-    // 팀원 프리팹은 참조만 하고 열거나 고치지 않는다.
+    // 없으면 생성, 초기값과 파일에 새로 나온 이름으로 빈 칸만 채움
+    // 팀원 프리팹은 참조만, 열거나 수정하지 않음
     internal static class CustomBlockMapStore {
         public static CustomBlockMap Ensure(CursorStageFile file, FlowLog log) {
-            // 밧줄 초기값이 가리킬 LDY 프리팹을 먼저 만든다(없을 때만).
+            // 밧줄 초기값이 가리킬 LDY 프리팹이 먼저 있어야 함
             RopePrefab.Ensure(log);
 
             var path = StageImportPaths.CustomMap;
@@ -56,7 +56,7 @@ namespace LDY.StageImportEditor {
                 }
             }
 
-            // 파일에서 먼저 빈 항목으로 생긴 것(AddNewNames)도 타일 대체는 채운다. 프리팹·장식이 있는 항목은 건드리지 않는다.
+            // AddNewNames로 먼저 생긴 빈 항목도 타일 대체는 채움. 프리팹·장식 있는 항목은 제외
             if (seed.Tile != CustomTileReplace.None && entry.tile == CustomTileReplace.None &&
                 entry.prefab == null && entry.decoration == null) {
                 entry.tile = seed.Tile;
@@ -117,7 +117,7 @@ namespace LDY.StageImportEditor {
             return null;
         }
 
-        // .aseprite 같은 파일은 스프라이트가 하위 에셋이라 파일 이름과 같은 것을 먼저 고른다.
+        // .aseprite는 스프라이트가 하위 에셋이라 파일명과 같은 것 우선
         private static Sprite SeedSprite(CustomSeed seed) {
             if (string.IsNullOrEmpty(seed.Decoration)) return null;
             var main = AssetDatabase.LoadAssetAtPath<Sprite>(seed.Decoration);

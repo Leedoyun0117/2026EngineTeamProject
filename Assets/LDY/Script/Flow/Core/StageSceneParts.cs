@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace LDY.Flow.Core {
-    // Imported 스테이지 씬 하나의 구성. 찾는 일은 에디터 쪽(StageScenePartsScanner)이 하고 여기서는 판정만 한다.
-    // wallpaperWorlds = 씬에 놓인 Wallpaper마다 월드 번호(0 = 모름).
+    // 탐색은 에디터(StageScenePartsScanner), 여기선 판정만
+    // wallpaperWorlds = 씬의 Wallpaper별 월드 번호(0 = 모름)
     public readonly struct StageSceneParts {
         public StageSceneParts(bool playerStart, bool player, int goals, string rootId, bool camera, int huds,
             IReadOnlyList<int> wallpaperWorlds, bool patternFitScreen, bool cameraColorMatches) {
@@ -30,7 +30,7 @@ namespace LDY.Flow.Core {
 
         public bool WallpaperOk(int world) => WallpaperWorlds.Count == 1 && WallpaperWorlds[0] == world && PatternFitScreen;
 
-        // 메뉴가 채울 수 있는 것(프리팹 넣기·교체, 값 하나 맞추기). 위치를 정해야 하는 것은 채우지 않고 보고만 한다.
+        // 메뉴가 자동으로 채울 수 있는 것(프리팹 추가·교체, 값 하나 맞추기). 위치 결정이 필요한 건 보고만
         public List<string> Fillable(int world) {
             var parts = new List<string>();
             if (!WallpaperOk(world)) parts.Add(Names.Wallpaper);
@@ -39,7 +39,7 @@ namespace LDY.Flow.Core {
             return parts;
         }
 
-        // 저장 전 검증. 비어 있어야 저장한다.
+        // 저장 전 검증. 비어 있어야 저장
         public List<string> Problems(int world) {
             var problems = new List<string>();
             if (WallpaperWorlds.Count != 1) problems.Add($"Wallpaper {WallpaperWorlds.Count}개");
@@ -51,7 +51,7 @@ namespace LDY.Flow.Core {
             return problems;
         }
 
-        // 손으로 고쳐야 하는 것. 비어 있으면 흐름에 필요한 것은 다 있다.
+        // 수동 수정 필요 항목. 비면 흐름에 필요한 건 다 있음
         public List<string> ManualFixes(string expectedId) {
             var parts = new List<string>();
             if (!PlayerStart) parts.Add("PlayerStart");

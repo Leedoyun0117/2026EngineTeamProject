@@ -3,7 +3,7 @@ using LDY.PlayerMotion;
 using UnityEngine;
 
 namespace LDY.Crt {
-    // F2 창의 "CRT" 탭. 켜기/끄기(F4와 같음)와 세기, 챕터 색감.
+    // 켜기/끄기(F4와 동일)·세기·챕터 색감
     public sealed class CrtTuningTab : ITuningTab {
         private CrtSettings _snapshotOf;
         private string _snapshot;

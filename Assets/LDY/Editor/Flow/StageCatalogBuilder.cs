@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.FlowEditor {
-    // StagePlan으로 카탈로그 에셋을 갱신하고, 씬 연결·Ready/숨김은 StageCatalogSync 규칙으로 맞춘다. 썸네일은 그대로 둔다.
+    // StagePlan으로 카탈로그 갱신, 씬 연결·Ready/숨김은 StageCatalogSync 규칙 따름. 썸네일은 유지
     internal static class StageCatalogBuilder {
         public static StageCatalog Build(FlowLog log) {
             FlowPaths.EnsureFolder(FlowPaths.Data);

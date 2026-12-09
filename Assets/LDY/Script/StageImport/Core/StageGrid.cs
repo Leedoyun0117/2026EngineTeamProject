@@ -1,7 +1,7 @@
 using System;
 
 namespace LDY.StageImport.Core {
-    // 툴 칸 배열을 Unity 좌표(y 위로 증가)로 읽는 창.
+    // 툴 칸 배열을 Unity 좌표(y 위로 증가)로 읽는 뷰
     public sealed class StageGrid<T> {
         private readonly T[] _cells;
 

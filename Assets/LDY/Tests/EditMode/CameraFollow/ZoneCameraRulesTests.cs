@@ -4,6 +4,13 @@ using NUnit.Framework;
 namespace LDY.Tests.CameraFollow {
     public class ZoneCameraRulesTests {
         [Test]
+        public void ZoomedSizeIsLargerThanBaseByTheFactor() {
+            Assert.AreEqual(6.25f, ZoneCameraRules.ZoomedSize(5f), 1e-4f);
+            Assert.Greater(ZoneCameraRules.ZoomOutFactor, 1f);
+            Assert.AreEqual(0.6f, ZoneCameraRules.TransitionSeconds, 1e-4f);
+        }
+
+        [Test]
         public void InsideUsesTheBoxIncludingEdges() {
             Assert.IsTrue(ZoneCameraRules.Inside(55f, 3f, 55f, 0f, 70f, 20f));
             Assert.IsTrue(ZoneCameraRules.Inside(70f, 3f, 55f, 0f, 70f, 20f));
@@ -61,14 +68,14 @@ namespace LDY.Tests.CameraFollow {
 
         [Test]
         public void PlayerNeverLeavesTheScreenMargins() {
-            // 플레이어가 높이 점프해 y 12: 중심 5.6이면 화면 위(9.8)를 넘으므로 중심이 따라 올라간다
+            // 높이 점프해 y 12: 중심 5.6이면 화면 위(9.8)를 넘어서 중심이 따라 올라감
             var y = ZoneCameraRules.CenterY(5f, 5.6f, 1f, 12f, 4.2f, 0.5f);
             Assert.GreaterOrEqual(y + 4.2f - 0.5f, 12f - 1e-4f);
         }
 
         [Test]
         public void ZoomedViewShowsFloorAndSpiderBody() {
-            // 확대 중(크기 4.2, 중심 5.6): 바닥 윗면 y 2와 거미 몸 윗부분 y 9.525가 모두 보인다
+            // 확대 중(크기 4.2, 중심 5.6): 바닥 윗면 y 2와 거미 몸 윗부분 y 9.525 모두 보임
             var bottom = ZoneCameraRules.VisibleBottom(5.6f, 4.2f);
             var top = ZoneCameraRules.VisibleTop(5.6f, 4.2f);
             Assert.AreEqual(1.4f, bottom, 1e-4f);
@@ -80,7 +87,7 @@ namespace LDY.Tests.CameraFollow {
 }
 
 namespace LDY.Tests.CameraFollow {
-    // 거미 구역은 축소(직교 5 → 6, 중심 y 6.5)다. 화면이 맵 경계(x 0~80, y 0~20) 안에 있는지와 playerMargin을 확인한다.
+    // 거미 구역은 축소(직교 5 → 6, 중심 y 6.5). 화면이 맵 경계(x 0~80, y 0~20) 안인지 + playerMargin 확인
     public class ZoneCameraZoomOutTests {
         private const float BaseSize = 5f;
         private const float ZoomSize = 6f;
@@ -99,7 +106,7 @@ namespace LDY.Tests.CameraFollow {
             Assert.AreEqual(0.5f, ZoneCameraRules.VisibleBottom(CenterY, ZoomSize), 1e-5f);
             Assert.AreEqual(12.5f, ZoneCameraRules.VisibleTop(CenterY, ZoomSize), 1e-5f);
 
-            // Confiner 경계 y 0~20에서 허용되는 카메라 중심 범위에 6.5가 들어간다.
+            // Confiner 경계 y 0~20의 허용 카메라 중심 범위에 6.5 포함
             var range = AxisRange.ForCenter(0f, 20f, ZoomSize);
             Assert.AreEqual(6f, range.Min, 1e-5f);
             Assert.AreEqual(14f, range.Max, 1e-5f);
@@ -111,7 +118,7 @@ namespace LDY.Tests.CameraFollow {
             var halfWidth = ZoomSize * Aspect;
             var range = AxisRange.ForCenter(0f, 80f, halfWidth);
 
-            // 구역 오른쪽 끝(x 70)에 선 플레이어를 따라가도 카메라 중심은 69.33까지라 화면 오른쪽 끝은 80 이하다.
+            // 구역 오른쪽 끝(x 70) 플레이어를 따라가도 중심은 69.33까지라 화면 오른쪽 끝 80 이하
             Assert.LessOrEqual(range.Clamp(70f) + halfWidth, 80f + 1e-4f);
             Assert.LessOrEqual(range.Clamp(80f) + halfWidth, 80f + 1e-4f);
             Assert.GreaterOrEqual(range.Clamp(0f) - halfWidth, -1e-4f);
@@ -130,10 +137,10 @@ namespace LDY.Tests.CameraFollow {
         [Test]
         public void MarginKeepsThePlayerInsideTheZoomedOutScreen() {
             const float margin = 0.5f;
-            // 높이 점프한 플레이어(y 14): 중심이 따라 올라가 화면 아래 가장자리에서 margin 안쪽에 있다.
+            // 높이 점프(y 14): 중심이 따라 올라가 화면 아래 가장자리에서 margin 안쪽
             var high = ZoneCameraRules.CenterY(5f, CenterY, 1f, 14f, ZoomSize, margin);
             Assert.GreaterOrEqual(14f, ZoneCameraRules.VisibleBottom(high, ZoomSize) + margin - 1e-4f);
-            // 바닥에 선 플레이어(y 2.3)는 화면 아래 가장자리(0.5)보다 margin 이상 위에 있다.
+            // 바닥에 선 플레이어(y 2.3)는 화면 아래 가장자리(0.5)보다 margin 이상 위
             var low = ZoneCameraRules.CenterY(5f, CenterY, 1f, 2.3f, ZoomSize, margin);
             Assert.GreaterOrEqual(2.3f, ZoneCameraRules.VisibleBottom(low, ZoomSize) + margin - 1e-4f);
             Assert.LessOrEqual(2.3f, ZoneCameraRules.VisibleTop(low, ZoomSize) - margin + 1e-4f);
@@ -141,7 +148,7 @@ namespace LDY.Tests.CameraFollow {
 
         [Test]
         public void MarginAlsoHoldsWhileThePlayerIsFarBelowTheZoneCenter() {
-            // 반높이가 커져(6) 허용 폭이 5.5로 늘어도, 플레이어가 아래로 5.5를 넘게 벗어나면 중심이 따라 내려온다.
+            // 반높이가 6으로 커져 허용 폭이 5.5가 돼도, 아래로 5.5 넘게 벗어나면 중심이 따라 내려옴
             var y = ZoneCameraRules.CenterY(5f, CenterY, 1f, 0.5f, ZoomSize, 0.5f);
             Assert.LessOrEqual(y, 0.5f + 5.5f + 1e-4f);
         }

@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.SkillTargetsEditor {
-    // 규칙 표를 처음 만들 때 넣는 값. 기획서 능력별 대상 + HTY 코드(origin/HTY a2a7a98) 조사 결과.
+    // 규칙 표 초기값. 기획서 능력별 대상 + HTY 코드(origin/HTY a2a7a98) 조사 결과 기반
     internal static class SkillTargetSeed {
         private const string MainObj = "Assets/Main/02.Prefabs/Obj/";
         private const string MainSkill = "Assets/Main/02.Prefabs/SkillBlock/";

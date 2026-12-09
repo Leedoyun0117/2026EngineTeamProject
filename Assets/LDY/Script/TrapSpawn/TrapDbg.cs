@@ -1,7 +1,7 @@
 using System.Diagnostics;
 
 namespace LDY.TrapSpawn {
-    // 에디터와 개발 빌드에서만 남는 디버그 로그(일반 빌드에서는 호출과 인자 계산이 사라진다).
+    // 에디터·개발 빌드 전용(일반 빌드에선 호출·인자 계산째 제거)
     public static class TrapDbg {
         [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
         public static void Log(string message) {

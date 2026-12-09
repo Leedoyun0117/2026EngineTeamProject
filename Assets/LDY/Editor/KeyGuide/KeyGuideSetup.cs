@@ -8,16 +8,16 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.KeyGuideEditor {
-    // 메뉴 LDY/Title/Key Guide Setup: 첫 실행 키 가이드가 읽는 에셋 두 개를 Resources에 만든다. 씬·프리팹은 건드리지 않는다.
-    //   KeyGuideData (슬라이드 내용·문구)  KeyGuideSkin (화살표 그림 슬롯·기호·움직임 값)
-    // 이미 있는 에셋은 덮어쓰지 않는다(인스펙터에서 고친 문구·끼운 그림 유지, GUID 유지).
-    // 처음 만들 때의 슬라이드는 일시정지 메뉴 키 가이드 표(KeyGuideTable)에서 옮겨 온다. 그 뒤로는 에셋에서 고친다.
+    // 첫 실행 키 가이드용 에셋 2개를 Resources에 생성. 씬·프리팹은 안 건드림
+    //   KeyGuideData(슬라이드 내용·문구), KeyGuideSkin(화살표 그림 슬롯·기호·움직임 값)
+    // 기존 에셋은 덮어쓰지 않음(인스펙터에서 고친 문구·그림, GUID 보존)
+    // 초기 슬라이드만 일시정지 메뉴 키 가이드 표(KeyGuideTable)에서 가져옴. 이후 수정은 에셋에서
     public static class KeyGuideSetup {
         private const string Folder = "Assets/LDY/Resources/LDY/KeyGuide";
         private const string DataPath = "Assets/LDY/Resources/" + KeyGuideData.ResourcePath + ".asset";
         private const string SkinPath = "Assets/LDY/Resources/" + KeyGuideSkin.ResourcePath + ".asset";
 
-        // 처음 만들 때 넣는 기본 문구(에셋을 만든 뒤에는 쓰지 않는다)
+        // 최초 생성 시에만 쓰는 기본 문구
         private const string WindowTitle = "조작 가이드";
         private const string CloseCaption = "닫기(Enter)";
         private const string FirstRunHint = "←/→ 넘기기  ·  끝까지 보면 닫을 수 있어요";
@@ -83,7 +83,7 @@ namespace LDY.KeyGuideEditor {
             Debug.Log(log.ToString());
         }
 
-        // 소개 1장 + 키 가이드 표의 탭마다 1장(개발 키 제외)
+        // 소개 1장 + 키 가이드 탭마다 1장(개발 키 제외)
         private static List<KeyGuideSlide> DefaultSlides() {
             var slides = new List<KeyGuideSlide> {
                 new KeyGuideSlide { title = IntroTitle, description = IntroText, keyLabels = new List<string> { "←", "→" } }

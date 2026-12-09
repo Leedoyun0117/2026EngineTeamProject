@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 namespace LDY.Flow.Core {
-    // 카탈로그 순서가 곧 해금 순서라서 개수·중복·순서를 함께 본다. 빈 목록이면 문제가 없는 것.
+    // 카탈로그 순서 = 해금 순서라 개수·중복·순서 같이 검사. 빈 목록이면 문제 없음
     public static class StageCatalogRules {
         public static List<string> Validate(IReadOnlyList<StageSlot> slots) {
             var problems = new List<string>();

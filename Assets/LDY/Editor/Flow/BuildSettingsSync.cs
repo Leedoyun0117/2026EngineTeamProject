@@ -5,8 +5,8 @@ using LDY.Flow;
 using UnityEditor;
 
 namespace LDY.FlowEditor {
-    // 순서: 타이틀, 선택 화면, 카탈로그 Ready 씬(카탈로그 순서 = 1-N, 2-N, 3-N), 그 밖에 원래 있던 씬.
-    // 원래 씬(JJBLevel·RopeTest 등)은 지우지 않고 체크 상태도 유지한다. 뺄 후보는 로그에만 적는다.
+    // 순서: 타이틀, 선택 화면, Ready 씬(카탈로그 순 1-N, 2-N, 3-N), 기타 기존 씬
+    // 기존 씬(JJBLevel·RopeTest 등)은 삭제 없이 체크 상태도 유지. 제거 후보는 로그만
     internal static class BuildSettingsSync {
         public static void Run(StageCatalog catalog, FlowLog log, bool apply = true) {
             var before = EditorBuildSettings.scenes.ToList();
@@ -28,8 +28,9 @@ namespace LDY.FlowEditor {
 
             var outside = before.Where(scene => result.All(r => r.path != scene.path)).ToList();
 
-            // Imported 폴더의 씬인데 어느 칸에도 연결되지 않은 고아 씬(스테이지 개편으로 남은 기존 1-5·2-5 등)은 빌드에서만 뺀다.
-            // 파일은 지우지도 이름을 바꾸지도 않는다.
+            // Imported 씬 중 어느 칸에도 안 붙은 고아(개편 후 남은 구 Stage1-5, 구 Stage3-5_3-5 등)는 빌드에서만 제외
+            // Stage2-5_2-5는 지금 2-5 칸에 연결돼 있어 고아 아님(StageLinkRule)
+            // 파일 삭제·이름 변경 없음
             var orphans = outside.Where(s => s.path.StartsWith(StageCatalogSync.ImportedFolder + "/")).ToList();
             foreach (var scene in orphans) {
                 log.Info("고아 씬, Build Settings에서 뺌(파일은 그대로): " + scene.path);
@@ -41,7 +42,7 @@ namespace LDY.FlowEditor {
                 log.Info("흐름 밖 항목, 그대로 둠: " + scene.path);
             }
 
-            // 빼지는 않는다. 사람이 판단하도록 후보만 보여 준다.
+            // 자동 제거 안 함, 판단은 사람이 하도록 후보만 출력
             if (outside.Count > 0)
                 log.Info("Build Settings에서 뺄지 검토할 흐름 밖 씬(자동으로 빼지 않음): " +
                          string.Join(", ", outside.Select(s => Path.GetFileNameWithoutExtension(s.path))));

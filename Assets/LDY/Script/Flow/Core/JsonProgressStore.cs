@@ -2,7 +2,7 @@ using System;
 using System.IO;
 
 namespace LDY.Flow.Core {
-    // 읽을 수 없는 파일은 옆에 .corrupt-시각 이름으로 옮겨 두고 빈 진행도로 시작한다.
+    // 못 읽는 파일은 .corrupt-시각 이름으로 옆에 옮겨 두고 빈 진행도로 시작
     public sealed class JsonProgressStore : IProgressStore {
         public const string FileName = "progress.json";
 
@@ -28,7 +28,7 @@ namespace LDY.Flow.Core {
             }
         }
 
-        // 임시 파일에 쓰고 바꿔치기해서 저장 도중 꺼져도 이전 파일이 남게 한다.
+        // 임시 파일에 쓰고 교체 - 저장 중 꺼져도 이전 파일 보존
         public void Save(ProgressModel progress) {
             var directory = System.IO.Path.GetDirectoryName(_path);
             if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);

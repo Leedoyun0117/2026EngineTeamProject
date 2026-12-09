@@ -6,7 +6,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
 
 namespace LDY.StageImportEditor {
-    // 새 씬만 만든다. 같은 경로에 씬이 있으면 건너뛴다(새 이름으로 가져오기는 ImportJob.AsNewVersion).
+    // 새 씬만 생성. 같은 경로 씬이 있으면 스킵(새 이름으로 가져오기는 ImportJob.AsNewVersion)
     internal static class StageImporter {
         private const string ValidateMenu = "LDY/Merge/Validate Open Stage";
         private const string ProgressTitle = "Stage Import";
@@ -21,7 +21,7 @@ namespace LDY.StageImportEditor {
             ("카메라·범위", new FrameStep())
         };
 
-        // progress: 여러 맵을 연달아 만들 때 전체 진행(0~1) 중 이 맵의 시작·끝.
+        // 여러 맵 연속 생성 시 전체 진행(0~1) 중 이 맵의 구간
         public static bool Import(ImportJob job, FlowLog log, float progressFrom = 0f, float progressTo = 1f) {
             if (job.SceneExists) {
                 log.Warn($"{job.Label}: {job.ScenePath}가 이미 있어 건너뜀");

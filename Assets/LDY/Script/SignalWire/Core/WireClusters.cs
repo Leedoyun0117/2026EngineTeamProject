@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 namespace LDY.SignalWire.Core {
-    // 서로 maxGap 안에 붙어 있는 대상 상자를 하나로 묶는다(블록 수십 개에 선이 수십 줄 생기는 것을 막는다).
+    // maxGap 안에 붙은 대상 상자를 하나로 묶음(블록 수십 개에 선 수십 줄 생기는 것 방지)
     public static class WireClusters {
         public static List<WireBox> Merge(IReadOnlyList<WireBox> boxes, float maxGap) {
             var work = new List<WireBox>(boxes);

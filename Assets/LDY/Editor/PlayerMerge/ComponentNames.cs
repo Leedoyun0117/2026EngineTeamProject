@@ -3,7 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 팀원 스크립트를 타입으로 직접 참조하지 않도록 이름으로 찾는다.
+    // 팀원 스크립트에 타입 의존 안 생기게 이름으로 조회
     internal static class ComponentNames {
         public static Component Find(GameObject go, string typeName) =>
             go.GetComponents<Component>().FirstOrDefault(c => c != null && c.GetType().Name == typeName);

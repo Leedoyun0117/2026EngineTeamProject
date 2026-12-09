@@ -18,13 +18,13 @@ namespace LDY.Hud {
         public Collider2D Collider { get; }
         public SpriteRenderer Sprite { get; }
         public AbilityId Ability { get; }
-        // 대상 자신의 그림이 투명(알파 0)이라 바깥선을 대신 받을 자식 그림들. null이면 Sprite 하나에 바깥선을 단다.
+        // 대상 자신의 그림이 투명(알파 0)이라 바깥선을 대신 받을 자식들. null이면 Sprite 하나에 바깥선
         public IReadOnlyList<SpriteRenderer> Parts { get; }
         public bool Alive => Owner != null && Collider != null;
     }
 
-    // 카메라에 보이는 영역 안에서 든 능력의 대상만 모은다. 태영 스킬처럼 겹친 콜라이더와 같은 GameObject의 컴포넌트만 본다
-    // (TargetSelector_HTY: col.TryGetComponent(Object_HTY), DragSkill_HTY: coll.TryGetComponent(DragObj)).
+    // 카메라 영역 안 든 능력 대상만. 태영 스킬처럼 겹친 콜라이더와 같은 GameObject의 컴포넌트만 확인
+    // (TargetSelector_HTY: col.TryGetComponent(Object_HTY), DragSkill_HTY: coll.TryGetComponent(DragObj))
     public sealed class CueTargetScanner {
         private const int BufferSize = 128;
 
@@ -59,7 +59,7 @@ namespace LDY.Hud {
             }
         }
 
-        // 자신의 SpriteRenderer가 투명한 묶음(StopBlack 벽 덩어리 등)이면 자식 블록들을 돌려준다. 우리 표시용(DontSave) 렌더러는 뺀다.
+        // 자기 SpriteRenderer가 투명한 묶음(StopBlack 벽 덩어리 등)이면 자식 블록 반환. 표시용(DontSave) 렌더러 제외
         private static IReadOnlyList<SpriteRenderer> OutlineParts(GameObject owner, SpriteRenderer sprite) {
             if (sprite == null || sprite.gameObject != owner || sprite.color.a >= SpriteOutline.HiddenAlpha)
                 return null;

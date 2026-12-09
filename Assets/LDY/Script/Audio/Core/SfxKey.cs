@@ -1,9 +1,8 @@
 namespace LDY.Audio.Core {
-    // 효과음 이벤트 키. 숫자는 저장된 SoundBank 에셋이 가리키므로 중간에 끼워 넣지 말고 맨 아래에 추가한다.
+    // 숫자는 SoundBank 에셋이 직렬화로 참조함 → 중간 삽입 금지, 항상 맨 아래에 추가
     public enum SfxKey {
         None = 0,
 
-        // 캐릭터 · 메뉴
         Jump = 1,
         Death = 2,
         Restart = 3,
@@ -17,7 +16,6 @@ namespace LDY.Audio.Core {
         AltReturn = 11,
         Footstep = 12,
 
-        // 능력 사용
         AbilityPause = 20,
         AbilityPauseRelease = 21,
         AbilityCut = 22,
@@ -28,7 +26,6 @@ namespace LDY.Audio.Core {
         AbilityTab = 27,
         AbilityLight = 28,
 
-        // 퍼즐 장치
         ButtonPress = 40,
         LeverSwitch = 41,
         SignalBlock = 42,
@@ -39,7 +36,7 @@ namespace LDY.Audio.Core {
         GlassBreak = 47,
         PathBlockBreak = 48,
 
-        // 루프(SfxLoop로 재생. SfxPlayer.Play 원샷용이 아님)
+        // 루프 전용(SfxLoop로 재생, SfxPlayer.Play 원샷 아님)
         BeeSwarm = 49,
         MoveLoop = 50
     }

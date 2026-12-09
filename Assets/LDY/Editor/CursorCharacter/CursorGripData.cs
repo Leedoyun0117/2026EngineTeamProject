@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Script {
-    // 새 커서 캐릭터(64x64 캔버스)의 로프 손/발 픽셀. 로프는 스프라이트 가운데로 잡는다.
+    // 커서 캐릭터(64x64 캔버스)의 로프 손/발 픽셀. 로프는 스프라이트 중앙 기준
     internal static class CursorGripData {
         public const int FirstRopeFrame = 28;
         public const int RopeFrameCount = 10;

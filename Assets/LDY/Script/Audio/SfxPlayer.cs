@@ -3,8 +3,8 @@ using LDY.Audio.Core;
 using UnityEngine;
 
 namespace LDY.Audio {
-    // 효과음 재생 서비스. 첫 씬이 로드되기 전에 스스로 만들어지고 씬을 넘어 남는다(씬 수정 없음).
-    // 팀원은 SfxPlayer.Play(SfxKey.ButtonPress); 한 줄이면 된다. 뱅크가 없거나 키에 클립이 없으면 조용히 무시한다.
+    // 첫 씬 로드 전 자가 생성 + DontDestroyOnLoad(씬 수정 없음)
+    // 팀원은 SfxPlayer.Play(SfxKey.ButtonPress); 한 줄이면 됨. 뱅크·클립 없으면 조용히 무시
     public sealed partial class SfxPlayer : MonoBehaviour {
         private const int PoolSize = 16;
 
@@ -31,7 +31,7 @@ namespace LDY.Audio {
                 DbgNoPlayer(key);
         }
 
-        // 볼륨 배율(0~1)을 더 줄이고 싶을 때(예: 잦은 소리를 작게).
+        // 잦은 소리 등 추가로 줄이고 싶을 때(0~1)
         public static void Play(SfxKey key, float volumeScale) {
             if (key == SfxKey.None)
                 return;
@@ -81,7 +81,7 @@ namespace LDY.Audio {
                 source.playOnAwake = false;
                 source.loop = false;
                 source.spatialBlend = 0f;
-                // timeScale 0(일시정지·Alt 정지)이나 AudioListener.pause 중에도 메뉴 소리가 난다.
+                // timeScale 0(일시정지·Alt)·AudioListener.pause 중에도 메뉴 소리는 나야 함
                 source.ignoreListenerPause = true;
                 source.outputAudioMixerGroup = bank.mixerGroup;
                 _pool.Add(source);
@@ -115,8 +115,8 @@ namespace LDY.Audio {
                 return;
             }
 
-            // timeScale과 무관하게 실제 시간으로 간격을 잰다.
-            // 동시 수는 실제로 들리는 길이로 센다(재생 구간이 있으면 maxDuration + fadeOut).
+            // 간격은 timeScale 무관하게 실시간으로 측정
+            // 동시 수는 실제 들리는 길이 기준(구간 있으면 maxDuration + fadeOut)
             var trimmed = SfxTrim.IsTrimmed(entry.startOffset, entry.maxDuration);
             var voiceSeconds = SfxTuning.VoiceSeconds(key, SfxTrim.VoiceSeconds(clip.length, entry.startOffset, entry.maxDuration, entry.fadeOut));
             if (!_gate.TryPlay((int)key, Time.unscaledTime, voiceSeconds, SfxTuning.MinInterval(key, entry.minInterval), entry.maxVoices)) {
@@ -135,7 +135,7 @@ namespace LDY.Audio {
             var volume = Mathf.Clamp01(entry.volume * _bank.masterVolume * volumeScale * SfxTuning.VolumeScale(key));
             Untrack(source);
             if (trimmed) {
-                // PlayOneShot은 시작 위치를 못 바꾸고 따로 멈출 수도 없어 clip으로 재생한다.
+                // PlayOneShot은 시작 위치 지정·개별 정지가 안 돼서 clip으로 재생
                 source.clip = clip;
                 source.volume = volume;
                 source.time = SfxTrim.ClampOffset(entry.startOffset, clip.length);
@@ -144,7 +144,7 @@ namespace LDY.Audio {
                     _trimmed.Add(new Trimmed(source, Time.unscaledTime, volume, entry.maxDuration, entry.fadeOut));
             }
             else {
-                // 구간 재생에 썼던 소스일 수 있으니 볼륨을 되돌린다(PlayOneShot 볼륨은 source.volume에 곱해진다).
+                // 구간 재생에 쓰던 소스일 수 있어 볼륨 원복(PlayOneShot 볼륨은 source.volume에 곱해짐)
                 source.volume = 1f;
                 source.PlayOneShot(clip, volume);
             }
@@ -152,7 +152,7 @@ namespace LDY.Audio {
             DbgPlayed(key, clip, volume, source);
         }
 
-        // 일시정지(timeScale 0)에도 소스는 울리므로 실제 시간으로 줄인다.
+        // 일시정지(timeScale 0)에도 소스는 울리니 실시간으로 감쇠
         private void Update() {
             if (_trimmed.Count == 0)
                 return;

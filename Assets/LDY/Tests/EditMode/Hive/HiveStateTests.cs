@@ -145,12 +145,12 @@ namespace LDY.Tests {
         public void LandingOnGroundKeepsTheHiveAndTurnsDecorBeesIntoChasers() {
             var state = Falling();
             Assert.IsTrue(state.LandOnGround());
-            Assert.AreEqual(HivePhase.Grounded, state.Phase); // 깨지지 않고 남는다
+            Assert.AreEqual(HivePhase.Grounded, state.Phase); // 안 깨지고 남음
             Assert.AreEqual(SwarmMode.Chase, state.Swarm);
             Assert.IsTrue(state.AreBeesLethal);
             Assert.IsTrue(state.EmitsBees);
 
-            state.Tick(100f, 0f, 0f); // 시간이 지나도 사라지지 않는다
+            state.Tick(100f, 0f, 0f); // 시간이 지나도 안 사라짐
             Assert.AreEqual(HivePhase.Grounded, state.Phase);
             Assert.AreEqual(SwarmMode.Chase, state.Swarm);
         }
@@ -171,7 +171,7 @@ namespace LDY.Tests {
             Assert.IsTrue(state.Crush());
             Assert.AreEqual(HivePhase.Crushed, state.Phase);
             Assert.AreEqual(SwarmMode.Scatter, state.Swarm);
-            Assert.IsFalse(state.AreBeesLethal); // 흩어지는 동안에도 해롭지 않다
+            Assert.IsFalse(state.AreBeesLethal); // 흩어지는 동안에도 무해
             Assert.IsFalse(state.EmitsBees);
             state.Tick(1f, 0f, 0f);
             Assert.AreEqual(SwarmMode.None, state.Swarm);
@@ -311,7 +311,7 @@ namespace LDY.Tests {
             var before = bee.Speed;
             bee.Step(0.02f, Tuning, 0.5f);
             Assert.AreNotEqual(System.Math.Sign(before), System.Math.Sign(bee.TargetSpeed));
-            Assert.AreEqual(System.Math.Sign(before), System.Math.Sign(bee.Speed)); // 속도는 한 틱에 뒤집히지 않는다
+            Assert.AreEqual(System.Math.Sign(before), System.Math.Sign(bee.Speed)); // 속도는 한 틱에 안 뒤집힘
         }
     }
 
@@ -344,10 +344,10 @@ namespace LDY.Tests {
 
         [Test]
         public void HangingOnTheRopeNearTheHiveDoesNotKill() {
-            // 로프에 매달린 플레이어는 발밑 Ground가 멀다
+            // 로프에 매달리면 발밑 Ground가 멂
             var standing = GroundedJudge.IsGrounded(true, 1.4f, 0.15f);
             Assert.IsFalse(ContactKillRule.ShouldKill(true, standing));
-            // 바닥을 걸어 지나가는 플레이어는 죽는다
+            // 바닥을 걸어 지나가면 사망
             var walking = GroundedJudge.IsGrounded(true, 0.02f, 0.15f);
             Assert.IsTrue(ContactKillRule.ShouldKill(true, walking));
         }

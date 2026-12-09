@@ -5,11 +5,11 @@ using System.Reflection;
 using UnityEngine;
 
 namespace LDY.SignalWire {
-    // 팀원 컴포넌트를 읽기만 하는 리플렉션 도우미. 어셈블리 참조 없이 필드·속성 이름으로 읽는다.
+    // 팀원 컴포넌트 읽기 전용 리플렉션. 어셈블리 참조 없이 필드·속성 이름으로 접근
     internal static class ReflectField {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-        // 타입 또는 부모 타입 중 전체 이름이 같은 것이 있는가.
+        // 부모 타입 포함
         public static bool IsType(Type type, string fullName) {
             for (var t = type; t != null; t = t.BaseType)
                 if (t.FullName == fullName)
@@ -44,7 +44,7 @@ namespace LDY.SignalWire {
             return false;
         }
 
-        // 필드 값이 GameObject, 컴포넌트, 또는 그 목록이면 GameObject 목록으로 바꾼다. 비었거나 파괴된 것은 뺀다.
+        // 비었거나 파괴된 것 제외
         public static List<GameObject> ToObjects(object value) {
             var result = new List<GameObject>();
             Add(result, value);

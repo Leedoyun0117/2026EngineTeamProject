@@ -8,8 +8,8 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace LDY.KeyGuide {
-    // 키 가이드 창 그리기만 맡는다: 제목표시줄, 슬라이드(제목·그림 칸·설명·키 상자), 좌우 화살표, 장 표시, 안내, 닫기 버튼.
-    // 문구는 모두 KeyGuideData에서, 그림·기호는 KeyGuideSkin에서 온다. 상태 판단은 KeyGuidePager/KeyGuideArrowRule.
+    // 그리기 전담: 제목표시줄, 슬라이드(제목·그림 칸·설명·키 상자), 좌우 화살표, 장 표시, 안내, 닫기 버튼
+    // 문구는 KeyGuideData, 그림·기호는 KeyGuideSkin. 상태 판단은 KeyGuidePager/ArrowRule
     internal sealed class KeyGuideView {
         private const float Width = 360f;
         private const float Height = 226f;
@@ -54,7 +54,7 @@ namespace LDY.KeyGuide {
             _ui = ui.Skin;
             _skin = skin;
 
-            // 화면 전체를 덮어 뒤쪽 UI 클릭을 막는다
+            // 전체 화면 덮어서 뒤 UI 클릭 차단
             var blocker = ui.Solid("Blocker", canvas, new Color(0f, 0f, 0f, 0.45f));
             blocker.raycastTarget = true;
             UiFactory.Stretch(blocker.rectTransform);
@@ -76,7 +76,7 @@ namespace LDY.KeyGuide {
             UiFactory.Place(ui.Sunken("Body", window).rectTransform, BodyX, BodyY, BodyWidth, BodyHeight);
             BuildSlide(ui, window);
 
-            // 화살표: 창 좌우 가장자리, 본문 세로 가운데
+            // 창 좌우 가장자리, 본문 세로 중앙
             var arrowY = BodyY + (BodyHeight - KeyGuideArrowView.Size) * 0.5f;
             Previous = KeyGuideArrowView.Create(ui, window, skin, true);
             UiFactory.Place((RectTransform)Previous.transform, (BodyX - KeyGuideArrowView.Size) * 0.5f, arrowY,
@@ -143,7 +143,7 @@ namespace LDY.KeyGuide {
                 _picture.color = Color.white;
             }
 
-            // 그림이 있으면 설명은 그림 아래로 내려가 높이가 줄어든다
+            // 그림 있으면 설명이 그림 아래로 내려가면서 높이 감소
             var left = BodyX + Inner;
             var width = BodyWidth - Inner * 2f;
             var top = BodyY + 24f + (hasPicture ? PictureHeight + 4f : 0f);
@@ -165,7 +165,7 @@ namespace LDY.KeyGuide {
             _closeMark.color = highlighted ? _ui.selection : Color.clear;
         }
 
-        // 키 상자는 가운데 정렬로 늘어놓는다. 모자라면 만들고 남으면 숨긴다.
+        // 가운데 정렬. 모자라면 생성, 남으면 숨김
         private void ShowKeys(IReadOnlyList<string> labels) {
             var count = labels != null ? labels.Count : 0;
             while (_keys.Count < count) _keys.Add(NewKey());
@@ -191,7 +191,7 @@ namespace LDY.KeyGuide {
         private (Image, TextMeshProUGUI) NewKey() {
             var border = _factory.Solid("Key", _keyRow, Border);
             var fill = _factory.Solid("Fill", border.transform, _ui.paper);
-            UiFactory.Stretch(fill.rectTransform, 1f, 1f, 1f, 2f); // 아래를 두껍게: 키캡 느낌
+            UiFactory.Stretch(fill.rectTransform, 1f, 1f, 1f, 2f); // 아래를 두껍게 해서 키캡 느낌
             var label = _factory.NewText("Label", fill.transform, "", _ui.text, TextAlignmentOptions.Center);
             UiFactory.Stretch(label.rectTransform);
             return (border, label);

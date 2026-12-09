@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 
 namespace LDY.Audio.Core {
-    // 같은 키가 너무 자주 겹치지 않게 막는 순수 로직. 시간은 호출하는 쪽이 넘긴 값(초)으로만 흐른다.
+    // 같은 키 과다 중첩 방지. 시간은 호출부가 넘긴 값(초)으로만 진행
     public sealed class PlaybackGate {
         private readonly Dictionary<int, float> _lastStart = new Dictionary<int, float>();
         private readonly Dictionary<int, List<float>> _endTimes = new Dictionary<int, List<float>>();
 
-        // 허용되면 기록하고 true. minInterval은 같은 키의 시작 사이 최소 간격, maxVoices는 동시에 울리는 수 상한(0 이하면 제한 없음).
+        // 허용 시 기록 후 true. minInterval = 같은 키 시작 간 최소 간격, maxVoices = 동시 재생 상한(0 이하면 무제한)
         public bool TryPlay(int key, float now, float duration, float minInterval, int maxVoices) {
             if (minInterval > 0f && _lastStart.TryGetValue(key, out var last) && now - last < minInterval)
                 return false;

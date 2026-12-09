@@ -2,12 +2,12 @@ using System.Collections.Generic;
 
 namespace LDY.Hud.Core {
     public enum HighlightMaterialKind {
-        Other,      // 대상 본래 머티리얼(Sprite-Lit-Default 등)
-        Highlight,  // HTY 외곽선 머티리얼(인스턴스 사본 포함)
-        Default     // HTY가 선택 해제 때 되돌리는 _originMat(인스턴스 사본 포함)
+        Other, // 대상 본래 머티리얼(Sprite-Lit-Default 등)
+        Highlight, // HTY 외곽선 머티리얼(인스턴스 사본 포함)
+        Default // HTY가 선택 해제 때 되돌리는 _originMat(인스턴스 사본 포함)
     }
 
-    // 머티리얼을 객체 동일성이 아니라 이름(" (Instance)" 제외)과 셰이더로 판별한다.
+    // 인스턴스 사본 때문에 객체 동일성 대신 이름(" (Instance)" 제외) + 셰이더로 판별
     public static class HighlightMaterialRules {
         private const string InstanceSuffix = " (Instance)";
 
@@ -36,12 +36,12 @@ namespace LDY.Hud.Core {
             return HighlightMaterialKind.Other;
         }
 
-        // 하이라이트를 끈 동안에는 하이라이트도, HTY가 되돌린 Default도 본래 머티리얼로 되돌린다.
+        // 하이라이트 꺼진 동안엔 하이라이트·HTY가 되돌린 Default 둘 다 본래 머티리얼로 복구
         public static bool NeedsRepair(HighlightMaterialKind kind, bool hidden) =>
             hidden && kind != HighlightMaterialKind.Other;
     }
 
-    // 대상별 본래 머티리얼 기록. 하이라이트도 Default도 아닌 것만 "본래"로 인정하고, 한 번 기록하면 덮어쓰지 않는다.
+    // 하이라이트·Default가 아닌 것만 "본래"로 인정, 한 번 기록하면 덮어쓰지 않음
     public sealed class OriginalMaterialLedger<TKey, TMaterial> where TKey : class where TMaterial : class {
         private readonly Dictionary<TKey, TMaterial> _originals = new Dictionary<TKey, TMaterial>();
 

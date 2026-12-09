@@ -13,12 +13,12 @@ namespace LDY.ObjectAnim {
         public bool Blank { get; }
     }
 
-    // Tiled·Sliced 렌더러는 스프라이트 사각형 크기가 타일 간격이다. 첫 프레임과 크기가 다른 프레임을 그대로 보여 주면 무늬가 밀리므로,
-    // 그런 프레임은 직전에 보여 준 프레임으로 대신한다. 빈 프레임은 그대로 비운다.
+    // Tiled·Sliced는 스프라이트 사각형 크기 = 타일 간격이라 첫 프레임과 크기가 다르면 무늬가 밀림 →
+    // 그런 프레임은 직전 표시 프레임으로 대체. 빈 프레임은 그대로 비움
     public static class FrameSizeFilter {
         private const float Epsilon = 0.001f;
 
-        // 반환: 프레임마다 실제로 보여 줄 프레임 번호.
+        // 프레임별 실제 표시할 번호
         public static int[] Substitute(IReadOnlyList<FrameSize> frames) {
             var map = new int[frames.Count];
             var reference = -1;

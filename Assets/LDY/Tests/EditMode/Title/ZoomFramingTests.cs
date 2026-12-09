@@ -108,7 +108,7 @@ namespace LDY.Tests.Title {
             Assert.AreEqual(end.View.width, top.width, Eps);
         }
 
-        // 확대 도중(시야가 쿼드보다 큼)엔 네 장이 쿼드를 둘러쌈
+        // 확대 도중(시야 > 쿼드)엔 네 장이 쿼드를 둘러쌈
         [Test]
         public void MidZoomViewGetsFourMasksHuggingQuad() {
             var view = ZoomFraming.View(Center, 5f, 16f / 9f);

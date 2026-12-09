@@ -3,16 +3,15 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Flow {
-    // 씬을 여는 동안 화면에 무엇을 보여 줄지
     public enum LoadStyle {
-        Window, // Win95 로딩 창(일반 씬 전환)
-        Tv, // 브라운관 TV가 꺼지고, 씬이 열리면 켜진다(Backspace·ESC 재시작). 로딩 창은 TV가 꺼지기 전에만 보일 수 있다.
-        TvWindow // TV가 꺼진 검은 화면 위에 로딩 창을 띄운다 → 로드 → 창 닫힘 → TV 켜짐(사망 재시작)
+        Window, // 일반 씬 전환용 Win95 로딩 창
+        Tv, // Backspace·ESC 재시작: TV 꺼짐 → 씬 열리면 켜짐. 로딩 창은 TV 꺼지기 전에만 보일 수 있음
+        TvWindow // 사망 재시작: TV 꺼진 검은 화면 위 로딩 창 → 로드 → 창 닫힘 → TV 켜짐
     }
 
-    // 미리 열어 두고 활성화만 보류한 씬. SceneLoadRunner.BeginPreload가 만든다.
-    // allowSceneActivation=false인 동안 Unity는 로드를 progress 0.9에서 멈춘다. 씬의 오브젝트(Awake/Start)는 활성화 때 깨어난다.
-    // 보류 중인 비동기 로드가 있으면 뒤에 요청한 다른 비동기 로드도 같이 밀리므로, 만든 쪽은 반드시 Activate로 끝낸다.
+    // 미리 로드하고 활성화만 보류한 씬(BeginPreload로 생성)
+    // allowSceneActivation=false 동안 progress 0.9에서 멈춤. Awake/Start는 활성화 시점에 실행
+    // 보류 중인 비동기 로드가 있으면 다른 비동기 로드까지 밀리니 반드시 Activate로 마무리할 것
     public sealed class ScenePreload {
         private const float ReadyProgress = 0.9f;
         private readonly AsyncOperation _operation;
@@ -25,10 +24,10 @@ namespace LDY.Flow {
 
         public string ScenePath { get; }
 
-        // 0..1. 활성화 직전(Ready)이 1
+        // 0..1, 활성화 직전(Ready)이 1
         public float Progress => Mathf.Clamp01(_operation.progress / ReadyProgress);
 
-        // 활성화만 남았다
+        // 활성화만 남은 상태
         public bool Ready => _operation.isDone || _operation.progress >= ReadyProgress - 0.001f;
 
         public bool IsDone => _operation.isDone;
@@ -40,10 +39,10 @@ namespace LDY.Flow {
         }
     }
 
-    // 빌드 설정에 있는 씬만 비동기로 연다. 로딩 창은 unscaled time으로 최소 시간만큼 보여 준다.
-    // 재시작(LoadStyle.Tv)은 로딩 창 대신 TV 연출이 꺼짐 구간을 맡는다: 꺼짐 → (검은 화면에서) 씬 로드 → 켜짐.
-    // LoadStyle.TvWindow는 같은 순서에 로딩 창을 검은 화면 위(TV보다 위 정렬)에 끼운다: 꺼짐 → 창 → 로드 → 창 닫힘 → 켜짐.
-    // IsBusy는 씬이 열려 TV가 켜지기 시작하는 순간 끝난다. 켜지는 0.25초 동안은 일시정지·재시작·사망 처리가 막히지 않는다.
+    // 빌드 설정에 있는 씬만 비동기 로드. 로딩 창은 unscaled 기준 최소 시간 보장
+    // Tv 재시작은 로딩 창 대신 TV 연출이 담당: 꺼짐 → (검은 화면) 로드 → 켜짐
+    // TvWindow는 같은 순서에 로딩 창을 TV 위 정렬로 끼움: 꺼짐 → 창 → 로드 → 창 닫힘 → 켜짐
+    // IsBusy는 TV가 켜지기 시작하는 순간 해제. 켜지는 0.25초 동안 일시정지·재시작·사망 처리는 허용
     public sealed class SceneLoadRunner : MonoBehaviour {
         private const float ReadyProgress = 0.9f;
 
@@ -64,7 +63,7 @@ namespace LDY.Flow {
         public static bool InBuild(string scenePath) =>
             !string.IsNullOrEmpty(scenePath) && SceneUtility.GetBuildIndexByScenePath(scenePath) >= 0;
 
-        // 에디터에서는 Build Settings에 없어도 경고만 하고 연다(단독 테스트용). 빌드에서는 실패.
+        // 에디터에선 Build Settings에 없어도 경고만 하고 로드(단독 테스트용). 빌드에선 실패
         public static bool CanLoad(string scenePath) {
             if (InBuild(scenePath)) return true;
 #if UNITY_EDITOR
@@ -74,8 +73,8 @@ namespace LDY.Flow {
 #endif
         }
 
-        // startProgress > 0: 같은 문구로 이미 떠 있는 창을 이어받는다(막대가 그 칸에서 시작해 줄어들지 않는다).
-        // Tv 스타일에서는 이미 떠 있는 창을 그대로 둔 채 TV가 그 위로 꺼지고, 화면이 완전히 꺼지면 창을 닫는다.
+        // startProgress > 0이면 같은 문구로 떠 있는 창 이어받기(막대가 줄어들지 않음)
+        // Tv 스타일은 떠 있는 창 위로 TV가 꺼지고, 완전히 꺼진 뒤 창을 닫음
         public bool Load(string scenePath, string caption, float delay = 0f, float startProgress = 0f,
             LoadStyle style = LoadStyle.Window) {
             if (IsBusy) return false;
@@ -85,7 +84,7 @@ namespace LDY.Flow {
             }
 
             if (!InBuild(scenePath)) Debug.LogWarning($"[Flow] Build Settings에 없는 씬, 에디터에서만 연다: {scenePath}");
-            // TV가 없으면 어떤 TV 스타일이든 일반 로딩 창으로 연다.
+            // TV 없으면 TV 스타일도 일반 로딩 창으로
             var requested = style;
             if (_tv == null) style = LoadStyle.Window;
             FlowDbg.Log($"Load 시작 path={scenePath}, 요청 스타일={requested}, 적용 스타일={style}, delay={delay}, 최소 표시={_minSeconds}s, tv={(_tv != null ? "있음" : "없음")}");
@@ -93,8 +92,8 @@ namespace LDY.Flow {
             return true;
         }
 
-        // 화면에 아무것도 띄우지 않고 씬을 미리 열어 활성화만 보류한다(클리어 후 노드 이동 연출 동안 쓴다).
-        // 열 수 없으면 null: 부른 쪽이 기존 경로(선택 화면 복귀)로 간다. 로더의 IsBusy는 건드리지 않는다.
+        // 화면 표시 없이 미리 로드 + 활성화 보류(클리어 노드 연출 중 사용)
+        // 실패 시 null → 호출부가 기존 경로(선택 화면 복귀)로. 로더 IsBusy는 안 건드림
         public ScenePreload BeginPreload(string scenePath) {
             if (IsBusy) return null;
             if (!CanLoad(scenePath)) {
@@ -123,15 +122,15 @@ namespace LDY.Flow {
             if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
 
             if (tv) {
-                // 꺼지는 동안 씬은 그대로 두고(정지 중이면 정지인 채로) 화면만 끈다. 켜진 채 남은 창은 꺼진 뒤에 닫는다.
+                // 꺼지는 동안 씬은 그대로(정지 중이면 정지 유지), 화면만 끔. 켜진 채 남은 창은 꺼진 뒤에 닫음
                 _tv.Close();
                 while (!_tv.IsClosed) yield return null;
                 if (_tv.BlackHoldSeconds > 0f) yield return new WaitForSecondsRealtime(_tv.BlackHoldSeconds);
-                // TvWindow는 꺼진 검은 화면 위에 창을 새로 띄우므로 이어받던 창도 한 번 닫고 아래서 다시 연다.
+                // TvWindow는 검은 화면 위에 창을 새로 띄우니 이어받던 창도 한 번 닫았다가 다시 염
                 _window.Hide();
             }
             else {
-                // 로딩 창은 TV 위에 그려지지 않으므로 켜지는 중이던 TV는 치운다.
+                // 로딩 창은 TV 위에 안 그려지니 켜지던 TV는 치움
                 if (_tv != null) _tv.SnapOpen();
             }
 

@@ -7,13 +7,13 @@ using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
 namespace LDY.StageFixTools {
-    // 가시 4방향 스프라이트(tileset_stage1.png의 spike_up/down/left/right)에 사용자 지정 물리 모양(사각형)을 넣어 콜라이더를 줄인다.
-    // 가시 타일(Stage1_spike_*.asset)은 콜라이더 종류가 Sprite라, 타일맵 콜라이더가 이 물리 모양을 그대로 쓴다 → 이 타일을 쓰는 모든 스테이지에 적용.
-    // 크기는 "보이는 그림(알파 범위)"의 Ratio배. 뾰족한 끝 쪽 가장자리에 맞추고, 가로(끝과 직각 방향)는 가운데 맞춤.
-    // 에디터 API(ISpritePhysicsOutlineDataProvider)로 가져오기 설정 값만 바꾼다(.meta의 guid·spriteID·internalID는 그대로). 씬은 열거나 저장하지 않는다.
-    // 타일맵 콜라이더 모양은 씬에 저장되지 않고 로드 때 스프라이트 물리 모양으로 다시 만들어지므로 씬 재저장은 필요 없다.
+    // 가시 4방향 스프라이트(tileset_stage1.png spike_*)에 커스텀 물리 모양(사각형)을 넣어 콜라이더 축소
+    // 가시 타일(Stage1_spike_*.asset)은 콜라이더 타입이 Sprite라 타일맵 콜라이더가 이 모양을 그대로 씀 → 이 타일 쓰는 모든 스테이지에 반영됨
+    // 크기 = 보이는 그림(알파 범위)의 Ratio배. 뾰족한 끝 가장자리에 맞추고 직각 방향은 중앙 정렬
+    // ISpritePhysicsOutlineDataProvider로 임포트 설정만 수정(.meta의 guid·spriteID·internalID 유지). 씬 열기/저장 없음
+    // 타일맵 콜라이더 모양은 씬에 저장되지 않고 로드 때 재생성되니 씬 재저장 불필요
     internal static class SpikeColliderTool {
-        // 보이는 그림 대비 콜라이더 크기 비율. 여기 한 곳에서 조절.
+        // 보이는 그림 대비 콜라이더 비율. 조절은 여기 한 곳에서만
         public const float Ratio = 0.6f;
         private const float AlphaThreshold = 0.04f;
         private const string TexturePath = "Assets/LDY/Sprites/stage1_music_objects/stage1_music_objects/tileset_stage1.png";
@@ -194,7 +194,7 @@ namespace LDY.StageFixTools {
             return true;
         }
 
-        // 원본 PNG를 직접 읽는다(가져오기 설정의 최대 크기·읽기 불가와 무관). Texture2D 좌표는 왼쪽 아래 원점 = SpriteRect와 같음.
+        // 원본 PNG 직접 읽기(임포트 설정의 최대 크기·Read/Write와 무관). Texture2D 좌표 = 좌하단 원점 = SpriteRect와 동일
         private static Texture2D LoadPixels(List<string> lines) {
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave };
             if (!texture.LoadImage(File.ReadAllBytes(TexturePath))) {
@@ -206,7 +206,7 @@ namespace LDY.StageFixTools {
             return texture;
         }
 
-        // 스프라이트 사각형 안에서 알파가 있는 범위(사각형 왼쪽 아래 기준, 픽셀 경계).
+        // 스프라이트 사각형 안 알파 범위(사각형 좌하단 기준, 픽셀 경계)
         private static bool TryVisible(Texture2D pixels, Rect rect, out RectInt visible) {
             int x0 = int.MaxValue, y0 = int.MaxValue, x1 = int.MinValue, y1 = int.MinValue;
             for (var y = 0; y < (int)rect.height; y++)
@@ -223,7 +223,7 @@ namespace LDY.StageFixTools {
             return x1 > x0;
         }
 
-        // 보이는 범위의 Ratio배 사각형. 끝 방향 가장자리는 보이는 끝에 맞추고, 직각 방향은 가운데.
+        // 끝 방향 가장자리는 보이는 끝에 맞추고 직각 방향은 중앙
         private static RectInt Shrink(RectInt visible, Tip tip) {
             var w = Mathf.Max(1, Mathf.RoundToInt(visible.width * Ratio));
             var h = Mathf.Max(1, Mathf.RoundToInt(visible.height * Ratio));
@@ -237,7 +237,7 @@ namespace LDY.StageFixTools {
             }
         }
 
-        // 물리 모양 좌표는 스프라이트 사각형 가운데 기준 픽셀(스프라이트 에디터와 같은 규칙).
+        // 물리 모양 좌표는 스프라이트 사각형 중앙 기준 픽셀(스프라이트 에디터 규칙과 동일)
         private static Vector2[] ToOutline(RectInt box, Rect rect) {
             var ox = rect.width * 0.5f;
             var oy = rect.height * 0.5f;

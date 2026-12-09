@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Script {
-    // 2단계: 씬의 A/B/C 인스턴스를 최종본으로 바꾼다. Dry Run은 목록만, Apply는 씬 하나씩 확인 후 실행한다.
+    // 2단계: 씬의 A/B/C 인스턴스를 최종본으로 교체. Dry Run은 목록만, Apply는 씬마다 확인 후
     internal static class SceneSwapper {
         private const string Title = "[PlayerMerge] Swap Scenes";
 

@@ -13,7 +13,7 @@ namespace LDY.StageSelect {
             UiFactory.Stretch(ui.NewText("Title", bar.transform, title, skin.titleText).rectTransform,
                 WindowChrome.TitleLeft, 0f, WindowChrome.TitleRightInset(true), 0f);
 
-            // 배치 규칙(간격·여백·세로 가운데)은 WindowChrome 한 곳에서 정한다.
+            // 배치 규칙(간격·여백·세로 가운데)은 WindowChrome 한 곳에서
             ui.TitleButton(transform, WindowChrome.TitleButton.Minimize);
             ui.TitleButton(transform, WindowChrome.TitleButton.Maximize);
             ui.TitleButton(transform, WindowChrome.TitleButton.Close).onClick.AddListener(() => CloseClicked?.Invoke());

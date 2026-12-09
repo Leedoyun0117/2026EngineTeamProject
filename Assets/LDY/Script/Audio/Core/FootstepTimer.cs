@@ -1,5 +1,5 @@
 namespace LDY.Audio.Core {
-    // 걷는 동안 일정 간격으로 발소리 신호를 내는 순수 타이머. 멈추면 초기화돼 다음 걸음은 바로 한 번 울린다.
+    // 걷는 동안 일정 간격으로 발소리 신호. 멈추면 리셋돼서 다음 걸음은 즉시 한 번 울림
     public sealed class FootstepTimer {
         private float _since;
         private bool _walking;

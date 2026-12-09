@@ -1,6 +1,6 @@
 namespace LDY.PlayerMerge {
     public static class PlayerPrefabPaths {
-        // 플레이어 프리팹 경로는 Final 한 곳에서만 정한다. LegacyShared는 병합 출처와 교체 대상 판별에만 쓴다.
+        // 경로는 Final 한 곳에서만 결정. LegacyShared는 병합 출처·교체 대상 판별용
         public const string Final = "Assets/prefab/PlayerMerged.prefab";
         public const string LegacyShared = "Assets/prefab/Player.prefab";
         public const string Copy = "Assets/prefab/PlayerCopy.prefab";

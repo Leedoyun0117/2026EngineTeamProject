@@ -5,8 +5,8 @@ namespace LDY.StageImport.Core {
         public string Error { get; }
     }
 
-    // 지형 룰타일 교체(from → to) 전후 칸 수 검증. 씬/에셋과 무관한 순수 함수.
-    // 통과 조건: to를 불러왔고, 교체 후 from 칸 0, to 칸 = 교체 전 to 칸 + 교체 전 from 칸.
+    // 지형 룰타일 교체(from → to) 전후 칸 수 검증. 순수 함수
+    // 통과: to 로드됨 + 교체 후 from 칸 0 + to 칸 = 교체 전 to + 교체 전 from
     public static class GroundSwapCheck {
         public static GroundSwapResult Verify(bool toLoaded, int fromBefore, int toBefore, int fromAfter, int toAfter) {
             if (!toLoaded) return new GroundSwapResult(false, "대상 룰타일(to)을 불러오지 못함 (null/파괴됨)");

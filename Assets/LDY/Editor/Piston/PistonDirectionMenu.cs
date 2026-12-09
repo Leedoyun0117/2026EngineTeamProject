@@ -9,11 +9,11 @@ using UnityEngine.Tilemaps;
 
 namespace LDY.PistonEditor {
     /// <summary>
-    /// 씬에서 선택한 피스톤(PistonRig)의 방향을 바꾼다. 기본은 머리를 지금 월드 자리(칸) 그대로 두고, 고정점만 새 방향의 면으로 옮긴다.
-    /// "+ Head To Floor/Ceiling"은 머리도 찍는 반대쪽 고정면에 붙도록 세로로 옮긴다(Up이면 바닥 위, Down이면 천장 아래).
-    ///   Down: 루트 = 머리 위로 처음 만나는 Ground 아랫면(천장), Up: 루트 = 머리 아래로 처음 만나는 Ground 윗면(바닥). 씬 'Ground' 타일맵 기준.
-    /// 씬에서 직접 회전·스케일한 피스톤(예: 위로 찍게 하려고 180° 돌린 것)은 회전 0·스케일 1로 되돌리고 방향 옵션으로 바꾼다.
-    /// 기둥·고정부(복제본 포함)는 월드 x를 유지한다. Apply는 Undo 한 번으로 되돌릴 수 있고 씬을 저장하지 않는다.
+    /// 선택한 PistonRig 방향 변경. 기본은 머리 월드 위치(칸)는 그대로, 고정점만 새 방향 면으로 이동
+    /// "+ Head To Floor/Ceiling"은 머리도 반대쪽 고정면에 붙게 세로 이동(Up이면 바닥 위, Down이면 천장 아래)
+    ///   Down: 루트 = 머리 위 첫 Ground 아랫면(천장), Up: 루트 = 머리 아래 첫 Ground 윗면(바닥). 씬 'Ground' 타일맵 기준
+    /// 씬에서 직접 회전·스케일한 피스톤(위로 찍으려고 180° 돌린 것 등)은 회전 0·스케일 1로 되돌리고 방향 옵션으로 전환
+    /// 기둥·고정부(복제본 포함)는 월드 x 유지. Apply는 Undo 한 번으로 복구, 씬 저장 안 함
     /// </summary>
     internal static class PistonDirectionMenu {
         private const string Root = "LDY/Objects/Set Selected Piston Direction/";
@@ -32,7 +32,7 @@ namespace LDY.PistonEditor {
         [MenuItem(Root + "Down (Apply)", priority = 98)]
         private static void DownApply() => Run(PistonDirection.Down, true, false);
 
-        // 머리 자리 지정: 찍는 반대쪽으로 머리를 밀어 고정면에 붙인다(Up이면 바닥 위, Down이면 천장 아래). 머리 폭 전체 열 기준.
+        // 찍는 반대쪽으로 머리를 밀어 고정면에 붙임(Up이면 바닥 위, Down이면 천장 아래). 머리 폭 전체 열 기준
         [MenuItem(Root + "Up + Head To Floor (Dry Run)", priority = 110)]
         private static void UpSeatDry() => Run(PistonDirection.Up, false, true);
 
@@ -47,9 +47,9 @@ namespace LDY.PistonEditor {
 
         private sealed class Plan {
             public PistonRig Rig;
-            public Rect HeadRect;          // 바꾼 뒤 머리 자리
-            public Rect OriginalRect;      // 지금 머리 자리
-            public float Shift;            // 머리 세로 이동(칸)
+            public Rect HeadRect; // 변경 후
+            public Rect OriginalRect; // 변경 전
+            public float Shift; // 칸 단위
             public Vector2 HeadSize;
             public float AnchorY;
             public float RodLength;
@@ -115,7 +115,7 @@ namespace LDY.PistonEditor {
                 return plan;
             }
 
-            // 지금 월드 자리(회전·스케일 포함)를 먼저 잰다. 이 자리를 그대로 유지한다.
+            // 회전·스케일 반영된 현재 월드 위치 먼저 측정 - 이 위치를 유지해야 함
             var r = rig.HeadWorldRect();
             plan.HeadRect = Rect.MinMaxRect(Round(r.xMin), Round(r.yMin), Round(r.xMax), Round(r.yMax));
             plan.HeadSize = plan.HeadRect.size;
@@ -129,7 +129,6 @@ namespace LDY.PistonEditor {
             if (Mathf.Abs(plan.HeadSize.x - rig.HeadSize.x) > Epsilon || Mathf.Abs(plan.HeadSize.y - rig.HeadSize.y) > Epsilon)
                 plan.Warnings.Add($"머리 크기 {rig.HeadSize.x:0.##}×{rig.HeadSize.y:0.##} → 월드 크기 {plan.HeadSize.x:0.##}×{plan.HeadSize.y:0.##}로 맞춤");
 
-            // 기둥·고정부(루트 바로 아래, 머리 제외) 월드 x
             foreach (Transform child in root)
                 if (child != head && child.GetComponent<SpriteRenderer>() != null)
                     plan.Parts.Add((child, child.position.x));
@@ -138,7 +137,6 @@ namespace LDY.PistonEditor {
 
             var ground = FindGround(rig.gameObject.scene);
 
-            // 머리 자리 지정: 찍는 반대쪽 고정면에 붙인다
             plan.OriginalRect = plan.HeadRect;
             if (seat) {
                 if (ground == null) plan.Warnings.Add($"'{GroundName}' 타일맵이 없어 머리를 옮기지 않음");
@@ -150,7 +148,6 @@ namespace LDY.PistonEditor {
                 }
             }
 
-            // 새 고정점
             if (ground == null) {
                 plan.Warnings.Add($"씬에 '{GroundName}' 타일맵이 없다 → 고정점을 머리 {(target == PistonDirection.Up ? "아랫변" : "윗변")}에 둠(기둥 0)");
                 plan.AnchorY = target == PistonDirection.Up ? plan.HeadRect.yMin : plan.HeadRect.yMax;
@@ -222,7 +219,7 @@ namespace LDY.PistonEditor {
             if (PrefabUtility.IsPartOfPrefabInstance(rig.gameObject)) PrefabUtility.RecordPrefabInstancePropertyModifications(rig.gameObject);
         }
 
-        // Down: 기둥 열마다 머리 윗변 위로 처음 만나는 Ground 칸의 아랫변 중 가장 낮은 것. Up: 머리 아랫변 아래로 처음 만나는 Ground 칸의 윗변 중 가장 높은 것.
+        // Down: 기둥 열마다 머리 윗변 위 첫 Ground 아랫변 중 최저. Up: 머리 아랫변 아래 첫 Ground 윗변 중 최고
         private static float Anchor(Tilemap ground, Rect head, List<float> rodXs, PistonDirection target, List<string> warnings) {
             var b = ground.cellBounds;
             var found = false;
@@ -251,7 +248,7 @@ namespace LDY.PistonEditor {
             return target == PistonDirection.Up ? head.yMin : head.yMax;
         }
 
-        // Up: 머리를 아래로 밀어 머리 폭 전체 열 중 가장 높은 바닥 윗면에 아랫변을 붙인다. Down: 위로 밀어 가장 낮은 천장 아랫면에 윗변을 붙인다.
+        // Up: 머리 폭 전체 열 중 가장 높은 바닥에 아랫변을 붙임. Down: 가장 낮은 천장에 윗변을 붙임
         private static float SeatShift(Tilemap ground, Rect head, PistonDirection target, List<string> warnings) {
             var b = ground.cellBounds;
             var found = false;
@@ -283,7 +280,7 @@ namespace LDY.PistonEditor {
             return target == PistonDirection.Up ? best - head.yMin : best - head.yMax;
         }
 
-        // 찍는 쪽으로 머리 폭 전체 열 중 가장 가까운 Ground까지 빈 칸 수. 찾지 못하면 타일맵 끝까지.
+        // 찍는 방향으로 가장 가까운 Ground까지 빈 칸 수(머리 폭 전체 열). 없으면 타일맵 끝까지
         private static int Stroke(Tilemap ground, Rect head, PistonDirection target) {
             var b = ground.cellBounds;
             var best = int.MaxValue;

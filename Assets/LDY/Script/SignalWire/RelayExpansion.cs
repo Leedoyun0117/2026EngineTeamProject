@@ -4,10 +4,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.SignalWire {
-    // 임포터가 만든 신호 중계(LDY.StageImport.SignalRelay)를 대상으로 펼친다.
-    // 중계 구조: 소스(버튼·스위치)의 door/receiver 필드에 빈 중계 오브젝트가 들어 있고, 소스가 그것을 끄면
-    // 중계의 hideOnPress 묶음이 꺼지고 showOnPress 묶음이 켜진다. 그래서 선은 소스에서 이 두 묶음으로 잇는다.
-    // 또 HTY NormalBtnofCanon이 열지 않는 문(StopBlack_HTY 표시가 붙은 것)은 대상에서 뺀다.
+    // 임포터가 만든 신호 중계(LDY.StageImport.SignalRelay)를 실제 대상으로 펼침
+    // 구조: 소스(버튼·스위치) door/receiver 필드에 빈 중계 오브젝트가 있고, 소스가 그걸 끄면
+    // hideOnPress 묶음 꺼짐 + showOnPress 묶음 켜짐 → 선은 소스에서 두 묶음으로 연결
+    // HTY NormalBtnofCanon이 안 여는 문(StopBlack_HTY 표시)은 제외
     internal sealed class RelayExpansion {
         public const string RelayType = "LDY.StageImport.SignalRelay";
         public const string StopBlackType = "StopBlack_HTY";
@@ -37,7 +37,7 @@ namespace LDY.SignalWire {
             return ids;
         }
 
-        // link.Targets를 펼친 대상으로 바꾼다. 감시 대상(Watch)에는 원래 door 오브젝트(중계)도 남긴다(중계가 꺼지는 것이 작동 신호).
+        // Watch에는 원래 door(중계)도 남김(중계 꺼짐이 작동 신호)
         public void Apply(WireLink link) {
             var direct = new List<int>();
             foreach (var go in link.Targets) {
@@ -59,7 +59,7 @@ namespace LDY.SignalWire {
             if (removed > 0) link.Notes.Add($"StopBlack 문 {removed}개 제외");
         }
 
-        // 중계가 펼쳐진 안쪽 대상도 StopBlack을 검사해야 하므로 직접 대상과 중계 안 묶음을 모두 모은다.
+        // 중계 안쪽 대상도 StopBlack 검사가 필요해서 직접 대상 + 중계 안 묶음 모두 수집
         private HashSet<int> StopBlacked(IEnumerable<GameObject> direct) {
             var blocked = new HashSet<int>();
             var queue = new Queue<int>();

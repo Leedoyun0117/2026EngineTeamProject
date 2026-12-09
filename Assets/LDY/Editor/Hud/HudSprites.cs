@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Hud.HudEditor {
-    // ingame_hud 스프라이트와 manifest 조회. 프레임이 여러 개인 그림은 "<이름>_strip.png" 한 장에 가로로 붙어 있다.
+    // 여러 프레임 그림은 "<이름>_strip.png" 한 장에 가로로 붙어 있음
     internal sealed class HudSprites {
         public const string StripSuffix = "_strip";
 

@@ -4,7 +4,7 @@ using LDY.Death;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 플레이어 사망의 단일 진입점. 입력 잠금 → 정지 → (덫이면 끌어당김) → 원인별 클립 → 지연 → 재시작 요청.
+    // 사망 단일 진입점. 입력 잠금 → 정지 → (덫이면 끌어당김) → 원인별 클립 → 지연 → 재시작 요청
     [DisallowMultipleComponent]
     public sealed class PlayerDeath : MonoBehaviour, IPlayerDeath {
         private readonly DeathGate _gate = new DeathGate();

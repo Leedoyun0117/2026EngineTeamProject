@@ -1,5 +1,5 @@
 namespace LDY.SkillTargets.Core {
-    // 프리팹 이름 패턴. * 는 아무 글자 여러 개, ? 는 한 글자. 대소문자 무시.
+    // * = 여러 글자, ? = 한 글자, 대소문자 무시
     public static class NamePattern {
         public static bool Matches(string pattern, string name) {
             if (string.IsNullOrEmpty(pattern) || name == null) return false;

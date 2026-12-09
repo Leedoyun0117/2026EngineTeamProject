@@ -5,8 +5,8 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace LDY.StageImportEditor {
-    // LDY 로프 프리팹(Assets/LDY/Prefab/Rope/Rope.prefab)을 RopeTest 씬의 "RopeTest" 오브젝트와 같은 구성으로 만든다.
-    // 씬은 읽지도 고치지도 않고, 구성만 코드로 옮겼다. 로프 스크립트는 Assembly-CSharp라 이름으로 찾는다.
+    // RopeTest 씬의 "RopeTest" 오브젝트와 같은 구성으로 LDY 로프 프리팹 생성
+    // 씬은 안 건드리고 구성만 코드로 옮김. 로프 스크립트는 Assembly-CSharp라 이름으로 조회
     internal static class RopePrefab {
         public const string SettingsPath = "Assets/LDY/Data/RopeSettings.asset";
         private const string Folder = "Assets/LDY/Prefab/Rope";
@@ -17,7 +17,7 @@ namespace LDY.StageImportEditor {
         private const string InteractType = "LDY.Script.RopeInteractable";
         private const string FollowerType = "LDY.Script.RopeColliderFollower";
 
-        // 없을 때만 만든다. 있으면 사람이 고쳤을 수 있어 그대로 둔다.
+        // 없을 때만 생성. 기존 건 사람이 고쳤을 수 있어 유지
         public static void Ensure(FlowLog log) {
             var path = CustomBlockSeed.RopePrefab;
             if (AssetDatabase.LoadAssetAtPath<GameObject>(path) != null) return;
@@ -83,7 +83,7 @@ namespace LDY.StageImportEditor {
         }
     }
 
-    // 놓은 로프 인스턴스의 길이를 맞춘다. RopeSettings는 공유 에셋이라 길이별 사본을 만들어 인스턴스에만 연결한다.
+    // RopeSettings는 공유 에셋이라 길이별 사본을 만들어 인스턴스에만 연결
     internal static class RopeLength {
         private const string Folder = "Assets/LDY/Data/StageImport/Rope";
 

@@ -6,17 +6,17 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // player_anim_cursor.aseprite를 같은 경로에 덮어써서 스프라이트 ID가 바뀐 뒤 참조를 다시 잇는다.
-    // Dry Run: 아무것도 쓰지 않고 태그, 임포트 설정, 세트 참조, 프리팹 기본 스프라이트 상태를 보고한다.
-    // Apply: 1. Match Import Settings → 2. Build Anim Set → 3. Assign To Players → 프리팹 기본 스프라이트를 Frame_0으로.
-    // .meta 삭제나 Clean Reimport는 하지 않는다.
+    // player_anim_cursor.aseprite를 같은 경로에 덮어써서 스프라이트 ID가 바뀐 경우 참조 재연결용
+    // Dry Run: 쓰기 없이 태그·임포트 설정·세트 참조·프리팹 기본 스프라이트만 보고
+    // Apply: Match Import Settings → Build Anim Set → Assign To Players → 기본 스프라이트 Frame_0
+    // .meta 삭제·Clean Reimport는 안 함
     internal static class CursorRelinkMenu {
         private const string Root = "LDY/Cursor Character/Relink After Overwrite/";
         private const string BaseFrame = "Frame_0";
 
         private static readonly string[] Prefabs = { PlayerPrefabPaths.Final, CursorPlayerAssigner.TitlePrefabPath };
 
-        // 덮어쓰기 전(커밋 ca54541) 파일의 태그 범위. 지금 파일과 대조하는 기준이다.
+        // 덮어쓰기 전(커밋 ca54541) 태그 범위. 현재 파일과 대조 기준
         private static readonly (string Name, int From, int To)[] PreviousTags = {
             ("idle", 0, 3), ("walk", 4, 9), ("run", 10, 15), ("sit_down", 16, 18), ("sit_loop", 19, 19),
             ("stand_up", 20, 22), ("jump", 23, 24), ("fall", 25, 26), ("grab", 27, 27), ("rope_hang", 28, 29),
@@ -199,7 +199,7 @@ namespace LDY.Script {
             return ok;
         }
 
-        // CursorPlayerAssigner가 idle 첫 프레임을 넣지만, idle 범위와 상관없이 Frame_0으로 맞춘다.
+        // Assigner는 idle 첫 프레임을 넣지만 idle 범위와 무관하게 Frame_0으로 고정
         private static bool RelinkBaseSprite(List<string> report) {
             if (!CursorAssetLocator.TryFind(CursorAssetLocator.CursorFile, out var path, report))
                 return false;

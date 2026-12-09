@@ -4,8 +4,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.StageSelect {
-    // 트리 연결선과 +/- 상자를 트리 패널 크기의 텍스처 한 장에 찍는다. 텍스처 1px = 캔버스 1px.
-    // 행·아이콘보다 뒤(첫 자식)에 깔려서 상자가 아이콘·글자를 가리지 않는다.
+    // 연결선·+/- 상자를 패널 크기 텍스처 한 장에 그림. 텍스처 1px = 캔버스 1px
+    // 행·아이콘보다 뒤(첫 자식)에 깔아서 상자가 아이콘·글자를 안 가림
     public sealed class TreeLineImage : MonoBehaviour {
         private static readonly Color32 Line = new Color32(0x80, 0x80, 0x80, 0xFF);
         private static readonly Color32 BoxBorder = new Color32(0x80, 0x80, 0x80, 0xFF);
@@ -66,7 +66,7 @@ namespace LDY.StageSelect {
             }
         }
 
-        // 흰 바탕 + 회색 테두리 + 검정 '−'(펼침 고정, 장식).
+        // 흰 바탕 + 회색 테두리 + 검정 '−'(펼침 고정, 장식)
         private static void DrawBox(Canvas32 canvas, TreeBox box) {
             const int size = TreeLines.BoxSize;
             for (var dy = 0; dy < size; dy++)
@@ -78,7 +78,7 @@ namespace LDY.StageSelect {
             for (var dx = 2; dx <= size - 3; dx++) canvas.Set(box.X + dx, box.Y + size / 2, Sign);
         }
 
-        // 위쪽 원점 픽셀 좌표로 쓰고, 텍스처(아래쪽 원점)로 뒤집어 넣는다.
+        // 위쪽 원점 좌표로 쓰고 텍스처(아래쪽 원점)로 뒤집어 넣음
         private readonly struct Canvas32 {
             private readonly Color32[] _pixels;
             private readonly int _width;

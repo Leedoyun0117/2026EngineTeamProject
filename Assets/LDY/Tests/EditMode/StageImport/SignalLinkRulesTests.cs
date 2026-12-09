@@ -43,7 +43,7 @@ namespace LDY.Tests {
                 new SignalRequest("A1", AreaFillKind.ButtonDoor, new[] { R(28, 14, 3, 1) })
             }, new[] { S(0, SignalSourceKind.NormalButton, 11.5f, 5f) });
             Assert.IsTrue(plans.All(p => p.Status == SignalLinkStatus.NeedsUser));
-            Assert.AreEqual(0, plans[0].Source.Id);   // 후보는 보여 준다
+            Assert.AreEqual(0, plans[0].Source.Id); // 후보는 표시
         }
 
         [Test]
@@ -53,7 +53,7 @@ namespace LDY.Tests {
                 new SignalRequest("far", AreaFillKind.DisappearDoor, new[] { R(3, 0, 1, 1) }),
                 new SignalRequest("near", AreaFillKind.DisappearDoor, new[] { R(1, 0, 1, 1) })
             }, sources);
-            Assert.AreEqual(SignalLinkStatus.NeedsUser, plans[0].Status);   // 다른 후보(1)로 넘어가지 않는다
+            Assert.AreEqual(SignalLinkStatus.NeedsUser, plans[0].Status); // 다른 후보(1)로 안 넘어감
             Assert.AreEqual(0, plans[0].Source.Id);
             StringAssert.Contains("near", plans[0].Reason);
             Assert.AreEqual(SignalLinkStatus.Link, plans[1].Status);
@@ -95,7 +95,7 @@ namespace LDY.Tests {
             Assert.AreEqual(1, plans[0].Source.Id);
             Assert.AreEqual(SignalLinkStatus.NeedsUser, plans[1].Status);
             Assert.AreEqual(0, plans[1].Source.Id);
-            Assert.AreEqual(SignalLinkStatus.Link, plans[2].Status);   // 나타남은 차지하지 않는다
+            Assert.AreEqual(SignalLinkStatus.Link, plans[2].Status); // 나타남은 차지 안 함
             Assert.AreEqual(1, plans[2].Source.Id);
         }
 

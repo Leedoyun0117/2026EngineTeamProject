@@ -5,7 +5,7 @@ using UnityEngine;
 namespace LDY.Tests.Tiles {
     /// <summary>
     /// Stage1_Ground 룰타일: 규칙 i → tileset_stage1_i, 기본 스프라이트 → tileset_stage1_5.
-    /// "LDY/Tiles/Fix Stage1 Ground (Apply)" 실행 전에는 실패하는 것이 정상이다.
+    /// "LDY/Tiles/Fix Stage1 Ground (Apply)" 실행 전엔 실패가 정상
     /// </summary>
     public class Stage1GroundRuleTests {
         const string GroundPath = "Assets/LDY/Tiles/Stage1/Stage1_Ground.asset";

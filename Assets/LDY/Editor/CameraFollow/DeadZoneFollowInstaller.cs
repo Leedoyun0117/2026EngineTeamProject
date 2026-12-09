@@ -3,8 +3,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.CameraFollow.Editor {
-    // CinemachineCamera의 Body를 CinemachineFollow → DeadZoneFollow로 바꾸고 Confiner의 감쇠를 끈다.
-    // Body 단계는 컴포넌트 순서상 첫 번째 하나만 쓰이므로 CinemachineFollow는 끄지 않고 지운다.
+    // Body를 CinemachineFollow → DeadZoneFollow로 교체 + Confiner 감쇠 끔
+    // Body는 컴포넌트 순서상 첫 번째만 쓰여서 CinemachineFollow는 비활성이 아니라 삭제해야 함
     public static class DeadZoneFollowInstaller {
         public static string Apply(CinemachineCamera cm, CameraFollowSettings settings) {
             var go = cm.gameObject;

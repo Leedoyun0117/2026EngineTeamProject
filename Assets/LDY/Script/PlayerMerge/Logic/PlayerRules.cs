@@ -18,7 +18,7 @@ namespace LDY.PlayerMerge {
         public string Detail { get; }
     }
 
-    // LDY/Player/Validate의 판정 규칙. 값만 받아 Unity 없이 테스트한다.
+    // LDY/Player/Validate 판정 규칙. Unity 없이 테스트용
     public static class PlayerRules {
         public const int FreezeRotationBit = 4;
         public const float GroundCheckReach = 0.1f;

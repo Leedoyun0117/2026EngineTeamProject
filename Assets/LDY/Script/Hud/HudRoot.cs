@@ -3,7 +3,7 @@ using LDY.PlayerLocate;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 조립 지점. 플레이어를 찾아 포트를 만들고 자식 프레젠터에 나눠 준다. 디버그 피더가 포트를 덮어쓸 수 있다.
+    // 조립 지점: 플레이어 탐색 → 포트 생성 → 자식 프레젠터에 분배. 디버그 피더가 포트를 덮어쓸 수 있음
     [DisallowMultipleComponent]
     public sealed class HudRoot : MonoBehaviour {
         [SerializeField] [Min(0.05f)] private float playerSearchInterval = 0.5f;
@@ -35,7 +35,7 @@ namespace LDY.Hud {
             _ports.Dispose();
         }
 
-        // null을 주면 실제 플레이어 연결로 돌아간다.
+        // null이면 실제 플레이어 연결로 복귀
         public void Override(HudPorts ports) {
             _overridden = ports != null;
             _player = null;

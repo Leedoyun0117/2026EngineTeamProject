@@ -32,7 +32,10 @@ namespace LDY.Script {
         private PlayerAnimId _idLogged;
         private bool _frozenLogged;
         private bool _boxFlipApplied;
+        private bool _scaleFlipApplied;
         private bool _baseFlipX;
+        private DragHoldReader _drag;
+        private bool _rootTurnsByVelocity;
 
         public SpriteRenderer Target => target;
 
@@ -67,8 +70,8 @@ namespace LDY.Script {
             RestoreAfterRender(default, null);
         }
 
-        // 모든 LateUpdate(Cinemachine 카메라 스냅, PlayerGripRig의 그림 위치 갱신) 뒤, 그리기 직전에 맞춘다.
-        // 그린 뒤에는 원래 localPosition으로 되돌려서 다음 프레임 계산이 스냅 값에 끌려가지 않게 한다.
+        // 모든 LateUpdate(Cinemachine 카메라 스냅, PlayerGripRig 그림 위치 갱신) 뒤, 그리기 직전에 스냅
+        // 그린 뒤 원래 localPosition 복구. 다음 프레임 계산이 스냅 값에 끌려가는 것 방지
         private void SnapBeforeRender(ScriptableRenderContext context, List<Camera> cameras) {
             if (!pixelSnap || target == null || _snapRestorePending)
                 return;
@@ -117,6 +120,12 @@ namespace LDY.Script {
             _pose = new PoseSourceSet(grab, rowMove, rope, box);
             _box = new BoxMoveTracker(rules.box);
             _probe = box as BoxPoseProbe;
+            // 그림 자식(PinkVisual)에 붙을 수 있어서 루트(Rigidbody2D) 기준 탐색
+            var body = GetComponentInParent<Rigidbody2D>();
+            var root = body != null ? body.transform : transform;
+            _drag = new DragHoldReader(root);
+            // JJBPlayerRenderer가 있으면 루트가 속도 방향으로 Y 180 회전
+            _rootTurnsByVelocity = root.GetComponentInChildren<JJB.Script.Player.JJBPlayerRenderer>(true) != null;
             _baseFlipX = target.flipX;
             _idLogged = _machine.Current;
             _ready = true;
@@ -132,7 +141,7 @@ namespace LDY.Script {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetWarnings() => _pushFramesWarned = false;
 
-        // Push 클립에 참조가 끊긴(null) 프레임이 있으면 한 번만 경고한다. 고치지는 않는다(Cursor Relink 메뉴로 다시 굽는다).
+        // Push 클립 null 프레임은 1회 경고만. 수정은 Cursor Relink 메뉴로 재생성
         private void WarnMissingPushFrames() {
             if (_pushFramesWarned || !animSet.Has(PlayerAnimId.Push))
                 return;
@@ -175,7 +184,7 @@ namespace LDY.Script {
             if (_machine.Changed)
                 Play(id, _machine.EntryFrame);
 
-            // 잡고 정지면 첫 프레임에 멈춰 있는다.
+            // Grip이면 첫 프레임 정지
             if (!_machine.Frozen)
                 _player.Tick(dt, PlaybackScale(id, velocity.x));
             ApplySprite();
@@ -183,14 +192,24 @@ namespace LDY.Script {
             LogBoxChoice(facts, box, id);
         }
 
-        // 상자 애니 중에는 상자 쪽을 본다(당길 때는 뒷걸음). 몸(루트)은 JJBPlayer가 속도 방향으로 Y 180 회전시키므로
-        // 그 회전을 감안해 flipX를 정한다. 상자 애니가 끝나면 원래 flipX로 돌려놓는다.
+        // 상자 애니 중·드래그(DragSkill_HTY가 상자 잡음) 중엔 상자 쪽을 봄(당길 땐 뒷걸음)
+        // JJBPlayer는 루트를 속도 방향으로 Y 180 회전, DragSkill_HTY는 잡을 때 루트 localScale.x를 상자 쪽 부호로 변경
+        // 둘 다 감안해서 flipX 결정. 루트 회전은 실행 순서 무관하게 이번 프레임 값을 미리 계산
+        // 상자 쪽 볼 일이 끝나면 원래 flipX 복구
         private void ApplyFacing(PlayerAnimId id, in BoxMoveDecision box) {
-            if (box.Active && box.Side != 0 && BoxPoseRules.IsBoxAnim(id)) {
-                var t = target.transform;
-                var mirrored = BoxMoveRules.IsMirrored(t.right.x < 0f, t.lossyScale.x < 0f);
-                target.flipX = BoxMoveRules.FlipXToFace(box.Side, mirrored);
+            var t = target.transform;
+            var negativeScale = t.lossyScale.x < 0f;
+            var pointsLeft = t.right.x < 0f;
+            if (_rootTurnsByVelocity)
+                pointsLeft = BoxMoveRules.RootPointsLeftAfterTurn(_source.Velocity.x, pointsLeft);
+
+            // 드래그 중엔 애니·입력 무관하게 잡은 상자 쪽. 판정(BoxPoseProbe·BoxMoveTracker)은 그대로, 방향만
+            var held = _drag != null ? _drag.HeldSide : 0;
+            var side = held != 0 ? held : box.Active && box.Side != 0 && BoxPoseRules.IsBoxAnim(id) ? box.Side : 0;
+            if (side != 0) {
+                target.flipX = BoxMoveRules.FlipXToFace(side, BoxMoveRules.IsMirrored(pointsLeft, negativeScale));
                 _boxFlipApplied = true;
+                _scaleFlipApplied = false;
                 return;
             }
 
@@ -199,16 +218,31 @@ namespace LDY.Script {
                 _boxFlipApplied = false;
             }
 
-            if (flipSprite)
+            if (flipSprite) {
                 _flip.Apply(BoxPoseRules.Facing(id, box.Side, _source.FacingSign),
                     id == PlayerAnimId.Grab || RopePose.IsRope(id));
+                return;
+            }
+
+            // DragSkill_HTY가 놓을 때 바꾼 localScale.x를 안 되돌림
+            // 음수가 남으면 이동 방향 반대로 보여서 flipX로 그 음수만 상쇄(로프·잡기 그림은 기존 유지)
+            if (!_rootTurnsByVelocity || id == PlayerAnimId.Grab || RopePose.IsRope(id))
+                return;
+            if (negativeScale) {
+                target.flipX = !_baseFlipX;
+                _scaleFlipApplied = true;
+            }
+            else if (_scaleFlipApplied) {
+                target.flipX = _baseFlipX;
+                _scaleFlipApplied = false;
+            }
         }
 
         private const float BoxLogInterval = 0.25f;
         private float _nextBoxLog;
 
-        // 판정이나 고른 클립이 바뀔 때, 그리고 상자에 붙어 있는 동안 0.25초마다 한 줄 남긴다.
-        // 한 줄: 센서 사실(드래그/옆면/입력/땅) → 판정 → 클립, 실제 재생 클립(대체 여부, 빈 프레임 수), 센서 진단(overlap, 간격, 실제 접촉).
+        // 판정·클립 변경 시 + 상자에 붙어 있는 동안 0.25초마다 한 줄
+        // 센서 사실(드래그/옆면/입력/땅) → 판정 → 클립, 실제 재생 클립(대체 여부, 빈 프레임 수), 센서 진단(overlap, 간격, 접촉)
         [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
         private void LogBoxChoice(in BoxMoveFacts facts, in BoxMoveDecision box, PlayerAnimId id) {
             if (!AnimDbg.Enabled)
@@ -234,7 +268,7 @@ namespace LDY.Script {
                 this);
         }
 
-        // 세트에 그 클립이 있는지(없으면 대체 클립), 프레임 수, 비어 있는(참조 끊긴) 프레임 수.
+        // 클립 유무(없으면 대체), 프레임 수, null 프레임 수
         private string ClipInfo(PlayerAnimId id) {
             var clip = animSet.Resolve(id);
             if (clip == null || clip.frames == null)

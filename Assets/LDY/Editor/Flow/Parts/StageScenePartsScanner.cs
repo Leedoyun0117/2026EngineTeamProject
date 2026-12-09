@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.FlowEditor {
-    // 씬을 읽기만 한다. HUD 타입(HudRoot)은 Assembly-CSharp라 타입 이름이나 프리팹 출처로 찾는다.
+    // 읽기 전용. HudRoot는 Assembly-CSharp 소속이라 타입 이름이나 프리팹 출처로 찾음
     internal static class StageScenePartsScanner {
         private const string PlayerStartName = "PlayerStart";
         private const string HudTypeName = "HudRoot";
@@ -30,7 +30,6 @@ namespace LDY.FlowEditor {
                 camera != null && SameColor(camera.backgroundColor, wallpaperTop));
         }
 
-        // MainCamera 태그가 붙은 카메라, 없으면 씬의 첫 카메라.
         public static Camera MainCamera(Scene scene) {
             var cameras = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Camera>(true)).ToList();
             return cameras.FirstOrDefault(c => c.CompareTag("MainCamera")) ?? cameras.FirstOrDefault();

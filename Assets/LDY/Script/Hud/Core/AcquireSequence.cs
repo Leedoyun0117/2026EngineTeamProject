@@ -24,7 +24,7 @@ namespace LDY.Hud.Core {
         public float OriginY { get; }
     }
 
-    // 능력이 바뀌었으면 새 획득. 바뀌지 않았는데 흡수 대상이 사라졌고 그 능력을 이미 들고 있으면 중복 흡수.
+    // 능력이 바뀌면 새 획득. 안 바뀌었는데 흡수 대상이 사라졌고 이미 그 능력을 들고 있으면 중복 흡수
     public static class AcquireJudge {
         public static AcquireKind Judge(bool skillChanged, AbilitySlotState held, bool providerConsumed, AbilityId providerAbility) {
             if (skillChanged)
@@ -60,8 +60,8 @@ namespace LDY.Hud.Core {
         public int SlotFrames => Math.Max(FlashFrames, BounceFrames);
     }
 
-    // 획득 연출 순서. 새 능력: 히트스톱 → 아이콘 비행 → 칸 강조 → 배너. 중복: 칸 강조만.
-    // 칸 강조는 프레임 수로, 나머지는 초로 끝난다. 길이가 0인 단계는 건너뛴다.
+    // 새 능력: 히트스톱 → 아이콘 비행 → 칸 강조 → 배너. 중복: 칸 강조만
+    // 칸 강조는 프레임 수, 나머지는 초 단위. 길이 0인 단계는 스킵
     public sealed class AcquireSequence {
         private static readonly AcquireStep[] NewSteps = { AcquireStep.HitStop, AcquireStep.Fly, AcquireStep.SlotFlash, AcquireStep.Banner };
         private static readonly AcquireStep[] DuplicateSteps = { AcquireStep.SlotFlash };
@@ -89,7 +89,7 @@ namespace LDY.Hud.Core {
             }
         }
 
-        // 단계가 바뀌었으면 true.
+        // 단계 전환 시 true
         public bool Tick(float deltaTime) {
             if (IsDone)
                 return false;
@@ -145,7 +145,7 @@ namespace LDY.Hud.Core {
         public float Y { get; }
     }
 
-    // 원래 위치 → 플레이어 → HUD 칸을 거리 비율로 지나는 꺾은선. 정수 픽셀에 맞추고, 크기는 앞 절반 2배·뒤 절반 1배.
+    // 원래 위치 → 플레이어 → HUD 칸을 거리 비율로 잇는 꺾은선. 정수 px 스냅, 크기는 앞 절반 2배·뒤 절반 1배
     public static class FlightPath {
         public static HudPoint At(float t, HudPoint from, HudPoint via, HudPoint to) {
             t = Math.Max(0f, Math.Min(1f, t));

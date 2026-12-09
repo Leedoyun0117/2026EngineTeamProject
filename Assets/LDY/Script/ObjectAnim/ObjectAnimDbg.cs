@@ -5,8 +5,8 @@ using UnityEngine.SceneManagement;
 using Debug = UnityEngine.Debug;
 
 namespace LDY.ObjectAnim {
-    // 버튼 그림 연결 진단 로그 [ObjAnimDbg]. 에디터·개발 빌드에서만 호출이 남는다(릴리스에서는 호출째 사라짐).
-    //  - 씬마다 한 번: 버튼별 "이름(타입) → 규칙 연결 O/X, 스프라이트 null 수"
+    // 버튼 그림 연결 진단 [ObjAnimDbg]. 에디터·개발 빌드 전용(릴리스에선 호출째 제거)
+    //  - 씬마다 1회: 버튼별 "이름(타입) → 규칙 연결 O/X, 스프라이트 null 수"
     //  - 밟힘/뗌마다 한 줄(PressSpriteDriver)
     internal static class ObjectAnimDbg {
         private const string Tag = "[ObjAnimDbg]";
@@ -29,7 +29,7 @@ namespace LDY.ObjectAnim {
             ReportedScenes.Clear();
         }
 
-        // 설치 루프에서 컴포넌트마다 부른다. 버튼 종류만 기록하고, 연결 여부는 Flush에서 드라이버 유무로 확정한다.
+        // 설치 루프에서 컴포넌트마다 호출. 버튼 종류만 기록하고 연결 여부는 Flush에서 드라이버 유무로 확정
         [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
         public static void Inspect(MonoBehaviour behaviour, ObjectClipLibrary library) {
             if (behaviour == null || ReportedScenes.Contains(behaviour.gameObject.scene.handle)) return;
@@ -104,7 +104,7 @@ namespace LDY.ObjectAnim {
             Debug.Log($"{Tag} {button.name} {what} ← {(other != null ? other.name : "-")} → {shown}({rule.Id}){sfx}", button);
         }
 
-        // HES ButtonParent 계열(LButton·RButton·NormalButton·LongPressButton·AlwaysButton·NormalBtnofCanon_HTY 등)과 눌림 규칙이 있는 LDY 버튼.
+        // HES ButtonParent 계열(LButton·RButton·NormalButton·LongPressButton·AlwaysButton·NormalBtnofCanon_HTY 등) + 눌림 규칙 있는 LDY 버튼
         private static bool IsButton(System.Type type) {
             for (var t = type.BaseType; t != null; t = t.BaseType)
                 if (t.Name == "ButtonParent")

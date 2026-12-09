@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 프리팹 안 비활성 템플릿을 복제해 쓰는 말풍선 풀.
+    // 프리팹 내 비활성 템플릿 복제 방식
     public sealed class CueBubblePool : MonoBehaviour {
         [SerializeField] private CueBubbleView template;
 

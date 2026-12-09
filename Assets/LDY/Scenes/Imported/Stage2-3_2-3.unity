@@ -1597,6 +1597,14 @@ PrefabInstance:
       value: BoxStage2_LDY (3)
       objectReference: {fileID: 0}
     - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
       propertyPath: m_LocalPosition.x
       value: 8.495
       objectReference: {fileID: 0}
@@ -1724,6 +1732,14 @@ PrefabInstance:
     - target: {fileID: 2104140759700878513, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
       propertyPath: m_Name
       value: BoxStage2_LDY (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.9
       objectReference: {fileID: 0}
     - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5144,6 +5160,14 @@ PrefabInstance:
       value: BoxStage2_LDY (2)
       objectReference: {fileID: 0}
     - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1.495
       objectReference: {fileID: 0}
@@ -5289,9 +5313,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: LDY.CameraFollow::LDY.CameraFollow.ZoneCameraAdjust
   zoneMin: {x: 55, y: 0}
   zoneMax: {x: 70, y: 20}
-  zoomSize: 4.2
   centerY: 5.6
-  transitionSeconds: 0.6
   playerMargin: 0.5
 --- !u!4 &1737111445
 Transform:
@@ -5802,12 +5824,20 @@ PrefabInstance:
       value: BoxStage2_LDY
       objectReference: {fileID: 0}
     - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 11.495
+      value: 11.5
       objectReference: {fileID: 0}
     - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.3
+      value: 3.43
       objectReference: {fileID: 0}
     - target: {fileID: 4182624714447347398, guid: eb23f6140d16dc643bfcc2ab1c0e4ddf, type: 3}
       propertyPath: m_LocalPosition.z

@@ -7,10 +7,10 @@ using UnityEditor.U2D.Sprites;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // Aseprite 그림의 9-슬라이스 테두리와 Full Rect 메시(Tiled에 필요). Sprite Editor와 같은 ISpriteEditorDataProvider로 넣는다.
-    // 임포터는 sprite ID가 같으면 다시 임포트해도 테두리를 유지한다(그림 내용만 바뀌는 덮어쓰기는 그대로 남음).
+    // 9-슬라이스 테두리 + Full Rect 메시(Tiled에 필요). Sprite Editor와 같은 ISpriteEditorDataProvider 경유
+    // sprite ID가 같으면 재임포트해도 테두리 유지됨(그림 내용만 바뀌는 덮어쓰기는 안전)
     internal static class ArtBorders {
-        // SpriteRect.border = (왼, 아래, 오른, 위)
+        // (왼, 아래, 오른, 위)
         private static Vector4 ToVector(ArtBorder b) => new Vector4(b.Left, b.Bottom, b.Right, b.Top);
 
         public static bool Matches(AssetImporter importer, ArtBorder border) {

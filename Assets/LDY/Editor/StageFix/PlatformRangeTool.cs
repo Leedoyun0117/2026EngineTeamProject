@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
 namespace LDY.StageFixTools {
-    // 움직이는 발판(MovingBlockMotor)의 왕복 범위를 지형(Ground 타일맵, 정적 콜라이더)에서 계산해 PlatformRangeLimiter로 넣는다.
+    // MovingBlockMotor 왕복 범위를 지형(Ground 타일맵, 정적 콜라이더)에서 계산해 PlatformRangeLimiter에 기록
     internal static class PlatformRangeTool {
         private sealed class Result {
             public MovingBlockMotor Motor;
@@ -174,7 +174,7 @@ namespace LDY.StageFixTools {
             return list;
         }
 
-        // 맵 경계 칸 범위: Bounds 오브젝트의 콜라이더, 없으면 Ground 타일맵 범위.
+        // Bounds 콜라이더 우선, 없으면 Ground 타일맵 범위
         private static (int xMin, int xMax, int yMin, int yMax) MapLimits(Scene scene, List<Tilemap> ground) {
             Bounds? bounds = null;
             foreach (var root in scene.GetRootGameObjects())

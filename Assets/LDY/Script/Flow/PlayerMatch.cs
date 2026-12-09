@@ -3,7 +3,7 @@ using LDY.PlayerLocate;
 using UnityEngine;
 
 namespace LDY.Flow {
-    // 자식 콜라이더로 들어와도 Rigidbody 쪽까지 보고, 태그 또는 레이어로 플레이어를 가린다.
+    // 자식 콜라이더로 들어와도 Rigidbody까지 확인, 태그 또는 레이어로 판별
     [Serializable]
     public sealed class PlayerMatch {
         public const string DefaultTag = PrimaryPlayerLocator.Tag;
@@ -26,7 +26,7 @@ namespace LDY.Flow {
 
         private bool HasTag(GameObject go) => !string.IsNullOrEmpty(playerTag) && go.CompareTag(playerTag);
 
-        // LayerMask.NameToLayer는 필드 초기화(생성자)에서 부를 수 없어서 처음 쓸 때 찾는다.
+        // NameToLayer는 필드 초기화(생성자)에서 호출 불가라 첫 사용 시 조회
         private int Layer() {
             if (_layer == Unresolved) _layer = string.IsNullOrEmpty(playerLayer) ? -1 : LayerMask.NameToLayer(playerLayer);
             return _layer;

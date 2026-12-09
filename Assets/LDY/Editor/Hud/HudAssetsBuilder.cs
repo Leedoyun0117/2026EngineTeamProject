@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LDY.Hud.HudEditor {
-    // HudSkin·HudKeyMap을 만들고 비어 있는 칸만 채운다. 사람이 고친 값은 덮어쓰지 않는다.
+    // HudSkin·HudKeyMap 생성, 빈 칸만 채움(사람이 고친 값 보존)
     internal static class HudAssetsBuilder {
         private static readonly (AbilityId id, string icon, string name, string color)[] Abilities = {
             (AbilityId.Pause, "hud_icon_pause", "일시정지", "#1FA3BD"),
@@ -22,7 +22,7 @@ namespace LDY.Hud.HudEditor {
         private const string StaleUseSkillPath = "<Keyboard>/y";
         private const string StaleSwitchPath = "<Keyboard>/y"; // 실제 전환 키는 Tab(CopyPlayer_HTY)
 
-        // 태영 스킬 키는 InputAction 에셋이 아니라 코드(Keyboard.current)에 있어 경로를 데이터로 둔다.
+        // 태영 스킬 키는 InputAction이 아니라 코드(Keyboard.current)에 박혀 있어서 경로를 데이터로 관리
         private static readonly (HudKey key, string action, string path)[] Keys = {
             (HudKey.Absorb, "Absorb", null),
             (HudKey.Interact, "Interact", null),

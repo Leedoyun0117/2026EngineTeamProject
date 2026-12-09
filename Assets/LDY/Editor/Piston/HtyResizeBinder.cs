@@ -5,8 +5,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.PistonEditor {
-    // HTY 컴포넌트는 Assembly-CSharp에 있어 asmdef에서 직접 참조할 수 없다. 이름으로 찾아 붙이기만 하고 HTY 코드는 고치지 않는다.
-    // TargetSelector_HTY가 콜라이더의 transform에서 SpriteRenderer·ReScaleObject_HTY를 찾으므로 모두 머리 한 오브젝트에 둔다.
+    // HTY 컴포넌트는 Assembly-CSharp라 asmdef에서 직접 참조 불가 → 이름으로 붙이기만, HTY 코드는 수정 안 함
+    // TargetSelector_HTY가 콜라이더 transform에서 SpriteRenderer·ReScaleObject_HTY를 찾아서 전부 머리 오브젝트 하나에 둬야 함
     internal static class HtyResizeBinder {
         private const string ObjectType = "Object_HTY";
         private const string ReScaleType = "ReScaleObject_HTY";

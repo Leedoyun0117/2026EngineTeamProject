@@ -1,11 +1,11 @@
 namespace LDY.ObjectAnim {
     public enum ObjectAnimKind {
-        PressLatch, // 한 번 밟으면 계속 눌린 채(NormalButton)
-        PressHold,  // 밟는 동안만 눌림(LongPressButton, ButtonBox)
-        Visibility, // 오브젝트가 꺼지고 켜질 때 사라짐/나타남(신호 블록, LRDoor)
-        Toggle,     // 밟을 때마다 off/on이 바뀜(레버)
-        Pulse,      // 상태 없이 닿을 때마다 on 그림을 잠깐 보였다가 off로 돌아옴(HES For2_2·For2_1 Switch)
-        Phase       // 꺼짐/점등/눌림 3상태를 컴포넌트가 정함(LDY 1-5 LockSwitch). Idle=off, Appear=lit(반복), Pressed=pressed
+        PressLatch, // 한 번 밟으면 계속 눌림(NormalButton)
+        PressHold, // 밟는 동안만 눌림(LongPressButton, ButtonBox)
+        Visibility, // SetActive on/off 시 사라짐/나타남(신호 블록, LRDoor)
+        Toggle, // 밟을 때마다 off/on(레버)
+        Pulse, // 상태 없이 닿을 때마다 on 잠깐 → off(HES For2_2·For2_1 Switch)
+        Phase // 꺼짐/점등/눌림을 컴포넌트가 결정(LDY 1-5 LockSwitch). Idle=off, Appear=lit(반복), Pressed=pressed
     }
 
     public readonly struct ClipSpec {
@@ -19,7 +19,7 @@ namespace LDY.ObjectAnim {
         public bool IsEmpty => string.IsNullOrEmpty(Name);
     }
 
-    // 오브젝트 한 종류의 연결 규칙. ComponentType은 팀원 컴포넌트의 타입 이름(문자열, 어셈블리 참조 없음), null이면 그림만으로 찾는다.
+    // ComponentType은 팀원 컴포넌트 타입 이름 문자열(어셈블리 참조 없음), null이면 그림만으로 매칭
     public sealed class ObjectAnimRule {
         public ObjectAnimRule(string id, string componentType, string artId, ObjectAnimKind kind, string triggerTag,
             ClipSpec idle, ClipSpec pressed, ClipSpec appear, ClipSpec disappear, float pulseSeconds = 0f,
@@ -43,16 +43,16 @@ namespace LDY.ObjectAnim {
         public ObjectAnimKind Kind { get; }
         public string TriggerTag { get; }
 
-        // 눌림 종류: Idle(평소), Pressed(눌렸을 때). 사라짐 종류: Idle(켜진 모습 "on").
+        // 눌림 종류: Idle(평소), Pressed(눌림). 사라짐 종류: Idle(켜진 모습 "on")
         public ClipSpec Idle { get; }
         public ClipSpec Pressed { get; }
         public ClipSpec Appear { get; }
         public ClipSpec Disappear { get; }
 
-        // Pulse 종류: on 그림을 보이는 시간(초).
+        // on 표시 시간(초)
         public float PulseSeconds { get; }
 
-        // 눌림 종류: 팀원 버튼 코드에 효과음 호출이 없어 드라이버가 대신 버튼 소리를 내야 하는가(HTY NormalBtnofCanon_HTY).
+        // 팀원 버튼 코드에 SFX 호출이 없어서 드라이버가 대신 내야 하는 경우(HTY NormalBtnofCanon_HTY)
         public bool PlaysPressSfx { get; }
 
         public bool IsPress => Kind == ObjectAnimKind.PressLatch || Kind == ObjectAnimKind.PressHold;
@@ -60,10 +60,10 @@ namespace LDY.ObjectAnim {
         public bool IsPulse => Kind == ObjectAnimKind.Pulse;
         public bool IsPhase => Kind == ObjectAnimKind.Phase;
 
-        // 토글·펄스 종류: Idle = 꺼진(off) 모습, Pressed = 켜진(on) 모습.
+        // Idle = off, Pressed = on
         public ClipSpec ToggleClip(bool isOn) => isOn ? Pressed : Idle;
 
-        // 이 규칙이 라이브러리에 필요로 하는 클립 이름(빈 이름 제외).
+        // 빈 이름 제외
         public System.Collections.Generic.IEnumerable<string> ClipNames() {
             foreach (var spec in new[] { Idle, Pressed, Appear, Disappear })
                 if (!spec.IsEmpty)

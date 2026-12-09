@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageFixTools {
-    // 피드백 수정 메뉴. 모두 Dry Run(보고만) → Apply(적용) 순서. 씬은 저장하지 않으니 Apply 뒤 사용자가 저장한다.
+    // 피드백 수정 메뉴. 전부 Dry Run → Apply 순서. 씬 저장은 안 하니 Apply 후 직접 저장
     internal static class StageFixMenu {
         private const string Root = "LDY/Stage Fix/";
 
@@ -90,6 +90,15 @@ namespace LDY.StageFixTools {
         private static void PlatformApply() {
             if (StageFixScenes.Confirm("1-5 발판 범위 적용", "1-5 씬의 움직이는 발판에 PlatformRangeLimiter를 붙이고 지형에서 계산한 범위를 넣습니다(씬은 저장하지 않음)."))
                 StageFixScenes.Print("1-5 Platform Range Apply", PlatformRangeTool.RunScene(StageFixScenes.Stage15, true));
+        }
+
+        [MenuItem(Root + "3-5 Fix (Dry Run)", priority = 80)]
+        private static void Stage35Dry() => StageFixScenes.Print("3-5 Fix Dry Run", Stage35GoalTool.Run(false));
+
+        [MenuItem(Root + "3-5 Fix (Apply)", priority = 81)]
+        private static void Stage35Apply() {
+            if (StageFixScenes.Confirm("3-5 목표 트리거 옮기기", "열린 3-5 씬(Stage3-6_3-6)의 StageGoal 트리거를 목표 그림 자리로 옮깁니다(그림 위치는 그대로, 씬은 dirty만, 저장은 직접)."))
+                StageFixScenes.Print("3-5 Fix Apply", Stage35GoalTool.Run(true));
         }
 
         [MenuItem(Root + "Platforms in Other Stages (Report)", priority = 62)]

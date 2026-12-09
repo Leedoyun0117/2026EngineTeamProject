@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.SkillTargetsEditor {
-    // 열린 씬을 규칙과 비교만 한다. 아무것도 고치지 않는다.
+    // 비교만, 수정 없음
     internal static class SceneValidator {
         public static void AppendTo(StringBuilder sb, PlanSet set) {
             var byPrefab = set.Targets.GroupBy(t => t.PrefabPath).ToDictionary(g => g.Key, g => g.ToList());

@@ -3,12 +3,12 @@ using LDY.PlayerMotion;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 태영 DragSkill_HTY가 켠 FixedJoint2D(잡은 상자)를 새 이동 코드와 함께 움직이게 하는 LDY 쪽 보정.
-    // 이동 코드(JJBPlayer.FixedUpdate → Drive)가 플레이어 속도를 정한 뒤 실행되도록 실행 순서를 늦춘다.
-    // 태영 코드는 건드리지 않는다. 관절 상태(enabled, connectedBody)를 읽고, 잡는 순간에만 관절 anchor를 실행 중에 맞춘다(JointGrabFit).
+    // 태영 DragSkill_HTY가 켠 FixedJoint2D(잡은 상자)를 새 이동 코드와 맞물리게 하는 LDY 쪽 보정
+    // 이동 코드(JJBPlayer.FixedUpdate → Drive)가 속도를 정한 뒤 돌아야 해서 실행 순서 뒤로
+    // 태영 코드 수정 없음. 관절 상태(enabled, connectedBody)만 읽고, 잡는 순간에만 anchor 조정(JointGrabFit)
     [DefaultExecutionOrder(10000)]
     public sealed class DragAssist : MonoBehaviour {
-        // F2 "드래그" 탭에서 켜고 끈다.
+        // F2 "드래그" 탭에서 토글
         public static bool CarryEnabled = true;
         public static bool GuardIgnorePushable = true;
 
@@ -33,7 +33,7 @@ namespace LDY.Script {
             go.AddComponent<DragAssist>();
         }
 
-        // 밀 수 있는 상자: DragObj가 붙은 Dynamic 몸. 옆면 가드가 "높은 모서리"로 막지 않게 한다.
+        // DragObj 붙은 Dynamic 몸. 옆면 가드가 "높은 모서리"로 막지 않게
         public static bool IsPushable(Rigidbody2D self, Rigidbody2D other) =>
             GuardIgnorePushable && other != null && other.bodyType == RigidbodyType2D.Dynamic &&
             other.TryGetComponent<DragObj>(out _);
@@ -49,7 +49,7 @@ namespace LDY.Script {
             Resolve();
             var box = _joint != null && _joint.enabled ? _joint.connectedBody : null;
 
-            // 태영 UseSkill(Update)이 관절을 켠 뒤 첫 물리 스텝 전: 연결 순간 상대 위치를 붙든다.
+            // 태영 UseSkill(Update)이 관절을 켠 뒤 첫 물리 스텝 전에 연결 순간 위치 고정
             Grab.Track(_joint);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

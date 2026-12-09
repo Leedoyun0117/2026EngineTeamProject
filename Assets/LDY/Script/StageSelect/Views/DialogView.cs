@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.StageSelect {
-    // 모달 메시지 창. 열려 있는 동안 뒤쪽 클릭을 막는다.
+    // 열린 동안 뒤쪽 클릭 차단
     public sealed class DialogView : MonoBehaviour {
         private const float Width = 264f;
         private const float Height = 96f;

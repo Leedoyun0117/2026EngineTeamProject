@@ -16,8 +16,8 @@ namespace LDY.StageImport.Core {
         public AreaFillKind Kind { get; }
     }
 
-    // 영역 오브젝트마다 SignalGroup_{영역 오브젝트 이름} 부모 하나가 기본이다.
-    // 예외: 영역 이름이 같은 버튼문 영역이 한 씬에 여러 개이고 스위치·버튼이 하나뿐이면, 그 영역들의 문을 부모 하나(SignalGroup_{스테이지}_ButtonDoors)로 묶는다(1-4).
+    // 기본은 영역 오브젝트마다 SignalGroup_{영역 오브젝트 이름} 부모 하나
+    // 예외(1-4): 같은 이름의 버튼문 영역이 여러 개 + 스위치·버튼이 하나뿐이면 SignalGroup_{스테이지}_ButtonDoors 하나로 묶음
     public static class AreaBundleRules {
         public const string ButtonDoorsSuffix = "_ButtonDoors";
         private static readonly Regex SceneStage = new Regex(@"^Stage(\d+-\d+)_", RegexOptions.Compiled);
@@ -31,7 +31,7 @@ namespace LDY.StageImport.Core {
 
         public static string SharedGroupName(string stageId) => AreaFillRules.GroupPrefix + stageId + ButtonDoorsSuffix;
 
-        // 영역 오브젝트 이름 → 묶음 부모 이름. 묶음에 쓰지 않는 종류도 기본 이름으로 채운다.
+        // 묶음에 안 쓰는 종류도 기본 이름으로 채움
         public static Dictionary<string, string> GroupNames(IReadOnlyList<AreaBundleInput> inputs, string stageId, int sourceCount) {
             var names = inputs.ToDictionary(i => i.MarkerName, i => AreaFillRules.GroupName(i.MarkerName));
             if (stageId == null || sourceCount != 1) return names;

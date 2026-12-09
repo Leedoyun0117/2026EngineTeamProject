@@ -7,7 +7,7 @@ namespace LDY.Tests {
     public sealed class StageImportIdTests {
         private static readonly SlotIdRule Tutorial = new SlotIdRule(true, "T");
 
-        // slots[i]에 들어갈 (맵 id, 맵 이름) 목록으로 1x1 맵 파일을 만든다.
+        // slots[i]의 (맵 id, 맵 이름) 목록으로 1x1 맵 파일 생성
         private static CursorStageFile FileOf(params (string id, string name)[][] slots) {
             var stages = new List<ToolStage>();
             var toolSlots = new List<ToolSlot>();
@@ -56,7 +56,7 @@ namespace LDY.Tests {
 
         [Test]
         public void NameOffFormat_FallsBackToSlotOrder() {
-            // 순서 번호는 이름으로 id를 얻은 맵도 한 칸으로 센다: 0번째 1-T, 1번째(이름 '보스') → 1-1, 2번째 → 1-2
+            // 이름으로 id 얻은 맵도 순서 번호 한 칸 차지: 0번째 1-T, 1번째(이름 '보스') → 1-1, 2번째 → 1-2
             var file = FileOf(new[] { ("a", "1-T"), ("b", "보스"), ("c", " 1-2 ") });
             var result = StageIdAssigner.Assign(file, Tutorial);
             CollectionAssert.AreEqual(new[] { "1-T", "1-1", "1-2" }, result.Assigned.Select(a => a.StageId));
@@ -91,7 +91,7 @@ namespace LDY.Tests {
 
         [Test]
         public void DuplicateId_BetweenNameAndSlotOrder() {
-            // 'x'는 슬롯 순서로 1-1이 되고, 'y'는 이름이 1-1이다.
+            // 'x'는 슬롯 순서로 1-1, 'y'는 이름이 1-1
             var file = FileOf(new[] { ("t", "튜토리얼"), ("x", "첫 방"), ("y", "1-1") });
             var result = StageIdAssigner.Assign(file, Tutorial);
             CollectionAssert.AreEqual(new[] { "t" }, result.Assigned.Select(a => a.MapId));

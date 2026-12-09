@@ -4,10 +4,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Flow {
-    // 다중 스테이지 씬 준비: 루트 켜기 → 겹치는 매니저 끄기 → 골 연결 → 시작 지점 → 카메라 범위.
-    // sceneLoaded(Start 전)에 불려서 켜진 루트의 Start가 정상적으로 돈다.
+    // 다중 스테이지 준비 순서: 루트 켜기 → 겹치는 매니저 끄기 → 골 연결 → 시작 지점 → 카메라 범위
+    // sceneLoaded(Start 전)에 호출돼야 켜진 루트의 Start가 정상 실행됨
     public static class SubStageLoader {
-        // 카탈로그의 루트를 씬에서 찾지 못하면 false. 호출 쪽(SceneFlow)이 선택 화면으로 돌려보낸다.
+        // 루트를 못 찾으면 false → SceneFlow가 선택 화면으로 돌려보냄
         public static bool Prepare(Scene scene, StageEntry entry, StageCatalog catalog, bool activate,
             ConflictingManagers managers) {
             var known = catalog.SubStagesIn(entry.scenePath).Select(e => e.subRootName).ToList();
@@ -38,7 +38,7 @@ namespace LDY.Flow {
             return true;
         }
 
-        // 바로 실행: 켜져 있는 등록 루트가 있으면 그 스테이지로 본다. 아무것도 켜지 않는다.
+        // 바로 실행 시: 켜져 있는 등록 루트를 그 스테이지로 간주. 아무것도 켜지 않음
         public static StageEntry DetectActive(Scene scene, StageCatalog catalog) {
             var entries = catalog.SubStagesIn(scene.path);
             if (entries.Count == 0) return null;

@@ -12,31 +12,30 @@ using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace LDY.HiveEditor {
-    // 2-3 씬 배치를 돕는 메뉴. Dry Run은 바뀔 내용만 로그로 보이고, Apply는 열려 있는 2-3 씬을 Undo로 되돌릴 수 있게 고친다.
-    // 저장은 하지 않는다. 결과를 확인하고 사용자가 씬을 저장한다. 실행도 사용자가 한다.
+    // 2-3 씬 배치 보조. Dry Run은 로그만, Apply는 열린 2-3 씬을 Undo 가능하게 수정
+    // 저장은 사용자가 결과 확인 후 직접(실행도 수동)
     internal static class Stage23Placement {
         private const string SceneName = "Stage2-3_2-3";
 
-        // 툴 기준 위치(월드 좌표, 칸 중심 x+0.5, 19.5-y)
-        // 거미 높이: 2-3 카메라(직교 5, 경계 y 0~20)는 플레이어가 바닥(y 2)에 있으면 화면 위가 y 10이다.
-        // 몸 높이 2.25(반 1.125)가 위 여유 0.4 이상으로 들어오려면 y <= 8.475 → 8.4. 소켓 y 약 7.9~8.0이라 바닥(y 2)과 낙차 약 5.9~6.0, 다리 길이 10으로 충분히 닿는다.
+        // 툴 기준 월드 좌표(칸 중심 x+0.5, 19.5-y)
+        // 거미 높이 근거: 2-3 카메라(ortho 5, 경계 y 0~20)는 플레이어가 바닥(y 2)일 때 화면 위가 y 10
+        // 몸 높이 2.25(반 1.125) + 위 여유 0.4 → y <= 8.475라 8.4. 소켓 y 7.9~8.0이면 낙차 5.9~6.0, 다리 길이 10으로 충분
         private static readonly Vector2 SpiderTarget = new Vector2(67f, 8.4f);
-        // 공격 구역(월드): 벽 바로 앞, 바닥(y 2)에서 플레이어 키(0.61)+1칸
+        // 벽 바로 앞, 바닥(y 2)부터 플레이어 키(0.61)+1칸
         private static readonly Vector2 ZoneMin = new Vector2(60f, 2f);
         private static readonly Vector2 ZoneMax = new Vector2(63.5f, 3.6f);
         private const float ZoneEntryDelay = 0.4f;
         private static readonly Vector2 RopeAnchor = new Vector2(44.5f, 10f);
         private static readonly Vector2 HiveCenter = new Vector2(44.5f, 5f);
         private static readonly Vector2 ButtonCenter = new Vector2(55.5f, 2.3375f);
-        // 기획 확인 필요: 버튼이 곰덫을 만들 자리. 우선 벌집이 떨어질 쪽 바닥에 둔다. 씬의 TrapSpawnPoint를 옮겨 조절한다.
+        // TODO 기획 확인: 곰덫 생성 위치. 일단 벌집 낙하 쪽 바닥. 씬의 TrapSpawnPoint로 조정
         private static readonly Vector2 DefaultTrapSpawn = new Vector2(57.5f, 2.5625f);
-        // 거미 근처 카메라 축소 구역(월드). 직교 5 → 6, 카메라 중심 y 6.5(화면 y 0.5~12.5, 가로 반폭 약 10.7은 맵 끝 x 80 안)
+        // 직교 크기·전환 시간은 ZoneCameraRules 상수 기준(5 × 1.25 = 6.25, 0.6초)
         private static readonly Vector2 CameraZoneMin = new Vector2(55f, 0f);
         private static readonly Vector2 CameraZoneMax = new Vector2(70f, 20f);
-        private const float CameraZoomSize = 6f;
         private const float CameraCenterY = 6.5f;
         private const string CameraZoneName = "SpiderCameraZone";
-        // 거미 왼쪽 경계의 보이지 않는 벽. 플레이어 레이어만 막고, 거미가 처치되면 꺼진다.
+        // 거미 왼쪽 투명벽. 플레이어 레이어만 막고 거미 처치 시 꺼짐
         private const float WallX = 63.5f;
         private const float WallBottomY = 0f;
         private const float WallTopY = 24f;
@@ -113,7 +112,7 @@ namespace LDY.HiveEditor {
             so.ApplyModifiedProperties();
         }
 
-        // 분홍 임시 블록(Temp_공격하는 무언가?)을 지우고 그 부모(그룹)를 돌려준다.
+        // 분홍 임시 블록(Temp_공격하는 무언가?) 삭제 후 부모 그룹 반환
         private static Transform RemoveTempBlock(bool apply, string tag, List<string> log) {
             var temps = AllTransforms().Where(t => t.name.StartsWith("Temp_") && t.name.Contains("공격하는")).ToList();
             if (temps.Count == 0) {
@@ -134,7 +133,7 @@ namespace LDY.HiveEditor {
         private static void PlaceHive(bool apply, string tag, List<string> log, Scene scene, GameObject prefab, Transform parent) {
             var existingHives = Object.FindObjectsByType<HiveController>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             if (existingHives.Length > 0) {
-                // 이미 있으면 건너뛰지 않고 스케일만 1로 맞춘다(PPU 40이면 1이어야 한다).
+                // 이미 있어도 스킵 대신 스케일만 1로 보정(PPU 40 기준)
                 foreach (var placed in existingHives) {
                     if (placed.transform.localScale == Vector3.one)
                         continue;
@@ -177,7 +176,7 @@ namespace LDY.HiveEditor {
         private static void ReplaceButton(bool apply, string tag, List<string> log, Scene scene, GameObject prefab) {
             var existingButtons = Object.FindObjectsByType<TrapSpawnButton>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             if (existingButtons.Length > 0) {
-                // 이미 있으면 건너뛰지 않고 곰덫 생성 지점만 새 값으로 맞춘다.
+                // 이미 있어도 스킵 대신 곰덫 생성 지점만 갱신
                 foreach (var placed in existingButtons) {
                     var so = new SerializedObject(placed);
                     var spawnTransform = so.FindProperty("spawnPoint").objectReferenceValue as Transform;
@@ -273,7 +272,7 @@ namespace LDY.HiveEditor {
         private static void PlaceCameraZone(bool apply, string tag, List<string> log, Scene scene) {
             var existing = Object.FindObjectsByType<ZoneCameraAdjust>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var verb = existing.Length > 0 ? "갱신" : "생성";
-            log.Add($"{tag} 카메라 구역 '{CameraZoneName}' {verb}: x {CameraZoneMin.x}~{CameraZoneMax.x}, 직교 크기 → {CameraZoomSize}(축소), 카메라 중심 y {CameraCenterY}");
+            log.Add($"{tag} 카메라 구역 '{CameraZoneName}' {verb}: x {CameraZoneMin.x}~{CameraZoneMax.x}, 직교 크기는 코드 상수(ZoneCameraRules.ZoomOutFactor), 카메라 중심 y {CameraCenterY}");
             if (!apply)
                 return;
 
@@ -293,9 +292,7 @@ namespace LDY.HiveEditor {
             var so = new SerializedObject(component);
             so.FindProperty("zoneMin").vector2Value = CameraZoneMin;
             so.FindProperty("zoneMax").vector2Value = CameraZoneMax;
-            so.FindProperty("zoomSize").floatValue = CameraZoomSize;
             so.FindProperty("centerY").floatValue = CameraCenterY;
-            so.FindProperty("transitionSeconds").floatValue = 0.6f;
             so.ApplyModifiedProperties();
         }
 

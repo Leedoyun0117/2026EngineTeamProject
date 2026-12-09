@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.FlowEditor {
-    // 시연용 전부 해금. 해금 전에 progress.json을 .before-demo로 떠 두고, Undo가 그대로 돌려놓는다.
+    // 시연용 전체 해금. 해금 전 progress.json을 .before-demo로 백업해 두고 Undo로 복원
     internal static class DemoUnlockActions {
         public static void UnlockAll() {
             var catalog = AssetDatabase.LoadAssetAtPath<StageCatalog>(FlowPaths.Catalog);

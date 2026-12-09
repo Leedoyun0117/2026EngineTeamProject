@@ -1,11 +1,11 @@
 using System;
 
 namespace LDY.StageFix.Core {
-    // 투명화 블록이 "쓸 수 있음"을 알리는 단계. 하얀 하이라이트 대신 점선 테두리 하나로 나타낸다.
+    // 하얀 하이라이트 대신 점선 테두리 하나로 "사용 가능" 표시
     public enum OpacityCue {
-        None,    // 표시 없음
-        Aimable, // 투명화 능력을 들고 있고 범위 안: 옅은 점선 테두리
-        Aimed    // R로 조준된 묶음: 진한 점선 테두리 깜빡임
+        None,
+        Aimable, // 능력 보유 + 범위 안: 옅은 점선
+        Aimed // R 조준된 묶음: 진한 점선 깜빡임
     }
 
     public static class OpacityCueRules {
@@ -14,7 +14,6 @@ namespace LDY.StageFix.Core {
         public const float AimedMax = 1f;
         public const float AimedBlinkHz = 2.2f;
 
-        // 단계에 따른 테두리 불투명도. None은 0.
         public static float Alpha(OpacityCue cue, float time) {
             switch (cue) {
                 case OpacityCue.Aimable:
@@ -29,7 +28,7 @@ namespace LDY.StageFix.Core {
 
         public static OpacityCue Max(OpacityCue a, OpacityCue b) => (int)a >= (int)b ? a : b;
 
-        // 조준(선택)이 우선, 그다음 범위 안. 범위 밖이면 표시 없음.
+        // 조준 우선, 그다음 범위 안
         public static OpacityCue Resolve(bool inRange, bool aimed) => aimed ? OpacityCue.Aimed : inRange ? OpacityCue.Aimable : OpacityCue.None;
     }
 }

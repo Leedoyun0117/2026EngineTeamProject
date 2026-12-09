@@ -1,8 +1,8 @@
 namespace LDY.ObjectAnim {
     public enum PulseChange { None, TurnedOn, TurnedOff }
 
-    // 상태가 없는 이벤트형 레버(HES For2_2.Switch, For2_1.Switch: 플레이어가 닿을 때마다 한 번 동작)의 그림 타이머.
-    // 닿으면 켜지고(on 그림) duration초 뒤에 꺼진다(off 그림). 켜져 있는 동안 또 닿으면 시간을 다시 채운다.
+    // 상태 없는 이벤트형 레버(HES For2_2.Switch, For2_1.Switch)용 그림 타이머
+    // 닿으면 on, duration초 후 off. on 중에 또 닿으면 시간 재충전
     public sealed class PulseTimer {
         private float _remaining;
 

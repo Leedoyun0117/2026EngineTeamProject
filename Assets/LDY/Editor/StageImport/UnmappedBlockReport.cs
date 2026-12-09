@@ -7,12 +7,12 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 읽기 전용. 툴 export의 custom 이름을 CustomBlockMap과 맞춰 보고, 비었거나 기본 스프라이트인 것의 후보를 적는다.
+    // 읽기 전용. export의 custom 이름을 CustomBlockMap과 대조, 비었거나 기본 스프라이트인 항목의 후보 제시
     internal static class UnmappedBlockReport {
         private const string Folder = "_incoming/reports";
         private const string File_ = "unmapped_blocks.md";
 
-        // 이름에 이 낱말이 든 custom 이름 -> 프리팹 이름에서 찾을 낱말
+        // custom 이름에 든 낱말 → 프리팹 이름에서 찾을 낱말
         private static readonly Dictionary<string, string[]> Hints = new Dictionary<string, string[]> {
             { "좌우적", new[] { "enemy" } },
             { "공격하는무언가", new[] { "enemy", "attack", "bullet" } },
@@ -26,7 +26,7 @@ namespace LDY.StageImportEditor {
             { "l", new[] { "lrdoor" } }
         };
 
-        // jsonPath가 null이면 StageImportSettings의 경로(없으면 후보 중 있는 것)를 읽는다.
+        // null이면 StageImportSettings 경로(없으면 후보 중 존재하는 것)
         public static void Run(string jsonPathOverride = null) {
             var jsonPath = jsonPathOverride ?? StageImportPaths.ConfiguredJson();
             var map = AssetDatabase.LoadAssetAtPath<CustomBlockMap>(StageImportPaths.CustomMap);
@@ -67,7 +67,7 @@ namespace LDY.StageImportEditor {
                    $"{(empty ? Candidates(custom.Name, prefabs) : "")} |";
         }
 
-        // 이 custom id가 쓰인 맵 이름과 칸 수("1-5 ×4, 2-3 ×42").
+        // 예: "1-5 ×4, 2-3 ×42"
         private static string Usage(CursorStageFile file, string customId) {
             var parts = new List<string>();
             foreach (var stage in file.Stages) {
@@ -95,7 +95,7 @@ namespace LDY.StageImportEditor {
             return null;
         }
 
-        // 프리팹 안 SpriteRenderer 중 프로젝트 밖(패키지·내장) 스프라이트나 빈 스프라이트를 쓰는 것.
+        // 프로젝트 밖(패키지·내장) 스프라이트나 빈 스프라이트를 쓰는 SpriteRenderer
         private static string DefaultSprite(GameObject prefab) {
             if (prefab == null)
                 return "";

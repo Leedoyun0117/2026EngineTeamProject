@@ -1,7 +1,7 @@
 using System;
 
 namespace LDY.CameraFollow.Core {
-    // 초점(목표)과 부드럽게 따라가는 카메라 위치를 들고 있다. Output은 경계 제한과 픽셀 스냅까지 마친 최종 위치.
+    // Output = 경계 제한 + 픽셀 스냅까지 끝난 최종 위치
     public sealed class CameraFollowRig {
         private float _velocityX;
         private float _velocityY;
@@ -46,7 +46,7 @@ namespace LDY.CameraFollow.Core {
             return Output = Snapped(Position, t, rangeX, rangeY);
         }
 
-        // 부드럽게 따라가다 뒤처져도 플레이어가 한계선 밖으로 나가지는 않게 붙잡는다.
+        // 부드럽게 따라가다 뒤처져도 플레이어가 한계선 밖으로 나가지 않게 붙잡음
         private static float Tether(float camera, float player, float limit) {
             if (camera < player - limit)
                 return player - limit;

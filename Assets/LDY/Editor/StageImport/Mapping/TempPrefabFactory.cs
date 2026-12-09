@@ -6,8 +6,8 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // 대응 프리팹이 없는 흡수 UI 자리. 픽업 그림(ui_{능력})이 있으면 그 그림, 없으면 분홍 사각형. 동작 스크립트는 없다(흡수 안 됨).
-    // 이름표는 StageLabel(Scene 뷰 기즈모, EditorOnly)로만 붙인다. 이미 있는 임시 프리팹도 그림·이름표가 다르면 고친다.
+    // 대응 프리팹 없는 흡수 UI 자리용. 픽업 그림(ui_{능력}) 있으면 그 그림, 없으면 분홍 사각형. 동작 스크립트 없음(흡수 불가)
+    // 이름표는 StageLabel(Scene 뷰 기즈모, EditorOnly)만. 기존 임시 프리팹도 그림·이름표 다르면 갱신
     internal static class TempPrefabFactory {
         private const string KeyPrefix = "Temp_";
         private const string LabelName = "Label";
@@ -24,7 +24,7 @@ namespace LDY.StageImportEditor {
             return AssetDatabase.LoadAssetAtPath<GameObject>(path);
         }
 
-        // 폴더에 이미 있는 Temp_abs_* 프리팹을 전부 다시 맞춘다(가져오기 없이 Imported 씬에 반영할 때).
+        // 재임포트 없이 Imported 씬에 반영할 때 폴더의 Temp_abs_* 전부 재정렬
         public static void RefreshAll(FlowLog log) {
             if (!AssetDatabase.IsValidFolder(StageImportPaths.TempPrefabs)) return;
             foreach (var file in Directory.GetFiles(StageImportPaths.TempPrefabs, KeyPrefix + ToolKeys.AbsorbPrefix + "*.prefab")) {

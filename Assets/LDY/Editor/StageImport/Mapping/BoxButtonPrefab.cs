@@ -5,13 +5,13 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace LDY.StageImportEditor {
-    // 1-5 "버튼"용 LDY 프리팹(Assets/LDY/Prefab/Objects/BoxOnlyButton_LDY.prefab)을 코드로 만든다. Main NormalButton 프리팹은 읽기만 한다
-    // (그림·재질·정렬·트리거 사각형만 복사하고 NormalButton·ButtonParent 스크립트는 붙이지 않는다).
-    // 스크립트(LDY.BoxButton.BoxOnlyButton)는 Assembly-CSharp라 이름으로 찾는다(LockSwitchPrefab과 같은 방식). 있으면 사람이 고쳤을 수 있어 그대로 둔다.
+    // 1-5 "버튼"용 LDY 프리팹을 코드로 생성. Main NormalButton은 읽기만
+    // (그림·재질·정렬·트리거 사각형만 복사, NormalButton·ButtonParent 스크립트는 제외)
+    // BoxOnlyButton은 Assembly-CSharp라 이름으로 조회(LockSwitchPrefab과 동일). 기존 프리팹은 사람이 고쳤을 수 있어 유지
     internal static class BoxButtonPrefab {
         public const string Path = "Assets/LDY/Prefab/Objects/BoxOnlyButton_LDY.prefab";
         private const string Folder = "Assets/LDY/Prefab/Objects";
-        private const string ArtSource = "Assets/Main/02.Prefabs/Obj/NormalButton.prefab"; // w1.button 그림이 든 원본
+        private const string ArtSource = "Assets/Main/02.Prefabs/Obj/NormalButton.prefab"; // w1.button 그림 원본
         private const string ComponentType = "LDY.BoxButton.BoxOnlyButton";
 
         [MenuItem("LDY/Objects/Create Box Only Button Prefab", priority = 56)]

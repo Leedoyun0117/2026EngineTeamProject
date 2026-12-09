@@ -5,8 +5,8 @@ using LDY.Hud.Physics;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 능력별 사거리. 드래그는 DragSkill_HTY(공개 _detectRange), 나머지는 TargetSelector_HTY와 같은 원(그 컴포넌트의 transform.position, _detectRange)으로
-    // SkillOverlap 질의를 한다. TargetSelector는 공개 값이 없어 비공개 필드를 읽고, 못 읽으면 항상 사거리 안으로 본다.
+    // 드래그는 DragSkill_HTY(공개 _detectRange), 나머지는 TargetSelector_HTY와 같은 원(transform.position, _detectRange)으로
+    // SkillOverlap 질의. TargetSelector는 공개 값이 없어서 private 필드를 읽고, 실패하면 항상 사거리 안으로 처리
     public sealed class SkillRangeReader {
         private const float RetrySeconds = 1f;
 
@@ -27,7 +27,7 @@ namespace LDY.Hud {
             }
         }
 
-        // 프레임마다 한 번, 대상들을 묻기 전에 부른다.
+        // 프레임당 1회, 대상 조회 전에 호출
         public void Prepare(AbilityId ability) {
             Find();
             _known = TryCircle(ability, out var center, out var radius);
@@ -37,8 +37,8 @@ namespace LDY.Hud {
 
         public bool InRange(GameObject target) => !_known || _overlap.Contains(target);
 
-        // 지금 C를 누르면 DragSkill_HTY가 잡을(또는 잡고 있는) DragObj의 GameObject. 잡고 있으면 관절에 붙은 몸,
-        // 아니면 UseSkill과 같은 질의 Physics2D.OverlapCircleAll(transform.position, _detectRange)에서 처음 만나는 DragObj.
+        // 지금 C 누르면 DragSkill_HTY가 잡을(잡고 있는) DragObj. 잡고 있으면 관절에 붙은 몸,
+        // 아니면 UseSkill과 같은 OverlapCircleAll(transform.position, _detectRange)의 첫 DragObj
         public GameObject DragPick() {
             Find();
             if (_drag == null)

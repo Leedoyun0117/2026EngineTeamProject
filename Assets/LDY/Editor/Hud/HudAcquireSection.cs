@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Hud.HudEditor {
-    // 능력 획득 연출: Canvas/Acquire(날아가는 아이콘, 위쪽 배너, 효과음) + 작업표시줄 능력 칸의 흰 테두리.
+    // 능력 획득 연출: Canvas/Acquire(날아가는 아이콘, 상단 배너, 효과음) + 작업표시줄 능력 칸 흰 테두리
     internal static class HudAcquireSection {
         private const float BannerTop = -24f;
 

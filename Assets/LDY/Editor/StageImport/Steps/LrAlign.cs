@@ -3,7 +3,7 @@ using LDY.StageImport.Core;
 using UnityEngine;
 
 namespace LDY.StageImportEditor {
-    // L/R 특수 규칙: LRDoor 인스턴스의 자식 L/R 버튼을 맵의 "L"·"R" 칸으로 옮긴다. 인스턴스 위치만 바꾸고 프리팹 원본은 건드리지 않는다.
+    // L/R 특수 규칙: LRDoor 자식 L/R 버튼을 맵 "L"·"R" 칸으로 이동. 인스턴스 위치만, 프리팹 원본은 유지
     internal static class LrAlign {
         private const string LButtonType = "LButton";
         private const string RButtonType = "RButton";
@@ -35,7 +35,7 @@ namespace LDY.StageImportEditor {
                 return;
             }
 
-            // 문 몸통 기준으로 다시 맞춘다(처음 정렬은 버튼까지 포함한 범위라 어긋난다). 자식은 함께 움직이므로 문 먼저.
+            // 첫 정렬은 버튼까지 포함한 범위라 어긋남 → 문 몸통 기준으로 재정렬. 자식이 따라 움직이니 문 먼저
             var body = door.GetComponent<SpriteRenderer>();
             if (body != null) door.transform.position += SceneContext.RectCenter(lr.Door) - body.bounds.center;
             PrefabAligner.Center(lButton, SceneContext.RectCenter(lr.L));

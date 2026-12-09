@@ -3,8 +3,8 @@ using System.IO;
 using UnityEditor;
 
 namespace LDY.FontsEditor {
-    // 팀 폴더(Assets/Main/05.Fonts)의 TTF는 옮기거나 복사하지 않고 그대로 참조한다.
-    // 만든 TMP 에셋은 LDY 폴더에 둔다. 샘플링 크기는 각 폰트의 픽셀 격자 크기.
+    // 팀 폴더(Assets/Main/05.Fonts) TTF는 이동·복사 없이 그대로 참조
+    // 생성된 TMP 에셋은 LDY 폴더에. 샘플링 크기 = 폰트 픽셀 격자 크기
     internal static class PixelFontSources {
         private const string TeamFolder = "Assets/Main/05.Fonts/fonts";
         private const string OutputFolder = "Assets/LDY/Fonts";

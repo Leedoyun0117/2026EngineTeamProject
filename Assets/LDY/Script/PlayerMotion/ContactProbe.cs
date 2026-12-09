@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace LDY.PlayerMotion {
-    // 개발용. 물리 스텝마다 몸 y 변화와 접촉 목록을 읽고, 점프가 아닌데 위로 뜬 순간을 기록한다.
+    // 개발용. 물리 스텝마다 y 변화·접촉 목록을 읽어 점프 아닌데 위로 뜬 순간 기록
     public sealed class ContactProbe {
         public const float LiftThreshold = 0.003f;
         private const int MaxEvents = 8;

@@ -12,7 +12,7 @@ namespace LDY.StageImportEditor {
         Missing
     }
 
-    // 한 월드 대응표에서 키에 맞는 타일·프리팹을 고르고, 임시인지 알려 준다.
+    // 월드 대응표에서 키에 맞는 타일·프리팹 선택 + 임시 여부 판단
     internal sealed class MapAssets {
         private readonly StageTileMap _map;
         private readonly int _world;

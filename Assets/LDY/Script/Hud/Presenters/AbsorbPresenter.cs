@@ -2,7 +2,7 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 흡수 대상 테두리·툴팁, E 입력 실패 토스트.
+    // 흡수 대상 테두리·툴팁 + E 입력 실패 토스트
     public sealed class AbsorbPresenter : MonoBehaviour, IHudPresenter, IHudTicker {
         [SerializeField] private HudSkin skin;
         [SerializeField] private HudToasts toasts;
@@ -11,7 +11,7 @@ namespace LDY.Hud {
         [SerializeField] private UiWorldAnchor tooltip;
         [SerializeField] [Min(0f)] private float failedHighlightSeconds = 0.8f;
 
-        // F 상호작용 안내가 같은 말풍선 모양을 복제해 쓰고, 겹침을 피하는 데 읽는다.
+        // F 상호작용 안내가 이 말풍선을 복제하고 겹침 회피 계산에도 읽음
         public UiWorldAnchor Tooltip => tooltip;
 
         private IAbsorbTargetSource _source;
@@ -54,7 +54,7 @@ namespace LDY.Hud {
                 _source.AbsorbPressed -= OnPressed;
         }
 
-        // 팀원 코드가 같은 입력으로 먼저 상태를 바꿀 수 있어서, 판정은 직전 프레임 상태를 기준으로 한다.
+        // 팀원 코드가 같은 입력으로 먼저 상태를 바꿀 수 있어서 판정은 직전 프레임 상태 기준
         private void OnPressed() {
             _pressedFrom ??= _last;
         }

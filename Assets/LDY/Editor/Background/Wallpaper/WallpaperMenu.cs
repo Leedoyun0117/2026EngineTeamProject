@@ -19,7 +19,7 @@ namespace LDY.BackgroundEditor {
             log.Print("LDY Wallpaper Build");
         }
 
-        // Stage{1,2,3}_Wallpaper의 바탕 띠 층을 "가로만 반복, 세로는 화면 고정"으로 바꾼다. 씬에 놓인 인스턴스는 프리팹을 따라간다.
+        // 바탕 띠 층을 가로 반복·세로 화면 고정으로 변경. 씬 인스턴스는 프리팹 따라감
         [MenuItem("LDY/Background/Wallpaper Pattern: Fit Screen Vertically")]
         private static void PatternFitScreen() {
             var log = new BackgroundBuildLog();

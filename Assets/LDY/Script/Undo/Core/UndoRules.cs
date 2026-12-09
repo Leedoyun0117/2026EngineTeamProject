@@ -1,6 +1,6 @@
 namespace LDY.Rewind {
-    // 사용 안 함: UndoContext·UndoInputGate·UndoMessages는 능력 되돌리기용이다(위치 복귀는 RewindGate). UndoPressQueue만 쓴다.
-    // Z를 눌러도 되는 상황인지 판단하는 입력. 값은 런타임이 읽어서 채운다.
+    // 미사용: UndoContext·UndoInputGate·UndoMessages는 능력 되돌리기용(위치 복귀는 RewindGate). UndoPressQueue만 사용
+    // Z 허용 상황 판단 입력. 런타임이 채움
     public readonly struct UndoContext {
         public UndoContext(bool hasPlayer, bool abilitiesUsable, bool inStage, bool busy, bool menuOpen, bool dying, bool frozen) {
             HasPlayer = hasPlayer;
@@ -13,7 +13,7 @@ namespace LDY.Rewind {
         }
 
         public bool HasPlayer { get; }
-        public bool AbilitiesUsable { get; } // 능력 허용 스위치가 켜져 있고 입력 잠금이 없다
+        public bool AbilitiesUsable { get; } // 능력 허용 스위치 켜짐 + 입력 잠금 없음
         public bool InStage { get; }
         public bool Busy { get; } // 씬 전환·클리어 연출 중
         public bool MenuOpen { get; } // ESC 메뉴 또는 재시작 길게 누르기 중
@@ -26,9 +26,9 @@ namespace LDY.Rewind {
             c.HasPlayer && c.AbilitiesUsable && c.InStage && !c.Busy && !c.MenuOpen && !c.Dying && !c.Frozen;
     }
 
-    // Z와 능력 키가 같은 프레임에 겹치지 않게 한다.
-    //  - Z와 능력 키가 같은 프레임이면 Z를 버린다(능력이 먼저, Z는 의도가 모호하다).
-    //  - 그 외에는 Z를 한 프레임 미뤄서(능력 입력이 이미 기록된 뒤) 처리한다. 처리 프레임에도 능력 키가 있으면 버린다.
+    // Z와 능력 키가 같은 프레임에 겹치지 않게
+    //  - 같은 프레임이면 Z 폐기(능력 우선, Z는 의도가 모호)
+    //  - 그 외엔 Z를 한 프레임 미룸(능력 입력이 먼저 기록되게). 처리 프레임에 능력 키가 있으면 폐기
     public sealed class UndoPressQueue {
         private bool _pending;
 

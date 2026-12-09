@@ -41,7 +41,7 @@ namespace LDY.Flow {
         public bool IsHidden => state == StageReadiness.Hidden;
     }
 
-    // 스테이지 목록의 유일한 출처. 목록 순서가 곧 해금 순서다.
+    // 스테이지 목록의 단일 출처. 순서 = 해금 순서
     [CreateAssetMenu(menuName = "LDY/Flow/StageCatalog", fileName = "StageCatalog")]
     public sealed class StageCatalog : ScriptableObject {
         [SerializeField] private List<WorldEntry> worlds = new List<WorldEntry>();
@@ -68,7 +68,7 @@ namespace LDY.Flow {
             return index >= 0 ? entries[index] : null;
         }
 
-        // 씬 하나 = 스테이지 하나인 항목만 찾는다. 다중 스테이지 씬은 SubStagesIn으로 본다.
+        // 씬 1개 = 스테이지 1개 항목만. 다중 스테이지 씬은 SubStagesIn 사용
         public StageEntry FindWholeScene(string scenePath) =>
             string.IsNullOrEmpty(scenePath) ? null : entries.Find(e => e.scenePath == scenePath && !e.UsesSubRoot);
 

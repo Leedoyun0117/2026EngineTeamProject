@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.SignalWire {
-    // 씬이 로드될 때 씬·프리팹을 건드리지 않고 신호선 실행기를 붙인다(ObjectAnimInstaller와 같은 방식).
+    // 씬·프리팹 수정 없이 로드 시 부착(ObjectAnimInstaller와 같은 방식)
     internal static class WireInstaller {
         private static readonly HashSet<int> Installed = new HashSet<int>();
 
@@ -16,7 +16,7 @@ namespace LDY.SignalWire {
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
-        // 처음 열린 씬은 sceneLoaded를 놓칠 수 있어 한 번 더 확인한다(같은 씬 핸들은 한 번만 설치한다).
+        // 첫 씬은 sceneLoaded를 놓칠 수 있어서 한 번 더 확인(같은 씬 핸들은 1회만)
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void InstallFirstScene() => Install(SceneManager.GetActiveScene());
 

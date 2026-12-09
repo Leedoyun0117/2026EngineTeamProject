@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 namespace LDY.Script {
-    // 세트에 없는 ID가 넘어갈 대체 ID와, ID 키로 클립을 찾는 규칙.
+    // 세트에 없는 ID의 대체 ID + ID 키로 클립 찾는 규칙
     public static class PlayerAnimFallback {
         private const int MaxDepth = 4;
 

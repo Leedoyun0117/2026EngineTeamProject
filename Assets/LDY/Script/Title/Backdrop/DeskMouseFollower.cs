@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 모니터 안 플레이어의 이동에 비례해 책상 위 마우스를 조금씩 움직인다.
+    // 모니터 안 플레이어 이동에 비례해 책상 위 마우스를 조금씩 이동
     public class DeskMouseFollower : MonoBehaviour, IDeskMouse {
         [SerializeField] private TitleClock clock;
         [SerializeField] private Transform source;
@@ -53,7 +53,7 @@ namespace LDY.Script {
         public Vector2 Position => transform.position;
         public event Action<Vector2> Moved;
 
-        // 기준점에서 왼쪽/오른쪽으로 움직일 수 있는 거리. 설정 범위와 장애물까지의 여유 중 작은 값이다.
+        // 설정 범위와 장애물까지 여유 중 작은 값
         private void HorizontalLimits(Vector2 origin, out float left, out float right) {
             left = horizontalRange;
             right = horizontalRange;

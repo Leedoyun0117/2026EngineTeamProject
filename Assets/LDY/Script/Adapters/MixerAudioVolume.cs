@@ -24,13 +24,13 @@ namespace LDY.Script {
             }
         }
 
-        // Awake의 mixer.SetFloat은 믹서가 초기화되기 전이라 무시되는 일이 있다. 첫 프레임 전에 한 번 더 적용한다.
+        // Awake의 SetFloat은 믹서 초기화 전이라 무시될 때가 있어서 첫 프레임 전에 재적용
         private void Start() {
             for (var i = 0; i < _values.Length; i++)
                 Apply((VolumeChannel)i);
         }
 
-        // 드래그 중 매 프레임 디스크에 쓰지 않도록 변경이 멈춘 뒤에 저장한다.
+        // 드래그 중 매 프레임 디스크 쓰기 방지 - 변경이 멈춘 뒤 저장
         private void Update() {
             if (_dirty && Time.unscaledTime - _lastChange >= SaveDelay)
                 Flush();
@@ -44,12 +44,12 @@ namespace LDY.Script {
             Flush();
         }
 
-        // 코드로 만든 인스턴스(일시정지 설정)가 믹서를 받는 길. 켜기 전에 부른다.
+        // 코드로 만든 인스턴스(일시정지 설정)용 믹서 주입 경로. 켜기 전에 호출할 것
         public void Configure(AudioMixer audioMixer) {
             mixer = audioMixer;
         }
 
-        // 다른 인스턴스(타이틀/선택 화면)가 저장한 값을 다시 읽어 온다.
+        // 다른 인스턴스(타이틀/선택 화면)가 저장한 값 재로드
         public void Reload() {
             for (var i = 0; i < _values.Length; i++) {
                 var channel = (VolumeChannel)i;
@@ -58,7 +58,7 @@ namespace LDY.Script {
             }
         }
 
-        // 슬라이더에 보이는 값의 기준은 이 어댑터가 가진 값이다. 믹서 값을 되읽으면 SetFloat이 무시됐을 때 0dB(100%)로 보인다.
+        // 슬라이더 표시값 기준은 어댑터가 들고 있는 값. 믹서를 되읽으면 SetFloat 무시됐을 때 0dB(100%)로 잘못 보임
         public float Get(VolumeChannel channel) {
             return _values[(int)channel];
         }

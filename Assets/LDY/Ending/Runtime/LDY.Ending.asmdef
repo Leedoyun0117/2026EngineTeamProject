@@ -1,0 +1,22 @@
+{
+    "name": "LDY.Ending",
+    "rootNamespace": "LDY.Ending",
+    "references": [
+        "LDY.Ending.Core",
+        "LDY.Flow",
+        "LDY.Flow.Core",
+        "LDY.StageSelect",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

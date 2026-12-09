@@ -3,8 +3,8 @@ using LDY.Script;
 using UnityEngine;
 
 namespace LDY.ObjectAnim {
-    // Tiled·Sliced 렌더러에 크기가 다른 프레임을 그대로 넣으면 무늬 간격이 바뀌어 모양이 밀린다.
-    // 그런 렌더러에서는 첫 프레임과 크기가 다른 프레임을 직전 프레임으로 대신한 클립을 쓴다. Simple은 그대로 쓴다.
+    // Tiled·Sliced 렌더러에 크기 다른 프레임을 넣으면 무늬 간격이 바뀌어 모양이 밀림
+    // 그래서 첫 프레임과 크기 다른 프레임은 직전 프레임으로 대체한 클립 사용. Simple은 그대로
     internal static class ClipFrameGuard {
         public static PlayerAnimClip For(PlayerAnimClip clip, SpriteDrawMode mode) {
             if (clip == null || mode == SpriteDrawMode.Simple) return clip;

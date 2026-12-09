@@ -27,7 +27,7 @@ namespace LDY.Tests {
             new CustomBlock("c_r", "R", "", "none")
         };
 
-        // 한 줄짜리 맵. 칸 문자열 그대로(빈 칸은 "").
+        // 한 줄짜리 맵. 빈 칸은 ""
         private static ImportPlan PlanRow(params string[] cells) {
             var stage = new ToolStage("m", "1-1", cells.Length, 1, cells, new int[cells.Length], new ToolNote[0], "",
                 false, "");

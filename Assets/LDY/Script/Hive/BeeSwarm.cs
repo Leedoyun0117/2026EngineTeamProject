@@ -3,9 +3,9 @@ using LDY.Hive.Core;
 using UnityEngine;
 
 namespace LDY.Hive {
-    // 벌 떼. 벌은 물리 충돌 없이(트리거만) 날고, 닿으면 죽이는 일은 벌 프리팹의 NeedleKiller가 한다.
-    // 매달린 동안과 낙하 중에는 장식 벌(콜라이더·킬러 꺼짐)이 벌집 주위를 맴돌고, 곰덫에 부서지면 흩어져 사라진다.
-    // 바닥에 떨어지면 같은 벌이 그대로 추격 벌이 되어(킬러 켜짐) 플레이어를 쫓고, 남아 있는 벌집에서 최대 수까지 계속 나온다.
+    // 벌은 트리거만 쓰고 물리 충돌 없음. 사망 처리는 벌 프리팹의 NeedleKiller 담당
+    // 매달림·낙하 중엔 장식 벌(콜라이더·킬러 꺼짐)이 벌집 주위를 맴돌고, 곰덫에 부서지면 흩어져 사라짐
+    // 바닥에 떨어지면 같은 벌이 그대로 추격 벌로(킬러 켜짐), 남은 벌집에서 최대 수까지 계속 나옴
     public sealed class BeeSwarm : MonoBehaviour {
         [SerializeField] private GameObject beePrefab;
 
@@ -34,7 +34,7 @@ namespace LDY.Hive {
             _spawnClock = new BeeSpawnClock(settings.GroundBeeInterval);
         }
 
-        // 모드 변경. 처음 Orbit이 되면 장식 벌이 벌집에서 나타난다.
+        // 처음 Orbit이 될 때 장식 벌 등장
         public void SetMode(SwarmMode mode, Vector2 hiveCenter) {
             if (_closed || mode == _mode)
                 return;
@@ -62,7 +62,7 @@ namespace LDY.Hive {
             }
         }
 
-        // 벌 떼를 모두 없애고 다시 나오지 않게 한다.
+        // 전부 제거 + 재등장 차단
         public void Close() {
             _closed = true;
             _mode = SwarmMode.None;
@@ -73,7 +73,7 @@ namespace LDY.Hive {
             _bees.Clear();
         }
 
-        // hive: 벌집 중심, player: 추격 목표(없으면 벌집 주위를 맴돈다), scatterProgress: 곰덫에 부서진 뒤 흩어짐 진행(0~1)
+        // hive: 벌집 중심, player: 추격 목표(없으면 벌집 주위 맴돎), scatterProgress: 곰덫 파괴 후 흩어짐 진행(0~1)
         public void Drive(Vector2 hive, Vector2? player, float deltaTime, float scatterProgress) {
             if (_closed || deltaTime <= 0f)
                 return;
@@ -117,7 +117,7 @@ namespace LDY.Hive {
             bee.View.Face(bee.Agent.VelocityX);
         }
 
-        // 낙하 중에는 궤도를 넓히고 위로 올려 벌집을 흩어지듯 따라가게 한다.
+        // 낙하 중엔 궤도를 넓히고 위로 올려서 흩어지듯 따라가는 느낌
         private Vector2 OrbitOffset(Bee bee, bool follow) {
             var offset = new Vector2(bee.Orbit.OffsetX, bee.Orbit.OffsetY(_orbit));
             return follow ? offset * _settings.FollowSpread + Vector2.up * _settings.FollowRise : offset;
@@ -130,7 +130,7 @@ namespace LDY.Hive {
                 AddBee(center, i, count);
         }
 
-        // 바닥에 남은 벌집은 간격마다 벌을 하나씩 내보낸다(최대 수까지).
+        // 간격마다 1마리씩, 최대 수까지
         private void EmitFrom(Vector2 center, float deltaTime) {
             var max = _settings.GroundBeeMax;
             if (_spawnClock.Step(deltaTime, _bees.Count, max) == 0)

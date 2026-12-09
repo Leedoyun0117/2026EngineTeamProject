@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.Script {
-    // A(지빈, 루트 스케일 2)의 게임플레이 값을 루트 스케일 1인 최종본으로 옮긴다. 월드 크기는 그대로 둔다.
+    // A(루트 스케일 2)의 게임플레이 값을 루트 스케일 1인 최종본으로 환산. 월드 크기는 유지
     internal sealed class JibinValuesStep {
         private const float FinalRootScale = 1f;
 

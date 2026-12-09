@@ -6,9 +6,9 @@ using LDY.TrapSpawn.Core;
 using UnityEngine;
 
 namespace LDY.TrapSpawn {
-    // 플레이어가 올라설 때마다 지정 위치에 곰덫을 하나 만드는 버튼. 개수 제한은 없다.
-    // 연타 방지 간격(minInterval)과 같은 자리 중복 방지(생성 지점 반경 안에 '작동 전' 곰덫이 있으면 안 만듦)를 둔다.
-    // 팀원 NormalButton은 건드리지 않고 같은 규칙으로 따로 만든 것이다. 그림(눌림 표시)은 ObjectAnimRules의 규칙이 월드 2 버튼과 같게 붙인다.
+    // 올라설 때마다 지정 위치에 곰덫 하나 생성. 개수 제한 없음
+    // 연타 방지 간격(minInterval) + 같은 자리 중복 방지(반경 안 '작동 전' 곰덫 있으면 스킵)
+    // 팀원 NormalButton은 수정 안 하고 같은 규칙으로 별도 구현. 눌림 그림은 ObjectAnimRules가 월드 2 버튼과 같게 부착
     public sealed class TrapSpawnButton : MonoBehaviour {
         private const string PlayerTag = PrimaryPlayerLocator.Tag;
 
@@ -83,7 +83,7 @@ namespace LDY.TrapSpawn {
             TrapDbg.Log($"생성: '{trap.name}' 위치 {position}");
         }
 
-        // 생성 지점 반경 안의 '작동 전' 곰덫. 작동한 곰덫이나 끌려가 반경 밖에 있는 곰덫은 무시한다.
+        // 작동한 곰덫·반경 밖으로 끌려간 곰덫은 무시
         private MouseTrap FindBlocker(Vector2 position) {
             foreach (var trap in FindObjectsByType<MouseTrap>(FindObjectsSortMode.None)) {
                 var distance = Vector2.Distance(trap.transform.position, position);

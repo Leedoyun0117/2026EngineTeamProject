@@ -6,7 +6,7 @@ using UnityEngine;
 using Object = UnityEngine.Object;
 
 namespace LDY.Script {
-    // 최종본의 Variant로 PlayerCopy를 만든다. B'(PlayerCopy 원본)에 없던 스킬 묶음·Alt만 빼고 나머지는 본체를 그대로 물려받는다.
+    // 최종본 Variant로 PlayerCopy 생성. B'에 없던 스킬 묶음·Alt만 빼고 나머지는 본체 상속
     internal static class CopyVariantBuilder {
         public static bool Run(MergeLog log) {
             var final = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabPaths.Final);

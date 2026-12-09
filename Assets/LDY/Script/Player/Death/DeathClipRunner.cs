@@ -4,7 +4,7 @@ using LDY.Death;
 using UnityEngine;
 
 namespace LDY.Script {
-    // 사망 클립을 순서대로 스프라이트에 그리고, 끝난 뒤 지연이 지나면 Tick이 한 번 true를 돌려준다.
+    // 사망 클립 재생 후 지연이 지나면 Tick이 한 번만 true
     internal sealed class DeathClipRunner {
         private readonly SpriteRenderer _target;
         private readonly PlayerAnimClip[] _clips;

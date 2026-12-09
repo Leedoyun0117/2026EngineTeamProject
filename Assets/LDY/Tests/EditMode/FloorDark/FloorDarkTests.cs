@@ -33,7 +33,7 @@ namespace LDY.Tests {
         [Test]
         public void FloorCountComesFromTheDataNotTheArray() {
             var lit = new bool[5];
-            FloorDarkRules.Resolve(2, 3, true, lit); // 층 수 2라서 3층은 없다
+            FloorDarkRules.Resolve(2, 3, true, lit); // 층 수 2라서 3층 없음
             CollectionAssert.AreEqual(new[] { false, false, false, false, false }, lit);
             FloorDarkRules.Resolve(4, 3, true, lit);
             Assert.IsTrue(lit[3]);
@@ -59,7 +59,7 @@ namespace LDY.Tests {
             Assert.Greater(fade.Alpha(0), 0f);
             fade.Step(0.01f, Dark, 0.3f);
             Assert.AreEqual(0f, fade.Alpha(0), 1e-4f);
-            fade.Step(0.01f, Dark, 0.3f); // 부동소수 잔여분은 목표로 고정된다
+            fade.Step(0.01f, Dark, 0.3f); // 부동소수 잔여분은 목표로 고정
             Assert.AreEqual(0f, fade.Alpha(0));
             Assert.IsTrue(fade.IsSettled(0));
         }

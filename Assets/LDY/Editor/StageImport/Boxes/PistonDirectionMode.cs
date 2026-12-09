@@ -4,10 +4,10 @@ using UnityEditor;
 
 namespace LDY.StageImportEditor {
     /// <summary>
-    /// 새로 놓는 피스톤의 방향 선택. Apply Map Pistons To Scene과 Convert Box Cluster To Piston이 함께 쓴다.
-    /// Auto(기본): 머리 위가 천장이면 Down, 머리 아래가 바닥이고 위가 비어 있으면 Up, 둘 다 없으면 Down.
-    /// Down/Up: 판단과 상관없이 그 방향(이번 실행의 모든 덩어리). 값은 에디터를 끄면 Auto로 돌아간다(SessionState).
-    /// 이미 놓인 피스톤 하나의 방향은 LDY/Objects/Set Selected Piston Direction 메뉴로 바꾼다.
+    /// 새 피스톤 방향 선택. Apply Map Pistons To Scene·Convert Box Cluster To Piston 공용
+    /// Auto(기본): 머리 위가 천장이면 Down, 아래가 바닥이고 위가 비면 Up, 둘 다 아니면 Down
+    /// Down/Up: 판단 무시하고 이번 실행 전체 덩어리에 강제. SessionState라 에디터 끄면 Auto로 리셋
+    /// 이미 놓인 피스톤 하나만 바꿀 땐 LDY/Objects/Set Selected Piston Direction 사용
     /// </summary>
     public static class PistonDirectionMode {
         public enum Choice {
@@ -44,7 +44,7 @@ namespace LDY.StageImportEditor {
             return true;
         }
 
-        // 자동 판단 결과와 현재 선택으로 방향을 정하고, 보고용 한 줄을 만든다.
+        // 자동 판단 + 현재 선택으로 방향 결정, 보고용 한 줄 생성
         public static PistonDirection Decide(PistonMountGuess guess, out string line) {
             var auto = guess.FromFloor ? PistonDirection.Up : PistonDirection.Down;
             switch (Current) {

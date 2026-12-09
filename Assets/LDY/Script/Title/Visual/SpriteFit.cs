@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace LDY.Script {
-    // 스프라이트 원본 크기가 달라도 목표 크기에 맞도록 스케일을 정한다. 부모는 스케일이 없다고 가정한다.
+    // 원본 크기가 달라도 목표 크기에 맞게 스케일 결정. 부모 스케일 없음 가정
     public static class SpriteFit {
         public static void Stretch(SpriteRenderer renderer, Vector2 target) {
             var size = SizeOf(renderer);

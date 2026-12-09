@@ -6,8 +6,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Flow {
-    // 같은 일(루트 생성·플레이어 배치)을 하는 팀원 매니저를 런타임에서만 끈다. 타입은 Assembly-CSharp라 이름으로 찾는다.
-    // 끌 타입 이름은 FlowSettings에 있다. 못 찾으면(팀원이 이름을 바꿨을 수 있음) 경고를 한 번만 남긴다.
+    // 같은 일(루트 생성·플레이어 배치)을 하는 팀원 매니저를 런타임에서만 끔. Assembly-CSharp 타입이라 이름으로 조회
+    // 대상 이름은 FlowSettings에. 못 찾으면(팀원이 이름 바꿨을 수 있음) 경고 1회
     public sealed class ConflictingManagers {
         private readonly string[] _typeNames;
         private readonly string _similarHint;

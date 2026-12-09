@@ -7,7 +7,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.SkillTargetsEditor {
-    // HTY 컴포넌트는 Assembly-CSharp에 있어 asmdef에서 직접 참조할 수 없다. 이름으로 찾는다.
+    // Assembly-CSharp 소속이라 asmdef에서 직접 참조 불가 → 이름으로 조회
     internal static class HtyTypes {
         private static Dictionary<string, Type> _byName;
 
@@ -23,7 +23,7 @@ namespace LDY.SkillTargetsEditor {
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) != null;
         }
 
-        // 적용 전에 막아야 하는 문제. MyCan 필드가 없는 옛 Object_HTY에 붙이면 나중에 기본값(CanCut)이 된다.
+        // 적용 전 차단 대상. MyCan 필드 없는 옛 Object_HTY에 붙이면 나중에 기본값(CanCut)으로 바뀌어 버림
         public static List<string> BlockingProblems(IEnumerable<MergedTarget> targets) {
             var problems = new List<string>();
             if (!HasMyCanField())

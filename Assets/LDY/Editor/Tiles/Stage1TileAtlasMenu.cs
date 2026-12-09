@@ -7,14 +7,14 @@ using UnityEngine.U2D;
 
 namespace LDY.TilesEditor {
     /// <summary>
-    /// 1스테이지 지형 타일 이음매(텍스처 블리딩) 대비용 Sprite Atlas 생성 메뉴.
-    /// 수동 실행 전용. 이미 아틀라스가 있으면 아무것도 하지 않고 로그만 남긴다.
-    /// 되돌리기: 생성된 Stage1Tiles.spriteatlasv2 (+ .meta) 를 삭제.
+    /// 1스테이지 지형 타일 이음매(텍스처 블리딩) 대응용 Sprite Atlas 생성
+    /// 수동 실행. 아틀라스가 이미 있으면 로그만 남기고 종료
+    /// 원복: 생성된 Stage1Tiles.spriteatlasv2(+ .meta) 삭제
     /// </summary>
     public static class Stage1TileAtlasMenu {
         const string MenuPath = "LDY/Tiles/Create Stage1 Tile Atlas";
         const string AtlasDir = "Assets/LDY/Tiles/Stage1";
-        // 프로젝트가 Sprite Atlas V2 모드이므로 V2 확장자를 쓴다 (SpriteAtlasAsset.Save 요구사항).
+        // 프로젝트가 Sprite Atlas V2 모드라 V2 확장자 필수(SpriteAtlasAsset.Save 요구사항)
         const string AtlasPathV2 = AtlasDir + "/Stage1Tiles.spriteatlasv2";
         const string AtlasPathV1 = AtlasDir + "/Stage1Tiles.spriteatlas";
 

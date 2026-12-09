@@ -25,7 +25,7 @@ namespace LDY.Tests {
             Assert.IsFalse(m.IsPressed);
         }
 
-        // HES는 개수를 세지 않는다. 둘이 겹쳐도 첫 이탈에 풀린다(코드와 같게 따라간다).
+        // HES는 개수를 안 셈. 둘이 겹쳐도 첫 이탈에 풀림(코드와 동일하게 따라감)
         [Test]
         public void HoldFollowsHesWithTwoOverlaps() {
             var m = new PressMirror(PressMode.Hold);
@@ -95,7 +95,7 @@ namespace LDY.Tests {
             Assert.AreEqual(2, r.Errors.Count);
         }
 
-        // (b) 눌림 프레임이 더 낮아도(36x13 → 36x8) 바닥 피벗(0.5, 0)이면 통과, 크기 차이는 경고 한 줄.
+        // (b) 눌림 프레임이 더 낮아도(36x13 → 36x8) 바닥 피벗(0.5, 0)이면 통과, 크기 차이는 경고 한 줄
         [Test]
         public void LowerPressedFrameWithBottomPivotPasses() {
             var r = ArtShapeCheck.Validate(new[] { Shape(36, 13, 40, 0.5f, 0f), Shape(36, 8, 40, 0.5f, 0f) }, 40f);
@@ -117,7 +117,7 @@ namespace LDY.Tests {
             Assert.IsTrue(r.Ok, string.Join("; ", r.Errors));
         }
 
-        // (c) 피벗의 픽셀 위치가 어긋나면 거부하고 사유에 프레임 번호와 값이 들어간다.
+        // (c) 피벗 픽셀 위치가 어긋나면 거부 + 사유에 프레임 번호·값 포함
         [Test]
         public void MisalignedPivotIsRejectedWithDetails() {
             var r = ArtShapeCheck.Validate(new[] { Shape(40, 10, 40, 0.5f, 0f), Shape(38, 10, 40, 0.5f, 0f) }, 40f,
@@ -152,7 +152,7 @@ namespace LDY.Tests {
             Assert.AreEqual(new[] { 0, 1, 2 }, FrameSizeFilter.Substitute(new[] { Sz(40, 40), Sz(40, 40), Sz(40, 40) }));
         }
 
-        // wall_barrier vanish: 40x40, 40x40, 40x40, 39x39, 빈 프레임 → 39x39는 직전(2번)으로 대신하고 빈 프레임은 그대로
+        // wall_barrier vanish: 40x40, 40x40, 40x40, 39x39, 빈 프레임 → 39x39는 직전(2번)으로 대체, 빈 프레임은 그대로
         [Test]
         public void DifferentSizeFrameIsReplacedByPreviousShown() {
             Assert.AreEqual(new[] { 0, 1, 2, 2, 4 },
@@ -166,7 +166,7 @@ namespace LDY.Tests {
     }
 
     public class AsepriteBlankScanTests {
-        // 최소 aseprite(32비트): 레이어 1개, 프레임마다 셀 1개. pixels[f]가 null이면 셀 없음.
+        // 최소 aseprite(32비트): 레이어 1개, 프레임마다 셀 1개. pixels[f]가 null이면 셀 없음
         private static byte[] Build(byte[][] pixelsPerFrame, bool compressed, bool layerVisible = true) {
             using (var ms = new MemoryStream())
             using (var w = new BinaryWriter(ms)) {
@@ -302,7 +302,7 @@ namespace LDY.Tests {
                 Assert.AreEqual(expected[rule.ComponentType], rule.TriggerTag, rule.Id);
         }
 
-        // LDY가 만든 전용 컴포넌트(네임스페이스 LDY.)에 거는 규칙. 팀원(HES) 컴포넌트는 타입 이름에 네임스페이스가 없다.
+        // LDY 전용 컴포넌트(네임스페이스 LDY.) 규칙. 팀원(HES) 컴포넌트는 타입 이름에 네임스페이스 없음
         private static bool IsLdyOnly(ObjectAnimRule rule) {
             return rule.ComponentType != null && rule.ComponentType.StartsWith("LDY.");
         }
@@ -320,7 +320,7 @@ namespace LDY.Tests {
             Assert.IsTrue(ObjectAnimRules.TryMatch("NormalButton", "w1.button", out var button));
             Assert.AreEqual(ObjectAnimKind.PressLatch, button.Kind);
             Assert.IsFalse(ObjectAnimRules.TryMatch(null, "w1.button", out _));
-            // 같은 그림이라도 규칙에 없는 컴포넌트면 매칭하지 않는다. 이 이름이 나중에 규칙이 되면 여기서 먼저 알린다.
+            // 같은 그림이라도 규칙에 없는 컴포넌트면 매칭 안 됨. 이 이름이 나중에 규칙이 되면 여기서 먼저 감지
             const string unruledComponent = "NoRuleComponentForTest";
             Assert.IsFalse(ObjectAnimRules.UsesComponentType(unruledComponent), "테스트용 이름이 실제 규칙과 겹침: 다른 이름으로 바꿀 것");
             Assert.IsFalse(ObjectAnimRules.TryMatch(unruledComponent, "w1.button", out _));
@@ -328,7 +328,7 @@ namespace LDY.Tests {
             Assert.AreEqual(ObjectAnimKind.Visibility, block.Kind);
         }
 
-        // 1-3·1-4·1-5 버튼 5종: 컴포넌트 이름 + 그림으로 매칭되고, 모두 태그를 보지 않는다.
+        // 1-3·1-4·1-5 버튼 5종: 컴포넌트 이름 + 그림으로 매칭, 전부 태그 무시
         [Test]
         public void TryMatchAlwaysButtonOnLongPressArt() {
             AssertButtonMatch(ObjectAnimRules.AlwaysButtonType, "w1.long_press_button", "AlwaysButtonLong", ObjectAnimKind.PressHold);
@@ -365,7 +365,7 @@ namespace LDY.Tests {
             return rule;
         }
 
-        // 규칙 표와 실제 파일 대조: 프레임 수, 규칙의 클립 이름, 그 태그의 프레임 범위가 프레임 수 안에 있는지.
+        // 규칙 표 ↔ 실제 파일 대조: 프레임 수, 클립 이름, 태그 프레임 범위가 프레임 수 안인지
         [Test]
         public void ArtTableMatchesAsepriteFrameCountAndTags() {
             foreach (var art in ObjectAnimArt.All) {
@@ -381,7 +381,7 @@ namespace LDY.Tests {
             }
         }
 
-        // 표의 BlankFrames가 실제로 투명한 프레임과 같다(임포터가 스프라이트를 만들지 않는 프레임).
+        // 표 BlankFrames = 실제 투명 프레임(임포터가 스프라이트를 안 만드는 프레임)
         [Test]
         public void BlankFramesMatchTheFiles() {
             foreach (var art in ObjectAnimArt.All) {
@@ -390,7 +390,7 @@ namespace LDY.Tests {
             }
         }
 
-        // wall_barrier vanish는 프레임 0~4(5프레임)이고 마지막 프레임은 비어 있다.
+        // wall_barrier vanish는 프레임 0~4(5프레임), 마지막 프레임은 빔
         [Test]
         public void WallBarrierVanishIsFiveFramesEndingBlank() {
             Assert.IsTrue(ObjectAnimArt.TryFind("w1.wall_barrier", out var art));

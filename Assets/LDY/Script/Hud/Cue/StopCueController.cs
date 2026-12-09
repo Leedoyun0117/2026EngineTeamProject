@@ -5,8 +5,8 @@ using LDY.Hud.Core;
 using UnityEngine;
 
 namespace LDY.Hud {
-    // 멈춤(StopObjSkill_HTY) 표시 전체. _stopObj가 바뀌는 순간을 StopCueTracker로 멈춤/풀림 이벤트로 바꾸고,
-    // 대상별 StopCueView(풀링)와 파편 풀을 돌린다. AbilityCuePresenter가 매 프레임 Tick을 부른다(씬·프리팹은 건드리지 않는다).
+    // StopObjSkill_HTY 표시 총괄. _stopObj 변화를 StopCueTracker로 멈춤/풀림 이벤트로 변환,
+    // 대상별 StopCueView(풀링)와 파편 풀 관리. Tick은 AbilityCuePresenter가 매 프레임 호출(씬·프리팹 수정 없음)
     internal sealed class StopCueController {
         private readonly StopCueStateReader _reader = new StopCueStateReader();
         private readonly StopCueTracker _tracker = new StopCueTracker();
@@ -66,7 +66,7 @@ namespace LDY.Hud {
                 _hitStop.End();
         }
 
-        // 지금 멈춰 있는 대상인가(StopObjSkill_HTY._stopObj 기준). 이 대상을 R로 골라 C를 누르면 풀린다.
+        // _stopObj 기준. 이 대상을 R로 골라 C 누르면 해제
         public bool IsStopped(GameObject target) => target != null && _tracker.IsActive(target.GetInstanceID());
 
         public void Reset() {
@@ -86,7 +86,7 @@ namespace LDY.Hud {
             _indicators.Clear();
         }
 
-        // 꺾쇠 표시: 끝났거나(풀림 후 페이드 완료) 대상이 파괴됐으면 지운다.
+        // 끝났거나(풀림 후 페이드 완료) 대상이 파괴됐으면 제거
         private void TickIndicators(float now) {
             if (_indicators.Count == 0)
                 return;
@@ -116,7 +116,7 @@ namespace LDY.Hud {
             _pool.Clear();
         }
 
-        // 파괴된 대상은 풀림 연출 없이 정리한다. 표시는 대상의 자식이라 이미 같이 파괴됐다.
+        // 파괴된 대상은 풀림 연출 없이 정리. 표시는 자식이라 이미 같이 파괴됨
         private void Sweep(float now) {
             _dead.Clear();
             foreach (var pair in _targets)
@@ -149,7 +149,7 @@ namespace LDY.Hud {
             if (!_targets.TryGetValue(id, out var target) || target == null)
                 return;
 
-            // "멈춰있음" 꺾쇠 표시(보이는 렌더러 경계 기준). 틴트·링 연출과 별개라 스프라이트를 못 찾아도 붙인다.
+            // 꺾쇠는 틴트·링과 별개라 스프라이트를 못 찾아도 부착
             RemoveIndicator(id);
             var indicator = StopIndicatorView.Create(target, settings.outlineMaterial, Root());
             if (indicator != null)
@@ -174,7 +174,7 @@ namespace LDY.Hud {
         }
 
         private void OnReleased(int id, AbilityCueSettings settings, float now) {
-            // 영구 멈춤(PermanentStopLatch) 대상은 스킬이 풀려도 계속 멈춰 있으므로 꺾쇠 표시를 남긴다. 링 연출은 아래에서 평소대로 끝낸다.
+            // 영구 멈춤(PermanentStopLatch) 대상은 스킬 해제 후에도 멈춰 있으니 꺾쇠 유지. 링은 평소대로 종료
             _targets.TryGetValue(id, out var released);
             var latched = LDY.StageFix.PermanentStopLatch.IsLatched(released);
             if (!latched && _indicators.TryGetValue(id, out var indicator) && indicator != null)
@@ -187,7 +187,7 @@ namespace LDY.Hud {
             if (view == null)
                 return;
 
-            // 영구 멈춤 벽은 계속 멈춰 있으니 풀림 파편·소리는 내지 않는다(링·틴트만 끈다).
+            // 영구 멈춤 벽은 계속 멈춰 있으니 풀림 파편·소리 생략(링·틴트만 끔)
             if (!latched)
                 SpawnDebris(view, settings, now);
             view.Release(now);
@@ -237,7 +237,7 @@ namespace LDY.Hud {
             return _root;
         }
 
-        // TargetSelector_HTY와 같은 기준(대상 자신의 SpriteRenderer). 없으면 자식 중 우리 표시가 아닌 것.
+        // TargetSelector_HTY 기준(대상 자신의 SpriteRenderer). 없으면 표시용이 아닌 자식
         private static SpriteRenderer FindSprite(GameObject target) {
             if (target.TryGetComponent<SpriteRenderer>(out var own))
                 return own;
@@ -248,7 +248,7 @@ namespace LDY.Hud {
             return null;
         }
 
-        // 효과음 훅. 멈춤/풀림 소리는 SoundBank(AbilityPause/AbilityPauseRelease)에서 온다. AbilityCueSettings의 stopClip/releaseClip은 쓰지 않는다.
+        // 멈춤/풀림 소리는 SoundBank(AbilityPause/AbilityPauseRelease) 사용. AbilityCueSettings의 stopClip/releaseClip은 미사용
         private static void PlaySound(SfxKey key) => SfxPlayer.Play(key);
     }
 }

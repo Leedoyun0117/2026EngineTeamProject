@@ -3,9 +3,8 @@ using UnityEngine;
 
 namespace LDY.Script.Editor {
     // AltPlayer Rigidbody2D에 TitleSetupSettings의 물리 재질을 연결한다.
-    // 참조가 비어 있으면 기존 재질을 덮어쓰지 않고 경고만 남긴다.
+    // 참조가 비었으면 기존 재질 덮어쓰지 않고 경고만
     public static class TitlePlayerPhysics {
-        // 바뀌었으면 true
         public static bool Apply(Rigidbody2D body) {
             if (body == null) return false;
             var settings = TitleSetupSettings.LoadOrCreate();
@@ -22,7 +21,7 @@ namespace LDY.Script.Editor {
             return true;
         }
 
-        // 이미 있는 프리팹에도 적용한다. GUID는 유지된다(열어서 저장).
+        // 기존 프리팹에도 적용(열어서 저장, GUID 유지)
         public static void ApplyToPrefab(string prefabPath) {
             var root = PrefabUtility.LoadPrefabContents(prefabPath);
             try {

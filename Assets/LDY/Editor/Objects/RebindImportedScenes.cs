@@ -8,8 +8,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace LDY.ObjectsEditor {
-    // Imported 씬에 놓인 팀원 원본 프리팹 인스턴스를 LDY Variant로 바꾼다. 같은 인스턴스의 Prefab 에셋만 교체하므로
-    // 위치·회전·스케일·이름·링크 설정(오버라이드)과 다른 오브젝트의 참조가 그대로 남는다. LDY 씬만 다룬다.
+    // Imported 씬의 팀원 원본 프리팹 인스턴스를 LDY Variant로 교체. Prefab 에셋만 바꾸는 방식이라
+    // 위치·회전·스케일·이름·링크 오버라이드와 외부 참조가 그대로 유지됨. LDY 씬 한정
     internal static class RebindImportedScenes {
         private const string Root = "LDY/Objects/";
         private const string SceneFolder = "Assets/LDY/Scenes/Imported";

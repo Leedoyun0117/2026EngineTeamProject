@@ -7,8 +7,8 @@ using UnityEngine;
 using FlowPlan = LDY.Flow.Core.StagePlan;
 
 namespace LDY.Tests {
-    // 레벨 툴 12-04 내보내기(Data/stages_1204.json)로 새 1-5만 임포트하기 위한 확인. 옛 stages1.json은 읽지 않는다.
-    // JSON은 프로젝트 안 실제 파일이다. 파일이 없으면 Inconclusive.
+    // 레벨 툴 12-04 내보내기(Data/stages_1204.json)로 새 1-5만 임포트하기 위한 확인. 옛 stages1.json은 안 읽음
+    // 프로젝트 안 실제 JSON. 파일 없으면 Inconclusive
     public sealed class NewStageJson1204Tests {
         private const string JsonRelative = "LDY/Data/stages_1204.json";
         private const string NewFirstStageMapId = "vkyyseck";
@@ -64,7 +64,7 @@ namespace LDY.Tests {
             Assert.AreEqual(48 * 20, stage.Cells.Count);
         }
 
-        // 기획 표(StagePlan)의 1-5 능력과 새 1-5가 놓은 흡수 픽업이 같아야 한다.
+        // 기획 표(StagePlan) 1-5 능력 = 새 1-5 흡수 픽업
         [Test]
         public void Stage1_5_PickupsMatchStagePlanAbilities() {
             var stage = FindStage(Load(), "1-5");
@@ -75,9 +75,9 @@ namespace LDY.Tests {
             CollectionAssert.AreEquivalent(new[] { "pause", "alpha", "drag", "cut" }, inMap);
         }
 
-        // 새 1-5의 신호 묶음: 드래그 UI 앞 세 칸과 자르기 UI 앞 세 칸이 모두 "신호가 가면 사라지는 블록"이다(기획자 확인, 툴 데이터 수정 끝).
-        // 나타남 영역은 더 이상 없다. 스위치 → 드래그 쪽, 버튼 → 자르기 쪽은 위치로 고정한다(SignalFixedLinks).
-        // JSON(툴 칸, y=0이 위)의 칸을 씬 칸(x, 높이-1-y)으로 바꿔 고정 표와 맞춘다.
+        // 새 1-5 신호 묶음: 드래그 UI 앞 세 칸·자르기 UI 앞 세 칸 모두 "신호가 가면 사라지는 블록"(기획자 확인, 툴 데이터 수정 완료)
+        // 나타남 영역은 없음. 스위치 → 드래그 쪽, 버튼 → 자르기 쪽은 위치로 고정(SignalFixedLinks)
+        // JSON(툴 칸, y=0이 위) 칸을 씬 칸(x, 높이-1-y)으로 바꿔 고정 표와 대조
         [Test]
         public void Stage1_5_BothUiGroupsAreDisappearBlocks_AndPairedByPosition() {
             var file = Load();
@@ -90,7 +90,7 @@ namespace LDY.Tests {
             var button = CellsNamed(file, stage, keys, "버튼");
             var sw = CellsNamed(file, stage, keys, "스위치");
 
-            // 기대값은 툴 칸(기획, 위에서 아래로 y)으로 적고 ToolToSceneY로 씬 칸으로 바꿔 비교한다. CellsNamed가 돌려주는 값은 씬 칸이다.
+            // 기대값은 툴 칸(위→아래 y)으로 적고 ToolToSceneY로 변환해 비교. CellsNamed 반환값은 씬 칸
             // 툴 칸: 스위치 (28,15), 버튼 (3,9), 드래그 UI 앞 (0,8)(1,8)(1,9), 자르기 UI 앞 (17,8)(18,8)(17,9)
             var h = stage.Height;
             (int x, int y) ToScene((int x, int y) tool) => (tool.x, ToolToSceneY(tool.y, h));
@@ -105,7 +105,7 @@ namespace LDY.Tests {
             Assert.AreEqual(3, drag.Count);
             Assert.AreEqual(3, cut.Count);
 
-            // 이미 씬 칸이라 그대로 사각형으로 만든다.
+            // 이미 씬 칸이라 그대로 사각형으로
             List<GridRect> ToRects(List<(int x, int y)> cells) => cells.Select(c => new GridRect(c.x, c.y, 1, 1)).ToList();
             var dragRects = ToRects(drag);
             var cutRects = ToRects(cut);
@@ -125,7 +125,7 @@ namespace LDY.Tests {
             Assert.IsTrue(plans.All(p => p.Status == SignalLinkStatus.Link));
         }
 
-        // 죽는 블록(c_qmur0ylt)은 가시(spike) 타일로 놓인다: 대응표 항목이 Spike 타일 대체일 때 Hazard 가시와 같은 키·배치가 된다.
+        // 죽는 블록(c_qmur0ylt)은 가시(spike) 타일로 배치: 대응표가 Spike 타일 대체면 Hazard 가시와 같은 키·배치
         [Test]
         public void DeathBlockResolvesToSpikeTile() {
             var file = Load();
@@ -142,7 +142,7 @@ namespace LDY.Tests {
             Assert.AreEqual(Placement.Tile, result.Rule.Placement);
         }
 
-        // 새 1-5에는 레버 칸이 없다: 레버 연결은 준비할 것이 없다.
+        // 새 1-5엔 레버 칸 없음 → 레버 연결 준비 불필요
         [Test]
         public void Stage1_5_HasNoLever() {
             var file = Load();

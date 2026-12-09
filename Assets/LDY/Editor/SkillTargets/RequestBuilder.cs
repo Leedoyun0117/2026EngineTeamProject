@@ -5,7 +5,7 @@ using LDY.SkillTargets.Core;
 using UnityEditor;
 
 namespace LDY.SkillTargetsEditor {
-    // 규칙 표(SO)를 Core가 쓰는 요청 목록으로 바꾼다. 비어 있는 기획 대상과 모르는 능력 id는 issues로 모은다.
+    // 빈 기획 대상·모르는 능력 id는 issues로 수집
     internal static class RequestBuilder {
         private static readonly string[] SearchFolders = { "Assets/LDY", "Assets/Main", "Assets/HES", "Assets/JJB", "Assets/HTY" };
 

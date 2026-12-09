@@ -5,14 +5,14 @@ using UnityEditor;
 using UnityEngine;
 
 namespace LDY.FlowEditor {
-    // 플레이 중이면 실행 중인 흐름 서비스에, 아니면 progress.json 파일에 바로 반영한다.
+    // 플레이 중이면 실행 중인 흐름 서비스에, 아니면 progress.json에 직접 반영
     internal static class ProgressDebugActions {
         public static bool IsRunning => Application.isPlaying && SceneFlow.Instance != null;
 
         public static ProgressModel Current() =>
             IsRunning ? SceneFlow.Instance.Progress.Model : new JsonProgressStore(ProgressService.DefaultPath).Load();
 
-        // Dry Run으로 지울 내용을 먼저 보여 주고, 확인을 받아야 지운다.
+        // Dry Run으로 먼저 보여 주고 확인 받은 뒤에만 삭제
         public static void Reset() {
             var before = ProgressSummary.Describe(Current());
             Debug.Log($"[Flow] Reset Progress (Dry Run)\n  파일: {ProgressService.DefaultPath}\n  지울 내용: {before}" +
@@ -42,7 +42,7 @@ namespace LDY.FlowEditor {
             Debug.Log($"[Flow] {label}: {store.Path} → {ProgressSummary.Describe(model)}");
         }
 
-        // 파일을 바깥에서 바꾼 뒤 실행 중인 흐름 서비스가 다시 읽게 한다.
+        // 외부에서 파일 바꾼 뒤 실행 중인 서비스가 다시 읽게 하는 용도
         public static void ReloadIfRunning() {
             if (IsRunning) SceneFlow.Instance.ReloadProgress();
         }

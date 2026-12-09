@@ -29,7 +29,7 @@ namespace LDY.Flow.Core {
             return true;
         }
 
-        // 클리어로 표시하고, 기록이 없거나 더 빠를 때만 최고 기록을 바꾼다. 기록이 바뀌면 true.
+        // 기록 없거나 더 빠를 때만 최고 기록 갱신. 기록 바뀌면 true
         public bool RecordClear(string id, double seconds) {
             var hasBest = TryGetBest(id, out var best);
             var improved = !hasBest || seconds < best;

@@ -33,11 +33,11 @@ namespace LDY.Spider {
         public float Standoff;
         public float ArriveTolerance;
         public CombatZone Zone;
-        // true면 몸이 움직이지 않으므로 사거리 밖일 때 자리를 옮기지 않고 기다린다. 기본값(false)은 기존 동작.
+        // true면 몸 고정이라 사거리 밖이어도 이동 없이 대기. 기본 false = 기존 동작
         public bool Pinned;
-        // true면(고정 모드 전용) 공격 여부를 "플레이어가 공격 구역 안에 있는가"로만 정한다. 사거리 밖 목표는 닿는 곳까지만 찍는다.
+        // 고정 모드 전용: 공격 여부는 "플레이어가 구역 안인지"로만. 사거리 밖 목표는 닿는 곳까지만 찍음
         public bool ZoneGated;
-        // 다리별로 실제 바닥에 닿는 가로 거리(자기 소켓 x 기준). 음수면 그 다리는 바닥에 닿지 못한다. null이면 제한 없음.
+        // 자기 소켓 x 기준. 음수면 바닥에 못 닿음, null이면 제한 없음
         public IReadOnlyList<float> LegHorizontal;
     }
 
@@ -67,12 +67,12 @@ namespace LDY.Spider {
         public int SeveredCount { get; private set; }
         public IReadOnlyList<bool> LegAlive => _alive;
 
-        // 컨트롤러가 매 틱 Tick 전에 넣는다. ZoneGated일 때만 의미가 있다.
+        // 컨트롤러가 매 틱 Tick 전에 넣음. ZoneGated일 때만 의미 있음
         public bool PlayerInZone { get; set; }
-        // 마지막 상태 전이의 이유(디버그 로그용).
+        // 디버그 로그용
         public string LastReason { get; private set; } = "";
 
-        // 텔레그래프 앞부분은 플레이어를 따라가고, LockTime 이후와 그 뒤 상태에서는 목표가 굳는다.
+        // 텔레그래프 앞부분은 추적, LockTime 이후·이후 상태에선 목표 고정
         public bool IsTargetLocked => State != SpiderState.Telegraph || Elapsed >= _config.LockTime;
 
         public bool IsStriking => State == SpiderState.Stab || State == SpiderState.Stuck;
@@ -142,8 +142,8 @@ namespace LDY.Spider {
             return true;
         }
 
-        // LockTime을 넘기는 틱까지는 플레이어 위치를 한 번 더 받고, 그다음 틱부터 굳는다.
-        // 직전 Elapsed를 그대로 비교한다(뺄셈으로 되돌리면 float 오차로 경계가 흔들린다).
+        // LockTime 넘기는 틱까지는 위치를 한 번 더 받고 다음 틱부터 고정
+        // 직전 Elapsed로 비교(뺄셈으로 되돌리면 float 오차로 경계가 흔들림)
         private void TickTelegraph(float playerX, float elapsedBefore, IReadOnlyList<float> legX) {
             if (elapsedBefore < _config.LockTime)
                 TargetX = _config.ZoneGated ? ClampToLeg(playerX + _targetOffset, legX) : playerX + _targetOffset;
@@ -199,7 +199,7 @@ namespace LDY.Spider {
             Enter(SpiderState.Telegraph);
         }
 
-        // 구역 모드: 사거리 표 대신 다리마다 "소켓 x ± 바닥에 닿는 가로 거리"만 본다. 닿지 않는 목표는 닿는 곳까지 당겨 찍는다.
+        // 구역 모드: 사거리 표 대신 다리마다 "소켓 x ± 바닥 도달 가로 거리". 안 닿는 목표는 닿는 곳까지 당겨 찍음
         private void BeginZoneTelegraph(float playerX, IReadOnlyList<float> legX) {
             _targetOffset = _signedRandom() * _config.TargetError;
             var leg = AttackRangeRule.PickReachable(playerX + _targetOffset, legX, _alive, _config.LegHorizontal, out var strikeX);

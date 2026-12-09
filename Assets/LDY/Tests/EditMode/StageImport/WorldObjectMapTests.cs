@@ -177,7 +177,7 @@ namespace LDY.Tests {
 
         [Test]
         public void OnlyLrEnemy_IsHazard() {
-            // 툴 col=hazard인 것은 좌우 적뿐 (분홍 블록이 StageDeathZone이었다)
+            // 툴 col=hazard는 좌우 적뿐(분홍 블록이 StageDeathZone이었음)
             CollectionAssert.AreEquivalent(new[] { WorldObjectKind.LrEnemy },
                 WorldObjectMap.All.Where(c => c.Hazard).Select(c => c.Kind).Distinct().ToArray());
         }

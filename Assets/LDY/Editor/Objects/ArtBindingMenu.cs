@@ -14,7 +14,7 @@ namespace LDY.ObjectsEditor {
         private const string Stage1Art = "Assets/LDY/Sprites/stage1_music_objects/stage1_music_objects/";
         private const string Stage3Art = "Assets/LDY/Sprites/stage3_recycle_objects (1)/stage3_recycle_objects/";
 
-        // 조사에서 "확실"로 판정한 것만. fitCollider=false는 크기 보정 중인 프리팹.
+        // 조사에서 "확실" 판정만. fit=false는 크기 보정 진행 중인 프리팹
         private static readonly (string prefab, string sprite, bool fit)[] Certain = {
             ("Assets/HES/prefab/FakeBlock.prefab", Stage3Art + "fake_block.aseprite", true),
             ("Assets/HES/prefab/RealBlock.prefab", Stage3Art + "real_block.aseprite", true),
@@ -77,7 +77,7 @@ namespace LDY.ObjectsEditor {
             Write(Table(ArtBindingRunner.BuildPlan(binding), $"Bind Art (Apply) 결과: 원본 수정 {modify}, Variant {variants} (아래는 적용 후 상태)"), "art_bind_apply.md");
         }
 
-        // 연결 대상 텍스처 중 LDY 소유·PPU≠40인 것을 40으로 맞춘다. 같은 텍스처를 다른 프리팹·씬이 쓰면 건드리지 않는다.
+        // LDY 소유·PPU≠40 텍스처만 40으로. 다른 프리팹·씬과 공유 중인 텍스처는 제외
         [MenuItem(Root + "Fix Art PPU For Bindings", priority = 23)]
         private static void FixPpu() {
             var binding = RequireBinding();

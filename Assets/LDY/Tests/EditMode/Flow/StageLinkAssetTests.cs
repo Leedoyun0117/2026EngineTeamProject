@@ -11,8 +11,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.Tests.Flow {
-    // 실제 카탈로그·Build Settings·스테이지 씬으로 시연 흐름 연결을 확인한다. 씬은 잠깐 추가로 열고 저장 없이 닫는다.
-    // 실패 메시지에 고칠 곳이 적힌다. Build Settings는 LDY/Flow/Sync Build Settings (Apply)로 맞춘다.
+    // 실제 카탈로그·Build Settings·스테이지 씬으로 시연 흐름 연결 확인. 씬은 잠깐 추가로 열고 저장 없이 닫음
+    // 실패 메시지에 수정 위치 표시. Build Settings는 LDY/Flow/Sync Build Settings (Apply)로 맞춤
     public class StageLinkAssetTests {
         private const string CatalogPath = "Assets/LDY/Data/Flow/StageCatalog.asset";
 
@@ -51,8 +51,8 @@ namespace LDY.Tests.Flow {
             AssertNoProblems(StageLinkAudit.ChainBreaks(LoadCatalog().Slots()));
         }
 
-        // 흐름의 모든 스테이지는 씬 하나 = 스테이지 하나(Imported 씬)이고, StageRoot id가 카탈로그 id와 같으며
-        // Start(PlayerStart + Player)와 Goal(StageGoal)이 있다. 하위 루트(JJBLevel) 방식은 흐름에서 쓰지 않는다.
+        // 흐름의 모든 스테이지는 씬 하나 = 스테이지 하나(Imported 씬), StageRoot id = 카탈로그 id,
+        // Start(PlayerStart + Player)·Goal(StageGoal) 필수. 하위 루트(JJBLevel) 방식은 흐름에서 미사용
         [Test]
         public void AllFlowStagesAreSingleScenesWithStartAndGoal() {
             var shown = Shown(LoadCatalog());
@@ -64,7 +64,7 @@ namespace LDY.Tests.Flow {
             AssertNoProblems(subRoots.Concat(StageLinkAudit.MissingMarkers(facts)).ToList());
         }
 
-        // 기존 진행도(1-1~1-5 클리어)가 같은 id로 읽히려면 1월드 Normal 항목 id가 기획 id 그대로여야 한다.
+        // 기존 진행도(1-1~1-5 클리어)를 같은 id로 읽으려면 1월드 Normal 항목 id가 기획 id 그대로여야 함
         [Test]
         public void WorldOneIdsMatchPlan() {
             var catalog = LoadCatalog();
@@ -77,7 +77,7 @@ namespace LDY.Tests.Flow {
             }
         }
 
-        // StageRoot id(씬)가 카탈로그 id와 같아야 클리어가 같은 id로 기록된다.
+        // StageRoot id(씬) = 카탈로그 id여야 클리어가 같은 id로 기록됨
         private static StageSceneFacts SingleSceneFacts(StageEntry entry, Scene scene) {
             var all = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Transform>(true))
                 .Select(t => t.gameObject).ToList();

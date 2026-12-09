@@ -3,10 +3,10 @@ using LDY.StageFix;
 using UnityEngine;
 
 namespace LDY.BoxButton {
-    // 상자 전용 버튼 보조 표시(작동 판정은 건드리지 않는다).
-    // - 버튼 그림 위 2px에 작은 상자 아이콘(8x8px)을 반투명으로 보이고, 상자가 올라가 눌리면 숨긴다.
-    // - 플레이어·복제체가 올라오면 그림이 1px 아래로 0.15초 눌렸다 돌아오는 거절 모션.
-    // 버튼 그림 렌더러 자체는 건드리지 않고(눌림 그림 드라이버와 충돌 방지) 같은 그림의 사본을 잠깐 내려 보여 준다.
+    // 상자 전용 버튼 보조 표시(작동 판정과 무관)
+    // - 버튼 그림 위 2px에 반투명 상자 아이콘(8x8px), 상자로 눌리면 숨김
+    // - 플레이어·복제체가 올라오면 그림이 1px 0.15초 눌렸다 복귀하는 거절 모션
+    // 원래 렌더러는 눌림 그림 드라이버와 충돌하니 건드리지 않고, 같은 그림 사본을 잠깐 내려서 보여 줌
     public sealed class BoxButtonFeedback : MonoBehaviour {
         public const float RejectSeconds = 0.15f;
         private const float IconPixels = 8f;
@@ -41,7 +41,7 @@ namespace LDY.BoxButton {
             if (_button.sharedMaterial != null)
                 _iconRenderer.sharedMaterial = _button.sharedMaterial;
 
-            // 월드 크기를 맞추기 위해 부모 스케일을 되돌린다. 위치: 버튼 그림 윗면 + 2px + 아이콘 반높이.
+            // 월드 크기 유지용 부모 스케일 상쇄. 위치 = 버튼 윗면 + 2px + 아이콘 반높이
             var scale = transform.lossyScale;
             go.transform.localScale = new Vector3(Mathf.Approximately(scale.x, 0f) ? 1f : 1f / scale.x, Mathf.Approximately(scale.y, 0f) ? 1f : 1f / scale.y, 1f);
             var top = _button.bounds.max.y + (IconGapPixels + IconPixels * 0.5f) * Pixel;

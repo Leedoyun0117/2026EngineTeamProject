@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace LDY.PixelStyleEditor
 {
-    /// <summary>새 도트 프레임으로 AnimationClip과 AnimatorController를 만든다. 반복 실행해도 같은 에셋을 갱신한다.</summary>
+    /// <summary>새 도트 프레임으로 클립·컨트롤러 생성. 재실행 시 같은 에셋 갱신</summary>
     public static class GearAnimationBuilder
     {
         public static bool TryLoadFrames(out Sprite[] frames)
@@ -37,7 +37,7 @@ namespace LDY.PixelStyleEditor
                 AssetDatabase.CreateAsset(clip, PixelGearPaths.ClipPath);
             }
 
-            // 0.06초는 50fps의 정확히 3프레임이라 키 시간이 격자에 맞는다.
+            // 0.06초 = 50fps 정확히 3프레임이라 키 시간이 격자에 딱 맞음
             clip.frameRate = 50f;
 
             ObjectReferenceKeyframe[] keys = new ObjectReferenceKeyframe[frames.Length];

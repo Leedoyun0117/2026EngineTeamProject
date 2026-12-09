@@ -23,7 +23,7 @@ namespace LDY.SpiderEditor {
             _settings = settings;
         }
 
-        // 서 있는 자세에서 몸 중심으로부터 가장 낮은 발까지의 거리(유닛). 씬에서 바닥 위에 놓을 높이다.
+        // 선 자세 기준 몸 중심~가장 낮은 발 거리(유닛). 씬 배치 시 바닥 위 높이로 사용
         public float RestHeight() {
             var upper = _sprites.Upper.bounds.size.x;
             var lower = _sprites.Lower.bounds.size.x;

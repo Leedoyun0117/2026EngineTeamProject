@@ -47,7 +47,7 @@ namespace LDY.Script {
             Physics2D.SyncTransforms();
         }
 
-        // 충돌체 offset(인스펙터 값, TitleVisualSettings.playerBodyOffset)을 월드 단위로 환산한다.
+        // 콜라이더 offset(TitleVisualSettings.playerBodyOffset)을 월드 단위로 환산
         private Vector2 BodyCenterOffset() {
             if (_collider == null)
                 return Vector2.zero;

@@ -2,7 +2,7 @@ using System;
 using LDY.PlayerMotion.Core;
 
 namespace LDY.Tests.PlayerMotion {
-    // Rigidbody2D와 같은 순서로 적분한다: 속도 갱신 → 위치 갱신.
+    // Rigidbody2D와 같은 순서로 적분: 속도 갱신 → 위치 갱신
     internal sealed class JumpSim {
         public const float Dt = 0.02f;
 

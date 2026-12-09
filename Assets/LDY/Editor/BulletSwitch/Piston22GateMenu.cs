@@ -10,12 +10,12 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
 namespace LDY.CannonballEditor {
-    // 2-2 전용: Piston_LDY (3x3 @ 93,5)는 통로를 꽉 채워 내려찍을 수 없다. 그래서 "축소하면 포탄이 지나가는 고정 문"으로 바꾼다.
-    //  1) 이 피스톤 인스턴스만 왕복을 끈다(PistonMotor·PistonCrush 비활성) 하고 위치를 고정한다. 확대·축소 대상(HTY)은 그대로 둔다.
-    //  2) 크기 변경 기준점은 천장 쪽 머리 윗변이다: 머리 원점이 윗변이라 localScale이 줄면 윗변이 그대로 있고 아랫변이 올라온다.
-    //  3) 대포(CannonFor)와 과녁 BulletSwitch를 각각 아래로 1칸 옮겨, 포탄이 원래 크기 머리에는 막히고 축소된 머리 밑으로는 지나가는지 계산해 출력한다.
-    //  4) 레버(대포 발사 트리거)까지 축소 능력을 든 채로 갈 수 있는지 거리를 출력한다.
-    // 씬 값만 바꾸고 저장하지 않는다. 다른 피스톤은 건드리지 않는다. 팀원 컴포넌트는 타입 이름 문자열과 SerializedObject로만 읽는다.
+    // 2-2 전용: Piston_LDY(3x3 @ 93,5)가 통로를 꽉 막아 내려찍기가 안 됨 → "축소하면 포탄이 지나가는 고정 문"으로 전환
+    //  1) 이 인스턴스만 왕복 끔(PistonMotor·PistonCrush 비활성) + 위치 고정. 확대·축소 대상(HTY)은 유지
+    //  2) 크기 기준점은 머리 윗변. 원점이 윗변이라 scale이 줄면 아랫변만 올라옴
+    //  3) 대포(CannonFor)와 BulletSwitch를 1칸씩 내리고, 원래 크기엔 막히고 축소 시엔 통과하는지 계산 출력
+    //  4) 축소 능력 든 채로 레버(발사 트리거)까지 갈 수 있는지 거리 출력
+    // 씬 저장 안 함, 다른 피스톤은 그대로. 팀원 컴포넌트는 타입 이름 + SerializedObject로만 접근
     internal static class Piston22GateMenu {
         private const string Root = "LDY/Objects/";
         private const string SceneNamePrefix = "Stage2-2_";
@@ -26,19 +26,19 @@ namespace LDY.CannonballEditor {
         private const string ResizeType = "ReScaleObject_HTY";
         private const string SelectorType = "TargetSelector_HTY";
 
-        // 대상 피스톤: 머리 사각형 중심이 이 근처(원래 y 5.03~8.03, x 93~96)인 Piston_LDY 하나.
+        // 머리 중심이 이 근처(원래 y 5.03~8.03, x 93~96)인 Piston_LDY 하나만 대상
         private static readonly Vector2 PistonHeadCenter = new Vector2(94.5f, 6.53f);
         private const float PistonTolerance = 0.6f;
 
-        // 대포 루트와 과녁의 "옮기기 전 → 옮긴 뒤" y. 둘 다 아래로 1칸.
+        // 대포 루트·과녁 y (이동 전 → 이동 후), 둘 다 1칸 아래로
         private const float CannonYBefore = 6.625f, CannonYAfter = 5.625f;
         private static readonly Vector2 SwitchBefore = new Vector2(103.5f, 6.5f);
         private const float SwitchYAfter = 5.5f;
         private const float PosTolerance = 0.05f;
         private const float SwitchTolerance = 0.6f;
 
-        private const float BulletRadius = 0.13f;   // Bullet.FixedUpdate의 지면 판정 원 반지름
-        private const float FloorY = 5f;            // 통로 바닥(사용자 지정). 실제 타일 윗면은 아래에서 따로 읽는다.
+        private const float BulletRadius = 0.13f; // Bullet.FixedUpdate 지면 판정 원 반지름과 맞춰야 함
+        private const float FloorY = 5f; // 통로 바닥(사용자 지정값). 실제 타일 윗면은 따로 읽음
         private const float DefaultDetectRange = 5f;
 
         [MenuItem(Root + "2-2 Piston Gate (Dry Run)", priority = 101)]
@@ -163,13 +163,13 @@ namespace LDY.CannonballEditor {
         private sealed class PistonPlan {
             public bool Needed;
             public Vector3 RootPosition;
-            public Vector2 HeadSize;       // 기본 크기(스케일 1)의 머리 폭·높이
+            public Vector2 HeadSize; // 스케일 1 기준 머리 폭·높이
             public float CenterX;
-            public float Top;              // 머리 윗변 y(천장 쪽 기준점)
+            public float Top; // 천장 쪽 기준점
             public float Small = 0.5f, Large = 1.5f;
             public GameObject HeadGo;
 
-            // 윗변(Top)을 고정하고 s배로 줄거나 는 머리 사각형.
+            // 윗변 고정 상태로 s배 스케일한 머리 사각형
             public Rect RectAt(float s) => Rect.MinMaxRect(CenterX - HeadSize.x * s * 0.5f, Top - HeadSize.y * s, CenterX + HeadSize.x * s * 0.5f, Top);
         }
 
@@ -203,7 +203,7 @@ namespace LDY.CannonballEditor {
             log.AppendLine($"  지금: 루트 ({root.position.x:0.###}, {root.position.y:0.###}) 회전 z {root.eulerAngles.z:0.#}°, 기둥 길이 {rig.RodLength:0.##}, 머리 {plan.HeadSize.x:0.##}x{plan.HeadSize.y:0.##}, 머리 y {head.yMin:0.###}~{head.yMax:0.###}, 레이어 {LayerMask.LayerToName(headGo.layer)}");
             log.AppendLine($"  모터 {(motor == null ? "없음" : motor.enabled ? "켜짐" : "꺼짐")}, PistonCrush {(crush == null ? "없음" : crush.enabled ? "켜짐" : "꺼짐")}, 확대·축소 대상 {(scaleComp != null ? $"예(축소 {plan.Small:0.##}배, 확대 {plan.Large:0.##}배)" : "아니오")}");
 
-            // 머리 윗변이 닿는 천장 아랫면(참고).
+            // 참고용 - 머리 윗변이 닿는 천장 아랫면
             var col = Mathf.FloorToInt(plan.CenterX);
             for (var y = Mathf.FloorToInt(plan.Top - 0.1f); y < Mathf.FloorToInt(plan.Top) + 10; y++)
                 if (ground.HasTile(new Vector3Int(col, y, 0))) {
@@ -270,7 +270,7 @@ namespace LDY.CannonballEditor {
             var high = fire.y + BulletRadius;
             var pathRect = Rect.MinMaxRect(fire.x, low, sw.x, high);
 
-            // 1) Ground 타일: 포탄 원이 지나는 행에 타일이 있으면 막힌다.
+            // 1) 포탄 원이 지나는 행에 Ground 타일 있으면 막힘
             string tileBlock = null;
             var blockX = float.PositiveInfinity;
             for (var x = Mathf.FloorToInt(fire.x); x <= Mathf.CeilToInt(sw.x); x++)
@@ -283,7 +283,7 @@ namespace LDY.CannonballEditor {
             if (blockX < sw.x) errors.Add($"포탄 높이 y {low:0.###}~{high:0.###} 에서 x {blockX:0.##} 의 {tileBlock} 에 막혀 과녁에 닿지 못함(타일 때문이라 피스톤과 무관)");
             else log.AppendLine($"  ✓ 포탄 높이 y {low:0.###}~{high:0.###} 에 Ground 타일 없음(발사점~과녁)");
 
-            // 2) 바닥과의 간격: 포탄 아랫면 아래로 가장 가까운 Ground 타일 윗면(경로 열마다 최소값).
+            // 2) 바닥 간격: 경로 열마다 포탄 아랫면 아래 가장 가까운 타일 윗면, 그중 최소
             var minGap = float.PositiveInfinity;
             var minGapAt = "";
             for (var x = Mathf.FloorToInt(fire.x); x <= Mathf.FloorToInt(sw.x); x++)
@@ -303,7 +303,7 @@ namespace LDY.CannonballEditor {
                 : $"  바닥 간격: 포탄 아랫면 y {low:0.###} − {minGapAt} = {minGap:0.###}칸 {(minGap > 0f ? "(바닥에 안 닿음)" : "✗ 바닥에 닿음")}");
             if (minGap <= 0f) errors.Add("포탄이 바닥에 닿는다");
 
-            // 3) 피스톤 머리: 기본·축소·확대 크기에서 각각.
+            // 3) 피스톤 머리는 기본·축소·확대 각각 체크
             var headLayerHit = (mask & (1 << plan.HeadGo.layer)) != 0;
             log.AppendLine($"  피스톤 머리 레이어 '{LayerMask.LayerToName(plan.HeadGo.layer)}' → 포탄 whatIsGround {(headLayerHit ? "포함(막는다)" : "미포함 ✗ 포탄이 머리를 그냥 통과한다")}");
             if (!headLayerHit) errors.Add("피스톤 머리 레이어가 포탄 whatIsGround 에 없어 포탄이 막히지 않음");
@@ -311,14 +311,14 @@ namespace LDY.CannonballEditor {
                 var r = plan.RectAt(s);
                 var overlapsX = r.xMax > fire.x && r.xMin < sw.x;
                 var blocked = overlapsX && r.yMax >= low && r.yMin <= high;
-                var clearance = r.yMin - high;   // 머리 아랫변 − 포탄 윗면
+                var clearance = r.yMin - high; // 머리 아랫변 − 포탄 윗면
                 log.AppendLine($"  - {label}(x{s:0.##}): 머리 y {r.yMin:0.###}~{r.yMax:0.###}, 포탄 y {low:0.###}~{high:0.###} → " +
                                (blocked ? $"막힘(겹침 {Mathf.Min(r.yMax, high) - Mathf.Max(r.yMin, low):0.###})" : $"통과(머리 아랫변과 포탄 윗면 간격 {clearance:0.###}, 바닥과 간격 {minGap:0.###})"));
                 if (s == 1f && !blocked) errors.Add("원래 크기에서 머리가 포탄을 막지 못함");
                 if (Mathf.Approximately(s, plan.Small) && blocked) errors.Add("축소해도 머리가 포탄을 막음(통과 못 함)");
             }
 
-            // 4) 그 밖의 켜진 비트리거 콜라이더(Ground 레이어 계열)가 경로에 걸리는가(바운드 기준 근사).
+            // 4) 그 밖의 켜진 비트리거 콜라이더(Ground 계열). 바운드 기준 근사치
             var others = all.SelectMany(g => g.GetComponents<Collider2D>())
                 .Where(c => c != null && c.enabled && !c.isTrigger && c.gameObject.activeInHierarchy && !(c is TilemapCollider2D) && !(c is CompositeCollider2D) &&
                             c.GetComponentInParent<PistonRig>() != rig && (mask & (1 << c.gameObject.layer)) != 0 &&
@@ -330,7 +330,7 @@ namespace LDY.CannonballEditor {
 
             if (speed > 0f) log.AppendLine($"  비행: 발사점→과녁 {sw.x - fire.x:0.##}칸, 약 {(sw.x - fire.x - 0.5f) / speed:0.#}초");
 
-            // 5) 옮긴 뒤 대포·과녁이 타일에 파묻히는가(경고만).
+            // 5) 옮긴 대포·과녁이 타일에 묻히는지(경고만)
             WarnTiles(log, ground, cannon.transform, "대포", cannonDelta);
             WarnTiles(log, ground, bulletSwitch.transform, "과녁", switchDelta);
             var fireCell = ground.WorldToCell(new Vector3(fire.x, fire.y, 0f));

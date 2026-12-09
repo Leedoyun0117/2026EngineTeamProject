@@ -8,7 +8,7 @@ namespace LDY.Tests {
 
         [Test]
         public void HiveStillHighAboveTrapDoesNotBreak() {
-            // 곰덫 위 3~4칸 공중에서는 부서지지 않는다.
+            // 곰덫 위 3~4칸 공중에선 안 부서짐
             Assert.IsFalse(TrapContactRule.BottomReachesTop(TrapTop + 3.5f, TrapTop, Tolerance));
             Assert.IsFalse(TrapContactRule.BottomReachesTop(TrapTop + 0.5f, TrapTop, Tolerance));
         }
@@ -36,7 +36,7 @@ namespace LDY.Tests {
 
         [Test]
         public void GroundFarBelowIsNotALanding() {
-            // 아래 끝이 바닥에서 3칸 위: 이번 틱 이동량 안에서 바닥이 안 잡힌다
+            // 아래 끝이 바닥 3칸 위: 이번 틱 이동량 안에선 바닥이 안 잡힘
             var distance = GroundCastRule.CastDistance(-15f, 0.02f, 0.05f);
             Assert.IsFalse(GroundCastRule.Lands(true, 3f, distance));
             Assert.IsFalse(GroundCastRule.Lands(false, 0f, distance));

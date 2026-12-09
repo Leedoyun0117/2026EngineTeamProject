@@ -44,7 +44,7 @@ namespace LDY.Tests.Flow {
                 last = alpha;
             }
 
-            // (1-t)^2: 중간 시점에는 직선(0.5)보다 어둡고, 바로 직후 한 프레임에 뚝 떨어지지 않는다
+            // (1-t)^2: 중간 시점엔 직선(0.5)보다 어둡고, 직후 한 프레임에 뚝 떨어지지 않음
             Assert.AreEqual(0.25f, FlashCurve.FallAlpha(0.15f, 0.3f), 1e-6f);
             Assert.Greater(FlashCurve.FallAlpha(1f / 60f, 0.3f), 0.85f);
         }

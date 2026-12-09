@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace LDY.Hud.HudEditor {
-    // 프리팹 노드를 이름으로 찾고 없을 때만 만든다. 만들 때만 배치·모양을 정하고, 참조 연결은 빈 칸만 채운다.
+    // 이름으로 찾고 없을 때만 생성. 배치·모양은 생성 시에만, 참조는 빈 칸만 채움
     internal sealed class HudKit {
         private const int UiLayer = 5;
 

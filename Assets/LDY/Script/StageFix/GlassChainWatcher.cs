@@ -7,10 +7,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace LDY.StageFix {
-    // 유리 바닥 연쇄 파괴. 포탄이 유리 한 칸을 깨면(Destroy) 그 칸과 같은 줄로 이어진 유리 전체가
-    // 가까운 칸부터 칸마다 짧은 간격(interval, 기본 0.04초)으로 차례로 깨진다. 이어짐 판정은 같은 줄에서 1칸 이내(GlassChainPlanner).
-    // 포탄 코드(HES Bullet)는 고치지 않는다: 씬마다 이 감시자 하나가 Glass 태그 칸을 지켜보다가 사라진 칸을 발견하면 연쇄를 시작한다.
-    // (OnDestroy를 쓰지 않으므로 씬 전환·종료 때 일어나는 파괴로는 연쇄가 시작되지 않는다.)
+    // 포탄이 유리 한 칸을 깨면(Destroy) 같은 줄로 이어진 유리 전체가
+    // 가까운 칸부터 interval(기본 0.04초) 간격으로 연쇄 파괴. 이어짐 판정은 GlassChainPlanner
+    // HES Bullet 수정 없이 씬마다 감시자 하나가 Glass 태그 칸을 지켜보다 사라진 칸 발견 시 연쇄 시작
+    // OnDestroy를 안 써서 씬 전환·종료 파괴로는 연쇄 안 됨
     public sealed class GlassChainWatcher : MonoBehaviour {
         public const string GlassTag = "Glass";
 
@@ -86,13 +86,12 @@ namespace LDY.StageFix {
             Destroy(glass);
         }
 
-        // 씬마다 하나 붙인다.
         public static GlassChainWatcher Install(Scene scene) {
             GameObject[] glass;
             try {
                 glass = GameObject.FindGameObjectsWithTag(GlassTag);
             } catch (UnityException) {
-                return null; // Glass 태그가 없는 프로젝트
+                return null; // Glass 태그 미정의 프로젝트 대비
             }
 
             var inScene = new List<GameObject>();
@@ -112,7 +111,7 @@ namespace LDY.StageFix {
         }
     }
 
-    // 씬이 로드될 때 유리 칸을 감시하기 시작한다(스테이지1 유리 프리팹 어디서든 같은 동작).
+    // 스테이지1 유리 프리팹 어디서든 같은 동작
     internal static class GlassChainInstaller {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Hook() {

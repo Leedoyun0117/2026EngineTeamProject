@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace LDY.Script {
-    // 테스트용: L 키로 컷씬 입력 잠금을 토글해 외부 잠금 시스템을 확인한다.
+    // 테스트용: L 키로 컷씬 입력 잠금 토글해서 외부 잠금 확인
     [RequireComponent(typeof(PlayerInputLock))]
     public class AltLockTester : MonoBehaviour {
         private IInputLock _lock;
