@@ -26,20 +26,36 @@ namespace KBG.EditorTools
         public int buildIndex;
     }
 
-    internal sealed class JsonSceneCatalogFile : ISceneCatalogFile
+    internal abstract class SceneCatalogFile : ISceneCatalogFile
     {
         public void Save(string path, SceneCatalog catalog)
         {
-            File.WriteAllText(path, JsonUtility.ToJson(catalog, true));
+            File.WriteAllText(path, Serialize(catalog));
         }
 
         public SceneCatalog Load(string path)
         {
-            var catalog = JsonUtility.FromJson<SceneCatalog>(File.ReadAllText(path));
+            var catalog = Deserialize(File.ReadAllText(path));
             if (catalog?.scenes == null)
-                throw new InvalidDataException("The JSON must contain a scenes list.");
+                throw new InvalidDataException("The file must contain a scenes list.");
 
             return catalog;
+        }
+
+        protected abstract string Serialize(SceneCatalog catalog);
+        protected abstract SceneCatalog Deserialize(string text);
+    }
+
+    internal sealed class JsonSceneCatalogFile : SceneCatalogFile
+    {
+        protected override string Serialize(SceneCatalog catalog)
+        {
+            return JsonUtility.ToJson(catalog, true);
+        }
+
+        protected override SceneCatalog Deserialize(string text)
+        {
+            return JsonUtility.FromJson<SceneCatalog>(text);
         }
     }
 
